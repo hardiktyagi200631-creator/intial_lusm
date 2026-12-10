@@ -36,6 +36,12 @@ const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let 
 <!doctype html>
 <html lang="en" data-theme="light">
   <head>
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-PH5PM2KT"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
