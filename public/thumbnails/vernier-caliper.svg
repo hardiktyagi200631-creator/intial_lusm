@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#0B0F17"/>
+  <defs>
+    <pattern id="vcgrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#162033" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#vcgrid)"/>
+  <!-- Fixed Jaw & Main Beam -->
+  <path d="M 110 95 L 155 95 L 155 155 L 540 155 L 540 198 L 155 198 L 155 270 L 122 270 L 110 218 Z" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+  <!-- Sliding Vernier Jaw -->
+  <path d="M 245 95 L 285 95 L 285 150 L 385 150 L 385 204 L 278 204 L 278 270 L 252 270 L 245 218 Z" fill="#162A42" stroke="#22D3EE" stroke-width="2.2"/>
+  <!-- Specimen Cylinder between Jaws -->
+  <rect x="155" y="212" width="90" height="44" rx="4" fill="rgba(245,158,11,0.18)" stroke="#F59E0B" stroke-width="2.2"/>
+  <!-- Main Scale Ticks -->
+  <g stroke="#94A3B8" stroke-width="1.5">
+    <line x1="175" y1="155" x2="175" y2="173"/>
+    <line x1="200" y1="155" x2="200" y2="167"/>
+    <line x1="225" y1="155" x2="225" y2="173"/>
+    <line x1="250" y1="155" x2="250" y2="167"/>
+    <line x1="275" y1="155" x2="275" y2="173"/>
+    <line x1="300" y1="155" x2="300" y2="167"/>
+    <line x1="325" y1="155" x2="325" y2="173"/>
+    <line x1="350" y1="155" x2="350" y2="167"/>
+    <line x1="375" y1="155" x2="375" y2="173"/>
+    <line x1="400" y1="155" x2="400" y2="167"/>
+    <line x1="425" y1="155" x2="425" y2="173"/>
+    <line x1="450" y1="155" x2="450" y2="167"/>
+    <line x1="475" y1="155" x2="475" y2="173"/>
+  </g>
+  <!-- Vernier Ticks -->
+  <g stroke="#22D3EE" stroke-width="1.6">
+    <line x1="286" y1="184" x2="286" y2="200"/>
+    <line x1="296" y1="188" x2="296" y2="200"/>
+    <line x1="306" y1="188" x2="306" y2="200"/>
+    <line x1="316" y1="184" x2="316" y2="200"/>
+    <line x1="326" y1="188" x2="326" y2="200"/>
+    <line x1="336" y1="188" x2="336" y2="200"/>
+    <line x1="346" y1="184" x2="346" y2="200"/>
+    <line x1="356" y1="188" x2="356" y2="200"/>
+    <line x1="366" y1="184" x2="366" y2="200"/>
+  </g>
+  <!-- Readout Pill -->
+  <rect x="415" y="42" width="180" height="44" rx="8" fill="#0F172A" stroke="#22D3EE" stroke-width="1.5"/>
+  <text x="505" y="60" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace,monospace" font-size="10" font-weight="700">LC 0.02 mm · OD/ID/DEPTH</text>
+  <text x="505" y="78" text-anchor="middle" fill="#10B981" font-family="ui-monospace,monospace" font-size="15" font-weight="700">24.36 mm</text>
+  <text x="320" y="324" text-anchor="middle" fill="#E2E8F0" font-family="system-ui,sans-serif" font-size="15" font-weight="600">MetroLab · Vernier Caliper Simulator</text>
+</svg>

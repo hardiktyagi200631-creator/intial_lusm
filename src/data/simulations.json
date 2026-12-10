@@ -1,0 +1,1327 @@
+[
+  {
+    "id": "precision-protractor",
+    "name": "Precision Protractor & Geometry Measurement Simulator",
+    "slug": "precision-protractor",
+    "subject": "Mathematics",
+    "category": "Geometry & Metrology",
+    "shortDescription": "Interactive 180° semi-circular, 360° full-circle, and 5-arcminute Vernier bevel protractor with a 4x optical loupe, theorem checks, carpentry calculator, and image overlay.",
+    "detailedDescription": "An interactive geometric and metrology workbench for mastering angular measurement. Switch seamlessly between a 180° semi-circular protractor, a 360° full-circle protractor, and an engineering Vernier Bevel Protractor with a 5 arc-minute (5') least count. Inspect tick alignments with a 4x optical magnifying loupe, verify triangle and supplementary angle theorems live, calculate miter saw cuts and roof pitches, or upload your own blueprint/photo to measure real angles.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/precision-protractor.svg",
+    "simulationPath": "/labs/precision-protractor/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "780px",
+    "tags": [
+      "Protractor",
+      "Angles",
+      "Vernier Bevel",
+      "Geometry",
+      "Carpentry",
+      "Metrology"
+    ],
+    "learningObjectives": [
+      "Distinguish between outer (counter-clockwise) and inner (clockwise) protractor scales to avoid obtuse/acute reading errors.",
+      "Align a protractor vertex and baseline accurately with freehand drag, fine rotation, and magnetic snap.",
+      "Read a Vernier Bevel Protractor to 5 arc-minutes (5') by combining the main scale reading with the coinciding Vernier division.",
+      "Verify geometric theorems experimentally, including supplementary angles (180° − θ), reflex angles (360° − θ), and triangle interior angle sums (180°)."
+    ],
+    "instructions": [
+      "Select an instrument mode from the top toolbar: 180° Semi, 360° Full, or Vernier (5').",
+      "Drag the protractor body to position its center over the vertex, or click 'Align to ∠' to snap directly to the specimen baseline.",
+      "Drag the orange ray handle to change the angle, and toggle the 4× Loupe to inspect fine tick-mark alignment.",
+      "Explore the right-hand tabs (Geometry, Workshop, Carpentry, Image/Test) to switch specimens, upload custom diagrams, or complete calibration challenges."
+    ],
+    "concepts": [
+      {
+        "title": "Supplementary & Reflex Angles",
+        "formula": "Supplement = 180° − θ   |   Reflex = 360° − θ",
+        "explanation": "Two angles on a straight baseline sum to 180° (supplementary). The outer and inner scales on a 180° protractor always display supplementary pairs at the same ray position."
+      },
+      {
+        "title": "Vernier Bevel Protractor Least Count",
+        "formula": "LC = 2° − (23° / 12) = 1/12° = 5' (5 arc-minutes)",
+        "explanation": "On a standard Vernier bevel protractor, 12 Vernier divisions span 23° on the main dial. Each Vernier division equals 1°55', giving a 5-arcminute resolution when reading the coinciding mark."
+      },
+      {
+        "title": "Miter Saw & Roof Pitch Conversion",
+        "formula": "Miter Cut = θ / 2   |   Pitch = 12 × tan(θ)",
+        "explanation": "To join two trim pieces at a corner angle θ, each piece is mitered at θ / 2. Slope angles convert directly to architectural pitch per 12 units of horizontal run."
+      }
+    ]
+  },
+  {
+    "id": "wavelab-shm-pro",
+    "name": "WaveLab SHM Pro — Physics & Wave Mechanics Lab",
+    "slug": "wavelab-shm-pro",
+    "subject": "Physics",
+    "category": "Oscillations & Waves",
+    "shortDescription": "Four-workbench physics laboratory covering damped & driven SHM, coupled normal modes, standing & longitudinal wave tanks, and 2D Lissajous figures with live telemetry.",
+    "detailedDescription": "WaveLab SHM Pro is a comprehensive mechanics and wave physics laboratory featuring four synchronized workbenches: Single Oscillator & Resonance (horizontal spring, vertical spring, and exact vs. small-angle pendulum), Coupled Oscillators & Normal Modes, Spatial Wave Tank (standing waves, harmonics, and boundary reflections), and 2D Lissajous & Perpendicular SHM. Includes real-world engineering presets, an experimental stopwatch with Auto-T period detection, a pixel ruler, Web Audio harmonic sonification, five guided lab missions, and CSV telemetry export.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/wavelab-shm-pro.svg",
+    "simulationPath": "/labs/wavelab-shm-pro/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Simple Harmonic Motion",
+      "Resonance",
+      "Damping",
+      "Coupled Oscillators",
+      "Standing Waves",
+      "Lissajous"
+    ],
+    "learningObjectives": [
+      "Compare undamped, underdamped, critically damped (ζ = 1), and overdamped harmonic motion.",
+      "Observe amplitude magnification and phase lag during driven resonance when driving frequency approaches natural frequency (ω_d ≈ ω₀).",
+      "Analyze energy transfer and normal modes (in-phase and out-of-phase) in coupled two-mass spring systems.",
+      "Identify nodes, antinodes, and harmonic frequencies in standing waves, and interpret frequency ratios and phase differences in 2D Lissajous figures."
+    ],
+    "instructions": [
+      "Choose one of the four labs in the top navigation bar: Single Oscillator, Coupled Oscillators, Spatial Wave Tank, or 2D Lissajous.",
+      "Use the Practical Preset dropdown to load real-world systems like automotive suspension struts, skyscraper earthquake resonance, or guitar harmonics.",
+      "Adjust mass, spring constant, damping, and driving parameters in the right-hand inspector while observing live graphs and energy readouts.",
+      "Use the Stopwatch (with Auto-T), Ruler, Audio sonification, Lab Missions, or Export CSV tools in the utility strip to run quantitative experiments."
+    ],
+    "concepts": [
+      {
+        "title": "Damped Harmonic Oscillator & Damping Ratio",
+        "formula": "m x'' + b x' + k x = 0   |   ω₀ = √(k / m)   |   ζ = b / (2√(mk))",
+        "explanation": "The dimensionless damping ratio ζ determines system behavior: underdamped oscillations occur for ζ < 1, fastest non-overshooting return at critical damping ζ = 1, and sluggish decay for ζ > 1."
+      },
+      {
+        "title": "Driven Resonance & Quality Factor",
+        "formula": "A(ω_d) = (F₀ / m) / √((ω₀² − ω_d²)² + (b ω_d / m)²)",
+        "explanation": "When a periodic driving force matches the natural frequency ω₀ in a lightly damped system, energy accumulates efficiently and steady-state amplitude peaks sharply."
+      },
+      {
+        "title": "Standing Wave Harmonics",
+        "formula": "f_n = n · (v / 2L)   (n = 1, 2, 3, ...)",
+        "explanation": "Superposition of incident and reflected waves on a fixed-end medium produces stationary nodes and antinodes only at discrete harmonic frequencies."
+      }
+    ]
+  },
+  {
+    "id": "vernier-caliper",
+    "name": "MetroLab — Precision Vernier Caliper Simulator",
+    "slug": "vernier-caliper",
+    "subject": "Engineering",
+    "category": "Precision Metrology",
+    "shortDescription": "Interactive Vernier caliper lab supporting External (OD), Internal (ID), and Depth measurements with 0.1 / 0.05 / 0.02 mm least counts, zero-error calibration, 4x loupe, quiz mode, and CSV export.",
+    "detailedDescription": "A high-precision metrology workbench for mastering the Vernier caliper. Measure external diameters, internal bores, and depths using realistic jaw clamping, lock screw, and fine-step controls. Switch between 10-division (0.1 mm), 20-division (0.05 mm), and 50-division (0.02 mm) Vernier scales, introduce positive or negative zero errors, inspect coincidence with a magnified optical loupe, test your reading skills in Blind Quiz mode, and export observation tables to CSV.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/vernier-caliper.svg",
+    "simulationPath": "/labs/vernier-caliper/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Vernier Caliper",
+      "Metrology",
+      "Least Count",
+      "Zero Error",
+      "Engineering",
+      "Measurement"
+    ],
+    "learningObjectives": [
+      "Calculate and apply Vernier caliper least count across 0.1 mm, 0.05 mm, and 0.02 mm scales.",
+      "Perform External (OD), Internal (ID), and Depth measurements accurately using the appropriate caliper jaws and depth rod.",
+      "Identify positive and negative zero errors when the jaws are closed and apply the zero-error correction formula.",
+      "Read Main Scale Reading (MSR) and Vernier Scale Coincidence (VSD) without parallax using a magnified loupe."
+    ],
+    "instructions": [
+      "Choose a measurement mode (Freehand, External OD, Internal ID, or Depth) and select a specimen or randomize its size.",
+      "Drag the sliding jaw or use the fine-step buttons (-1 mm, -LC, +LC, +1 mm) and click 'Clamp to Specimen' for contact.",
+      "Inspect the magnified loupe to locate the exact coinciding Vernier division and verify the formula breakdown.",
+      "Practice with positive/negative Zero Error presets, toggle Blind Mode for Quiz Mode, and record trials to export CSV."
+    ],
+    "concepts": [
+      {
+        "title": "Vernier Caliper Least Count",
+        "formula": "LC = 1 MSD − 1 VSD = 1 mm / N   (e.g., 1 / 50 = 0.02 mm)",
+        "explanation": "Least count is the smallest measurement increment resolved by the instrument, determined by dividing one main scale division by the number of Vernier divisions."
+      },
+      {
+        "title": "Total & True Corrected Reading",
+        "formula": "Observed = MSR + (VSD × LC)   |   True = Observed − Zero Error",
+        "explanation": "Add the main scale reading just before the Vernier zero to the coinciding Vernier division multiplied by the least count, then subtract any signed zero error."
+      }
+    ]
+  },
+  {
+    "id": "precision-micrometer",
+    "name": "MetroLab — Precision Micrometer Simulator",
+    "slug": "precision-micrometer",
+    "subject": "Engineering",
+    "category": "Precision Metrology",
+    "shortDescription": "Interactive outside micrometer screw gauge with 0.01 mm, 0.005 mm, and 0.02 mm least counts, ratchet stop clamping, lock lever, zero-error calibration, magnified loupe, and quiz mode.",
+    "detailedDescription": "An interactive outside micrometer screw gauge simulator for learning high-resolution dimensional metrology. Rotate the thimble or use pitch/least-count step controls to close the spindle onto cylindrical and precision specimens using the ratchet stop. Explore 0.01 mm (50-division), 0.005 mm (100-division / Vernier), and 0.02 mm (1.0 mm pitch) configurations, calibrate positive or negative zero errors, practice in Blind Quiz mode, and export measurement logs to CSV.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/precision-micrometer.svg",
+    "simulationPath": "/labs/precision-micrometer/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Micrometer",
+      "Screw Gauge",
+      "Metrology",
+      "Least Count",
+      "Zero Error",
+      "Engineering"
+    ],
+    "learningObjectives": [
+      "Explain the screw-pitch principle relating spindle axial travel per full thimble revolution to the circular scale.",
+      "Read sleeve Main Scale Readings (0.5 mm half-millimeter marks) and circular thimble divisions accurately.",
+      "Apply positive and negative zero-error corrections to obtain the true specimen dimension.",
+      "Use ratchet-stop clamping and lock-lever workflow to achieve repeatable, non-deforming measurements."
+    ],
+    "instructions": [
+      "Select Specimen or Freehand mode and pick a Pitch / Least Count configuration (0.01 mm, 0.005 mm, or 0.02 mm).",
+      "Adjust the spindle with the slider or step buttons, or click 'Ratchet Stop' to clamp cleanly onto the specimen.",
+      "Read the sleeve (MSR) and thimble (CSR) in the magnified loupe and compare with the live formula breakdown.",
+      "Test your skills with Zero Error presets, Blind Quiz Mode, and the observation table CSV exporter."
+    ],
+    "concepts": [
+      {
+        "title": "Micrometer Least Count",
+        "formula": "LC = Pitch / Number of Circular Divisions   (e.g., 0.5 mm / 50 = 0.01 mm)",
+        "explanation": "One complete revolution of the thimble advances the spindle by one screw pitch (typically 0.5 mm). Dividing this pitch by the circular scale divisions yields the least count."
+      },
+      {
+        "title": "True Micrometer Reading",
+        "formula": "Observed = MSR + (CSR × LC)   |   True = Observed − Zero Error",
+        "explanation": "Combine the sleeve reading (including visible 0.5 mm sub-marks) with the circular scale division aligned to the datum line, then subtract any signed zero error."
+      }
+    ]
+  },
+  {
+    "id": "coulombs-law",
+    "name": "Coulomb's Law Physics Lab Simulator",
+    "slug": "coulombs-law",
+    "subject": "Physics",
+    "category": "Electrostatics",
+    "shortDescription": "Interactive multi-charge electrostatics lab with force vectors, field lines, equipotential contours, movable E-probe, null-point detector, dielectric media, and vector decomposition.",
+    "detailedDescription": "Explore electrostatic forces and superposition in a real-time multi-charge laboratory. Drag and pin up to 6 point charges on the canvas, toggle force vectors, electric field lines, equipotential surfaces, an E-probe test charge, and a null-point detector. Switch between dielectric media (Vacuum, Dry Air, Transformer Oil, Paper, Glass, Distilled Water, or custom εᵣ), inspect step-by-step CODATA calculations and vector decomposition, plot live F-vs-r data, and solve interactive challenges.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/coulombs-law.svg",
+    "simulationPath": "/labs/coulombs-law/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Coulomb's Law",
+      "Electrostatics",
+      "Electric Field",
+      "Equipotential",
+      "Dielectric",
+      "Superposition"
+    ],
+    "learningObjectives": [
+      "Verify the inverse-square dependence of electrostatic force on charge separation (F ∝ 1 / r²).",
+      "Apply vector superposition to compute the net force on a charge in multi-charge configurations.",
+      "Observe how relative permittivity (εᵣ) of a dielectric medium scales electrostatic force and field strength.",
+      "Locate electrostatic null points where opposing electric fields cancel (E_net = 0)."
+    ],
+    "instructions": [
+      "Drag charges directly on the canvas or double-click empty space to add charges (up to 6).",
+      "Use the bottom quick-toggle bar to display Force Vectors, Field Lines, Equipotentials (V), E-Probe (q₀), Null Point, Ruler, or 1D Lock.",
+      "Select a dielectric medium in the Controls tab and open Math & Vec to view step-by-step vector decomposition.",
+      "Switch to Data & Graph or Challenges to record force-distance relationships and test your understanding."
+    ],
+    "concepts": [
+      {
+        "title": "Coulomb's Law in a Dielectric Medium",
+        "formula": "F = [ 1 / (4πε₀εᵣ) ] · ( |q₁ · q₂| / r² )",
+        "explanation": "Electrostatic force is proportional to the product of the two point charges and inversely proportional to the square of their separation, scaled down by the medium's relative permittivity εᵣ."
+      },
+      {
+        "title": "Principle of Superposition",
+        "formula": "F_net = Σ F_i   |   E_net = Σ E_i",
+        "explanation": "The net electrostatic force or electric field at any point is the vector sum of the individual pairwise contributions from all surrounding charges."
+      }
+    ]
+  },
+  {
+    "id": "electrolab-electric-potential",
+    "name": "ElectroLab — Electric Potential, Equipotentials & Dipole Simulator",
+    "slug": "electrolab-electric-potential",
+    "subject": "Physics",
+    "category": "Electrostatics",
+    "shortDescription": "Three-mode electrostatics lab featuring an Equipotential Sandbox, Electric Dipole Lab, and Dipole in External Field with both 2D contours and 3D potential surface views.",
+    "detailedDescription": "ElectroLab visualizes scalar electric potential V(x,y) and vector electric fields across three dedicated workbenches: Equipotential Sandbox, Electric Dipole Lab, and Dipole in External Field. Switch between 2D field lines with equipotential contours and an interactive 3D potential surface, load classic presets (single charge, electric dipole, asymmetric Apollonius V = 0 circle, linear quadrupole, parallel capacitor plates), and export snapshots as PNG.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/electrolab-electric-potential.svg",
+    "simulationPath": "/labs/electrolab-electric-potential/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Electric Potential",
+      "Equipotential Surfaces",
+      "Electric Dipole",
+      "3D Potential Surface",
+      "Electrostatics"
+    ],
+    "learningObjectives": [
+      "Understand why electric field lines are always perpendicular to equipotential surfaces and point toward decreasing potential.",
+      "Analyze the potential and field geometry of electric dipoles, quadrupoles, and parallel capacitor plates.",
+      "Compare 2D equipotential contour maps with 3D scalar potential height surfaces.",
+      "Investigate torque and potential energy of an electric dipole placed in a uniform external electric field."
+    ],
+    "instructions": [
+      "Choose a mode from the top segmented bar: 1. Equipotential Sandbox, 2. Electric Dipole Lab, or 3. Dipole in External Field.",
+      "Toggle between 2D Field & Contours and 3D Potential Surface in Modes 1 and 2.",
+      "Use the left sidebar to load presets, add +/− charges, inspect or drag individual charges, and pin custom equipotential lines.",
+      "Click PNG in the top bar to export a snapshot of your field visualization."
+    ],
+    "concepts": [
+      {
+        "title": "Electric Potential & Field Gradient",
+        "formula": "V = kₑ Σ (q_i / r_i)   |   E = −∇V",
+        "explanation": "Electric potential is a scalar sum over all charges, while the electric field equals the negative spatial gradient of potential—always orthogonal to equipotential contours."
+      },
+      {
+        "title": "Electric Dipole Torque & Potential Energy",
+        "formula": "p = q · d   |   τ = p × E   |   U = −p · E",
+        "explanation": "An electric dipole of moment p experiences a restoring torque τ = pE sin(θ) in an external electric field E, reaching minimum potential energy when aligned with E."
+      }
+    ]
+  },
+  {
+    "id": "wheatstone-meter-bridge",
+    "name": "Wheatstone Bridge & Meter Bridge Physics Lab Simulator",
+    "slug": "wheatstone-meter-bridge",
+    "subject": "Physics",
+    "category": "Circuits & Instrumentation",
+    "shortDescription": "Interactive Wheatstone diamond bridge and slide-wire meter bridge lab with S1/S2 switches, analog galvanometer with shunt protection, draggable DMM probes, Mystery Rx challenges, and CSV export.",
+    "detailedDescription": "A realistic electrical measurement laboratory covering both the Diamond Wheatstone Bridge and the Slide-Wire Meter Bridge. Operate battery switch S1 and galvanometer tap key S2, adjust decade resistor arms, protect the center-zero analog galvanometer with 0.01× / 0.1× / 1× shunts, drag Red and Black Digital Multimeter (DMM) probes onto circuit nodes A, B, C, and D, monitor resistor power dissipation (>0.25W warnings), solve Mystery Rx challenges, and export observation tables to CSV.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/wheatstone-meter-bridge.svg",
+    "simulationPath": "/labs/wheatstone-meter-bridge/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Wheatstone Bridge",
+      "Meter Bridge",
+      "Galvanometer",
+      "Circuits",
+      "Resistance",
+      "Multimeter"
+    ],
+    "learningObjectives": [
+      "Derive and apply the Wheatstone bridge null-balance condition (R₁ / R₂ = R₃ / Rₓ when I_g = 0).",
+      "Follow proper laboratory sequence by closing battery key S1 before tapping galvanometer key S2 and using shunt protection.",
+      "Determine an unknown resistance Rₓ using a slide-wire meter bridge balancing length l.",
+      "Measure node-to-node potential differences using draggable Digital Multimeter (DMM) probes."
+    ],
+    "instructions": [
+      "Select a bench mode (Diamond Bridge, Meter Bridge, or Mystery Rₓ Challenge) and close battery switch S1 before tapping S2.",
+      "Adjust resistor arms or slide the meter-bridge jockey until the center-zero galvanometer reads null (I_g = 0, V_BD = 0).",
+      "Drag the Red and Black DMM probes onto nodes A, B, C, and D to inspect live node voltages.",
+      "Use '+ Record Reading' in the Lab Observation Table and click 'Export CSV' to download your experimental data."
+    ],
+    "concepts": [
+      {
+        "title": "Wheatstone Bridge Null-Balance Condition",
+        "formula": "V_B = V_D  ⇒  I_g = 0  ⇒  R₁ / R₂ = R₃ / Rₓ",
+        "explanation": "When the potential difference between nodes B and D is zero, no current flows through the galvanometer and the ratio of resistances in adjacent arms is equal."
+      },
+      {
+        "title": "Meter Bridge Unknown Resistance",
+        "formula": "Rₓ = R · (100 − l) / l   (for a 100 cm uniform wire)",
+        "explanation": "Because wire resistance is proportional to length for a uniform cross-section, locating the null point at length l cm directly determines the unknown resistance Rₓ."
+      }
+    ]
+  },
+  {
+    "id": "meter-bridge",
+    "name": "Meter Bridge (Slide Wire Bridge) Physics Lab Simulator",
+    "slug": "meter-bridge",
+    "subject": "Physics",
+    "category": "Circuits & Instrumentation",
+    "shortDescription": "Slide-wire Wheatstone bridge with exact 3×3 Kirchhoff nodal solver, resistivity (ρ) calculation, Mystery X exam, series/parallel verification, and End-Error (α, β) calibration.",
+    "detailedDescription": "A realistic slide-wire Meter Bridge laboratory powered by an exact 3×3 Kirchhoff nodal solver. Practice across four dedicated modes: Explore & Resistivity (ρ), Mystery X Exam, Series & Parallel resistor law verification, and End-Error (α, β) calibration with swappable left/right gaps. Operate plug key K1 and the rheostat, switch between Slide & Hold and Strict Tap-Only jockey discipline, inspect animated branch current flow, and read the galvanometer with a magnified scale loupe.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/meter-bridge.svg",
+    "simulationPath": "/labs/meter-bridge/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Meter Bridge",
+      "Slide Wire Bridge",
+      "Kirchhoff",
+      "Resistivity",
+      "End Error",
+      "Circuits"
+    ],
+    "learningObjectives": [
+      "Locate the null-deflection balancing length l on a 100 cm uniform slide wire to determine an unknown resistance X.",
+      "Compute wire resistivity ρ = (X · π r²) / L from measured resistance, diameter, and length.",
+      "Verify series (R_s = R₁ + R₂) and parallel (1/R_p = 1/R₁ + 1/R₂) resistance laws experimentally.",
+      "Eliminate copper-strip contact end errors (α, β) by swapping left and right gap resistances."
+    ],
+    "instructions": [
+      "Select a lab mode in the top bar: 1. Explore & ρ, 2. Mystery X Exam, 3. Series & Parallel, or 4. End-Error Lab.",
+      "Insert battery plug key K1, adjust the known resistance box R and rheostat, and slide or tap the jockey along the 100 cm wire.",
+      "Watch the center-zero galvanometer and magnified loupe to pinpoint exact null deflection (I_g = 0).",
+      "Toggle Current Flow or Strict Tap-Only discipline in the top bar to test real laboratory procedure."
+    ],
+    "concepts": [
+      {
+        "title": "Meter Bridge Balance & Resistivity",
+        "formula": "X = R · (100 − l) / l   |   ρ = (X · π d²) / (4 L)",
+        "explanation": "At null balance, the ratio of unknown resistance X to known resistance R equals the ratio of the wire lengths (100 − l) : l. Combining X with wire length L and diameter d yields resistivity ρ."
+      },
+      {
+        "title": "End-Error Correction (α, β)",
+        "formula": "X / R = (100 − l₁ + β) / (l₁ + α)",
+        "explanation": "Small contact resistances at the copper terminal strips shift the effective wire ends by equivalent lengths α and β; swapping R and X in the gaps allows solving for both."
+      }
+    ]
+  },
+  {
+    "id": "electric-motor-lab",
+    "name": "Electric Motor & Electromechanical Lab PRO",
+    "slug": "electric-motor-lab",
+    "subject": "Engineering",
+    "category": "Electrical Machines & Power",
+    "shortDescription": "Interactive electromechanical workbench covering DC, 3-Phase AC Induction, BLDC, and Generator modes with torque-speed curves, equivalent circuits, power flow, and guided labs.",
+    "detailedDescription": "Explore electromechanical energy conversion across four machine architectures: DC Motor, 3-Phase AC Induction Motor, Brushless DC (BLDC) Motor, and Generator mode. Inspect live rotor rotation, magnetic flux interaction, torque-speed characteristic curves, equivalent circuit models, Sankey-style power flow efficiency breakdowns, and guided laboratory experiments.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/electric-motor-lab.svg",
+    "simulationPath": "/labs/electric-motor-lab/index.html",
+    "status": "available",
+    "featured": true,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Electric Motor",
+      "3-Phase AC",
+      "BLDC",
+      "Generator",
+      "Torque-Speed",
+      "Electrical Machines"
+    ],
+    "learningObjectives": [
+      "Compare torque-speed characteristics and commutation mechanisms across DC, 3-phase induction, and BLDC motors.",
+      "Analyze back-EMF, slip, armature current, and mechanical load torque relationships.",
+      "Trace electrical input power through copper, core, and mechanical losses to shaft output efficiency.",
+      "Switch between motoring and generating operation to observe bidirectional energy conversion."
+    ],
+    "instructions": [
+      "Select a machine mode from the top architecture bar: DC, 3-Phase AC, BLDC, or Generator.",
+      "Adjust supply voltage, frequency, field excitation, and mechanical load torque.",
+      "Switch bottom dock tabs to inspect Torque-Speed curves, Equivalent Circuit, Power Flow, and Guided Labs."
+    ],
+    "concepts": [
+      {
+        "title": "Electromagnetic Torque & Back-EMF",
+        "formula": "τ = k_t · Φ · I_a   |   E_b = k_e · Φ · ω",
+        "explanation": "Motor shaft torque is proportional to magnetic flux and armature current, while rotation induces a counter-EMF proportional to angular speed."
+      },
+      {
+        "title": "Induction Motor Slip",
+        "formula": "s = (n_s − n_r) / n_s   |   n_s = 120 f / P",
+        "explanation": "In an AC induction motor, rotor speed n_r lags the synchronous stator field speed n_s by slip s, inducing rotor currents that produce torque."
+      }
+    ]
+  },
+  {
+    "id": "magnetic-field-conductors",
+    "name": "Magnetic Field Around Conductors Lab — Pro 3D Edition",
+    "slug": "magnetic-field-conductors",
+    "subject": "Physics",
+    "category": "Electromagnetism",
+    "shortDescription": "3D Biot-Savart and Ampère's Law laboratory for straight wires, parallel conductors, circular loops, Helmholtz coils, solenoids, toroids, and custom 3D sandbox.",
+    "detailedDescription": "Visualize 3D magnetic flux density B(x,y,z) around current-carrying conductors. Switch between Straight Wire, Parallel Wires (attraction/repulsion), Circular Loop, Helmholtz Coils, Solenoid, Toroid, and freeform Sandbox modes. Orbit the 3D view, adjust current magnitude and direction, probe field vectors, and inspect Biot-Savart calculations.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/magnetic-field-conductors.svg",
+    "simulationPath": "/labs/magnetic-field-conductors/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Magnetic Field",
+      "Biot-Savart",
+      "Ampere's Law",
+      "Solenoid",
+      "Helmholtz",
+      "3D"
+    ],
+    "learningObjectives": [
+      "Apply the right-hand grip rule to determine magnetic field circulation around straight and looped conductors.",
+      "Compare magnetic field uniformity inside a solenoid, toroid, and Helmholtz coil pair.",
+      "Observe attractive and repulsive magnetic forces between parallel current-carrying conductors."
+    ],
+    "instructions": [
+      "Choose a conductor geometry in the top bar (Straight Wire, Parallel, Loop, Helmholtz, Solenoid, Toroid, or Sandbox).",
+      "Drag on the 3D canvas to orbit the camera and inspect field lines and vectors in space.",
+      "Adjust current, turn count, and coil spacing in the inspector drawer to measure field strength."
+    ],
+    "concepts": [
+      {
+        "title": "Long Straight Wire & Solenoid Fields",
+        "formula": "B_wire = μ₀ I / (2π r)   |   B_solenoid = μ₀ n I",
+        "explanation": "Field around a long straight wire decays inversely with radial distance r, whereas inside a long solenoid it is nearly uniform and proportional to turn density n and current I."
+      }
+    ]
+  },
+  {
+    "id": "photoelectric-effect",
+    "name": "Photoelectric Effect Lab Simulator",
+    "slug": "photoelectric-effect",
+    "subject": "Physics",
+    "category": "Quantum & Modern Physics",
+    "shortDescription": "Interactive quantum optics lab for Einstein's photoelectric equation with variable wavelength, intensity, target metals, stopping potential V₀, and live I-V / K_max-ν graphs.",
+    "detailedDescription": "Investigate the quantum nature of light in a virtual phototube laboratory. Vary incident photon wavelength and intensity, switch cathode target metals with different work functions Φ, apply retarding or accelerating collector voltage to find stopping potential V₀, and plot live photocurrent I-V and maximum kinetic energy K_max vs. frequency graphs.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/photoelectric-effect.svg",
+    "simulationPath": "/labs/photoelectric-effect/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Photoelectric Effect",
+      "Quantum Physics",
+      "Photons",
+      "Work Function",
+      "Stopping Potential"
+    ],
+    "learningObjectives": [
+      "Demonstrate why electron emission depends on threshold frequency ν₀ rather than light intensity.",
+      "Determine stopping potential V₀ and verify Einstein's linear relation K_max = hν − Φ.",
+      "Measure Planck's constant h from the slope of the K_max versus frequency graph."
+    ],
+    "instructions": [
+      "Select a target metal cathode and adjust light wavelength (nm) and intensity (%).",
+      "Observe whether emitted photoelectrons cross the vacuum tube to the collector plate.",
+      "Adjust the collector voltage to find the stopping potential V₀ where photocurrent drops to zero, and inspect the live graphs."
+    ],
+    "concepts": [
+      {
+        "title": "Einstein's Photoelectric Equation",
+        "formula": "K_max = h ν − Φ = e V₀   |   ν₀ = Φ / h",
+        "explanation": "Each photon carries energy hν. Electrons are ejected only when hν exceeds the metal's work function Φ, with excess energy appearing as maximum kinetic energy K_max."
+      }
+    ]
+  },
+  {
+    "id": "transformer-pro-lab",
+    "name": "Transformer Pro Lab (IEEE C57.12 / IEC 60076)",
+    "slug": "transformer-pro-lab",
+    "subject": "Engineering",
+    "category": "Electrical Machines & Power",
+    "shortDescription": "Power transformer engineering lab featuring turns-ratio transformation, open-circuit & short-circuit tests, efficiency curves, voltage regulation, and phasor diagrams.",
+    "detailedDescription": "Analyze single-phase power transformers following IEEE C57.12 / IEC 60076 principles. Switch between operating and test modes (Open-Circuit No-Load test, Short-Circuit Impedance test, Load & Efficiency analysis, and Phasor/Core behavior), vary primary voltage, turns ratio, load impedance, and power factor, and inspect core vs. copper losses.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/transformer-pro-lab.svg",
+    "simulationPath": "/labs/transformer-pro-lab/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Transformer",
+      "Power Engineering",
+      "Efficiency",
+      "Voltage Regulation",
+      "OC SC Test"
+    ],
+    "learningObjectives": [
+      "Relate primary and secondary voltages, currents, and reflected impedances to the turns ratio a = N₁ / N₂.",
+      "Separate core (iron) losses from winding (copper) losses using Open-Circuit and Short-Circuit tests.",
+      "Evaluate transformer efficiency η and voltage regulation across lagging, unity, and leading power factors."
+    ],
+    "instructions": [
+      "Choose an analysis mode in the top toolbar (Turns & Load, Open-Circuit Test, Short-Circuit Test, etc.).",
+      "Adjust primary/secondary turns, load kVA, and load power factor.",
+      "Observe live winding currents, efficiency η, voltage regulation, and phasor/loss breakdowns."
+    ],
+    "concepts": [
+      {
+        "title": "Turns Ratio & Transformer Efficiency",
+        "formula": "V₁ / V₂ = N₁ / N₂ = I₂ / I₁   |   η = P_out / (P_out + P_core + P_cu)",
+        "explanation": "Maximum transformer efficiency occurs at the load fraction where variable copper losses P_cu equal constant core losses P_core."
+      }
+    ]
+  },
+  {
+    "id": "ydse-optics-lab",
+    "name": "YDSE Pro Optics Lab — Young's Double-Slit Simulator",
+    "slug": "ydse-optics-lab",
+    "subject": "Physics",
+    "category": "Wave Optics",
+    "shortDescription": "Interactive Young's Double-Slit interference workbench with wavelength, slit separation, screen distance, coherence, polarization/which-way, and fringe intensity profiling.",
+    "detailedDescription": "Explore wave interference and diffraction in Young's Double-Slit Experiment (YDSE). Tune laser wavelength λ, slit separation d, slit width a, and screen distance D while observing live wavefronts, screen interference fringes, and intensity distribution curves. Investigate temporal/spatial coherence, polarization/which-way eraser effects, and solve interactive optics challenges.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/ydse-optics-lab.svg",
+    "simulationPath": "/labs/ydse-optics-lab/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "YDSE",
+      "Double Slit",
+      "Wave Optics",
+      "Interference",
+      "Coherence",
+      "Diffraction"
+    ],
+    "learningObjectives": [
+      "Verify how fringe width β = λD / d depends on wavelength λ, screen distance D, and slit separation d.",
+      "Distinguish pure two-slit interference from single-slit diffraction envelope modulation.",
+      "Observe how reduced coherence or orthogonal which-way polarization degrades fringe visibility."
+    ],
+    "instructions": [
+      "Adjust wavelength λ, slit separation d, and screen distance D to see real-time fringe spacing changes.",
+      "Switch tabs (Coherence, Polarization, Challenges, Data) to explore visibility loss and log measurements.",
+      "Inspect the intensity profile alongside the screen pattern to locate maxima and minima."
+    ],
+    "concepts": [
+      {
+        "title": "YDSE Fringe Width & Intensity",
+        "formula": "β = λ D / d   |   I(θ) = 4 I₀ cos²(π d sinθ / λ)",
+        "explanation": "Constructive interference occurs when path difference d sinθ equals an integer multiple of wavelength mλ, producing evenly spaced bright fringes of width β."
+      }
+    ]
+  },
+  {
+    "id": "optilab-lens-combinations",
+    "name": "OptiLab Pro v2 — Lens Combination & Optical Systems Lab",
+    "slug": "optilab-lens-combinations",
+    "subject": "Physics",
+    "category": "Geometric Optics",
+    "shortDescription": "Interactive multi-lens optical bench with ray tracing, presets (microscopes, telescopes, telephoto), lens maker parameters, and optical system challenges.",
+    "detailedDescription": "OptiLab Pro v2 is an interactive geometric optics workbench for experimenting with thin-lens combinations and compound optical systems. Build custom multi-lens benches in Sandbox mode, load classical instrument presets (compound microscope, astronomical telescope, Galilean telescope, telephoto lens), adjust focal lengths and lens spacing, trace principal rays, and solve optical challenges.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/optilab-lens-combinations.svg",
+    "simulationPath": "/labs/optilab-lens-combinations/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Optics",
+      "Thin Lens",
+      "Ray Tracing",
+      "Telescope",
+      "Microscope",
+      "Magnification"
+    ],
+    "learningObjectives": [
+      "Trace principal rays through converging and diverging lens combinations to locate real and virtual intermediate and final images.",
+      "Compute equivalent focal length and total magnification of multi-lens optical systems.",
+      "Explore how lens separation determines whether a system acts as a microscope, telescope, or relay."
+    ],
+    "instructions": [
+      "Switch between Sandbox, Presets, and Challenges in the top mode bar.",
+      "Drag objects or lenses along the optical bench and adjust focal lengths and refractive parameters.",
+      "Observe live ray paths, image orientation, magnification, and focal points."
+    ],
+    "concepts": [
+      {
+        "title": "Thin Lens & Two-Lens Combination",
+        "formula": "1/f = 1/v − 1/u   |   1/f_eq = 1/f₁ + 1/f₂ − d/(f₁f₂)",
+        "explanation": "The image formed by the first lens serves as the object for the second lens; separated lenses have an effective focal length depending on their spacing d."
+      }
+    ]
+  },
+  {
+    "id": "prism-optical-dispersion",
+    "name": "Prism & Optical Dispersion Pro Lab v3",
+    "slug": "prism-optical-dispersion",
+    "subject": "Physics",
+    "category": "Optics & Dispersion",
+    "shortDescription": "Interactive prism refraction and chromatic dispersion lab covering minimum deviation, Cauchy dispersion, total internal reflection, achromatic doublets, and spectroscopy.",
+    "detailedDescription": "Explore refraction and chromatic dispersion through glass prisms across six dedicated lab modes, including minimum deviation analysis, white-light spectrum splitting, Cauchy wavelength-dependent refractive index, total internal reflection, and spectrometer challenges. Vary prism apex angle A, angle of incidence i, and optical glass material while tracking live deviation δ and angular dispersion.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/prism-optical-dispersion.svg",
+    "simulationPath": "/labs/prism-optical-dispersion/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Prism",
+      "Dispersion",
+      "Refraction",
+      "Snell's Law",
+      "Minimum Deviation",
+      "Optics"
+    ],
+    "learningObjectives": [
+      "Apply Snell's Law at both prism faces to compute angle of emergence and total deviation δ = i + e − A.",
+      "Locate the condition of minimum deviation (i = e, r₁ = r₂ = A/2) and determine prism refractive index n.",
+      "Observe chromatic dispersion as shorter wavelengths (violet) refract more strongly than longer wavelengths (red)."
+    ],
+    "instructions": [
+      "Select a lab mode in the top bar (Refraction, Minimum Deviation, Dispersion, etc.).",
+      "Adjust angle of incidence i, prism apex angle A, and glass material.",
+      "Inspect the live ray path, deviation curve, and numerical readouts in the right-hand tabs."
+    ],
+    "concepts": [
+      {
+        "title": "Prism Deviation & Minimum Deviation",
+        "formula": "δ = i + e − A   |   n = sin((A + δ_m) / 2) / sin(A / 2)",
+        "explanation": "Deviation reaches its minimum δ_m when the ray passes symmetrically through the prism, providing a classic precision method for measuring refractive index n."
+      }
+    ]
+  },
+  {
+    "id": "terracore-earth-interior",
+    "name": "TerraCore Pro Lab — Earth & Interior Physics Simulator",
+    "slug": "terracore-earth-interior",
+    "subject": "Earth Science",
+    "category": "Geophysics & Earth Interior",
+    "shortDescription": "Interactive geophysical model of Earth's internal layers (crust, mantle, outer core, inner core) with seismic P/S-wave propagation, PREM profiles, and temperature/pressure curves.",
+    "detailedDescription": "Investigate the physical structure of Earth's interior from crust to inner core. Explore seismic P-wave and S-wave shadow zones, Preliminary Reference Earth Model (PREM) density, gravity, and pressure profiles, mantle convection, and geodynamo behavior across interactive tabs.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/terracore-earth-interior.svg",
+    "simulationPath": "/labs/terracore-earth-interior/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Earth Interior",
+      "Geophysics",
+      "Seismic Waves",
+      "PREM",
+      "Core",
+      "Earth Science"
+    ],
+    "learningObjectives": [
+      "Identify Earth's compositional and mechanical layers: crust, mantle, liquid outer core, and solid inner core.",
+      "Explain why S-waves cannot propagate through the liquid outer core, creating the S-wave shadow zone.",
+      "Interpret depth profiles of density, pressure, temperature, and gravitational acceleration g(r) inside Earth."
+    ],
+    "instructions": [
+      "Use the mode tabs to switch between Earth cross-section, seismic wave propagation, and depth-profile plots.",
+      "Click or scrub depth/epicenter controls to inspect density, pressure, temperature, and wave velocities.",
+      "Compare P-wave and S-wave ray paths across the core-mantle boundary."
+    ],
+    "concepts": [
+      {
+        "title": "Seismic Wave Velocities & Earth Depth",
+        "formula": "v_P = √((K + 4μ/3) / ρ)   |   v_S = √(μ / ρ)",
+        "explanation": "Shear wave velocity v_S depends on shear modulus μ, which vanishes in fluids (μ = 0)—proving Earth's outer core is liquid."
+      }
+    ]
+  },
+  {
+    "id": "zener-diode-pro-lab",
+    "name": "Zener Diode Pro Lab — Precision Edition",
+    "slug": "zener-diode-pro-lab",
+    "subject": "Engineering",
+    "category": "Electronics & Semiconductors",
+    "shortDescription": "Precision Zener diode I-V characterization and voltage regulator lab with line regulation, load regulation, breakdown knee analysis, and circuit power safety limits.",
+    "detailedDescription": "Explore Zener diode reverse breakdown physics and shunt voltage regulation across five interactive lab modes. Vary supply voltage V_in, series resistor R_s, load resistor R_L, and Zener breakdown voltage V_Z while inspecting live I-V curves, load lines, line/load regulation stability, and power dissipation ratings.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/zener-diode-pro-lab.svg",
+    "simulationPath": "/labs/zener-diode-pro-lab/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": [
+      "Zener Diode",
+      "Voltage Regulator",
+      "Electronics",
+      "I-V Curve",
+      "Breakdown",
+      "Semiconductors"
+    ],
+    "learningObjectives": [
+      "Analyze forward conduction and sharp reverse Zener/avalanche breakdown on the I-V characteristic curve.",
+      "Design a shunt Zener voltage regulator and determine the operating window for I_Z(min) and I_Z(max).",
+      "Evaluate line regulation (varying V_in) and load regulation (varying R_L) under power dissipation constraints."
+    ],
+    "instructions": [
+      "Choose an analysis mode in the top bar (I-V Curve, Line Regulation, Load Regulation, Circuit Analysis, etc.).",
+      "Adjust V_in, R_s, R_L, and V_Z while monitoring Zener current I_Z, load voltage V_L, and power P_Z.",
+      "Check the operating point on the live I-V / load-line plot to ensure safe regulation."
+    ],
+    "concepts": [
+      {
+        "title": "Zener Shunt Regulator Equations",
+        "formula": "I_s = (V_in − V_Z) / R_s   |   I_Z = I_s − I_L   |   P_Z = V_Z · I_Z",
+        "explanation": "In breakdown, the Zener diode holds V_L ≈ V_Z by absorbing changes in source or load current, provided I_Z remains above the knee current and below P_Z(max)."
+      }
+    ]
+  },
+  {
+    "id": "bellman-ford-algorithm",
+    "name": "Bellman-Ford Algorithm Simulator & Learning Lab",
+    "slug": "bellman-ford-algorithm",
+    "subject": "Computer Science",
+    "category": "Graph Algorithms",
+    "shortDescription": "Interactive single-source shortest path lab supporting negative edge weights, step-by-step V−1 edge relaxation, and negative-weight cycle detection.",
+    "detailedDescription": "Visualize how the Bellman-Ford algorithm computes shortest paths from a source vertex even in graphs with negative edge weights. Step through each of the V − 1 relaxation passes, inspect distance and predecessor tables live, and trigger the V-th pass to detect negative-weight cycles.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/bellman-ford-algorithm.svg",
+    "simulationPath": "/labs/bellman-ford-algorithm/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Bellman-Ford", "Shortest Path", "Graph Algorithms", "Negative Cycle", "Dynamic Programming"],
+    "learningObjectives": [
+      "Trace V − 1 passes of edge relaxation across directed weighted graphs with negative edges.",
+      "Understand why a distance improvement on the V-th pass proves the existence of a negative-weight cycle.",
+      "Compare Bellman-Ford O(VE) complexity and capabilities with Dijkstra's algorithm."
+    ],
+    "instructions": [
+      "Load a preset graph or build your own weighted directed graph on the canvas.",
+      "Click Step or Play to watch each edge relaxation update vertex distances and parent pointers.",
+      "Test negative-weight cycle presets to see the V-th pass cycle detector highlight the cycle."
+    ],
+    "concepts": [
+      {
+        "title": "Edge Relaxation & Cycle Detection",
+        "formula": "if dist[u] + w(u, v) < dist[v] ⇒ dist[v] = dist[u] + w(u, v)",
+        "explanation": "Repeating relaxation over all E edges V − 1 times guarantees shortest paths when no negative cycles are reachable; any further improvement on pass V signals a negative cycle."
+      }
+    ]
+  },
+  {
+    "id": "bfs-studio-ultra",
+    "name": "BFS Studio Ultra — Breadth-First Search Simulator",
+    "slug": "bfs-studio-ultra",
+    "subject": "Computer Science",
+    "category": "Graph Algorithms",
+    "shortDescription": "Interactive Breadth-First Search workbench with live FIFO queue visualization, level-order layering, shortest unweighted pathfinding, and grid/graph modes.",
+    "detailedDescription": "Master Breadth-First Search (BFS) across interactive graphs and grids. Watch nodes transition from unvisited to queued to visited while inspecting the live FIFO queue, discovery levels, parent tree, and shortest unweighted path reconstruction.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/bfs-studio-ultra.svg",
+    "simulationPath": "/labs/bfs-studio-ultra/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["BFS", "Breadth-First Search", "Queue", "Graph Traversal", "Shortest Path"],
+    "learningObjectives": [
+      "Observe how a FIFO queue enforces level-by-level exploration from the source vertex.",
+      "Verify why BFS guarantees the minimum-edge shortest path in unweighted graphs.",
+      "Track visited sets and parent pointers to reconstruct shortest paths."
+    ],
+    "instructions": [
+      "Choose a graph or grid preset, select your start node, and press Play or Step.",
+      "Monitor the live FIFO queue and level counters as waves propagate outward.",
+      "Inspect the resulting BFS spanning tree and shortest path distances."
+    ],
+    "concepts": [
+      {
+        "title": "BFS Time Complexity & Level Property",
+        "formula": "Time = O(V + E)   |   Space = O(V)",
+        "explanation": "Every vertex is enqueued at most once and every edge is examined at most twice (undirected), exploring vertices in non-decreasing order of edge distance from the source."
+      }
+    ]
+  },
+  {
+    "id": "dfs-lab-pro",
+    "name": "DFS Lab Pro — Depth-First Search Educational Simulator",
+    "slug": "dfs-lab-pro",
+    "subject": "Computer Science",
+    "category": "Graph Algorithms",
+    "shortDescription": "Interactive Depth-First Search simulator with LIFO call stack visualization, discovery/finish timestamps, and tree/back/forward/cross edge classification.",
+    "detailedDescription": "Explore Depth-First Search (DFS) in depth. Step through recursive or stack-based traversal, inspect discovery and finish timestamps (d[u] / f[u]), watch the live call stack grow and unwind, and see edges classified into Tree, Back, Forward, and Cross edges for cycle detection and topological sorting.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/dfs-lab-pro.svg",
+    "simulationPath": "/labs/dfs-lab-pro/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["DFS", "Depth-First Search", "Stack", "Topological Sort", "Cycle Detection"],
+    "learningObjectives": [
+      "Trace LIFO stack push/pop and backtracking during Depth-First Search.",
+      "Interpret discovery and finish timestamps and parenthesis structure.",
+      "Identify back edges as indicators of cycles in directed and undirected graphs."
+    ],
+    "instructions": [
+      "Select a graph preset or edit nodes/edges, then step through DFS.",
+      "Watch the live recursion stack and vertex state colors (unvisited, active, finished).",
+      "Inspect edge classifications and timestamps in the side panel."
+    ],
+    "concepts": [
+      {
+        "title": "DFS Timestamps & Complexity",
+        "formula": "Time = O(V + E)   |   d[u] < d[v] < f[v] < f[u] (descendant)",
+        "explanation": "Parenthesis intervals [d[u], f[u]] are either disjoint or nested, and back edges to active ancestors immediately reveal cycles."
+      }
+    ]
+  },
+  {
+    "id": "dijkstra-algorithm",
+    "name": "Dijkstra's Algorithm — Shortest Path Simulator",
+    "slug": "dijkstra-algorithm",
+    "subject": "Computer Science",
+    "category": "Graph Algorithms",
+    "shortDescription": "Interactive weighted shortest-path simulator featuring priority-queue extraction, greedy edge relaxation, distance tables, and path reconstruction.",
+    "detailedDescription": "Understand how Dijkstra's greedy algorithm finds shortest paths in graphs with non-negative edge weights. Watch the min-priority queue select the closest unsettled vertex, relax outgoing edges, update distance estimates, and highlight the final shortest-path tree.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/dijkstra-algorithm.svg",
+    "simulationPath": "/labs/dijkstra-algorithm/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Dijkstra", "Shortest Path", "Priority Queue", "Greedy Algorithm", "Graphs"],
+    "learningObjectives": [
+      "Trace greedy extraction of the minimum-distance unsettled vertex from the priority queue.",
+      "Observe edge relaxation and understand why non-negative weights are required.",
+      "Reconstruct optimal paths from predecessor pointers."
+    ],
+    "instructions": [
+      "Pick a source and target node on a preset or custom weighted graph.",
+      "Use Step or Play to watch priority-queue pops and edge relaxations.",
+      "Inspect the live distance table and shortest-path breakdown."
+    ],
+    "concepts": [
+      {
+        "title": "Dijkstra Priority-Queue Complexity",
+        "formula": "Time = O((V + E) log V)   (with binary min-heap)",
+        "explanation": "Because all edge weights are non-negative, once a vertex is popped with minimum tentative distance, its shortest path is permanently finalized."
+      }
+    ]
+  },
+  {
+    "id": "heap-sort-lab",
+    "name": "Heap Sort Interactive Lab",
+    "slug": "heap-sort-lab",
+    "subject": "Computer Science",
+    "category": "Sorting & Data Structures",
+    "shortDescription": "Dual array-and-binary-tree visualizer for Heap Sort showing build-max-heap, sift-down heapify, and in-place root extraction.",
+    "detailedDescription": "See how Heap Sort bridges array indexing and complete binary trees. Watch build-max-heap organize an unsorted array in O(n) time, then step through repeated root-to-end swaps and sift-down heapify operations that sort the array in place.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/heap-sort-lab.svg",
+    "simulationPath": "/labs/heap-sort-lab/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Heap Sort", "Binary Heap", "Priority Queue", "Sorting", "Algorithms"],
+    "learningObjectives": [
+      "Map array indices i to parent (i−1)/2 and children 2i+1, 2i+2 in a complete binary tree.",
+      "Trace bottom-up build-max-heap and top-down sift-down (heapify) operations.",
+      "Verify why Heap Sort achieves O(n log n) worst-case time with O(1) auxiliary space."
+    ],
+    "instructions": [
+      "Enter a custom array or generate random/reverse-sorted inputs.",
+      "Step through Build-Max-Heap and Extraction phases while watching both the tree and array views.",
+      "Adjust animation speed and track comparison/swap counters."
+    ],
+    "concepts": [
+      {
+        "title": "Heap Indexing & Complexity",
+        "formula": "left(i) = 2i + 1   |   right(i) = 2i + 2   |   Time = O(n log n), Space = O(1)",
+        "explanation": "A complete binary tree stored in a flat array allows in-place O(log n) heapify after each maximum root extraction."
+      }
+    ]
+  },
+  {
+    "id": "merge-sort-simulator",
+    "name": "Merge Sort Simulator",
+    "slug": "merge-sort-simulator",
+    "subject": "Computer Science",
+    "category": "Sorting & Data Structures",
+    "shortDescription": "Visual divide-and-conquer sorting simulator demonstrating recursive array splitting, two-pointer merging, and O(n log n) performance.",
+    "detailedDescription": "Explore the divide-and-conquer mechanics of Merge Sort. Watch arrays recursively split down to single-element base cases and merge back together in sorted order using two-pointer comparisons.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/merge-sort-simulator.svg",
+    "simulationPath": "/labs/merge-sort-simulator/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "820px",
+    "tags": ["Merge Sort", "Divide and Conquer", "Recursion", "Sorting", "Algorithms"],
+    "learningObjectives": [
+      "Visualize recursive halving into O(log n) levels and linear-time two-pointer merging.",
+      "Understand why Merge Sort is stable and guarantees O(n log n) worst-case time."
+    ],
+    "instructions": [
+      "Generate or customize an array, then click Play or Step.",
+      "Observe the recursive split phase followed by sorted subarray merges."
+    ],
+    "concepts": [
+      {
+        "title": "Merge Sort Recurrence",
+        "formula": "T(n) = 2 T(n/2) + Θ(n)  ⇒  Θ(n log n)",
+        "explanation": "Each of the log₂(n) recursion levels performs O(n) total work during merging, yielding consistent Θ(n log n) runtime."
+      }
+    ]
+  },
+  {
+    "id": "cardiolab-ultra-heart",
+    "name": "CardioLab Ultra — 3D/2D Interactive Heart & ICU Hemodynamics Simulator",
+    "slug": "cardiolab-ultra-heart",
+    "subject": "Biology",
+    "category": "Cardiovascular Physiology",
+    "shortDescription": "Interactive 3D/2D cardiac physiology and ICU hemodynamics lab with live ECG waveform, Wiggers/PV loops, valve timing, and clinical pathology presets.",
+    "detailedDescription": "Inspect cardiac mechanics and hemodynamics in real time. Switch between 3D and 2D heart views, monitor synchronized ECG, arterial pressure, and pressure-volume (PV) loops, adjust heart rate, preload, afterload, and contractility, and explore clinical ICU scenarios.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/cardiolab-ultra-heart.svg",
+    "simulationPath": "/labs/cardiolab-ultra-heart/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Heart", "Cardiology", "ECG", "Hemodynamics", "PV Loop", "Physiology"],
+    "learningObjectives": [
+      "Correlate electrical ECG events (P wave, QRS complex, T wave) with mechanical systole and diastole.",
+      "Interpret ventricular Pressure-Volume (PV) loops, stroke volume, and ejection fraction.",
+      "Observe how preload, afterload, and contractility alter cardiac output."
+    ],
+    "instructions": [
+      "Use the view controls to inspect 3D/2D chamber contraction and valve opening/closing.",
+      "Adjust physiological sliders or load clinical presets to observe ECG and hemodynamic shifts."
+    ],
+    "concepts": [
+      {
+        "title": "Cardiac Output & Ejection Fraction",
+        "formula": "CO = HR × SV   |   SV = EDV − ESV   |   EF = SV / EDV",
+        "explanation": "Cardiac output equals heart rate times stroke volume, where stroke volume is the difference between end-diastolic and end-systolic ventricular volumes."
+      }
+    ]
+  },
+  {
+    "id": "cardiosim-circulatory-system",
+    "name": "CardioSim Apex Ultra — Human Circulatory System Simulator",
+    "slug": "cardiosim-circulatory-system",
+    "subject": "Biology",
+    "category": "Cardiovascular Physiology",
+    "shortDescription": "Full-body double-circulation simulator modeling pulmonary and systemic loops, gas exchange, blood pressure regulation, and physiological states.",
+    "detailedDescription": "Explore human double circulation across pulmonary and systemic circuits. Track oxygenated and deoxygenated blood flow through chambers, arteries, capillaries, and veins while adjusting metabolic demand, vascular resistance, and physiological conditions.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/cardiosim-circulatory-system.svg",
+    "simulationPath": "/labs/cardiosim-circulatory-system/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Circulatory System", "Blood Flow", "Pulmonary", "Systemic", "Biology"],
+    "learningObjectives": [
+      "Trace blood flow through the right heart, pulmonary circuit, left heart, and systemic circuit.",
+      "Compare arterial, capillary, and venous pressure and oxygen saturation profiles.",
+      "Observe cardiovascular adaptations during rest, exercise, and clinical states."
+    ],
+    "instructions": [
+      "Select a physiological preset or adjust heart rate and vascular resistance.",
+      "Inspect live flow rates, pressures, and oxygen levels across both circuits."
+    ],
+    "concepts": [
+      {
+        "title": "Systemic Vascular Resistance & MAP",
+        "formula": "MAP ≈ CO × SVR + CVP",
+        "explanation": "Mean arterial pressure depends on cardiac output and total peripheral resistance across systemic arterioles."
+      }
+    ]
+  },
+  {
+    "id": "respisim-pulmonary-lab",
+    "name": "RespiSim Apex — Human Respiration & Pulmonary Physiology Lab",
+    "slug": "respisim-pulmonary-lab",
+    "subject": "Biology",
+    "category": "Respiratory Physiology",
+    "shortDescription": "Interactive respiratory mechanics and gas-exchange lab with diaphragm/rib motion, spirometry volume-time curves, alveolar partial pressures, and pathology modes.",
+    "detailedDescription": "Study pulmonary ventilation and alveolar gas exchange in real time. Observe thoracic and diaphragmatic mechanics, Boyle's Law pressure-volume changes during inspiration and expiration, live spirometry traces (TV, IRV, ERV, VC), and O₂/CO₂ partial-pressure gradients.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/respisim-pulmonary-lab.svg",
+    "simulationPath": "/labs/respisim-pulmonary-lab/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Respiration", "Lungs", "Spirometry", "Gas Exchange", "Pulmonary", "Biology"],
+    "learningObjectives": [
+      "Explain how diaphragm contraction lowers intrapulmonary pressure via Boyle's Law to draw air inward.",
+      "Interpret spirometry lung volumes and capacities including Tidal Volume and Vital Capacity.",
+      "Analyze alveolar-capillary O₂ and CO₂ diffusion gradients."
+    ],
+    "instructions": [
+      "Adjust breathing rate, tidal depth, or airway resistance and observe lung expansion.",
+      "Inspect the live spirometer trace and alveolar gas partial-pressure readouts."
+    ],
+    "concepts": [
+      {
+        "title": "Boyle's Law & Minute Ventilation",
+        "formula": "P₁ V₁ = P₂ V₂   |   V̇_E = V_T × f",
+        "explanation": "Increasing thoracic volume lowers alveolar pressure below atmospheric pressure during inhalation; minute ventilation equals tidal volume times respiratory rate."
+      }
+    ]
+  },
+  {
+    "id": "ellipselab-master",
+    "name": "EllipseLab Master — Conics & Engineering Studio",
+    "slug": "ellipselab-master",
+    "subject": "Mathematics",
+    "category": "Analytic Geometry & Conics",
+    "shortDescription": "Complete theoretical, analytical, and engineering studio for ellipses: foci, eccentricity, directrices, tangent/normal reflection, and planetary/acoustic applications.",
+    "detailedDescription": "Master the geometry and engineering applications of the ellipse. Manipulate semi-major axis a, semi-minor axis b, and orientation while inspecting foci, eccentricity e, directrices, latus rectum, focal reflection properties (whispering galleries / lithotripsy), and analytical equations.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/ellipselab-master.svg",
+    "simulationPath": "/labs/ellipselab-master/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Ellipse", "Conic Sections", "Eccentricity", "Foci", "Analytic Geometry", "Mathematics"],
+    "learningObjectives": [
+      "Relate semi-axes a and b to focal distance c = √(a² − b²) and eccentricity e = c / a.",
+      "Verify the constant sum of focal distances PF₁ + PF₂ = 2a at every point on the ellipse.",
+      "Observe the optical/acoustic reflection property where rays from one focus reflect through the other."
+    ],
+    "instructions": [
+      "Adjust semi-major axis a, semi-minor axis b, or drag points directly on the canvas.",
+      "Switch tabs to explore focal reflection, tangent/normal geometry, and engineering applications."
+    ],
+    "concepts": [
+      {
+        "title": "Standard Ellipse & Eccentricity",
+        "formula": "x²/a² + y²/b² = 1   |   c² = a² − b²   |   e = c / a",
+        "explanation": "An ellipse is the locus of points whose distances to two foci sum to 2a; eccentricity e ∈ [0, 1) measures elongation from a circle (e = 0)."
+      }
+    ]
+  },
+  {
+    "id": "four-stroke-engine",
+    "name": "Four-Stroke Engine (Otto Cycle) Simulator",
+    "slug": "four-stroke-engine",
+    "subject": "Engineering",
+    "category": "Thermodynamics & Mechanical",
+    "shortDescription": "Interactive internal combustion engine simulator visualizing Intake, Compression, Power, and Exhaust strokes synchronized with a live P-V Otto cycle diagram.",
+    "detailedDescription": "Watch an internal combustion piston, crankshaft, intake/exhaust valves, and spark plug operate across the four strokes of the Otto cycle (Intake, Compression, Power, Exhaust). Adjust RPM, compression ratio, and throttle while tracking synchronized Pressure-Volume (P-V) cycle work and thermal efficiency.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/four-stroke-engine.svg",
+    "simulationPath": "/labs/four-stroke-engine/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "820px",
+    "tags": ["Four-Stroke Engine", "Otto Cycle", "Thermodynamics", "P-V Diagram", "Mechanical"],
+    "learningObjectives": [
+      "Identify valve positions, piston motion, and energy transfers during Intake, Compression, Power, and Exhaust strokes.",
+      "Correlate piston displacement with pressure-volume changes on the Otto cycle P-V diagram.",
+      "Understand how compression ratio r affects ideal Otto thermal efficiency."
+    ],
+    "instructions": [
+      "Start or step through the engine cycle and adjust RPM and compression ratio.",
+      "Watch the synchronized P-V indicator diagram trace work output per cycle."
+    ],
+    "concepts": [
+      {
+        "title": "Ideal Otto Cycle Thermal Efficiency",
+        "formula": "η_Otto = 1 − 1 / r^(γ − 1)",
+        "explanation": "Higher compression ratio r increases ideal thermal efficiency η_Otto for a given specific heat ratio γ = C_p / C_v."
+      }
+    ]
+  },
+  {
+    "id": "circular-linked-list",
+    "name": "Circular Linked List Studio & DSA Exam Lab",
+    "slug": "circular-linked-list",
+    "subject": "Computer Science",
+    "category": "Data Structures",
+    "shortDescription": "Interactive Circular Linked List workbench supporting insert/delete at head, tail, and position, Floyd's cycle check, Josephus problem, and DSA exam challenges.",
+    "detailedDescription": "Visualize pointer manipulation in singly and doubly circular linked lists where the tail node links back to head. Step through insertions, deletions, splits, and traversals, inspect pointer updates live, and practice classic DSA interview/exam problems.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/circular-linked-list.svg",
+    "simulationPath": "/labs/circular-linked-list/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Circular Linked List", "Linked List", "Pointers", "Data Structures", "DSA"],
+    "learningObjectives": [
+      "Trace head and tail pointer updates during circular insertion and deletion.",
+      "Avoid infinite loops during traversal using do-while termination at head."
+    ],
+    "instructions": [
+      "Insert or delete nodes at head, tail, or arbitrary indices and watch pointer arrows update.",
+      "Step through traversal and exam challenge modes to verify pointer invariants."
+    ],
+    "concepts": [
+      {
+        "title": "Tail-Pointer O(1) Operations",
+        "formula": "tail.next = head   |   Insert Head/Tail = O(1)",
+        "explanation": "Maintaining a tail pointer provides O(1) access to both ends of a circular singly linked list."
+      }
+    ]
+  },
+  {
+    "id": "circular-queue-studio",
+    "name": "Circular Queue Studio Ultimate — DSA & Systems Lab",
+    "slug": "circular-queue-studio",
+    "subject": "Computer Science",
+    "category": "Data Structures",
+    "shortDescription": "Ring-buffer Circular Queue studio covering modular wrap-around arithmetic, full/empty detection, producer-consumer concurrency, and systems buffering.",
+    "detailedDescription": "Explore how fixed-capacity circular queues (ring buffers) eliminate wasted array space via modular wrap-around. Enqueue and dequeue elements while watching front/rear indices, overflow/underflow guards, and real-time systems/concurrency scenarios.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/circular-queue-studio.svg",
+    "simulationPath": "/labs/circular-queue-studio/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Circular Queue", "Ring Buffer", "FIFO", "Data Structures", "Concurrency"],
+    "learningObjectives": [
+      "Apply modular arithmetic (index + 1) % capacity for O(1) enqueue and dequeue.",
+      "Distinguish empty vs. full states using count tracking or sentinel slot."
+    ],
+    "instructions": [
+      "Enqueue and dequeue items to observe front/rear wrap-around on the ring buffer.",
+      "Switch modes to explore producer-consumer buffering and exam drills."
+    ],
+    "concepts": [
+      {
+        "title": "Modular Ring-Buffer Indexing",
+        "formula": "rear = (rear + 1) % N   |   front = (front + 1) % N",
+        "explanation": "Modular wrap-around reuses freed slots at the start of the buffer in O(1) time without shifting elements."
+      }
+    ]
+  },
+  {
+    "id": "dc-circuit-lab",
+    "name": "DC Circuit Lab Ultra",
+    "slug": "dc-circuit-lab",
+    "subject": "Physics",
+    "category": "Circuits & Instrumentation",
+    "shortDescription": "Interactive DC circuit simulator for building series, parallel, and bridge networks with live Ohm's Law, KCL/KVL, nodal voltages, and virtual multimeter probes.",
+    "detailedDescription": "Construct and analyze DC resistive circuits interactively. Place voltage sources, resistors, switches, and meters, measure branch currents and node potentials in real time, and verify Kirchhoff's Current Law (KCL) and Voltage Law (KVL).",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/dc-circuit-lab.svg",
+    "simulationPath": "/labs/dc-circuit-lab/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["DC Circuits", "Ohm's Law", "Kirchhoff", "Resistors", "Physics"],
+    "learningObjectives": [
+      "Verify series and parallel equivalent resistance and current/voltage division.",
+      "Confirm Kirchhoff's Current Law at junctions and Voltage Law around closed loops."
+    ],
+    "instructions": [
+      "Load a circuit preset or build a custom DC network on the workbench.",
+      "Toggle switches, adjust supply voltage/resistors, and probe live currents and voltages."
+    ],
+    "concepts": [
+      {
+        "title": "Ohm's Law & Kirchhoff's Laws",
+        "formula": "V = I · R   |   Σ I_node = 0   |   Σ V_loop = 0",
+        "explanation": "Conservation of charge (KCL) and conservation of energy (KVL) govern current and potential distribution in every DC network."
+      }
+    ]
+  },
+  {
+    "id": "dequelab-ultimate",
+    "name": "DequeLab Ultimate — Double-Ended Queue Studio",
+    "slug": "dequelab-ultimate",
+    "subject": "Computer Science",
+    "category": "Data Structures",
+    "shortDescription": "Interactive Double-Ended Queue (Deque) workbench supporting O(1) push/pop at both front and rear, sliding-window maximums, and palindrome/monotonic deque patterns.",
+    "detailedDescription": "Master the Double-Ended Queue (Deque) data structure and its algorithmic applications. Perform pushFront, pushBack, popFront, and popBack operations on circular array and linked-list views, and step through sliding-window maximum and monotonic deque problems.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/dequelab-ultimate.svg",
+    "simulationPath": "/labs/dequelab-ultimate/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Deque", "Double-Ended Queue", "Sliding Window", "Data Structures", "Algorithms"],
+    "learningObjectives": [
+      "Perform O(1) insertions and deletions at both ends of a deque.",
+      "Use a monotonic deque to solve sliding-window maximum queries in O(n) time."
+    ],
+    "instructions": [
+      "Use front and rear push/pop controls to manipulate the deque state.",
+      "Explore sliding-window and algorithmic modes in the studio tabs."
+    ],
+    "concepts": [
+      {
+        "title": "Deque Operations & Monotonic Window",
+        "formula": "pushFront / pushBack / popFront / popBack = O(1)",
+        "explanation": "A deque generalizes both stacks and queues, enabling O(n) amortized sliding-window extrema."
+      }
+    ]
+  },
+  {
+    "id": "doubly-linked-list",
+    "name": "Doubly Linked List — Interactive Engineering & DSA Lab",
+    "slug": "doubly-linked-list",
+    "subject": "Computer Science",
+    "category": "Data Structures",
+    "shortDescription": "Bidirectional Doubly Linked List visualizer with prev/next pointer rewiring, O(1) node deletion, LRU cache intuition, and step-by-step memory layout.",
+    "detailedDescription": "Explore bidirectional pointer manipulation in Doubly Linked Lists. Insert, delete, reverse, and traverse forward or backward while inspecting prev and next pointer rewiring and memory address links.",
+    "difficulty": "Beginner",
+    "thumbnail": "/thumbnails/doubly-linked-list.svg",
+    "simulationPath": "/labs/doubly-linked-list/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Doubly Linked List", "Pointers", "LRU Cache", "Data Structures", "DSA"],
+    "learningObjectives": [
+      "Trace four-pointer rewiring during insertion and deletion in a doubly linked list.",
+      "Understand why having a node reference enables O(1) deletion without predecessor search."
+    ],
+    "instructions": [
+      "Insert or delete nodes at head, tail, or middle positions and watch prev/next links update.",
+      "Traverse forward and backward or test reversal and LRU-style operations."
+    ],
+    "concepts": [
+      {
+        "title": "Bidirectional Node Linking",
+        "formula": "node.prev.next = node.next   |   node.next.prev = node.prev",
+        "explanation": "Storing both prev and next pointers allows O(1) removal of any known node and bidirectional traversal."
+      }
+    ]
+  },
+  {
+    "id": "priority-queue-heap",
+    "name": "Priority Queue & Heap Mastery Lab",
+    "slug": "priority-queue-heap",
+    "subject": "Computer Science",
+    "category": "Data Structures",
+    "shortDescription": "Interactive Min-Heap and Max-Heap Priority Queue lab with insert (sift-up), extract-min/max (sift-down), decrease-key, and synchronized tree/array views.",
+    "detailedDescription": "Master binary heaps and priority queues with synchronized tree and array visualizations. Switch between Min-Heap and Max-Heap, step through sift-up on insertion and sift-down on extraction, test priority updates, and inspect time-complexity counters.",
+    "difficulty": "Intermediate",
+    "thumbnail": "/thumbnails/priority-queue-heap.svg",
+    "simulationPath": "/labs/priority-queue-heap/index.html",
+    "status": "available",
+    "featured": false,
+    "recommendedLandscape": true,
+    "workspaceHeight": "840px",
+    "tags": ["Priority Queue", "Min Heap", "Max Heap", "Sift Up", "Data Structures"],
+    "learningObjectives": [
+      "Trace sift-up (bubble-up) during O(log n) insertion and sift-down during O(log n) extraction.",
+      "Maintain the heap-order property across both tree and contiguous array representations."
+    ],
+    "instructions": [
+      "Switch between Min-Heap and Max-Heap modes and insert or extract elements.",
+      "Step through swaps to see how the heap-order invariant is restored."
+    ],
+    "concepts": [
+      {
+        "title": "Heap Operations Complexity",
+        "formula": "peek = O(1)   |   insert / extract = O(log n)   |   buildHeap = O(n)",
+        "explanation": "Complete binary tree height is ⌊log₂ n⌋, bounding both sift-up and sift-down to logarithmic steps."
+      }
+    ]
+  }
+]

@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doubly Linked List — Ultimate Interactive Engineering & DSA Lab</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --panel-3: #090d16;
+    --border: #334155;
+    --border-soft: #1f2937;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #090d16; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+  /* ==================== STICKY TOP HEADER ==================== */
+  header {
+    background: rgba(17, 24, 39, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-top {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-weight: 900; font-size: 18px; color: #fff;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+  }
+  .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand p { font-size: 11px; color: var(--muted); }
+
+  .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 99px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    background: var(--panel-3); border: 1px solid var(--border); color: var(--text);
+  }
+  .badge-pill.cyan { border-color: rgba(56,189,248,0.45); color: var(--cyan); background: rgba(56,189,248,0.1); }
+  .badge-pill.violet { border-color: rgba(167,139,250,0.45); color: var(--violet); background: rgba(167,139,250,0.1); }
+  .badge-pill.emerald { border-color: rgba(52,211,153,0.45); color: var(--emerald); background: rgba(52,211,153,0.1); }
+  .badge-pill.rose { border-color: rgba(244,63,94,0.55); color: var(--rose); background: rgba(244,63,94,0.14); }
+  .badge-pill.amber { border-color: rgba(251,191,36,0.45); color: var(--amber); background: rgba(251,191,36,0.1); }
+
+  .kbd-tip { position: relative; }
+  .kbd-popover {
+    display: none; position: absolute; right: 0; top: 36px; width: 250px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 11px; z-index: 90;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+  }
+  .kbd-tip:hover .kbd-popover { display: block; }
+  .kbd-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--border-soft); }
+  .kbd-row:last-child { border-bottom: none; }
+  kbd {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 5px; font-family: var(--font-mono); font-size: 10px; color: var(--cyan);
+  }
+
+  /* ==================== 6-TAB NAVIGATION ==================== */
+  .tabs-nav {
+    max-width: 1520px; margin: 0 auto; padding: 0 18px;
+    display: flex; gap: 4px; overflow-x: auto;
+    border-top: 1px solid var(--border-soft);
+  }
+  .tab-btn {
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); padding: 10px 14px; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: all 0.18s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(51,65,85,0.25); }
+  .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(56,189,248,0.08); }
+  .tab-count {
+    font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    background: rgba(52,211,153,0.16); color: var(--emerald);
+  }
+
+  /* ==================== MAIN LAYOUT ==================== */
+  main {
+    max-width: 1520px; width: 100%; margin: 0 auto;
+    padding: 14px 18px 112px; flex: 1;
+  }
+  .workspace-grid {
+    display: grid; grid-template-columns: 1fr 375px; gap: 14px; align-items: start;
+  }
+  @media (max-width: 1180px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 14px;
+  }
+  .card-header {
+    padding: 9px 14px; background: var(--panel-3); border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #cbd5e1; }
+  .card-body { padding: 12px 14px; }
+
+  /* ==================== BUTTONS & INPUTS ==================== */
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; display: inline-flex; align-items: center; gap: 5px;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled) { border-color: #64748b; background: #273449; }
+  .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .btn.active-toggle { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: var(--cyan); }
+  .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #0369a1; }
+  .btn-emerald { background: rgba(52,211,153,0.13); border-color: rgba(52,211,153,0.45); color: var(--emerald); }
+  .btn-emerald:hover:not(:disabled) { background: rgba(52,211,153,0.23); }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.48); color: var(--rose); }
+  .btn-rose:hover:not(:disabled) { background: rgba(244,63,94,0.24); }
+  .btn-violet { background: rgba(167,139,250,0.14); border-color: rgba(167,139,250,0.48); color: var(--violet); }
+  .btn-violet:hover:not(:disabled) { background: rgba(167,139,250,0.24); }
+  .btn-amber { background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.48); color: var(--amber); }
+  .btn-amber:hover:not(:disabled) { background: rgba(251,191,36,0.24); }
+
+  .input-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: flex-end; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+  .field input, .field select {
+    background: var(--panel-3); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 9px; border-radius: 8px; font-family: var(--font-mono);
+    font-size: 12px; font-weight: 700; min-width: 78px;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--cyan); }
+  .section-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 9px 0 5px; }
+
+  /* ==================== AUDITOR BAR ==================== */
+  .auditor-bar {
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between;
+    background: var(--panel-3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 11px; margin-bottom: 10px; font-family: var(--font-mono); font-size: 11px;
+  }
+  .auditor-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* ==================== INTERACTIVE DRAG & WIRE CANVAS ==================== */
+  .graph-stage {
+    position: relative;
+    width: 100%;
+    height: 365px;
+    background-color: #070b14;
+    background-image: radial-gradient(#1e293b 1px, transparent 1px);
+    background-size: 22px 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  .graph-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 2;
+  }
+  .graph-nodes {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  }
+
+  /* External HEAD / TAIL / NULL Drop Zones */
+  .ext-ptr-pill {
+    position: absolute; z-index: 5; pointer-events: auto;
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 9px; border-radius: 9px;
+    background: rgba(17, 24, 39, 0.94); border: 1.5px solid var(--violet);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--violet);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .ext-ptr-pill.head-pill { top: 12px; left: 14px; }
+  .ext-ptr-pill.tail-pill { top: 12px; right: 14px; border-color: var(--amber); color: var(--amber); }
+
+  .null-drop-zone {
+    position: absolute; bottom: 10px; right: 14px; z-index: 4; pointer-events: auto;
+    padding: 5px 12px; border-radius: 9px;
+    border: 1.5px dashed #475569; background: rgba(15,23,42,0.85);
+    color: var(--muted); font-family: var(--font-mono); font-size: 10.5px; font-weight: 800;
+    transition: all 0.15s;
+  }
+  .null-drop-zone.drag-over { border-color: var(--rose); color: var(--rose); background: rgba(244,63,94,0.16); transform: scale(1.05); }
+
+  /* Draggable DLL Node Card */
+  .g-node {
+    position: absolute; width: 184px; pointer-events: auto;
+    border-radius: 12px; border: 2px solid var(--border); background: #111827;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    cursor: grab; transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .g-node:active { cursor: grabbing; }
+  .g-node:hover { border-color: #64748b; }
+  .g-node.sentinel { border-style: dashed; border-color: var(--violet); background: #17132c; }
+  .g-node.selected { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(167,139,250,0.35), 0 8px 20px rgba(0,0,0,0.5); }
+  .g-node.st-active { border-color: var(--emerald); box-shadow: 0 0 18px rgba(52,211,153,0.35); }
+  .g-node.st-found { border-color: var(--emerald); background: #0d261f; box-shadow: 0 0 22px rgba(52,211,153,0.45); }
+  .g-node.st-delete { border-color: var(--rose); background: #2a1019; box-shadow: 0 0 20px rgba(244,63,94,0.42); }
+  .g-node.st-leak { border-color: var(--rose); border-style: dashed; animation: pulseLeak 1.3s infinite; }
+  .g-node.drop-target { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56,189,248,0.45); }
+
+  @keyframes pulseLeak {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.55); }
+    50% { box-shadow: 0 0 0 7px rgba(244,63,94,0); }
+  }
+
+  .g-node-badges {
+    position: absolute; top: -22px; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 4px; pointer-events: none;
+  }
+  .nb {
+    font-family: var(--font-mono); font-size: 9.5px; font-weight: 800;
+    padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+  }
+  .nb-head { background: var(--violet); color: #1e1b4b; }
+  .nb-tail { background: var(--amber); color: #451a03; }
+  .nb-ptr  { background: var(--cyan); color: #082f49; }
+  .nb-leak { background: var(--rose); color: #fff; }
+  .nb-ok   { background: var(--emerald); color: #022c22; }
+
+  .g-node-top {
+    background: var(--panel-3); padding: 4px 8px; border-bottom: 1px solid var(--border);
+    border-radius: 10px 10px 0 0;
+    display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px;
+  }
+  .g-node-idx { color: var(--muted); font-weight: 700; }
+  .g-node-addr { color: #e2e8f0; background: var(--panel-2); padding: 0 5px; border-radius: 4px; }
+
+  .g-node-cells { display: grid; grid-template-columns: 1fr 1.15fr 1fr; text-align: center; }
+  .g-cell {
+    padding: 6px 3px; border-right: 1px solid var(--border-soft);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  }
+  .g-cell:last-child { border-right: none; }
+  .g-lbl { font-size: 8.5px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.04em; }
+  .g-val { font-family: var(--font-mono); font-size: 10px; font-weight: 700; max-width: 54px; overflow: hidden; text-overflow: ellipsis; }
+  .g-data-val { font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: #fff; cursor: text; padding: 1px 4px; border-radius: 4px; }
+  .g-data-val:hover { background: rgba(56,189,248,0.16); }
+
+  /* Draggable Wire Socket */
+  .port-socket {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 2px solid var(--cyan); background: #0b0f19;
+    cursor: crosshair; transition: transform 0.14s, background 0.14s;
+    flex-shrink: 0;
+  }
+  .port-socket:hover { transform: scale(1.3); background: var(--cyan); }
+  .port-socket.prev-port { border-color: var(--amber); }
+  .port-socket.prev-port:hover { background: var(--amber); }
+  .port-socket.head-port { border-color: var(--violet); }
+  .port-socket.head-port:hover { background: var(--violet); }
+  .port-socket.tail-port { border-color: var(--amber); }
+  .port-socket.tail-port:hover { background: var(--amber); }
+
+  /* Static Row Canvas (Tabs 3, 4, 5) */
+  .row-canvas {
+    background-color: #070b14;
+    background-image: radial-gradient(#1e293b 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px 14px; overflow-x: auto; min-height: 200px;
+    display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  }
+  .dll-row { display: flex; align-items: center; margin: 0 auto; min-width: max-content; padding: 14px 4px 4px; }
+  .s-node {
+    width: 158px; border-radius: 11px; border: 2px solid var(--border); background: #111827;
+    position: relative; flex-shrink: 0; transition: all 0.2s;
+  }
+  .s-node.st-active { border-color: var(--emerald); box-shadow: 0 0 16px rgba(52,211,153,0.35); transform: translateY(-3px); }
+  .s-node.st-found { border-color: var(--emerald); background: #0d261f; box-shadow: 0 0 20px rgba(52,211,153,0.45); transform: translateY(-4px); }
+  .s-node.st-delete { border-color: var(--rose); background: #2a1019; box-shadow: 0 0 18px rgba(244,63,94,0.4); }
+  .s-node.st-visited { border-color: var(--violet); background: #191430; }
+  .s-node.sentinel { border-style: dashed; border-color: var(--violet); }
+  .null-box {
+    padding: 6px 10px; border-radius: 8px; border: 2px dashed #475569;
+    background: var(--panel); color: var(--muted); font-family: var(--font-mono);
+    font-size: 10.5px; font-weight: 800; flex-shrink: 0;
+  }
+
+  /* ==================== RIGHT INSPECTOR PANEL ==================== */
+  .code-tabs { display: flex; gap: 4px; }
+  .code-tab {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .code-tab.active { background: rgba(56,189,248,0.16); color: var(--cyan); border-color: rgba(56,189,248,0.35); }
+  .code-box {
+    padding: 8px; font-family: var(--font-mono); font-size: 11px; line-height: 1.55;
+    max-height: 245px; overflow-y: auto; background: #070b14;
+  }
+  .code-line { display: flex; gap: 8px; padding: 2px 6px; border-radius: 4px; color: #94a3b8; border-left: 2px solid transparent; }
+  .code-line.active { background: rgba(56,189,248,0.18); color: #f8fafc; border-left-color: var(--cyan); font-weight: 700; }
+  .code-ln { color: #475569; user-select: none; min-width: 16px; text-align: right; }
+
+  .struct-bar {
+    display: grid; grid-template-columns: 8fr 4fr 4fr 8fr; gap: 3px;
+    font-family: var(--font-mono); font-size: 9.5px; text-align: center; margin-top: 8px;
+  }
+  .struct-seg { padding: 6px 2px; border-radius: 6px; border: 1px solid var(--border); }
+  .history-list { max-height: 145px; overflow-y: auto; font-family: var(--font-mono); font-size: 10.5px; }
+  .history-item { padding: 5px 8px; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; gap: 8px; color: #cbd5e1; }
+  .history-time { color: #64748b; flex-shrink: 0; }
+
+  /* ==================== STICKY BOTTOM PLAYBACK BAR ==================== */
+  .playback-footer {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: rgba(11, 15, 25, 0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 28px rgba(0,0,0,0.55);
+  }
+  .pb-inner { max-width: 1520px; margin: 0 auto; padding: 8px 18px 10px; }
+  .pb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .pb-narration { font-size: 12.5px; color: #e2e8f0; flex: 1; min-width: 200px; }
+  .pb-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+  .scrubber-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+  .scrubber-wrap input[type="range"] { flex: 1; }
+
+  /* ==================== TABLES, MISSIONS, QUIZ ==================== */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .data-table th { background: var(--panel-3); color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+  .data-table td { font-family: var(--font-mono); }
+  .data-table tr.hl-row { background: rgba(52,211,153,0.16); }
+  .data-table tr.evict-row { background: rgba(244,63,94,0.18); }
+
+  .mission-checklist { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chk-item {
+    padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+    background: var(--panel-3); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chk-item.done { background: rgba(52,211,153,0.14); border-color: var(--emerald); color: var(--emerald); }
+
+  .progress-track { width: 140px; height: 8px; background: var(--panel-3); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.3s; }
+
+  .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sub-tab {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-3); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sub-tab.active { background: rgba(167,139,250,0.16); border-color: var(--violet); color: var(--violet); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .quiz-card { background: var(--panel-3); border: 1px solid var(--border); border-radius: 11px; padding: 13px; margin-bottom: 10px; }
+  .quiz-q { font-size: 13px; font-weight: 700; margin-bottom: 9px; color: #f8fafc; }
+  .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px; }
+  .quiz-opt {
+    text-align: left; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--cyan); }
+  .quiz-opt.correct { background: rgba(52,211,153,0.18); border-color: var(--emerald); color: #a7f3d0; }
+  .quiz-opt.wrong { background: rgba(244,63,94,0.18); border-color: var(--rose); color: #fecdd3; }
+  .quiz-exp { margin-top: 8px; padding: 8px 10px; border-radius: 7px; background: rgba(56,189,248,0.08); border-left: 3px solid var(--cyan); font-size: 11.5px; color: #cbd5e1; display: none; }
+  .quiz-exp.show { display: block; }
+
+  .banner-msg {
+    padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    margin-bottom: 10px; display: none; justify-content: space-between; align-items: center;
+  }
+  .banner-msg.show { display: flex; }
+  .banner-err { background: rgba(244,63,94,0.16); border: 1px solid rgba(244,63,94,0.5); color: #fecdd3; }
+  .banner-ok { background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.5); color: #a7f3d0; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ==================== STICKY TOP HEADER ==================== -->
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon">⇄</div>
+      <div>
+        <h1>Doubly Linked List — Ultimate Interactive Engineering &amp; DSA Lab</h1>
+        <p>Draggable Nodes • Live SVG Bezier Pointer Wiring • Leak Auditor • 6 DIY Missions • GATE &amp; Coding Interviews</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="badge-pill cyan" id="hdr-arch-badge">Linear DLL</span>
+      <span class="badge-pill violet" id="hdr-mode-badge">Animated Ops</span>
+      <button class="btn" id="btn-sound" title="Toggle Web Audio Sound Effects">🔊 Sound: ON</button>
+      <div class="kbd-tip">
+        <button class="btn">⌨ Shortcuts</button>
+        <div class="kbd-popover">
+          <div class="kbd-row"><span>Play / Pause</span><kbd>Space</kbd></div>
+          <div class="kbd-row"><span>Step Back</span><kbd>←</kbd></div>
+          <div class="kbd-row"><span>Step Forward</span><kbd>→</kbd></div>
+          <div class="kbd-row"><span>Cancel Wire Drag</span><kbd>Esc</kbd></div>
+          <div class="kbd-row"><span>Edit Node Value</span><kbd>Dbl-Click</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs-nav" id="main-tabs">
+    <button class="tab-btn active" data-tab="tab1">1. Core DLL &amp; Direct Lab</button>
+    <button class="tab-btn" data-tab="tab2">2. DIY Pointer Missions <span class="tab-count" id="tab2-badge">0/6</span></button>
+    <button class="tab-btn" data-tab="tab3">3. Two-Pointer &amp; Algos</button>
+    <button class="tab-btn" data-tab="tab4">4. LRU Cache (LC 146)</button>
+    <button class="tab-btn" data-tab="tab5">5. Cursor &amp; Conversions</button>
+    <button class="tab-btn" data-tab="tab6">6. Memory, GATE &amp; Quiz</button>
+  </nav>
+</header>
+
+<!-- ==================== MAIN WORKSPACE ==================== -->
+<main>
+  <div class="workspace-grid" id="main-workspace">
+    <div id="left-panes">
+
+      <!-- ==================== TAB 1: CORE DLL & DIRECT MANIPULATION LAB ==================== -->
+      <section id="tab1" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Direct Manipulation Canvas (Drag Nodes • Drag Port Circles to Wire • Dbl-Click Data)</span>
+            <div class="btn-group">
+              <button class="btn active-toggle" data-arch="linear">Linear DLL</button>
+              <button class="btn" data-arch="sentinel">Sentinel DLL</button>
+              <button class="btn" data-arch="circular">Circular DLL</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Mode Switch + Canvas Utilities -->
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <div class="btn-group">
+                <button class="btn active-toggle" id="t1-mode-anim">Animated Operations</button>
+                <button class="btn" id="t1-mode-wire">⚡ Free-Wire Sandbox</button>
+                <button class="btn btn-violet hidden" id="t1-spawn-node">+ Spawn Floating Node</button>
+              </div>
+              <div class="btn-group">
+                <button class="btn" id="t1-auto-align">⊞ Auto-Align</button>
+                <button class="btn btn-violet hidden" id="t1-ring-toggle">◯ Ring Layout</button>
+                <button class="btn" id="t1-randomize">🎲 Random</button>
+                <button class="btn" id="t1-reset-def">↺ Default</button>
+                <button class="btn btn-rose" id="t1-clear">🗑 Clear</button>
+              </div>
+            </div>
+
+            <!-- Real-Time Pointer Integrity & Memory Leak Auditor -->
+            <div class="auditor-bar" id="t1-auditor"></div>
+
+            <!-- Banner Messages -->
+            <div id="t1-banner" class="banner-msg"><span id="t1-banner-text"></span><button class="btn" style="padding:2px 6px" onclick="hideBanner('t1-banner')">✕</button></div>
+
+            <!-- Interactive SVG + Draggable Node Stage -->
+            <div class="graph-stage" id="t1-stage"></div>
+
+            <!-- Direct ptr O(1) Bar -->
+            <div id="t1-ptr-bar" class="auditor-bar hidden" style="margin-top:10px;border-color:rgba(56,189,248,0.5);background:rgba(56,189,248,0.08);">
+              <span>Selected <strong style="color:var(--cyan)">ptr</strong>: <span id="t1-ptr-label"></span></span>
+              <div class="btn-group">
+                <button class="btn btn-emerald" id="t1-ptr-before">O(1) Insert Before(ptr)</button>
+                <button class="btn btn-emerald" id="t1-ptr-after">O(1) Insert After(ptr)</button>
+                <button class="btn btn-rose" id="t1-ptr-delete">O(1) Delete(ptr)</button>
+                <button class="btn" id="t1-ptr-deselect">Deselect</button>
+              </div>
+            </div>
+
+            <!-- Operations Controls -->
+            <div style="margin-top:12px;">
+              <div class="input-row">
+                <div class="field"><label>Value</label><input id="t1-val" type="number" value="25" /></div>
+                <div class="field"><label>Index</label><input id="t1-idx" type="number" min="0" value="1" /></div>
+                <div class="btn-group">
+                  <button class="btn btn-emerald" data-op="insertHead">Insert Head O(1)</button>
+                  <button class="btn btn-emerald" data-op="insertTail">Insert Tail O(1)</button>
+                  <button class="btn btn-emerald" data-op="insertIndex">Insert Index O(n)</button>
+                </div>
+              </div>
+              <div class="section-lbl">Deletions &amp; Edge Cases</div>
+              <div class="btn-group" style="margin-bottom:8px;">
+                <button class="btn btn-rose" data-op="deleteHead">Del Head O(1)</button>
+                <button class="btn btn-rose" data-op="deleteTail">Del Tail O(1)</button>
+                <button class="btn btn-rose" data-op="deleteIndex">Del Index O(n)</button>
+                <button class="btn btn-rose" data-op="deleteVal">Del By Value O(n)</button>
+                <button class="btn btn-rose" data-op="deleteAll">Del ALL Occurrences O(n)</button>
+              </div>
+              <div class="section-lbl">Algorithms, O(1) Concatenation &amp; GATE Bug Simulator</div>
+              <div class="btn-group">
+                <button class="btn" data-op="travFwd">Traverse Fwd →</button>
+                <button class="btn" data-op="travBwd">← Traverse Bwd</button>
+                <button class="btn btn-amber" data-op="search">🔍 Search</button>
+                <button class="btn btn-violet" data-op="reverse">⇄ Reverse In-Place</button>
+                <button class="btn btn-primary" data-op="concat">🔗 O(1) Concat L1+L2</button>
+                <button class="btn btn-rose" data-op="gateBug">⚠ Simulate Wrong Rewiring Order (Leak!)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: DIY HANDS-ON POINTER MISSIONS ==================== -->
+      <section id="tab2" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Hands-On Drag-to-Wire Pointer Missions</span>
+            <div class="btn-group">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--emerald);" id="t2-prog-text">0 / 6 Completed</span>
+              <div class="progress-track"><div class="progress-fill" id="t2-prog-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="btn-group" id="t2-mission-btns" style="margin-bottom:10px;"></div>
+            <div style="background:var(--panel-3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong id="t2-m-title" style="color:var(--cyan);font-size:13.5px;"></strong>
+                <span class="badge-pill" id="t2-moves">Moves: 0</span>
+              </div>
+              <p id="t2-m-desc" style="font-size:12px;color:#cbd5e1;margin-top:4px;"></p>
+            </div>
+            <div class="mission-checklist" id="t2-checklist"></div>
+            <div id="t2-banner" class="banner-msg"><span id="t2-banner-text"></span><button class="btn" style="padding:2px 6px" onclick="hideBanner('t2-banner')">✕</button></div>
+            <div class="auditor-bar" id="t2-auditor"></div>
+            <div class="graph-stage" id="t2-stage"></div>
+            <div class="btn-group" style="margin-top:10px;">
+              <button class="btn btn-emerald" id="t2-check">✓ Check Solution</button>
+              <button class="btn btn-amber" id="t2-hint">💡 Hint</button>
+              <button class="btn" id="t2-reset">↺ Reset Mission</button>
+              <button class="btn" id="t2-align">⊞ Auto-Align</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: TWO-POINTER & ALGORITHMS LAB ==================== -->
+      <section id="tab3" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Two-Pointer Convergence, Deduplication &amp; Merge Sort Lab</span>
+            <div class="btn-group">
+              <button class="btn" id="t3-p-sorted">Sorted [1,2,4,5,6,8,9]</button>
+              <button class="btn" id="t3-p-dups">Dups [2,2,5,5,5,9,9]</button>
+              <button class="btn" id="t3-p-unsorted">Unsorted [42,15,78,8,33,21]</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="auditor-bar">
+              <span>Status: <strong id="t3-status" style="color:var(--cyan)">Ready</strong></span>
+              <span>Termination: <strong style="color:var(--amber)">left == right || right-&gt;next == left</strong></span>
+            </div>
+            <div class="row-canvas" id="t3-canvas"></div>
+            <div id="t3-callstack" class="auditor-bar hidden" style="margin-top:10px;color:var(--violet);"></div>
+            <div class="input-row" style="margin-top:12px;">
+              <div class="field"><label>Target Sum</label><input id="t3-target" type="number" value="10" /></div>
+              <div class="btn-group">
+                <button class="btn btn-emerald" id="t3-pairsum">⇄ Two-Pointer Pair Sum O(n)</button>
+                <button class="btn btn-amber" id="t3-dedup">✂ Remove Duplicates (Sorted)</button>
+                <button class="btn btn-violet" id="t3-mid">⚡ Slow/Fast Middle &amp; Split</button>
+                <button class="btn btn-primary" id="t3-mergesort">🔀 Merge Sort DLL O(n log n)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: LRU CACHE LAB (LC 146) ==================== -->
+      <section id="tab4" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">LRU Cache Lab — HashMap + Sentinel DLL (LeetCode 146)</span>
+            <div class="btn-group">
+              <button class="btn btn-primary" id="t4-demo">▶ Load LeetCode 146 Demo</button>
+              <button class="btn btn-rose" id="t4-reset">Reset Cache</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="auditor-bar">
+              <span>Size / Cap: <strong id="t4-size-cap" style="color:var(--cyan)">0 / 3</strong></span>
+              <span>Hits: <strong id="t4-hits" style="color:var(--emerald)">0</strong></span>
+              <span>Misses: <strong id="t4-misses" style="color:var(--amber)">0</strong></span>
+              <span>Evictions: <strong id="t4-evicts" style="color:var(--rose)">0</strong></span>
+            </div>
+            <div class="input-row">
+              <div class="field">
+                <label>Capacity</label>
+                <select id="t4-cap"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+              </div>
+              <div class="field"><label>Key</label><input id="t4-key" type="text" maxlength="5" value="1" /></div>
+              <div class="field"><label>Value</label><input id="t4-val" type="text" maxlength="6" value="100" /></div>
+              <div class="btn-group">
+                <button class="btn btn-emerald" id="t4-put">put(key, val) O(1)</button>
+                <button class="btn btn-amber" id="t4-get">get(key) O(1)</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="card" style="margin-bottom:0;background:var(--panel-3);">
+                <div class="card-header"><span class="card-title" style="color:var(--violet)">HashMap: Key → Node* (Hover to Highlight)</span></div>
+                <div style="max-height:210px;overflow-y:auto;">
+                  <table class="data-table">
+                    <thead><tr><th>Key</th><th>Node* Addr</th><th>Val</th></tr></thead>
+                    <tbody id="t4-map-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card" style="margin-bottom:0;background:var(--panel-3);">
+                <div class="card-header"><span class="card-title" style="color:var(--emerald)">Sentinel DLL: MRU (Left) ↔ LRU (Right)</span></div>
+                <div class="row-canvas" id="t4-canvas" style="border:none;border-radius:0;min-height:175px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: CURSOR & STRUCTURAL CONVERSIONS ==================== -->
+      <section id="tab5" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Cursor State &amp; Structural Conversions Lab</span></div>
+          <div class="card-body">
+            <div class="sub-tabs" id="t5-subtabs">
+              <button class="sub-tab active" data-sub="t5-browser">1. Browser History (LC 1472)</button>
+              <button class="sub-tab" data-sub="t5-flatten">2. Flatten Multilevel DLL (LC 430)</button>
+              <button class="sub-tab" data-sub="t5-bst">3. BST → Sorted DLL (LC 426)</button>
+            </div>
+
+            <div id="t5-browser" class="t5-sub">
+              <div class="input-row">
+                <div class="field"><label>URL</label><input id="t5-url" type="text" value="leetcode.com" style="min-width:140px;" /></div>
+                <div class="field"><label>Steps (k)</label><input id="t5-steps" type="number" min="1" max="10" value="1" /></div>
+                <div class="btn-group">
+                  <button class="btn btn-emerald" id="t5-visit">visit(url)</button>
+                  <button class="btn btn-amber" id="t5-back">← back(k)</button>
+                  <button class="btn btn-primary" id="t5-fwd">forward(k) →</button>
+                  <button class="btn" id="t5-bh-reset">Reset</button>
+                </div>
+              </div>
+              <div class="row-canvas" id="t5-browser-canvas"></div>
+            </div>
+
+            <div id="t5-flatten" class="t5-sub hidden">
+              <div class="btn-group" style="margin-bottom:10px;">
+                <button class="btn btn-violet" id="t5-run-flatten">▶ Animate Flatten Multilevel DLL O(n)</button>
+                <button class="btn" id="t5-reset-flatten">Reset 3-Level List</button>
+              </div>
+              <div class="row-canvas" id="t5-flatten-canvas" style="min-height:265px;"></div>
+            </div>
+
+            <div id="t5-bst" class="t5-sub hidden">
+              <div class="btn-group" style="margin-bottom:10px;">
+                <button class="btn btn-emerald" id="t5-run-bst">▶ Animate In-Order BST → Sorted DLL</button>
+                <button class="btn" id="t5-reset-bst">Reset BST</button>
+              </div>
+              <div class="row-canvas" id="t5-bst-canvas" style="min-height:295px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== RIGHT-HAND INSPECTOR PANEL (TABS 1–5) ==================== -->
+    <aside id="right-inspector">
+      <!-- Synchronized Code Tracer -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Synchronized Code Tracer</span>
+          <div class="code-tabs" id="code-lang-tabs">
+            <button class="code-tab active" data-lang="pseudo">Pseudo</button>
+            <button class="code-tab" data-lang="cpp">C++</button>
+            <button class="code-tab" data-lang="py">Python</button>
+          </div>
+        </div>
+        <div class="code-box" id="code-display">
+          <div style="color:var(--muted);padding:10px;font-style:italic;">Run any operation or mission to trace synchronized code.</div>
+        </div>
+      </div>
+
+      <!-- Selected Node 64-bit Struct Memory Inspector -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">64-bit Node Memory Inspector (24B)</span></div>
+        <div class="card-body" id="mem-inspector" style="font-family:var(--font-mono);font-size:11px;">
+          <div style="color:var(--muted);">Click any node on the canvas to inspect its 64-bit heap struct layout.</div>
+        </div>
+      </div>
+
+      <!-- Operation History Log -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Operation History</span>
+          <button class="btn" style="padding:2px 7px;font-size:10px;" id="btn-clear-hist">Clear</button>
+        </div>
+        <div class="history-list" id="history-log">
+          <div class="history-item" style="color:var(--muted);">No operations recorded yet.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== TAB 6: MEMORY INSPECTOR, GATE CHEAT SHEET & 10-QUESTION QUIZ ==================== -->
+  <section id="tab6" class="tab-pane hidden">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">64-bit Heap Memory Layout &amp; Byte-Overhead Calculator</span>
+        <div class="btn-group">
+          <label style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Nodes (N):</label>
+          <input id="t6-n-slider" type="range" min="1" max="1000" value="100" />
+          <span class="badge-pill cyan" id="t6-n-val">N = 100</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="struct-bar" style="margin-bottom:12px;">
+          <div class="struct-seg" style="background:rgba(251,191,36,0.14);border-color:var(--amber);color:var(--amber);"><strong>prev*</strong><br/>8 Bytes (0–7)</div>
+          <div class="struct-seg" style="background:rgba(52,211,153,0.14);border-color:var(--emerald);color:var(--emerald);"><strong>int data</strong><br/>4 Bytes (8–11)</div>
+          <div class="struct-seg" style="background:rgba(148,163,184,0.1);border-style:dashed;color:var(--muted);"><strong>padding</strong><br/>4 Bytes (12–15)</div>
+          <div class="struct-seg" style="background:rgba(56,189,248,0.14);border-color:var(--cyan);color:var(--cyan);"><strong>next*</strong><br/>8 Bytes (16–23)</div>
+        </div>
+        <div class="grid-2" id="t6-calc-cards"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Complete GATE &amp; Coding Interview Complexity Table</span></div>
+      <div class="card-body" style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Operation / Property</th>
+              <th>Singly LL (head)</th>
+              <th>Linear DLL (head)</th>
+              <th>Linear DLL (head+tail)</th>
+              <th style="color:var(--violet)">Sentinel DLL</th>
+              <th style="color:var(--cyan)">Circular DLL (head)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="font-family:var(--font-sans);font-weight:700;">Insert / Delete Head</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:700;">Insert / Delete Tail</td><td style="color:var(--rose)">O(n)</td><td style="color:var(--rose)">O(n)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1) via head-&gt;prev</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:700;">Delete given <code>Node* ptr</code></td><td style="color:var(--rose)">O(n)*</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1) no NULL</td><td style="color:var(--emerald)">O(1)</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:700;">Insert Before <code>Node* ptr</code></td><td style="color:var(--rose)">O(n)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:700;">Concatenate <code>L1 + L2</code></td><td style="color:var(--rose)">O(n)</td><td style="color:var(--rose)">O(n)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td><td style="color:var(--emerald)">O(1)</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:700;">Reverse Traversal</td><td style="color:var(--rose)">O(n) stack</td><td style="color:var(--emerald)">O(n), O(1) space</td><td style="color:var(--emerald)">O(n), O(1) space</td><td style="color:var(--emerald)">O(n), O(1) space</td><td style="color:var(--emerald)">O(n), O(1) space</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:700;">Space Overhead / Node</td><td>8B (1 ptr)</td><td>16B (2 ptrs)</td><td>16B (2 ptrs)</td><td>16B + 2 dummy</td><td>16B (2 ptrs)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Interactive 10-Question GATE &amp; Coding Interview Quiz</span>
+        <div class="btn-group">
+          <span class="badge-pill emerald" id="quiz-score">Score: 0 / 10</span>
+          <button class="btn" id="quiz-reset">Reset Quiz</button>
+        </div>
+      </div>
+      <div class="card-body" id="quiz-container"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== STICKY BOTTOM GLOBAL PLAYBACK & SCRUBBER ==================== -->
+<footer class="playback-footer" id="playback-footer">
+  <div class="pb-inner">
+    <div class="pb-top">
+      <span class="badge-pill cyan" id="pb-step-badge">IDLE</span>
+      <span class="badge-pill amber hidden" id="pb-edge-badge">EDGE CASE</span>
+      <span class="badge-pill rose hidden" id="pb-leak-badge">MEMORY LEAK / ORPHAN</span>
+      <div class="pb-narration" id="pb-narration">Drag nodes or wire sockets directly on the canvas, or run any operation to trace step-by-step execution.</div>
+    </div>
+    <div class="pb-bottom">
+      <div class="btn-group">
+        <button class="btn" id="pb-prev" disabled>◀ Back</button>
+        <button class="btn btn-primary" id="pb-play" disabled>▶ Play</button>
+        <button class="btn" id="pb-next" disabled>Next ▶</button>
+        <button class="btn btn-rose" id="pb-reset" disabled>✕ Reset</button>
+      </div>
+      <div class="scrubber-wrap">
+        <span>Step:</span>
+        <input type="range" id="pb-scrubber" min="0" max="0" value="0" disabled />
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;color:var(--muted);">
+        <span>Speed:</span>
+        <input type="range" id="pb-speed" min="1" max="5" value="3" style="width:80px;" />
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   1. WEB AUDIO API SOUND ENGINE & UTILITIES
+   ============================================================================ */
+let soundEnabled = true;
+let audioCtx = null;
+function playTone(freq = 520, dur = 0.06, type = 'sine', vol = 0.05) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const SFX = {
+  wire: () => playTone(620, 0.07, 'triangle', 0.06),
+  step: () => playTone(440, 0.04, 'sine', 0.03),
+  ok:   () => { playTone(523, 0.08, 'sine', 0.06); setTimeout(() => playTone(659, 0.11, 'sine', 0.06), 75); },
+  err:  () => playTone(190, 0.16, 'sawtooth', 0.05)
+};
+
+document.getElementById('btn-sound').onclick = (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+};
+
+let addrSeq = 0x1040;
+function nextAddr() {
+  const s = '0x' + addrSeq.toString(16).toUpperCase();
+  addrSeq += 0x40;
+  if (addrSeq > 0xFF00) addrSeq = 0x1040;
+  return s;
+}
+let idSeq = 1;
+function uid() { return 'n' + (idSeq++); }
+
+function showBanner(id, msg, ok = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'banner-msg show ' + (ok ? 'banner-ok' : 'banner-err');
+  document.getElementById(id + '-text').textContent = msg;
+}
+function hideBanner(id) {
+  const el = document.getElementById(id);
+  if (el) el.className = 'banner-msg';
+}
+
+function logHistory(text) {
+  const box = document.getElementById('history-log');
+  if (box.children.length === 1 && box.children[0].textContent.includes('No operations')) box.innerHTML = '';
+  const t = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const div = document.createElement('div');
+  div.className = 'history-item';
+  div.innerHTML = `<span>${text}</span><span class="history-time">${t}</span>`;
+  box.prepend(div);
+  while (box.children.length > 35) box.removeChild(box.lastChild);
+}
+document.getElementById('btn-clear-hist').onclick = () => {
+  document.getElementById('history-log').innerHTML = '<div class="history-item" style="color:var(--muted);">No operations recorded yet.</div>';
+};
+
+/* ============================================================================
+   2. SYNCHRONIZED CODE LIBRARY (Pseudocode / C++ / Python)
+   ============================================================================ */
+const CODE_LIB = {
+  insertHead: {
+    pseudo: ['newNode = Node(val)', 'if head == NULL: head = tail = newNode', 'else:', '  newNode.next = head', '  head.prev = newNode', '  head = newNode'],
+    cpp: ['Node* n = new Node(val);', 'if (!head) head = tail = n;', 'else {', '  n->next = head;', '  head->prev = n;', '  head = n; }'],
+    py: ['n = Node(val)', 'if not head: head = tail = n', 'else:', '  n.next = head', '  head.prev = n', '  head = n']
+  },
+  deletePtr: {
+    pseudo: ['// O(1) Direct Delete(ptr)', 'if ptr.prev: ptr.prev.next = ptr.next', 'else: head = ptr.next', 'if ptr.next: ptr.next.prev = ptr.prev', 'else: tail = ptr.prev', 'free(ptr)'],
+    cpp: ['// O(1) Direct Delete(ptr)', 'if (ptr->prev) ptr->prev->next = ptr->next;', 'else head = ptr->next;', 'if (ptr->next) ptr->next->prev = ptr->prev;', 'else tail = ptr->prev;', 'delete ptr;'],
+    py: ['# O(1) Direct Delete(ptr)', 'if ptr.prev: ptr.prev.next = ptr.next', 'else: head = ptr.next', 'if ptr.next: ptr.next.prev = ptr.prev', 'else: tail = ptr.prev', 'del ptr']
+  },
+  reverseDLL: {
+    pseudo: ['curr = head', 'while curr != NULL:', '  swap(curr.prev, curr.next)', '  curr = curr.prev  // original next!', 'swap(head, tail)'],
+    cpp: ['Node* curr = head;', 'while (curr) {', '  swap(curr->prev, curr->next);', '  curr = curr->prev; // original next!', '}', 'swap(head, tail);'],
+    py: ['curr = head', 'while curr:', '  curr.prev, curr.next = curr.next, curr.prev', '  curr = curr.prev  # original next!', 'head, tail = tail, head']
+  },
+  concatO1: {
+    pseudo: ['// O(1) Concat L1 + L2', 'L1.tail.next = L2.head', 'L2.head.prev = L1.tail', 'L1.tail = L2.tail'],
+    cpp: ['// O(1) Concat L1 + L2', 'L1.tail->next = L2.head;', 'L2.head->prev = L1.tail;', 'L1.tail = L2.tail;'],
+    py: ['# O(1) Concat L1 + L2', 'L1.tail.next = L2.head', 'L2.head.prev = L1.tail', 'L1.tail = L2.tail']
+  },
+  gateBug: {
+    pseudo: ['// WRONG ORDER (GATE Trap!)', 'curr.next = newNode  // OVERWRITES link!', 'newNode.prev = curr', 'newNode.next = curr.next // SELF-LOOP!', '// Remaining sublist is LEAKED!'],
+    cpp: ['// WRONG ORDER (GATE Trap!)', 'curr->next = n; // OVERWRITES link!', 'n->prev = curr;', 'n->next = curr->next; // SELF-LOOP!', '// Remaining sublist is LEAKED!'],
+    py: ['# WRONG ORDER (GATE Trap!)', 'curr.next = n  # OVERWRITES link!', 'n.prev = curr', 'n.next = curr.next  # SELF-LOOP!', '# Remaining sublist is LEAKED!']
+  },
+  pairSum: {
+    pseudo: ['left = head; right = tail', 'while left != right and right.next != left:', '  s = left.data + right.data', '  if s == target: record(left, right); left=left.next; right=right.prev', '  elif s < target: left = left.next', '  else: right = right.prev'],
+    cpp: ['Node *l = head, *r = tail;', 'while (l != r && r->next != l) {', '  int s = l->data + r->data;', '  if (s == target) { ans.push_back({l,r}); l=l->next; r=r->prev; }', '  else if (s < target) l = l->next;', '  else r = r->prev; }'],
+    py: ['l, r = head, tail', 'while l != r and r.next != l:', '  s = l.data + r.data', '  if s == target: ans.append((l,r)); l=l.next; r=r.prev', '  elif s < target: l = l.next', '  else: r = r.prev']
+  },
+  dedup: {
+    pseudo: ['curr = head', 'while curr and curr.next:', '  if curr.data == curr.next.data: unlink(curr.next)', '  else: curr = curr.next'],
+    cpp: ['Node* curr = head;', 'while (curr && curr->next) {', '  if (curr->data == curr->next->data) unlink(curr->next);', '  else curr = curr->next; }'],
+    py: ['curr = head', 'while curr and curr.next:', '  if curr.data == curr.next.data: unlink(curr.next)', '  else: curr = curr.next']
+  },
+  mergeSort: {
+    pseudo: ['slow = fast = head', 'while fast.next and fast.next.next: slow=slow.next; fast=fast.next.next', 'mid = slow.next; slow.next = mid.prev = NULL', 'left = mergeSort(head); right = mergeSort(mid)', 'return mergeSortedDLL(left, right)'],
+    cpp: ['Node *slow = head, *fast = head;', 'while (fast->next && fast->next->next) { slow=slow->next; fast=fast->next->next; }', 'Node* mid = slow->next; slow->next = mid->prev = nullptr;', 'return merge(mergeSort(head), mergeSort(mid));'],
+    py: ['slow = fast = head', 'while fast.next and fast.next.next: slow, fast = slow.next, fast.next.next', 'mid = slow.next; slow.next = mid.prev = None', 'return merge(merge_sort(head), merge_sort(mid))']
+  },
+  lruCache: {
+    pseudo: ['get(k): if k not in map: return -1', '  n = map[k]; unlink(n); addAfterHead(n); return n.val', 'put(k, v): if k in map: update & moveToFront', '  if size == cap: evict(dummyTail.prev); del map[lru.k]', '  n = Node(k, v); addAfterHead(n); map[k] = n'],
+    cpp: ['int get(int k) { if (!mp.count(k)) return -1;', '  Node* n = mp[k]; unlink(n); addFront(n); return n->val; }', 'void put(int k, int v) { if (mp.count(k)) { update & moveFront; }', '  if (mp.size() == cap) { evict(tail->prev); mp.erase(lru->k); }', '  Node* n = new Node(k,v); addFront(n); mp[k] = n; }'],
+    py: ['def get(k): if k not in mp: return -1', '  n = mp[k]; unlink(n); add_front(n); return n.val', 'def put(k, v): if k in mp: update & move_front', '  if len(mp) == cap: evict(tail.prev); del mp[lru.k]', '  n = Node(k, v); add_front(n); mp[k] = n']
+  },
+  browserHistory: {
+    pseudo: ['visit(url): curr.next = NULL // truncate forward!', '  n = Node(url, prev=curr); curr.next = n; curr = n', 'back(k): while k-- and curr.prev: curr = curr.prev', 'forward(k): while k-- and curr.next: curr = curr.next'],
+    cpp: ['void visit(string url) { curr->next = nullptr;', '  Node* n = new Node(url); n->prev = curr; curr->next = n; curr = n; }', 'string back(int k) { while (k-- && curr->prev) curr = curr->prev; }', 'string forward(int k) { while (k-- && curr->next) curr = curr->next; }'],
+    py: ['def visit(url): curr.next = None', '  n = Node(url, prev=curr); curr.next = n; curr = n', 'def back(k): while k and curr.prev: curr = curr.prev; k-=1', 'def forward(k): while k and curr.next: curr = curr.next; k-=1']
+  },
+  flattenMulti: {
+    pseudo: ['curr = head', 'while curr:', '  if curr.child:', '    nxt = curr.next; tail = getTail(curr.child)', '    curr.next = curr.child; curr.child.prev = curr; curr.child = NULL', '    if nxt: tail.next = nxt; nxt.prev = tail', '  curr = curr.next'],
+    cpp: ['for (Node* c = head; c; c = c->next) {', '  if (c->child) {', '    Node *nxt = c->next, *tail = getTail(c->child);', '    c->next = c->child; c->child->prev = c; c->child = nullptr;', '    if (nxt) { tail->next = nxt; nxt->prev = tail; } } }'],
+    py: ['curr = head', 'while curr:', '  if curr.child:', '    nxt, tail = curr.next, get_tail(curr.child)', '    curr.next, curr.child.prev, curr.child = curr.child, curr, None', '    if nxt: tail.next, nxt.prev = nxt, tail', '  curr = curr.next']
+  },
+  bstToDll: {
+    pseudo: ['inorder(root):', '  if not root: return', '  inorder(root.left)', '  if not prev: head = root', '  else: prev.right = root; root.left = prev', '  prev = root; inorder(root.right)'],
+    cpp: ['void inorder(Node* root) {', '  if (!root) return;', '  inorder(root->left);', '  if (!prev) head = root;', '  else { prev->right = root; root->left = prev; }', '  prev = root; inorder(root->right); }'],
+    py: ['def inorder(root):', '  if not root: return', '  inorder(root.left)', '  if not prev: head = root', '  else: prev.right, root.left = root, prev', '  prev = root; inorder(root.right)']
+  }
+};
+
+let activeLang = 'pseudo';
+function renderCode(key, line = -1) {
+  const box = document.getElementById('code-display');
+  if (!key || !CODE_LIB[key]) {
+    box.innerHTML = `<div style="color:var(--muted);padding:10px;font-style:italic;">Run any operation or mission to trace synchronized code.</div>`;
+    return;
+  }
+  const lines = CODE_LIB[key][activeLang] || CODE_LIB[key].pseudo;
+  box.innerHTML = lines.map((l, i) => `
+    <div class="code-line ${i === line ? 'active' : ''}">
+      <span class="code-ln">${i + 1}</span>
+      <span style="white-space:pre-wrap;">${l.replace(/</g, '&lt;')}</span>
+    </div>`).join('');
+}
+document.querySelectorAll('#code-lang-tabs .code-tab').forEach(b => {
+  b.onclick = () => {
+    activeLang = b.dataset.lang;
+    document.querySelectorAll('#code-lang-tabs .code-tab').forEach(x => x.classList.toggle('active', x === b));
+    if (Timeline.idx >= 0 && Timeline.steps[Timeline.idx]) {
+      renderCode(Timeline.steps[Timeline.idx].codeKey, Timeline.steps[Timeline.idx].line ?? -1);
+    }
+  };
+});
+
+/* ============================================================================
+   3. GLOBAL PLAYBACK & STEP SCRUBBER ENGINE + KEYBOARD SHORTCUTS
+   ============================================================================ */
+const Timeline = {
+  steps: [], idx: -1, playing: false, timer: null, onCommit: null, committed: false,
+  load(steps, onCommit = null, auto = true) {
+    this.stop();
+    this.steps = steps; this.idx = 0; this.onCommit = onCommit; this.committed = false;
+    const sc = document.getElementById('pb-scrubber');
+    sc.max = Math.max(0, steps.length - 1); sc.value = 0; sc.disabled = steps.length <= 1;
+    this.apply(0);
+    if (auto && steps.length > 1) { this.playing = true; this.schedule(); }
+    this.updateUI();
+  },
+  stop() { if (this.timer) clearTimeout(this.timer); this.timer = null; this.playing = false; },
+  speedMs() { return { 1: 1700, 2: 1200, 3: 800, 4: 450, 5: 220 }[Number(document.getElementById('pb-speed').value)] || 800; },
+  schedule() {
+    if (this.timer) clearTimeout(this.timer);
+    if (!this.playing) return;
+    if (this.idx >= this.steps.length - 1) { this.playing = false; this.updateUI(); return; }
+    this.timer = setTimeout(() => { this.apply(this.idx + 1); if (this.playing) this.schedule(); }, this.speedMs());
+  },
+  apply(i) {
+    if (i < 0 || i >= this.steps.length) return;
+    this.idx = i;
+    const st = this.steps[i];
+    if (st.render) st.render();
+    SFX.step();
+    document.getElementById('pb-step-badge').textContent = `STEP ${i + 1} / ${this.steps.length}`;
+    document.getElementById('pb-narration').textContent = st.narration || '';
+    document.getElementById('pb-edge-badge').classList.toggle('hidden', !st.isEdge);
+    document.getElementById('pb-leak-badge').classList.toggle('hidden', !st.isLeak);
+    document.getElementById('pb-scrubber').value = i;
+    renderCode(st.codeKey, st.line ?? -1);
+    if (i === this.steps.length - 1) {
+      this.stop();
+      if (this.onCommit && !this.committed) { this.committed = true; this.onCommit(); }
+    }
+    this.updateUI();
+  },
+  updateUI() {
+    const has = this.steps.length > 0;
+    document.getElementById('pb-prev').disabled = !has || this.idx <= 0;
+    document.getElementById('pb-next').disabled = !has || this.idx >= this.steps.length - 1;
+    document.getElementById('pb-play').disabled = !has;
+    document.getElementById('pb-reset').disabled = !has;
+    document.getElementById('pb-play').textContent = this.playing ? '⏸ Pause' : '▶ Play';
+  },
+  togglePlay() {
+    if (!this.steps.length) return;
+    if (this.playing) { this.stop(); this.updateUI(); }
+    else { if (this.idx >= this.steps.length - 1) this.apply(0); this.playing = true; this.updateUI(); this.schedule(); }
+  }
+};
+
+document.getElementById('pb-prev').onclick = () => { Timeline.stop(); Timeline.apply(Timeline.idx - 1); };
+document.getElementById('pb-next').onclick = () => { Timeline.stop(); Timeline.apply(Timeline.idx + 1); };
+document.getElementById('pb-play').onclick = () => Timeline.togglePlay();
+document.getElementById('pb-reset').onclick = () => { Timeline.stop(); if (Timeline.steps.length) Timeline.apply(0); };
+document.getElementById('pb-scrubber').oninput = (e) => { Timeline.stop(); Timeline.apply(Number(e.target.value)); };
+
+/* ============================================================================
+   4. DIRECT ON-CANVAS INTERACTIVE GRAPH ENGINE (DRAG NODES + DRAG-TO-WIRE + AUDITOR)
+   ============================================================================ */
+class InteractiveDLLCanvas {
+  constructor(stageId, auditorId, opts = {}) {
+    this.stageEl = document.getElementById(stageId);
+    this.auditorEl = document.getElementById(auditorId);
+    this.nodes = [];
+    this.headId = null;
+    this.tailId = null;
+    this.arch = 'linear'; // linear | sentinel | circular
+    this.ringLayout = false;
+    this.selectedId = null;
+    this.wireEnabled = opts.wireEnabled || false;
+    this.onWireChange = opts.onWireChange || null;
+    this.onSelect = opts.onSelect || null;
+    this.highlights = {};
+    this.dragNode = null;
+    this.dragWire = null;
+    this.initDOM();
+  }
+
+  initDOM() {
+    this.stageEl.innerHTML = `
+      <svg class="graph-svg" id="${this.stageEl.id}-svg"></svg>
+      <div class="graph-nodes" id="${this.stageEl.id}-nodes"></div>
+      <div class="ext-ptr-pill head-pill"><span>HEAD</span><div class="port-socket head-port" data-ext="head" title="Drag to wire HEAD"></div></div>
+      <div class="ext-ptr-pill tail-pill"><div class="port-socket tail-port" data-ext="tail" title="Drag to wire TAIL"></div><span>TAIL</span></div>
+      <div class="null-drop-zone" id="${this.stageEl.id}-null">Drop Wire Here → NULL</div>
+    `;
+    this.svgEl = document.getElementById(this.stageEl.id + '-svg');
+    this.nodesEl = document.getElementById(this.stageEl.id + '-nodes');
+    this.nullEl = document.getElementById(this.stageEl.id + '-null');
+
+    this.stageEl.querySelectorAll('[data-ext]').forEach(sock => {
+      sock.addEventListener('pointerdown', (e) => this.startWireDrag(e, 'ext', sock.dataset.ext));
+    });
+
+    window.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    window.addEventListener('pointerup', (e) => this.onPointerUp(e));
+  }
+
+  getById(id) { return this.nodes.find(n => n.id === id) || null; }
+
+  setFromList(vals, arch = this.arch) {
+    this.arch = arch;
+    this.nodes = [];
+    this.selectedId = null;
+    const items = vals.map(v => ({ id: uid(), addr: nextAddr(), data: String(v), prevId: null, nextId: null, x: 0, y: 0, isSentinel: false }));
+    if (arch === 'sentinel') {
+      const dh = { id: uid(), addr: '0x0000', data: 'D_HEAD', prevId: null, nextId: null, x: 0, y: 0, isSentinel: true };
+      const dt = { id: uid(), addr: '0xFFFF', data: 'D_TAIL', prevId: null, nextId: null, x: 0, y: 0, isSentinel: true };
+      this.nodes = [dh, ...items, dt];
+    } else {
+      this.nodes = items;
+    }
+    for (let i = 0; i < this.nodes.length; i++) {
+      this.nodes[i].prevId = i > 0 ? this.nodes[i - 1].id : null;
+      this.nodes[i].nextId = i < this.nodes.length - 1 ? this.nodes[i + 1].id : null;
+    }
+    this.headId = this.nodes[0] ? this.nodes[0].id : null;
+    this.tailId = this.nodes.length ? this.nodes[this.nodes.length - 1].id : null;
+    if (arch === 'circular' && this.nodes.length > 0) {
+      this.nodes[this.nodes.length - 1].nextId = this.headId;
+      this.nodes[0].prevId = this.tailId;
+    }
+    this.autoAlign();
+    this.render();
+  }
+
+  autoAlign() {
+    const W = this.stageEl.clientWidth || 820;
+    const H = this.stageEl.clientHeight || 365;
+    const n = this.nodes.length;
+    if (n === 0) return;
+    if (this.arch === 'circular' && this.ringLayout && n >= 2) {
+      const cx = W / 2 - 92, cy = H / 2 - 38;
+      const rx = Math.min(W * 0.34, 290), ry = Math.min(H * 0.33, 115);
+      this.nodes.forEach((nd, i) => {
+        const ang = (2 * Math.PI * i) / n - Math.PI / 2;
+        nd.x = Math.max(12, Math.min(W - 196, cx + rx * Math.cos(ang)));
+        nd.y = Math.max(52, Math.min(H - 96, cy + ry * Math.sin(ang)));
+      });
+    } else {
+      const spacing = Math.min(220, Math.max(194, (W - 40) / Math.max(1, n)));
+      const totalW = (n - 1) * spacing + 184;
+      const startX = Math.max(16, (W - totalW) / 2);
+      const y = Math.round(H / 2 - 42);
+      this.nodes.forEach((nd, i) => { nd.x = Math.round(startX + i * spacing); nd.y = y; });
+    }
+    this.render();
+  }
+
+  audit() {
+    const byId = Object.fromEntries(this.nodes.map(n => [n.id, n]));
+    const brokenPairs = new Set();
+    let symmetryOk = true;
+    this.nodes.forEach(a => {
+      if (a.nextId && byId[a.nextId]) {
+        if (byId[a.nextId].prevId !== a.id) { symmetryOk = false; brokenPairs.add(a.id + '->' + a.nextId); }
+      }
+      if (a.prevId && byId[a.prevId]) {
+        if (byId[a.prevId].nextId !== a.id) { symmetryOk = false; brokenPairs.add(a.id + '<-' + a.prevId); }
+      }
+    });
+
+    // Reachability for Memory Leak Detector
+    const visited = new Set();
+    const q = [];
+    if (this.headId && byId[this.headId]) q.push(this.headId);
+    if (this.tailId && byId[this.tailId]) q.push(this.tailId);
+    while (q.length) {
+      const cur = q.shift();
+      if (visited.has(cur)) continue;
+      visited.add(cur);
+      const nd = byId[cur];
+      if (nd.nextId && byId[nd.nextId] && !visited.has(nd.nextId)) q.push(nd.nextId);
+      if (nd.prevId && byId[nd.prevId] && !visited.has(nd.prevId)) q.push(nd.prevId);
+    }
+    const leakedIds = new Set(this.nodes.filter(n => !n.isSentinel && !visited.has(n.id)).map(n => n.id));
+
+    // Cycle / Ring check
+    let hasCycle = false;
+    if (this.headId && byId[this.headId]) {
+      const seen = new Set();
+      let cur = this.headId;
+      while (cur && byId[cur]) {
+        if (seen.has(cur)) { hasCycle = true; break; }
+        seen.add(cur);
+        cur = byId[cur].nextId;
+      }
+    }
+    const headN = byId[this.headId], tailN = byId[this.tailId];
+    const ringValid = this.arch === 'circular' && headN && tailN && tailN.nextId === headN.id && headN.prevId === tailN.id;
+
+    return { symmetryOk, brokenPairs, leakedIds, hasCycle, ringValid };
+  }
+
+  render() {
+    const aud = this.audit();
+    const headN = this.getById(this.headId);
+    const tailN = this.getById(this.tailId);
+    const realCount = this.nodes.filter(n => !n.isSentinel).length;
+
+    // Render Auditor Bar
+    this.auditorEl.innerHTML = `
+      <div class="auditor-group">
+        <span class="badge-pill">Count: ${realCount}</span>
+        <span class="badge-pill violet">HEAD: ${headN ? headN.addr : 'NULL'}</span>
+        <span class="badge-pill amber">TAIL: ${tailN ? tailN.addr : 'NULL'}</span>
+      </div>
+      <div class="auditor-group">
+        <span class="badge-pill ${aud.symmetryOk ? 'emerald' : 'rose'}">${aud.symmetryOk ? '✓ Symmetry OK' : '⚠ Symmetry BROKEN'}</span>
+        <span class="badge-pill ${aud.leakedIds.size ? 'rose' : 'emerald'}">Leaks: ${aud.leakedIds.size}</span>
+        ${this.arch === 'circular'
+          ? `<span class="badge-pill ${aud.ringValid ? 'cyan' : 'rose'}">${aud.ringValid ? '◯ Ring Valid' : '⚠ Ring Broken'}</span>`
+          : (aud.hasCycle ? `<span class="badge-pill rose">⚠ Cycle Detected</span>` : `<span class="badge-pill">Acyclic</span>`)}
+      </div>
+    `;
+
+    // Render Nodes
+    this.nodesEl.innerHTML = '';
+    this.nodes.forEach((n, idx) => {
+      const prevN = this.getById(n.prevId);
+      const nextN = this.getById(n.nextId);
+      const isLeak = aud.leakedIds.has(n.id);
+      const div = document.createElement('div');
+      const cls = ['g-node', n.isSentinel ? 'sentinel' : '', n.id === this.selectedId ? 'selected' : '', isLeak ? 'st-leak' : '', this.highlights[n.id] || ''].filter(Boolean).join(' ');
+      div.className = cls;
+      div.dataset.nid = n.id;
+      div.style.left = n.x + 'px';
+      div.style.top = n.y + 'px';
+
+      const badges = [];
+      if (n.id === this.headId) badges.push('<span class="nb nb-head">HEAD</span>');
+      if (n.id === this.tailId) badges.push('<span class="nb nb-tail">TAIL</span>');
+      if (n.id === this.selectedId) badges.push('<span class="nb nb-ptr">ptr</span>');
+      if (isLeak) badges.push('<span class="nb nb-leak">MEMORY LEAK</span>');
+
+      div.innerHTML = `
+        <div class="g-node-badges">${badges.join('')}</div>
+        <div class="g-node-top">
+          <span class="g-node-idx">${n.isSentinel ? 'SENTINEL' : 'idx:' + idx}</span>
+          <span class="g-node-addr">${n.addr}</span>
+        </div>
+        <div class="g-node-cells">
+          <div class="g-cell">
+            <span class="g-lbl" style="color:var(--amber)">prev</span>
+            <div class="port-socket prev-port" data-nid="${n.id}" data-port="prev" title="Drag to wire prev"></div>
+            <span class="g-val" style="color:${prevN ? '#fde68a' : '#64748b'}">${prevN ? prevN.addr : 'NULL'}</span>
+          </div>
+          <div class="g-cell">
+            <span class="g-lbl" style="color:var(--muted)">data</span>
+            <span class="g-data-val" data-edit="${n.id}" title="Double-click to edit">${n.data}</span>
+          </div>
+          <div class="g-cell">
+            <span class="g-lbl" style="color:var(--cyan)">next</span>
+            <div class="port-socket" data-nid="${n.id}" data-port="next" title="Drag to wire next"></div>
+            <span class="g-val" style="color:${nextN ? '#bae6fd' : '#64748b'}">${nextN ? nextN.addr : 'NULL'}</span>
+          </div>
+        </div>
+      `;
+
+      // Node drag + click select
+      div.addEventListener('pointerdown', (e) => {
+        if (e.target.classList.contains('port-socket')) {
+          this.startWireDrag(e, e.target.dataset.port, n.id);
+          return;
+        }
+        if (e.target.tagName === 'INPUT') return;
+        const rect = this.stageEl.getBoundingClientRect();
+        this.dragNode = { node: n, offX: e.clientX - rect.left - n.x, offY: e.clientY - rect.top - n.y, moved: false };
+      });
+
+      // Inline double-click edit
+      const dataSpan = div.querySelector('[data-edit]');
+      if (!n.isSentinel) {
+        dataSpan.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          const inp = document.createElement('input');
+          inp.type = 'number'; inp.value = n.data;
+          inp.style.cssText = 'width:48px;background:#0b0f19;color:#fff;border:1px solid var(--cyan);border-radius:4px;text-align:center;font-family:var(--font-mono);font-size:12px;';
+          dataSpan.replaceWith(inp);
+          inp.focus(); inp.select();
+          const commit = () => {
+            n.data = inp.value.trim() || n.data;
+            this.render();
+            if (this.onSelect && this.selectedId === n.id) this.onSelect(n, this);
+          };
+          inp.onblur = commit;
+          inp.onkeydown = (ev) => { if (ev.key === 'Enter') commit(); };
+        });
+      }
+
+      this.nodesEl.appendChild(div);
+    });
+
+    this.renderWires(aud);
+  }
+
+  renderWires(aud = this.audit()) {
+    const W = this.stageEl.clientWidth || 820;
+    const H = this.stageEl.clientHeight || 365;
+    let svg = `
+      <defs>
+        <marker id="m-cyan-${this.stageEl.id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#38bdf8"/></marker>
+        <marker id="m-amber-${this.stageEl.id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#fbbf24"/></marker>
+        <marker id="m-rose-${this.stageEl.id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#f43f5e"/></marker>
+        <marker id="m-violet-${this.stageEl.id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#a78bfa"/></marker>
+      </defs>
+    `;
+
+    // External HEAD & TAIL arrows
+    const headN = this.getById(this.headId);
+    if (headN) {
+      const sx = 68, sy = 25, tx = headN.x + 35, ty = headN.y - 2;
+      svg += `<path d="M ${sx} ${sy} C ${sx} ${sy + 35}, ${tx} ${ty - 35}, ${tx} ${ty}" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#m-violet-${this.stageEl.id})"/>`;
+    }
+    const tailN = this.getById(this.tailId);
+    if (tailN) {
+      const sx = W - 68, sy = 25, tx = tailN.x + 148, ty = tailN.y - 2;
+      svg += `<path d="M ${sx} ${sy} C ${sx} ${sy + 35}, ${tx} ${ty - 35}, ${tx} ${ty}" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#m-amber-${this.stageEl.id})"/>`;
+    }
+
+    // Node-to-Node Bezier arrows
+    this.nodes.forEach(a => {
+      if (a.nextId) {
+        const b = this.getById(a.nextId);
+        if (b) {
+          const broken = aud.brokenPairs.has(a.id + '->' + b.id);
+          const x1 = a.x + 158, y1 = a.y + 42, x2 = b.x + 14, y2 = b.y + 34;
+          const dx = Math.abs(x2 - x1);
+          const arc = a.id === b.id ? -70 : -Math.min(72, Math.max(24, dx * 0.22));
+          const mx = (x1 + x2) / 2, my = Math.min(y1, y2) + arc;
+          svg += `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${broken ? '#f43f5e' : '#38bdf8'}" stroke-width="${broken ? 2.6 : 2.2}" ${broken ? 'stroke-dasharray="5 3"' : ''} marker-end="url(#m-${broken ? 'rose' : 'cyan'}-${this.stageEl.id})"/>`;
+        }
+      }
+      if (a.prevId) {
+        const b = this.getById(a.prevId);
+        if (b) {
+          const broken = aud.brokenPairs.has(a.id + '<-' + b.id);
+          const x1 = a.x + 26, y1 = a.y + 56, x2 = b.x + 170, y2 = b.y + 62;
+          const dx = Math.abs(x2 - x1);
+          const arc = a.id === b.id ? 70 : Math.min(72, Math.max(24, dx * 0.22));
+          const mx = (x1 + x2) / 2, my = Math.max(y1, y2) + arc;
+          svg += `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${broken ? '#f43f5e' : '#fbbf24'}" stroke-width="${broken ? 2.6 : 2.2}" ${broken ? 'stroke-dasharray="5 3"' : ''} marker-end="url(#m-${broken ? 'rose' : 'amber'}-${this.stageEl.id})"/>`;
+        }
+      }
+    });
+
+    // Live rubber-band wire while dragging
+    if (this.dragWire) {
+      const { sx, sy, cx, cy, kind } = this.dragWire;
+      const col = kind === 'prev' || kind === 'tail' ? '#fbbf24' : (kind === 'head' ? '#a78bfa' : '#38bdf8');
+      svg += `<path d="M ${sx} ${sy} Q ${(sx + cx) / 2} ${(sy + cy) / 2 - 28} ${cx} ${cy}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="6 3"/>`;
+    }
+
+    this.svgEl.innerHTML = svg;
+  }
+
+  startWireDrag(e, kind, srcId) {
+    e.stopPropagation();
+    const rect = this.stageEl.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    this.dragWire = { kind: kind === 'ext' ? srcId : kind, srcId, sx, sy, cx: sx, cy: sy };
+    this.renderWires();
+  }
+
+  cancelWireDrag() {
+    if (this.dragWire) { this.dragWire = null; this.nullEl.classList.remove('drag-over'); this.renderWires(); }
+  }
+
+  onPointerMove(e) {
+    const rect = this.stageEl.getBoundingClientRect();
+    if (this.dragNode) {
+      const nx = Math.max(6, Math.min(rect.width - 190, e.clientX - rect.left - this.dragNode.offX));
+      const ny = Math.max(46, Math.min(rect.height - 94, e.clientY - rect.top - this.dragNode.offY));
+      if (Math.hypot(nx - this.dragNode.node.x, ny - this.dragNode.node.y) > 3) this.dragNode.moved = true;
+      this.dragNode.node.x = nx;
+      this.dragNode.node.y = ny;
+      const domNode = this.nodesEl.querySelector(`[data-nid="${this.dragNode.node.id}"]`);
+      if (domNode) { domNode.style.left = nx + 'px'; domNode.style.top = ny + 'px'; }
+      this.renderWires();
+    } else if (this.dragWire) {
+      this.dragWire.cx = e.clientX - rect.left;
+      this.dragWire.cy = e.clientY - rect.top;
+      const nr = this.nullEl.getBoundingClientRect();
+      const overNull = e.clientX >= nr.left && e.clientX <= nr.right && e.clientY >= nr.top && e.clientY <= nr.bottom;
+      this.nullEl.classList.toggle('drag-over', overNull);
+      this.renderWires();
+    }
+  }
+
+  onPointerUp(e) {
+    if (this.dragNode) {
+      const { node, moved } = this.dragNode;
+      this.dragNode = null;
+      if (!moved && !node.isSentinel) {
+        this.selectedId = (this.selectedId === node.id) ? null : node.id;
+        this.render();
+        if (this.onSelect) this.onSelect(this.selectedId ? node : null, this);
+      }
+      return;
+    }
+    if (this.dragWire) {
+      const dw = this.dragWire;
+      this.dragWire = null;
+      this.nullEl.classList.remove('drag-over');
+
+      // Find drop target node
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const nodeEl = el ? el.closest('.g-node') : null;
+      const targetId = nodeEl ? nodeEl.dataset.nid : null;
+
+      if (dw.kind === 'head') this.headId = targetId;
+      else if (dw.kind === 'tail') this.tailId = targetId;
+      else {
+        const src = this.getById(dw.srcId);
+        if (src) {
+          if (dw.kind === 'next') src.nextId = targetId;
+          if (dw.kind === 'prev') src.prevId = targetId;
+        }
+      }
+      SFX.wire();
+      this.render();
+      if (this.onWireChange) this.onWireChange(dw, targetId, this);
+    }
+  }
+}
+
+function updateMemInspector(node, graph) {
+  const box = document.getElementById('mem-inspector');
+  if (!node) {
+    box.innerHTML = `<div style="color:var(--muted);">Click any node on the canvas to inspect its 64-bit heap struct layout.</div>`;
+    return;
+  }
+  const prevN = graph.getById(node.prevId);
+  const nextN = graph.getById(node.nextId);
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+      <span style="color:var(--cyan);font-weight:800;">Node* ptr = ${node.addr}</span>
+      <span style="color:var(--emerald);">sizeof(Node) = 24B</span>
+    </div>
+    <div>prev: <span style="color:var(--amber)">${prevN ? prevN.addr : '0x0000000000000000 (NULL)'}</span></div>
+    <div>data: <span style="color:#fff">${node.data}</span> (int32)</div>
+    <div>next: <span style="color:var(--cyan)">${nextN ? nextN.addr : '0x0000000000000000 (NULL)'}</span></div>
+    <div class="struct-bar">
+      <div class="struct-seg" style="border-color:var(--amber);color:var(--amber);">prev<br/>8B</div>
+      <div class="struct-seg" style="border-color:var(--emerald);color:var(--emerald);">data<br/>4B</div>
+      <div class="struct-seg" style="border-style:dashed;color:var(--muted);">pad<br/>4B</div>
+      <div class="struct-seg" style="border-color:var(--cyan);color:var(--cyan);">next<br/>8B</div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   5. TAB 1: CORE DLL & DIRECT MANIPULATION CONTROLLER
+   ============================================================================ */
+const T1Graph = new InteractiveDLLCanvas('t1-stage', 't1-auditor', {
+  wireEnabled: true,
+  onSelect: (node, g) => {
+    updateMemInspector(node, g);
+    const bar = document.getElementById('t1-ptr-bar');
+    if (node) {
+      bar.classList.remove('hidden');
+      document.getElementById('t1-ptr-label').textContent = `${node.addr} (data=${node.data})`;
+    } else bar.classList.add('hidden');
+  },
+  onWireChange: (dw, targetId, g) => {
+    const tgt = g.getById(targetId);
+    logHistory(`Wired ${dw.kind} → ${tgt ? tgt.addr : 'NULL'}`);
+  }
+});
+
+// Architecture Toggle
+document.querySelectorAll('[data-arch]').forEach(btn => {
+  btn.onclick = () => {
+    const arch = btn.dataset.arch;
+    document.querySelectorAll('[data-arch]').forEach(b => b.classList.toggle('active-toggle', b === btn));
+    document.getElementById('hdr-arch-badge').textContent = btn.textContent;
+    document.getElementById('t1-ring-toggle').classList.toggle('hidden', arch !== 'circular');
+    const vals = T1Graph.nodes.filter(n => !n.isSentinel).map(n => n.data);
+    T1Graph.setFromList(vals.length ? vals : [10, 25, 42], arch);
+    logHistory(`Switched to ${btn.textContent}`);
+  };
+});
+
+document.getElementById('t1-ring-toggle').onclick = (e) => {
+  T1Graph.ringLayout = !T1Graph.ringLayout;
+  e.target.classList.toggle('active-toggle', T1Graph.ringLayout);
+  T1Graph.autoAlign();
+};
+
+document.getElementById('t1-mode-anim').onclick = () => {
+  document.getElementById('t1-mode-anim').classList.add('active-toggle');
+  document.getElementById('t1-mode-wire').classList.remove('active-toggle');
+  document.getElementById('t1-spawn-node').classList.add('hidden');
+  document.getElementById('hdr-mode-badge').textContent = 'Animated Ops';
+};
+document.getElementById('t1-mode-wire').onclick = () => {
+  document.getElementById('t1-mode-wire').classList.add('active-toggle');
+  document.getElementById('t1-mode-anim').classList.remove('active-toggle');
+  document.getElementById('t1-spawn-node').classList.remove('hidden');
+  document.getElementById('hdr-mode-badge').textContent = 'Free-Wire Sandbox';
+};
+
+document.getElementById('t1-spawn-node').onclick = () => {
+  const val = document.getElementById('t1-val').value || '99';
+  const n = { id: uid(), addr: nextAddr(), data: String(val), prevId: null, nextId: null, x: 40 + Math.random() * 260, y: 240, isSentinel: false };
+  T1Graph.nodes.push(n);
+  T1Graph.render();
+  SFX.wire();
+  logHistory(`Spawned floating node ${n.addr} (${val})`);
+};
+
+document.getElementById('t1-auto-align').onclick = () => T1Graph.autoAlign();
+document.getElementById('t1-randomize').onclick = () => {
+  const vals = Array.from({ length: 4 }, () => Math.floor(Math.random() * 85) + 10);
+  T1Graph.setFromList(vals);
+  logHistory(`Randomized [${vals.join(', ')}]`);
+};
+document.getElementById('t1-reset-def').onclick = () => T1Graph.setFromList([10, 25, 25, 42]);
+document.getElementById('t1-clear').onclick = () => { T1Graph.setFromList([]); logHistory('Cleared list'); };
+document.getElementById('t1-ptr-deselect').onclick = () => {
+  T1Graph.selectedId = null; T1Graph.render();
+  document.getElementById('t1-ptr-bar').classList.add('hidden');
+  updateMemInspector(null, T1Graph);
+};
+
+function t1OrderedData() { return T1Graph.nodes.filter(n => !n.isSentinel).map(n => n.data); }
+
+// Direct O(1) ptr operations
+document.getElementById('t1-ptr-delete').onclick = () => {
+  const sel = T1Graph.getById(T1Graph.selectedId);
+  if (!sel) return;
+  const vals = t1OrderedData();
+  const idx = T1Graph.nodes.filter(n => !n.isSentinel).findIndex(n => n.id === sel.id);
+  const after = vals.filter((_, i) => i !== idx);
+  Timeline.load([
+    { codeKey: 'deletePtr', line: 0, narration: `O(1) Direct Delete(ptr=${sel.addr}): No traversal! Marking "${sel.data}" for unlink.`, render: () => { T1Graph.highlights = { [sel.id]: 'st-delete' }; T1Graph.render(); } },
+    { codeKey: 'deletePtr', line: 5, narration: `Rewired ptr->prev->next and ptr->next->prev in O(1) and freed ${sel.addr}.`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(after); document.getElementById('t1-ptr-bar').classList.add('hidden'); } }
+  ]);
+  logHistory(`O(1) Delete(ptr=${sel.addr})`);
+};
+
+document.getElementById('t1-ptr-before').onclick = () => {
+  const sel = T1Graph.getById(T1Graph.selectedId);
+  if (!sel) return;
+  const val = document.getElementById('t1-val').value || '99';
+  const vals = t1OrderedData();
+  const idx = T1Graph.nodes.filter(n => !n.isSentinel).findIndex(n => n.id === sel.id);
+  const after = [...vals.slice(0, idx), String(val), ...vals.slice(idx)];
+  Timeline.load([
+    { codeKey: 'insertHead', line: 3, narration: `O(1) Insert Before(ptr=${sel.addr}): Linking "${val}" directly before ptr.`, render: () => { T1Graph.highlights = { [sel.id]: 'st-active' }; T1Graph.render(); } },
+    { codeKey: 'insertHead', line: 5, narration: `Inserted "${val}" before ${sel.addr} in O(1) time.`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(after); } }
+  ]);
+  logHistory(`O(1) InsertBefore(${val})`);
+};
+
+document.getElementById('t1-ptr-after').onclick = () => {
+  const sel = T1Graph.getById(T1Graph.selectedId);
+  if (!sel) return;
+  const val = document.getElementById('t1-val').value || '99';
+  const vals = t1OrderedData();
+  const idx = T1Graph.nodes.filter(n => !n.isSentinel).findIndex(n => n.id === sel.id);
+  const after = [...vals.slice(0, idx + 1), String(val), ...vals.slice(idx + 1)];
+  Timeline.load([
+    { codeKey: 'insertHead', line: 3, narration: `O(1) Insert After(ptr=${sel.addr}): Linking "${val}" directly after ptr.`, render: () => { T1Graph.highlights = { [sel.id]: 'st-active' }; T1Graph.render(); } },
+    { codeKey: 'insertHead', line: 5, narration: `Inserted "${val}" after ${sel.addr} in O(1) time.`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(after); } }
+  ]);
+  logHistory(`O(1) InsertAfter(${val})`);
+};
+
+// Standard Tab 1 Operations
+document.querySelectorAll('[data-op]').forEach(btn => {
+  btn.onclick = () => {
+    hideBanner('t1-banner');
+    const op = btn.dataset.op;
+    const val = String(document.getElementById('t1-val').value || '50');
+    const idx = parseInt(document.getElementById('t1-idx').value, 10);
+    const reals = T1Graph.nodes.filter(n => !n.isSentinel);
+    const vals = reals.map(n => n.data);
+
+    if (op === 'insertHead' || op === 'insertTail') {
+      const after = op === 'insertHead' ? [val, ...vals] : [...vals, val];
+      Timeline.load([
+        { codeKey: 'insertHead', line: 0, isEdge: vals.length === 0, narration: `Allocating newNode("${val}") to insert at ${op === 'insertHead' ? 'HEAD' : 'TAIL'} in O(1).`, render: () => T1Graph.render() },
+        { codeKey: 'insertHead', line: 5, narration: `Updated prev/next pointers. Size is now ${after.length}.`, render: () => T1Graph.setFromList(after) }
+      ]);
+      logHistory(`${op}(${val})`);
+    }
+    else if (op === 'insertIndex') {
+      if (isNaN(idx) || idx < 0 || idx > vals.length) { showBanner('t1-banner', `Index out of bounds (0..${vals.length})`); return; }
+      const after = [...vals.slice(0, idx), val, ...vals.slice(idx)];
+      Timeline.load([
+        { codeKey: 'insertHead', line: 3, narration: `Traversing to index ${idx} to insert "${val}".`, render: () => { T1Graph.highlights = reals[idx] ? { [reals[idx].id]: 'st-active' } : {}; T1Graph.render(); } },
+        { codeKey: 'insertHead', line: 5, narration: `Inserted "${val}" at index ${idx}.`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(after); } }
+      ]);
+      logHistory(`insertIndex(${idx}, ${val})`);
+    }
+    else if (op === 'deleteHead' || op === 'deleteTail') {
+      if (!vals.length) { showBanner('t1-banner', 'Edge Case: List is empty!'); return; }
+      const tgt = op === 'deleteHead' ? reals[0] : reals[reals.length - 1];
+      const after = op === 'deleteHead' ? vals.slice(1) : vals.slice(0, -1);
+      Timeline.load([
+        { codeKey: 'deletePtr', line: 0, isEdge: vals.length === 1, narration: `Marking ${op === 'deleteHead' ? 'HEAD' : 'TAIL'} (${tgt.addr}) for O(1) deletion.`, render: () => { T1Graph.highlights = { [tgt.id]: 'st-delete' }; T1Graph.render(); } },
+        { codeKey: 'deletePtr', line: 5, narration: `Freed ${tgt.addr}.`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(after); } }
+      ]);
+      logHistory(`${op}()`);
+    }
+    else if (op === 'deleteIndex') {
+      if (isNaN(idx) || idx < 0 || idx >= vals.length) { showBanner('t1-banner', `Index out of bounds (0..${Math.max(0, vals.length - 1)})`); return; }
+      const tgt = reals[idx];
+      const after = vals.filter((_, i) => i !== idx);
+      Timeline.load([
+        { codeKey: 'deletePtr', line: 0, narration: `Reached index ${idx} (${tgt.addr}) for deletion.`, render: () => { T1Graph.highlights = { [tgt.id]: 'st-delete' }; T1Graph.render(); } },
+        { codeKey: 'deletePtr', line: 5, narration: `Unlinked and freed ${tgt.addr}.`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(after); } }
+      ]);
+      logHistory(`deleteIndex(${idx})`);
+    }
+    else if (op === 'deleteVal' || op === 'deleteAll') {
+      if (!vals.length) { showBanner('t1-banner', 'List is empty!'); return; }
+      const after = op === 'deleteAll' ? vals.filter(v => v !== val) : (() => { const i = vals.indexOf(val); return i === -1 ? vals : vals.filter((_, k) => k !== i); })();
+      Timeline.load([
+        { codeKey: 'deletePtr', line: 1, narration: `Scanning list for "${val}" (${op === 'deleteAll' ? 'all occurrences' : 'first match'})...`, render: () => { T1Graph.highlights = Object.fromEntries(reals.filter(n => n.data === val).map(n => [n.id, 'st-delete'])); T1Graph.render(); } },
+        { codeKey: 'deletePtr', line: 5, narration: `Removed ${vals.length - after.length} matching node(s).`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(after); } }
+      ]);
+      logHistory(`${op}(${val})`);
+    }
+    else if (op === 'travFwd' || op === 'travBwd') {
+      if (!reals.length) return;
+      const seq = op === 'travFwd' ? reals : [...reals].reverse();
+      Timeline.load(seq.map((n, i) => ({
+        codeKey: 'reverseDLL', line: 1,
+        narration: `${op === 'travFwd' ? 'Forward' : 'Backward'} visit #${i + 1}: ${n.addr} (data=${n.data}).`,
+        render: () => { T1Graph.highlights = { [n.id]: 'st-active' }; T1Graph.render(); }
+      })), () => { T1Graph.highlights = {}; T1Graph.render(); });
+    }
+    else if (op === 'search') {
+      const steps = [];
+      let found = false;
+      for (let i = 0; i < reals.length; i++) {
+        if (reals[i].data === val) {
+          found = true;
+          steps.push({ codeKey: 'deletePtr', line: 0, narration: `FOUND "${val}" at idx ${i} (${reals[i].addr})!`, render: () => { T1Graph.highlights = { [reals[i].id]: 'st-found' }; T1Graph.render(); } });
+          break;
+        }
+        steps.push({ codeKey: 'deletePtr', line: 1, narration: `Checking idx ${i}: ${reals[i].data} != ${val}.`, render: () => { T1Graph.highlights = { [reals[i].id]: 'st-active' }; T1Graph.render(); } });
+      }
+      if (!found) steps.push({ codeKey: 'deletePtr', line: 5, narration: `"${val}" not found.`, render: () => { T1Graph.highlights = {}; T1Graph.render(); } });
+      Timeline.load(steps);
+    }
+    else if (op === 'reverse') {
+      if (reals.length < 2) return;
+      const rev = [...vals].reverse();
+      const steps = reals.map(n => ({
+        codeKey: 'reverseDLL', line: 2,
+        narration: `Swapping prev & next on ${n.addr} (${n.data}), advancing via curr = curr.prev!`,
+        render: () => { T1Graph.highlights = { [n.id]: 'st-found' }; T1Graph.render(); }
+      }));
+      steps.push({ codeKey: 'reverseDLL', line: 4, narration: `Swapped HEAD and TAIL. In-place O(n) reversal complete!`, render: () => { T1Graph.highlights = {}; T1Graph.setFromList(rev); } });
+      Timeline.load(steps);
+      logHistory('Reverse In-Place O(n)');
+    }
+    else if (op === 'concat') {
+      const merged = [...vals, '88', '99'];
+      Timeline.load([
+        { codeKey: 'concatO1', line: 0, narration: `L2 = [88, 99]. Linking L1.tail->next = L2.head and L2.head->prev = L1.tail in O(1) time!`, render: () => T1Graph.render() },
+        { codeKey: 'concatO1', line: 3, narration: `Updated L1.tail = L2.tail. O(1) Concatenation complete!`, render: () => T1Graph.setFromList(merged) }
+      ]);
+      logHistory('O(1) Concat L1 + [88,99]');
+    }
+    else if (op === 'gateBug') {
+      if (reals.length < 2) T1Graph.setFromList([10, 25, 42]);
+      const r0 = T1Graph.nodes.filter(n => !n.isSentinel)[0];
+      const newNode = { id: uid(), addr: nextAddr(), data: '55', prevId: r0.id, nextId: null, x: r0.x + 110, y: r0.y + 115, isSentinel: false };
+      Timeline.load([
+        {
+          codeKey: 'gateBug', line: 1, isLeak: true,
+          narration: `GATE TRAP: Executing curr->next = newNode (${newNode.addr}) BEFORE saving curr->next!`,
+          render: () => {
+            if (!T1Graph.getById(newNode.id)) T1Graph.nodes.push(newNode);
+            r0.nextId = newNode.id;
+            newNode.nextId = newNode.id; // self-loop!
+            T1Graph.tailId = newNode.id;
+            T1Graph.render();
+            SFX.err();
+          }
+        },
+        {
+          codeKey: 'gateBug', line: 4, isLeak: true,
+          narration: `MEMORY LEAK! Notice the Auditor flagged orphaned nodes & broken symmetry because curr->next was overwritten too early!`,
+          render: () => T1Graph.render()
+        }
+      ]);
+      logHistory('Simulated GATE Pointer Order Leak');
+    }
+  };
+});
+
+/* ============================================================================
+   6. TAB 2: 6 DIY HANDS-ON POINTER MISSIONS
+   ============================================================================ */
+let t2CurrentIdx = 0;
+let t2Moves = 0;
+const t2Completed = new Set();
+
+const MISSIONS = [
+  {
+    title: '1. Safe Middle Insertion',
+    desc: 'A floating node "25" is allocated on the heap. Wire it cleanly between "20" and "30" WITHOUT breaking 20->next before connecting 25->next = 30.',
+    hint: 'First drag 25->next to 30 and 25->prev to 20. Then wire 20->next to 25 and 30->prev to 25.',
+    setup(g) {
+      g.setFromList([10, 20, 30], 'linear');
+      const n25 = { id: 'm1_25', addr: '0x2080', data: '25', prevId: null, nextId: null, x: 320, y: 245, isSentinel: false };
+      g.nodes.push(n25);
+      g.render();
+    },
+    check(g) {
+      const aud = g.audit();
+      const seq = extractLinearSeq(g);
+      return [
+        { label: 'Order is [10, 20, 25, 30]', ok: seq.join(',') === '10,20,25,30' },
+        { label: 'Full Symmetry OK', ok: aud.symmetryOk },
+        { label: 'Zero Memory Leaks', ok: aud.leakedIds.size === 0 }
+      ];
+    }
+  },
+  {
+    title: '2. O(1) Unlink ptr',
+    desc: 'Bypass and unlink the middle node "20" cleanly so "10" and "30" link directly to each other.',
+    hint: 'Wire 10->next to 30, 30->prev to 10, and drop 20->prev & 20->next onto NULL.',
+    setup(g) {
+      g.setFromList([10, 20, 30], 'linear');
+      g.highlights = { [g.nodes[1].id]: 'st-delete' };
+      g.render();
+    },
+    check(g) {
+      const seq = extractLinearSeq(g);
+      const n10 = g.nodes[0], n30 = g.nodes[2];
+      return [
+        { label: 'Path is [10, 30]', ok: seq.join(',') === '10,30' },
+        { label: '30->prev == 10', ok: n30.prevId === n10.id }
+      ];
+    }
+  },
+  {
+    title: '3. Repair Corrupted prev Pointers',
+    desc: 'A buggy script left all next pointers intact but corrupted the prev pointers. Drag prev wires to restore full bidirectional symmetry.',
+    hint: 'Wire 30->prev to 20, 20->prev to 10, and 10->prev to NULL.',
+    setup(g) {
+      g.setFromList([10, 20, 30], 'linear');
+      g.nodes[1].prevId = null;
+      g.nodes[2].prevId = g.nodes[0].id;
+      g.render();
+    },
+    check(g) {
+      const aud = g.audit();
+      const seq = extractLinearSeq(g);
+      return [
+        { label: 'Forward order [10, 20, 30]', ok: seq.join(',') === '10,20,30' },
+        { label: 'Full Symmetry OK', ok: aud.symmetryOk }
+      ];
+    }
+  },
+  {
+    title: '4. Single-Node Edge Case Delete',
+    desc: 'Safely unlink the sole node in the list by dragging both HEAD and TAIL wires to the NULL drop zone.',
+    hint: 'Drag the violet HEAD port to NULL, then drag the amber TAIL port to NULL.',
+    setup(g) { g.setFromList([42], 'linear'); },
+    check(g) {
+      return [
+        { label: 'HEAD == NULL', ok: g.headId === null },
+        { label: 'TAIL == NULL', ok: g.tailId === null }
+      ];
+    }
+  },
+  {
+    title: '5. Manual In-Place Reversal',
+    desc: 'Reverse [10 <-> 20 <-> 30] into [30 <-> 20 <-> 10] by manually rewiring prev, next, HEAD, and TAIL.',
+    hint: 'Point HEAD to 30, TAIL to 10, then wire 30<->20<->10 with 30->prev=NULL and 10->next=NULL.',
+    setup(g) { g.setFromList([10, 20, 30], 'linear'); },
+    check(g) {
+      const aud = g.audit();
+      const seq = extractLinearSeq(g);
+      return [
+        { label: 'Order is [30, 20, 10]', ok: seq.join(',') === '30,20,10' },
+        { label: 'Full Symmetry OK', ok: aud.symmetryOk },
+        { label: 'HEAD=30 & TAIL=10', ok: g.getById(g.headId)?.data === '30' && g.getById(g.tailId)?.data === '10' }
+      ];
+    }
+  },
+  {
+    title: '6. Build a Circular Ring',
+    desc: 'Convert this Linear DLL into a valid Circular DLL by wiring TAIL->next to HEAD and HEAD->prev to TAIL.',
+    hint: 'Drag 30->next to 10, and drag 10->prev to 30.',
+    setup(g) {
+      g.setFromList([10, 20, 30], 'linear');
+      g.arch = 'circular';
+      g.render();
+    },
+    check(g) {
+      const aud = g.audit();
+      return [
+        { label: 'TAIL->next == HEAD & HEAD->prev == TAIL', ok: aud.ringValid },
+        { label: 'Full Symmetry OK', ok: aud.symmetryOk }
+      ];
+    }
+  }
+];
+
+function extractLinearSeq(g) {
+  const out = [];
+  const seen = new Set();
+  let cur = g.getById(g.headId);
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    out.push(cur.data);
+    cur = g.getById(cur.nextId);
+  }
+  return out;
+}
+
+const T2Graph = new InteractiveDLLCanvas('t2-stage', 't2-auditor', {
+  wireEnabled: true,
+  onSelect: (n, g) => updateMemInspector(n, g),
+  onWireChange: (dw, targetId, g) => {
+    t2Moves++;
+    document.getElementById('t2-moves').textContent = `Moves: ${t2Moves}`;
+    // Mission 1 intermediate leak check
+    if (t2CurrentIdx === 0) {
+      const aud = g.audit();
+      const n30 = g.nodes.find(x => x.data === '30');
+      if (n30 && aud.leakedIds.has(n30.id)) {
+        showBanner('t2-banner', 'Order Violation: Sublist [30] Leaked! Always wire 25->next = 30 BEFORE breaking 20->next.');
+        SFX.err();
+      }
+    }
+    updateMissionChecklist();
+  }
+});
+
+function loadMission(idx) {
+  t2CurrentIdx = idx; t2Moves = 0;
+  hideBanner('t2-banner');
+  document.getElementById('t2-moves').textContent = 'Moves: 0';
+  const m = MISSIONS[idx];
+  document.getElementById('t2-m-title').textContent = m.title;
+  document.getElementById('t2-m-desc').textContent = m.desc;
+  T2Graph.highlights = {};
+  m.setup(T2Graph);
+  renderMissionBtns();
+  updateMissionChecklist();
+}
+
+function renderMissionBtns() {
+  const box = document.getElementById('t2-mission-btns');
+  box.innerHTML = MISSIONS.map((m, i) => `
+    <button class="btn ${i === t2CurrentIdx ? 'active-toggle' : ''} ${t2Completed.has(i) ? 'btn-emerald' : ''}" onclick="loadMission(${i})">
+      ${t2Completed.has(i) ? '✓ ' : ''}M${i + 1}
+    </button>`).join('');
+  document.getElementById('t2-prog-text').textContent = `${t2Completed.size} / 6 Completed`;
+  document.getElementById('t2-prog-fill').style.width = `${(t2Completed.size / 6) * 100}%`;
+  document.getElementById('tab2-badge').textContent = `${t2Completed.size}/6`;
+}
+
+function updateMissionChecklist() {
+  const checks = MISSIONS[t2CurrentIdx].check(T2Graph);
+  document.getElementById('t2-checklist').innerHTML = checks.map(c => `
+    <div class="chk-item ${c.ok ? 'done' : ''}">${c.ok ? '✓' : '○'} ${c.label}</div>`).join('');
+  return checks.every(c => c.ok);
+}
+
+document.getElementById('t2-check').onclick = () => {
+  if (updateMissionChecklist()) {
+    t2Completed.add(t2CurrentIdx);
+    renderMissionBtns();
+    showBanner('t2-banner', `Mission "${MISSIONS[t2CurrentIdx].title}" Solved in ${t2Moves} moves!`, true);
+    SFX.ok();
+    logHistory(`Solved ${MISSIONS[t2CurrentIdx].title}`);
+  } else {
+    showBanner('t2-banner', 'Not quite yet — check the uncompleted objectives above!');
+    SFX.err();
+  }
+};
+document.getElementById('t2-hint').onclick = () => showBanner('t2-banner', 'Hint: ' + MISSIONS[t2CurrentIdx].hint, true);
+document.getElementById('t2-reset').onclick = () => loadMission(t2CurrentIdx);
+document.getElementById('t2-align').onclick = () => T2Graph.autoAlign();
+
+/* ============================================================================
+   7. STATIC ROW RENDERER FOR TABS 3, 4, 5
+   ============================================================================ */
+function svgRowArrow(idL, idR) {
+  return `<div style="display:flex;align-items:center;padding:0 2px;flex-shrink:0;">
+    <svg width="42" height="34" viewBox="0 0 42 34">
+      <defs>
+        <marker id="rn-${idL}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#38bdf8"/></marker>
+        <marker id="rp-${idL}" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto"><polygon points="6 0,0 3,6 6" fill="#fbbf24"/></marker>
+      </defs>
+      <path d="M 2 10 Q 21 5 36 10" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#rn-${idL})"/>
+      <path d="M 40 24 Q 21 29 6 24" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#rp-${idL})"/>
+    </svg></div>`;
+}
+
+function renderStaticNode(n, opts = {}) {
+  const { idxLabel = '', prevAddr = 'NULL', nextAddr = 'NULL', badges = [], stateClass = '', hoverKey = null } = opts;
+  const hoverAttr = hoverKey ? `onmouseenter="lruHover('${hoverKey}')" onmouseleave="lruHover(null)"` : '';
+  return `
+    <div class="s-node ${n.isSentinel ? 'sentinel' : ''} ${stateClass}" ${hoverAttr}>
+      <div class="g-node-badges">${badges.join('')}</div>
+      <div class="g-node-top"><span class="g-node-idx">${n.isSentinel ? 'DUMMY' : idxLabel}</span><span class="g-node-addr">${n.addr}</span></div>
+      <div class="g-node-cells">
+        <div class="g-cell"><span class="g-lbl" style="color:var(--amber)">prev</span><span class="g-val" style="color:${prevAddr === 'NULL' ? '#64748b' : '#fde68a'}">${prevAddr}</span></div>
+        <div class="g-cell"><span class="g-lbl" style="color:var(--muted)">data</span><span class="g-data-val">${n.data}</span></div>
+        <div class="g-cell"><span class="g-lbl" style="color:var(--cyan)">next</span><span class="g-val" style="color:${nextAddr === 'NULL' ? '#64748b' : '#bae6fd'}">${nextAddr}</span></div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================================
+   8. TAB 3: TWO-POINTER & ALGORITHMS LAB
+   ============================================================================ */
+let t3Nodes = [];
+function t3Load(vals) {
+  t3Nodes = vals.map(v => ({ id: uid(), addr: nextAddr(), data: String(v), num: Number(v) }));
+  document.getElementById('t3-callstack').classList.add('hidden');
+  t3Render(t3Nodes);
+}
+function t3Render(nodes, opts = {}) {
+  const { badges = {}, highlights = {}, splitAfter = -1 } = opts;
+  let html = '<div class="dll-row"><div class="null-box">NULL</div>';
+  nodes.forEach((n, i) => {
+    html += renderStaticNode(n, {
+      idxLabel: `idx:${i}`,
+      prevAddr: i > 0 && splitAfter !== i - 1 ? nodes[i - 1].addr : 'NULL',
+      nextAddr: i < nodes.length - 1 && splitAfter !== i ? nodes[i + 1].addr : 'NULL',
+      badges: badges[n.id] || [], stateClass: highlights[n.id] || ''
+    });
+    if (i < nodes.length - 1) {
+      html += splitAfter === i
+        ? `<div style="padding:0 10px;color:var(--rose);font-family:var(--font-mono);font-size:11px;font-weight:800;">✂ SPLIT</div>`
+        : svgRowArrow(n.id, nodes[i + 1].id);
+    }
+  });
+  html += '<div class="null-box">NULL</div></div>';
+  document.getElementById('t3-canvas').innerHTML = html;
+}
+
+document.getElementById('t3-p-sorted').onclick = () => t3Load([1, 2, 4, 5, 6, 8, 9]);
+document.getElementById('t3-p-dups').onclick = () => t3Load([2, 2, 5, 5, 5, 9, 9]);
+document.getElementById('t3-p-unsorted').onclick = () => t3Load([42, 15, 78, 8, 33, 21]);
+
+document.getElementById('t3-pairsum').onclick = () => {
+  const sorted = [...t3Nodes].sort((a, b) => a.num - b.num);
+  t3Nodes = sorted;
+  const target = Number(document.getElementById('t3-target').value);
+  const steps = [], found = [];
+  let l = 0, r = sorted.length - 1;
+  while (l < r) {
+    const ln = sorted[l], rn = sorted[r], s = ln.num + rn.num;
+    if (s === target) {
+      found.push(`(${ln.num},${rn.num})`);
+      steps.push({ codeKey: 'pairSum', line: 3, narration: `FOUND (${ln.num} + ${rn.num} == ${target})! Moving left→next and right→prev.`, render: () => { document.getElementById('t3-status').textContent = 'Pairs: ' + found.join(' '); t3Render(sorted, { badges: { [ln.id]: ['<span class="nb nb-ok">LEFT</span>'], [rn.id]: ['<span class="nb nb-tail">RIGHT</span>'] }, highlights: { [ln.id]: 'st-found', [rn.id]: 'st-found' } }); } });
+      l++; r--;
+    } else if (s < target) {
+      steps.push({ codeKey: 'pairSum', line: 4, narration: `${ln.num} + ${rn.num} = ${s} < ${target} → left = left->next.`, render: () => t3Render(sorted, { badges: { [ln.id]: ['<span class="nb nb-ok">LEFT</span>'], [rn.id]: ['<span class="nb nb-tail">RIGHT</span>'] }, highlights: { [ln.id]: 'st-active', [rn.id]: 'st-visited' } }) });
+      l++;
+    } else {
+      steps.push({ codeKey: 'pairSum', line: 5, narration: `${ln.num} + ${rn.num} = ${s} > ${target} → right = right->prev.`, render: () => t3Render(sorted, { badges: { [ln.id]: ['<span class="nb nb-ok">LEFT</span>'], [rn.id]: ['<span class="nb nb-tail">RIGHT</span>'] }, highlights: { [ln.id]: 'st-visited', [rn.id]: 'st-active' } }) });
+      r--;
+    }
+  }
+  steps.push({ codeKey: 'pairSum', line: 1, isEdge: true, narration: `Stopped: left == right || right->next == left. Pairs: ${found.join(', ') || 'None'}.`, render: () => t3Render(sorted) });
+  Timeline.load(steps);
+};
+
+document.getElementById('t3-dedup').onclick = () => {
+  const cur = [...t3Nodes].sort((a, b) => a.num - b.num);
+  const steps = [];
+  let i = 0;
+  while (i < cur.length - 1) {
+    const snap = cur.map(n => ({ ...n }));
+    if (snap[i].num === snap[i + 1].num) {
+      steps.push({ codeKey: 'dedup', line: 2, narration: `Duplicate ${snap[i].num} == ${snap[i + 1].num}. Unlinking ${snap[i + 1].addr} in O(1).`, render: () => t3Render(snap, { highlights: { [snap[i].id]: 'st-active', [snap[i + 1].id]: 'st-delete' } }) });
+      cur.splice(i + 1, 1);
+    } else {
+      steps.push({ codeKey: 'dedup', line: 3, narration: `${snap[i].num} != ${snap[i + 1].num}. Advancing curr.`, render: () => t3Render(snap, { highlights: { [snap[i].id]: 'st-active' } }) });
+      i++;
+    }
+  }
+  const fin = cur.map(n => ({ ...n }));
+  steps.push({ codeKey: 'dedup', line: 1, narration: `Deduplication complete! ${fin.length} unique nodes.`, render: () => t3Render(fin) });
+  Timeline.load(steps, () => { t3Nodes = fin; });
+};
+
+document.getElementById('t3-mid').onclick = () => {
+  if (t3Nodes.length < 2) return;
+  const snap = t3Nodes.map(n => ({ ...n }));
+  const steps = [];
+  let slow = 0, fast = 0;
+  while (fast + 2 < snap.length) {
+    const s = slow, f = fast;
+    steps.push({ codeKey: 'mergeSort', line: 1, narration: `slow=${s}, fast=${f}. Advancing slow+=1, fast+=2.`, render: () => t3Render(snap, { badges: { [snap[s].id]: ['<span class="nb nb-ok">slow</span>'], [snap[f].id]: ['<span class="nb nb-head">fast</span>'] }, highlights: { [snap[s].id]: 'st-active', [snap[f].id]: 'st-visited' } }) });
+    slow++; fast += 2;
+  }
+  steps.push({ codeKey: 'mergeSort', line: 2, isEdge: true, narration: `Middle at idx ${slow}! Splitting: slow->next = NULL, mid->prev = NULL.`, render: () => t3Render(snap, { splitAfter: slow, highlights: { [snap[slow].id]: 'st-found' } }) });
+  Timeline.load(steps);
+};
+
+document.getElementById('t3-mergesort').onclick = () => {
+  const snap = t3Nodes.map(n => ({ ...n }));
+  const mid = Math.floor((snap.length - 1) / 2);
+  const leftS = snap.slice(0, mid + 1).sort((a, b) => a.num - b.num);
+  const rightS = snap.slice(mid + 1).sort((a, b) => a.num - b.num);
+  const sorted = [...snap].sort((a, b) => a.num - b.num);
+  const cs = document.getElementById('t3-callstack');
+  Timeline.load([
+    { codeKey: 'mergeSort', line: 2, narration: `Depth 1 (Divide): Split at idx ${mid}.`, render: () => { cs.classList.remove('hidden'); cs.textContent = `Call Stack: mergeSort([0..${snap.length - 1}]) → split(${mid})`; t3Render(snap, { splitAfter: mid }); } },
+    { codeKey: 'mergeSort', line: 3, narration: `Depth 2 (Conquer): Sorted Left [${leftS.map(x => x.num).join(',')}] & Right [${rightS.map(x => x.num).join(',')}].`, render: () => { cs.textContent = `Call Stack: merge(Left[${leftS.length}], Right[${rightS.length}])`; t3Render([...leftS, ...rightS], { splitAfter: mid }); } },
+    { codeKey: 'mergeSort', line: 4, narration: `Merged into sorted DLL in O(n log n) time!`, render: () => { cs.textContent = `Call Stack: Done (O(n log n))`; t3Render(sorted, { highlights: Object.fromEntries(sorted.map(n => [n.id, 'st-found'])) }); } }
+  ], () => { t3Nodes = sorted; });
+};
+
+/* ============================================================================
+   9. TAB 4: LRU CACHE LAB (LC 146)
+   ============================================================================ */
+const LRU = { cap: 3, nodes: [], hits: 0, misses: 0, evicts: 0, hoverKey: null, dh: { id: 'DH', addr: '0x0000', data: 'MRU_H', isSentinel: true }, dt: { id: 'DT', addr: '0xFFFF', data: 'LRU_T', isSentinel: true } };
+
+window.lruHover = function(k) { LRU.hoverKey = k; lruRender(LRU.nodes); };
+
+function lruRender(nodes, opts = {}) {
+  const { hlKey = LRU.hoverKey, evictKey = null } = opts;
+  document.getElementById('t4-size-cap').textContent = `${nodes.length} / ${LRU.cap}`;
+  document.getElementById('t4-hits').textContent = LRU.hits;
+  document.getElementById('t4-misses').textContent = LRU.misses;
+  document.getElementById('t4-evicts').textContent = LRU.evicts;
+
+  const tb = document.getElementById('t4-map-body');
+  tb.innerHTML = nodes.length === 0
+    ? `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Empty HashMap</td></tr>`
+    : nodes.map(n => `
+      <tr class="${n.key === hlKey ? 'hl-row' : (n.key === evictKey ? 'evict-row' : '')}" onmouseenter="lruHover('${n.key}')" onmouseleave="lruHover(null)">
+        <td style="color:var(--violet);font-weight:800;">"${n.key}"</td>
+        <td style="color:var(--cyan);">${n.addr}</td>
+        <td>${n.val}</td>
+      </tr>`).join('');
+
+  const full = [LRU.dh, ...nodes, LRU.dt];
+  let html = '<div class="dll-row">';
+  full.forEach((n, i) => {
+    const badges = [];
+    if (i === 1 && !n.isSentinel) badges.push('<span class="nb nb-ok">MRU</span>');
+    if (i === full.length - 2 && !n.isSentinel) badges.push('<span class="nb nb-leak">LRU</span>');
+    html += renderStaticNode({ ...n, data: n.isSentinel ? n.data : `${n.key}:${n.val}` }, {
+      idxLabel: `k:${n.key}`, prevAddr: full[i - 1] ? full[i - 1].addr : 'NULL', nextAddr: full[i + 1] ? full[i + 1].addr : 'NULL',
+      badges, stateClass: n.key === hlKey ? 'st-found' : (n.key === evictKey ? 'st-delete' : ''), hoverKey: n.isSentinel ? null : n.key
+    });
+    if (i < full.length - 1) html += svgRowArrow(n.id, full[i + 1].id);
+  });
+  html += '</div>';
+  document.getElementById('t4-canvas').innerHTML = html;
+}
+
+document.getElementById('t4-cap').onchange = (e) => { LRU.cap = Number(e.target.value); while (LRU.nodes.length > LRU.cap) LRU.nodes.pop(); lruRender(LRU.nodes); };
+document.getElementById('t4-reset').onclick = () => { LRU.nodes = []; LRU.hits = LRU.misses = LRU.evicts = 0; lruRender([]); };
+document.getElementById('t4-demo').onclick = () => {
+  LRU.cap = 3; document.getElementById('t4-cap').value = '3';
+  LRU.nodes = [{ id: uid(), addr: nextAddr(), key: '3', val: '300' }, { id: uid(), addr: nextAddr(), key: '1', val: '100' }, { id: uid(), addr: nextAddr(), key: '2', val: '200' }];
+  LRU.hits = 1; LRU.misses = 3; LRU.evicts = 0;
+  document.getElementById('t4-key').value = '4'; document.getElementById('t4-val').value = '400';
+  lruRender(LRU.nodes);
+};
+
+document.getElementById('t4-get').onclick = () => {
+  const k = document.getElementById('t4-key').value.trim(); if (!k) return;
+  const snap = LRU.nodes.map(n => ({ ...n }));
+  const hit = snap.find(n => n.key === k);
+  if (!hit) { LRU.misses++; Timeline.load([{ codeKey: 'lruCache', line: 0, narration: `get("${k}") → MISS (-1).`, render: () => lruRender(snap) }]); return; }
+  LRU.hits++;
+  const moved = [hit, ...snap.filter(n => n.key !== k)];
+  Timeline.load([
+    { codeKey: 'lruCache', line: 1, narration: `get("${k}") → HIT at ${hit.addr} (val=${hit.val}) via HashMap O(1)!`, render: () => lruRender(snap, { hlKey: k }) },
+    { codeKey: 'lruCache', line: 1, narration: `Moved ${hit.addr} to MRU front in O(1).`, render: () => lruRender(moved, { hlKey: k }) }
+  ], () => { LRU.nodes = moved; lruRender(LRU.nodes); });
+};
+
+document.getElementById('t4-put').onclick = () => {
+  const k = document.getElementById('t4-key').value.trim(), v = document.getElementById('t4-val').value.trim() || '0';
+  if (!k) return;
+  const snap = LRU.nodes.map(n => ({ ...n }));
+  const steps = [];
+  let next = [...snap];
+  const ex = snap.find(n => n.key === k);
+  if (ex) {
+    LRU.hits++;
+    const upd = { ...ex, val: v };
+    next = [upd, ...snap.filter(n => n.key !== k)];
+    steps.push({ codeKey: 'lruCache', line: 2, narration: `put("${k}", ${v}): Updated & moved to MRU.`, render: () => lruRender(next, { hlKey: k }) });
+  } else {
+    LRU.misses++;
+    if (next.length >= LRU.cap) {
+      LRU.evicts++;
+      const lru = next[next.length - 1];
+      steps.push({ codeKey: 'lruCache', line: 3, isEdge: true, narration: `Capacity full! Evicting LRU "${lru.key}" (${lru.addr}) & removing from HashMap.`, render: () => lruRender(snap, { evictKey: lru.key }) });
+      next = next.slice(0, -1);
+    }
+    const nn = { id: uid(), addr: nextAddr(), key: k, val: v };
+    next = [nn, ...next];
+    steps.push({ codeKey: 'lruCache', line: 4, narration: `Inserted ("${k}":${v}) at MRU front & HashMap in O(1).`, render: () => lruRender(next, { hlKey: k }) });
+  }
+  Timeline.load(steps, () => { LRU.nodes = next; lruRender(LRU.nodes); });
+};
+
+/* ============================================================================
+   10. TAB 5: CURSOR & STRUCTURAL CONVERSIONS
+   ============================================================================ */
+document.querySelectorAll('#t5-subtabs .sub-tab').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#t5-subtabs .sub-tab').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.t5-sub').forEach(s => s.classList.toggle('hidden', s.id !== b.dataset.sub));
+  };
+});
+
+// 5.1 Browser History
+const BH = { nodes: [], idx: 0 };
+function bhInit() { BH.nodes = ['google.com', 'github.com', 'docs.dev'].map(u => ({ id: uid(), addr: nextAddr(), data: u })); BH.idx = 2; bhRender(BH.nodes, 2); }
+function bhRender(nodes, cIdx, trunc = -1) {
+  let html = '<div class="dll-row">';
+  nodes.forEach((n, i) => {
+    const badges = i === cIdx ? ['<span class="nb nb-ok">CURR</span>'] : [];
+    if (trunc !== -1 && i >= trunc) badges.push('<span class="nb nb-leak">FREED</span>');
+    html += renderStaticNode(n, { idxLabel: `p${i}`, prevAddr: nodes[i - 1]?.addr || 'NULL', nextAddr: nodes[i + 1]?.addr || 'NULL', badges, stateClass: i === cIdx ? 'st-found' : (trunc !== -1 && i >= trunc ? 'st-delete' : '') });
+    if (i < nodes.length - 1) html += svgRowArrow(n.id, nodes[i + 1].id);
+  });
+  document.getElementById('t5-browser-canvas').innerHTML = html + '</div>';
+}
+document.getElementById('t5-bh-reset').onclick = bhInit;
+document.getElementById('t5-visit').onclick = () => {
+  const url = document.getElementById('t5-url').value.trim() || 'page.io';
+  const snap = BH.nodes.map(n => ({ ...n })), nn = { id: uid(), addr: nextAddr(), data: url };
+  const after = [...snap.slice(0, BH.idx + 1), nn];
+  const steps = [];
+  if (BH.idx < snap.length - 1) steps.push({ codeKey: 'browserHistory', line: 0, isEdge: true, narration: `visit("${url}"): Truncating ${snap.length - 1 - BH.idx} forward page(s)!`, render: () => bhRender(snap, BH.idx, BH.idx + 1) });
+  steps.push({ codeKey: 'browserHistory', line: 1, narration: `Appended "${url}" and advanced CURR.`, render: () => bhRender(after, after.length - 1) });
+  Timeline.load(steps, () => { BH.nodes = after; BH.idx = after.length - 1; });
+};
+document.getElementById('t5-back').onclick = () => {
+  const k = Math.max(1, parseInt(document.getElementById('t5-steps').value, 10) || 1);
+  const ni = Math.max(0, BH.idx - k);
+  Timeline.load([{ codeKey: 'browserHistory', line: 2, narration: `back(${k}) → "${BH.nodes[ni].data}".`, render: () => bhRender(BH.nodes, ni) }], () => { BH.idx = ni; });
+};
+document.getElementById('t5-fwd').onclick = () => {
+  const k = Math.max(1, parseInt(document.getElementById('t5-steps').value, 10) || 1);
+  const ni = Math.min(BH.nodes.length - 1, BH.idx + k);
+  Timeline.load([{ codeKey: 'browserHistory', line: 3, narration: `forward(${k}) → "${BH.nodes[ni].data}".`, render: () => bhRender(BH.nodes, ni) }], () => { BH.idx = ni; });
+};
+
+// 5.2 Flatten Multilevel DLL
+function renderFlatten(phase) {
+  const c = document.getElementById('t5-flatten-canvas');
+  if (phase === 0) {
+    c.innerHTML = `<svg width="650" height="225" viewBox="0 0 650 225" style="margin:0 auto;display:block;">
+      <defs><marker id="f1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#38bdf8"/></marker><marker id="f2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#a78bfa"/></marker></defs>
+      ${[1, 2, 3, 4].map((v, i) => `<rect x="${20 + i * 145}" y="15" width="76" height="38" rx="9" fill="#111827" stroke="${v === 2 ? '#a78bfa' : '#334155'}" stroke-width="2"/><text x="${58 + i * 145}" y="39" fill="#fff" font-family="monospace" font-weight="bold" text-anchor="middle">${v}</text>${i < 3 ? `<line x1="${96 + i * 145}" y1="34" x2="${160 + i * 145}" y2="34" stroke="#38bdf8" stroke-width="2" marker-end="url(#f1)"/>` : ''}`).join('')}
+      <line x1="203" y1="53" x2="203" y2="92" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="4 2" marker-end="url(#f2)"/>
+      ${[7, 8, 9].map((v, i) => `<rect x="${165 + i * 145}" y="96" width="76" height="38" rx="9" fill="#111827" stroke="${v === 8 ? '#a78bfa' : '#334155'}" stroke-width="2"/><text x="${203 + i * 145}" y="120" fill="#fff" font-family="monospace" font-weight="bold" text-anchor="middle">${v}</text>${i < 2 ? `<line x1="${241 + i * 145}" y1="115" x2="${305 + i * 145}" y2="115" stroke="#38bdf8" stroke-width="2" marker-end="url(#f1)"/>` : ''}`).join('')}
+      <line x1="348" y1="134" x2="348" y2="170" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="4 2" marker-end="url(#f2)"/>
+      ${[11, 12].map((v, i) => `<rect x="${310 + i * 145}" y="174" width="76" height="38" rx="9" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="${348 + i * 145}" y="198" fill="#fff" font-family="monospace" font-weight="bold" text-anchor="middle">${v}</text>${i < 1 ? `<line x1="${386 + i * 145}" y1="193" x2="${450 + i * 145}" y2="193" stroke="#38bdf8" stroke-width="2" marker-end="url(#f1)"/>` : ''}`).join('')}
+    </svg>`;
+  } else {
+    const seq = phase === 1 ? [1, 2, 7, 8, 9, 3, 4] : [1, 2, 7, 8, 11, 12, 9, 3, 4];
+    c.innerHTML = '<div class="dll-row">' + seq.map((v, i) => `<div class="s-node ${phase === 2 ? 'st-found' : 'st-active'}" style="width:66px;text-align:center;padding:10px 0;font-family:var(--font-mono);font-weight:800;">${v}</div>${i < seq.length - 1 ? svgRowArrow('fl' + v, 'fl' + seq[i + 1]) : ''}`).join('') + '</div>';
+  }
+}
+document.getElementById('t5-reset-flatten').onclick = () => renderFlatten(0);
+document.getElementById('t5-run-flatten').onclick = () => {
+  Timeline.load([
+    { codeKey: 'flattenMulti', line: 2, narration: `Node 2 has child [7,8,9]. Finding child tail (9)...`, render: () => renderFlatten(0) },
+    { codeKey: 'flattenMulti', line: 4, narration: `Spliced [7,8,9] between 2 and 3; set 2.child = NULL.`, render: () => renderFlatten(1) },
+    { codeKey: 'flattenMulti', line: 5, narration: `Spliced [11,12] between 8 and 9. Flat O(n) DLL complete!`, render: () => renderFlatten(2) }
+  ]);
+};
+
+// 5.3 BST to Sorted DLL
+const BST = [{ v: 40, x: 240, y: 26 }, { v: 20, x: 130, y: 92 }, { v: 60, x: 350, y: 92 }, { v: 10, x: 75, y: 158 }, { v: 30, x: 185, y: 158 }, { v: 50, x: 295, y: 158 }, { v: 70, x: 405, y: 158 }];
+const INORD = [10, 20, 30, 40, 50, 60, 70];
+function renderBST(cnt) {
+  const vis = INORD.slice(0, cnt), cur = vis[vis.length - 1];
+  const byV = Object.fromEntries(BST.map(n => [n.v, n]));
+  let svg = `<svg width="480" height="190" viewBox="0 0 480 190" style="margin:0 auto;display:block;">`;
+  [[40, 20], [40, 60], [20, 10], [20, 30], [60, 50], [60, 70]].forEach(([a, b]) => { svg += `<line x1="${byV[a].x}" y1="${byV[a].y}" x2="${byV[b].x}" y2="${byV[b].y}" stroke="#334155" stroke-width="2"/>`; });
+  BST.forEach(n => {
+    const isC = n.v === cur, isV = vis.includes(n.v);
+    svg += `<circle cx="${n.x}" cy="${n.y}" r="18" fill="${isC ? '#059669' : (isV ? '#1e3a8a' : '#111827')}" stroke="${isC ? '#34d399' : (isV ? '#38bdf8' : '#475569')}" stroke-width="2.5"/><text x="${n.x}" y="${n.y + 5}" fill="#fff" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">${n.v}</text>`;
+  });
+  svg += '</svg>';
+  const dll = vis.length ? '<div class="dll-row">' + vis.map((v, i) => `<div class="s-node ${v === cur ? 'st-found' : 'st-visited'}" style="width:62px;text-align:center;padding:8px 0;font-family:var(--font-mono);font-weight:800;">${v}</div>${i < vis.length - 1 ? svgRowArrow('bs' + v, 'bs' + vis[i + 1]) : ''}`).join('') + '</div>' : '';
+  document.getElementById('t5-bst-canvas').innerHTML = svg + dll;
+}
+document.getElementById('t5-reset-bst').onclick = () => renderBST(0);
+document.getElementById('t5-run-bst').onclick = () => {
+  Timeline.load(INORD.map((v, i) => ({
+    codeKey: 'bstToDll', line: i === 0 ? 3 : 4,
+    narration: i === 0 ? `In-Order visits ${v}: head = prev = ${v}.` : `In-Order visits ${v}: rewiring prev(${INORD[i - 1]}).right = ${v} & ${v}.left = ${INORD[i - 1]}.`,
+    render: () => renderBST(i + 1)
+  })));
+};
+
+/* ============================================================================
+   11. TAB 6: 64-BIT MEMORY CALCULATOR & 10-QUESTION GATE QUIZ
+   ============================================================================ */
+function updateMemCalc() {
+  const N = Number(document.getElementById('t6-n-slider').value);
+  document.getElementById('t6-n-val').textContent = `N = ${N}`;
+  document.getElementById('t6-calc-cards').innerHTML = `
+    <div class="auditor-bar" style="flex-direction:column;align-items:flex-start;gap:4px;">
+      <strong style="color:var(--cyan)">Doubly Linked List (24 B/node)</strong>
+      <span>Total Heap: <strong>${(N * 24).toLocaleString()} Bytes</strong> (${N * 16}B pointers + ${N * 4}B data + ${N * 4}B padding)</span>
+    </div>
+    <div class="auditor-bar" style="flex-direction:column;align-items:flex-start;gap:4px;">
+      <strong style="color:var(--emerald)">SLL (16 B/node) vs Contiguous int[] Array (4 B/elem)</strong>
+      <span>SLL: <strong>${(N * 16).toLocaleString()} B</strong> | Array: <strong>${(N * 4).toLocaleString()} B</strong> (DLL uses 6× Array RAM)</span>
+    </div>`;
+}
+document.getElementById('t6-n-slider').oninput = updateMemCalc;
+
+const QUIZ = [
+  { q: '1. Given a direct pointer `Node* ptr` to a middle node in a DLL, what is the time complexity to delete it?', opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], ans: 0, exp: 'O(1) because `ptr->prev` and `ptr->next` are directly accessible without traversal.' },
+  { q: '2. In Insert-After(curr, n), what happens if `curr->next = n` runs BEFORE `n->next = curr->next`?', opts: ['Works fine', 'Memory leak / orphaned sublist & self-loop', 'Only breaks prev', 'Takes O(n) time'], ans: 1, exp: 'Overwriting `curr->next` first loses the rest of the list and causes `n->next = n`.' },
+  { q: '3. Why does an O(1) LRU Cache pair a HashMap with a Doubly Linked List instead of a Singly Linked List?', opts: ['DLL uses less RAM', 'To unlink an arbitrary hit node and evict the tail in O(1)', 'SLL cannot store keys', 'HashMap requires prev'], ans: 1, exp: 'Unlinking an arbitrary node given its pointer from the HashMap requires `node->prev` in O(1).' },
+  { q: '4. What is the empty-list invariant in a Sentinel DLL (`dummyHead` & `dummyTail`)?', opts: ['head == NULL', 'dummyHead->next == dummyTail', 'dummyHead == dummyTail', 'tail->next == head'], ans: 1, exp: 'Sentinels are never NULL; an empty list has `dummyHead->next == dummyTail`.' },
+  { q: '5. Which linked list supports O(1) concatenation of L1 + L2 while storing ONLY a single `head` pointer per list?', opts: ['Singly LL', 'Linear DLL', 'Circular DLL', 'None'], ans: 2, exp: 'In a Circular DLL, `head->prev` directly gives the tail in O(1).' },
+  { q: '6. In Two-Pointer Pair Sum on a Sorted DLL, why is the loop condition `left != right && right->next != left`?', opts: ['Avoids overflow', 'Pointers can cross past each other on even-length lists', 'DLL has no tail', 'Handles duplicates'], ans: 1, exp: 'Moving both pointers inward on adjacent nodes causes them to cross (`right->next == left`).' },
+  { q: '7. On a 64-bit system, what is `sizeof(struct Node { Node *prev; int data; Node *next; })` with standard alignment?', opts: ['12 bytes', '16 bytes', '20 bytes', '24 bytes'], ans: 3, exp: '8B (prev) + 4B (int) + 4B (struct alignment padding) + 8B (next) = 24 bytes.' },
+  { q: '8. What is the time complexity of Merge Sort on a Doubly Linked List?', opts: ['O(n)', 'O(n log n)', 'O(n²)', 'O(log n)'], ans: 1, exp: 'Splitting via slow/fast pointers + linear merge yields T(n) = 2T(n/2) + O(n) = O(n log n).' },
+  { q: '9. What is the time complexity of flattening a Multilevel DLL (LeetCode 430) with N total nodes?', opts: ['O(N)', 'O(N log N)', 'O(N²)', 'O(levels × N)'], ans: 0, exp: 'Each node is visited at most twice, giving O(N) total time.' },
+  { q: '10. Which traversal converts a BST into a Sorted Doubly Linked List in-place?', opts: ['Pre-Order', 'In-Order', 'Post-Order', 'BFS'], ans: 1, exp: 'In-Order traversal visits BST nodes in ascending sorted order.' }
+];
+
+let qScore = 0;
+function buildQuiz() {
+  qScore = 0;
+  document.getElementById('quiz-score').textContent = `Score: 0 / ${QUIZ.length}`;
+  document.getElementById('quiz-container').innerHTML = QUIZ.map((item, qi) => `
+    <div class="quiz-card" id="qc-${qi}">
+      <div class="quiz-q">${item.q}</div>
+      <div class="quiz-opts">${item.opts.map((o, oi) => `<button class="quiz-opt" onclick="ansQuiz(${qi},${oi})">${o}</button>`).join('')}</div>
+      <div class="quiz-exp" id="qexp-${qi}">${item.exp}</div>
+    </div>`).join('');
+}
+window.ansQuiz = function(qi, oi) {
+  const card = document.getElementById(`qc-${qi}`);
+  if (card.dataset.done) return;
+  card.dataset.done = '1';
+  const item = QUIZ[qi];
+  card.querySelectorAll('.quiz-opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
+  });
+  if (oi === item.ans) { qScore++; SFX.ok(); } else SFX.err();
+  document.getElementById('quiz-score').textContent = `Score: ${qScore} / ${QUIZ.length}`;
+  document.getElementById(`qexp-${qi}`).classList.add('show');
+};
+document.getElementById('quiz-reset').onclick = buildQuiz;
+
+/* ============================================================================
+   12. TAB NAVIGATION, KEYBOARD SHORTCUTS & BOOTSTRAP
+   ============================================================================ */
+document.querySelectorAll('#main-tabs .tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    const t = btn.dataset.tab;
+    document.querySelectorAll('#main-tabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hidden', p.id !== t));
+    const isTab6 = t === 'tab6';
+    document.getElementById('main-workspace').classList.toggle('hidden', isTab6);
+    document.getElementById('playback-footer').classList.toggle('hidden', isTab6);
+    if (t === 'tab1') setTimeout(() => T1Graph.render(), 20);
+    if (t === 'tab2') setTimeout(() => T2Graph.render(), 20);
+  };
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); Timeline.togglePlay(); }
+  else if (e.code === 'ArrowLeft') { Timeline.stop(); Timeline.apply(Timeline.idx - 1); }
+  else if (e.code === 'ArrowRight') { Timeline.stop(); Timeline.apply(Timeline.idx + 1); }
+  else if (e.code === 'Escape') { T1Graph.cancelWireDrag(); T2Graph.cancelWireDrag(); }
+});
+
+window.addEventListener('resize', () => { T1Graph.render(); T2Graph.render(); });
+
+window.addEventListener('DOMContentLoaded', () => {
+  T1Graph.setFromList([10, 25, 25, 42], 'linear');
+  loadMission(0);
+  t3Load([1, 2, 4, 5, 6, 8, 9]);
+  lruRender([]);
+  bhInit();
+  renderFlatten(0);
+  renderBST(0);
+  updateMemCalc();
+  buildQuiz();
+});
+</script>
+</body>
+</html>

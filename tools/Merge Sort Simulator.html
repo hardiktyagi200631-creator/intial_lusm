@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merge Sort Simulator — Interactive Algorithm Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for dark engineering dashboard */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Smooth bar height & color transitions */
+    .bar-transition {
+      transition: height 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 150ms ease,
+                  transform 150ms ease,
+                  box-shadow 150ms ease;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      margin-top: -5px;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-400/30">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h4v16H3V4zm7 4h4v12h-4V8zm7-2h4v14h-4V6z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100 leading-tight">Merge Sort Simulator</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Divide &amp; Conquer Interactive Visualizer</p>
+        </div>
+      </div>
+
+      <!-- View Mode Switcher -->
+      <div class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800" role="tablist" aria-label="Visualization Mode">
+        <button id="viewBarsBtn" data-view="bars" class="view-tab px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-300 hover:text-white">
+          Bars + Buffer
+        </button>
+        <button id="viewSplitBtn" data-view="split" class="view-tab px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-sky-500/20 text-sky-300 border border-sky-500/30">
+          Split View
+        </button>
+        <button id="viewTreeBtn" data-view="tree" class="view-tab px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-300 hover:text-white">
+          Recursion Tree
+        </button>
+      </div>
+
+      <!-- Complexity Reference Badges & Audio Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-[11px] font-mono text-slate-300">
+            Time: <span class="text-emerald-400 font-semibold">O(n log n)</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-[11px] font-mono text-slate-300">
+            Space: <span class="text-amber-400 font-semibold">O(n)</span>
+          </span>
+        </div>
+        <button id="soundToggleBtn" type="button" title="Toggle Web Audio Sound Effects"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-xs font-medium text-slate-300 transition-colors">
+          <svg id="soundOffIcon" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+          <svg id="soundOnIcon" class="w-4 h-4 text-sky-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span id="soundLabel" class="hidden sm:inline">Sound: Off</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 flex flex-col gap-4">
+
+    <!-- ==================== CONFIGURATION & INPUT BAR ==================== -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+      <!-- Array Size & Presets -->
+      <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+        <div class="flex items-center gap-2.5 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
+          <label for="sizeSlider" class="text-xs font-medium text-slate-400 whitespace-nowrap">Size:</label>
+          <input id="sizeSlider" type="range" min="4" max="32" value="12" class="w-24 sm:w-28" />
+          <span id="sizeValue" class="text-xs font-mono font-semibold text-sky-400 w-6 text-right">12</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Presets:</span>
+          <button data-preset="random" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-200 transition-colors">Random</button>
+          <button data-preset="reversed" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-200 transition-colors">Reversed</button>
+          <button data-preset="nearly" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-200 transition-colors">Nearly Sorted</button>
+          <button data-preset="duplicates" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-200 transition-colors">Few Unique</button>
+        </div>
+      </div>
+
+      <!-- Custom Input -->
+      <div class="flex items-center gap-2 flex-1 lg:max-w-md">
+        <div class="relative flex-1">
+          <input id="customArrayInput" type="text" placeholder="Custom: 38, 27, 43, 3, 9, 82, 10"
+            class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:outline-none rounded-xl px-3 py-1.5 text-xs font-mono text-slate-200 placeholder-slate-500 transition-colors" />
+        </div>
+        <button id="loadCustomBtn" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shadow-sm shadow-sky-500/20">
+          Load
+        </button>
+      </div>
+    </section>
+
+    <!-- Validation Message Banner (Hidden by default) -->
+    <div id="inputErrorBanner" class="hidden px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center justify-between">
+      <span id="inputErrorText"></span>
+      <button id="dismissErrorBtn" class="text-rose-400 hover:text-rose-200 ml-3 font-bold">&times;</button>
+    </div>
+
+    <!-- ==================== MAIN DASHBOARD GRID ==================== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 flex-1">
+
+      <!-- LEFT/CENTER COLUMN: VISUALIZERS + PLAYBACK (8 cols on xl) -->
+      <div class="xl:col-span-8 flex flex-col gap-4">
+
+        <!-- Color Legend -->
+        <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500 inline-block"></span>Left Half</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>Right Half</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>Comparing</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500 inline-block"></span>Writing / Merging</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>Sorted</span>
+          </div>
+          <span id="activeRangeBadge" class="font-mono text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-md">
+            Range: [0..11]
+          </span>
+        </div>
+
+        <!-- VISUALIZATION CONTAINER -->
+        <div id="visualizerGrid" class="grid grid-cols-1 gap-4 flex-1">
+
+          <!-- 1. BAR CHART + MERGE WORKSPACE PANEL -->
+          <div id="barsPanel" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
+            <!-- Main Array Bar Chart -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Main Array</h2>
+                <span id="phaseBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Ready</span>
+              </div>
+
+              <!-- Bars Stage -->
+              <div id="barChartStage" class="relative h-56 sm:h-64 w-full bg-slate-950/60 border border-slate-800/80 rounded-xl px-2 sm:px-4 pt-6 pb-8 flex items-end justify-center gap-1 sm:gap-1.5 overflow-hidden">
+                <!-- Active Subarray Highlight Bracket rendered dynamically -->
+                <div id="rangeHighlight" class="absolute top-1.5 bottom-7 rounded-lg bg-sky-500/5 border border-sky-500/25 pointer-events-none transition-all duration-200 hidden"></div>
+                <!-- Bars injected by JS -->
+              </div>
+            </div>
+
+            <!-- Dedicated Merge Workspace -->
+            <div class="border-t border-slate-800/80 pt-3">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                  <span>Merge Workspace</span>
+                  <span class="text-[10px] font-normal normal-case text-slate-500">(Temporary Auxiliary Buffers)</span>
+                </h3>
+                <span id="mergePointerInfo" class="text-[11px] font-mono text-slate-400">Idle</span>
+              </div>
+
+              <div id="mergeWorkspace" class="min-h-[84px] bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <p class="text-xs text-slate-500 italic">Temporary Left (L) and Right (R) buffers will appear here during the merge phase.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. RECURSION TREE PANEL -->
+          <div id="treePanel" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Divide &amp; Conquer Recursion Tree</h2>
+              <span class="text-[11px] text-slate-500">Click any node to jump to its step</span>
+            </div>
+            <div id="treeContainer" class="relative w-full h-64 sm:h-72 bg-slate-950/60 border border-slate-800/80 rounded-xl overflow-auto">
+              <svg id="recursionTreeSvg" class="w-full h-full min-w-[520px]"></svg>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==================== PLAYBACK & SCRUBBER CONTROLS ==================== -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+          <!-- Timeline Scrubber -->
+          <div class="flex items-center gap-3">
+            <span id="stepCounterLabel" class="text-xs font-mono text-slate-300 whitespace-nowrap min-w-[92px]">Step 0 / 0</span>
+            <input id="timelineScrubber" type="range" min="0" max="0" value="0" class="flex-1" aria-label="Timeline Scrubber" />
+            <span id="progressPercent" class="text-xs font-mono text-slate-400 w-10 text-right">0%</span>
+          </div>
+
+          <!-- Control Buttons & Speed Slider -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="resetBtn" title="Reset (R)"
+                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+              <button id="stepBackBtn" title="Step Backward (Left Arrow)"
+                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+                </svg>
+              </button>
+              <button id="playPauseBtn" title="Play / Pause (Space)"
+                class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-all shadow-md shadow-sky-500/20">
+                <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+                <span id="playPauseText">Play</span>
+              </button>
+              <button id="stepForwardBtn" title="Step Forward (Right Arrow)"
+                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Speed Slider -->
+            <div class="flex items-center gap-2.5 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5">
+              <span class="text-xs text-slate-400">Speed:</span>
+              <input id="speedSlider" type="range" min="1" max="100" value="65" class="w-24 sm:w-32" aria-label="Playback Speed" />
+              <span id="speedLabel" class="text-xs font-mono text-sky-400 w-16 text-right">Medium</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: NARRATION, METRICS & PSEUDOCODE (4 cols on xl) -->
+      <aside class="xl:col-span-4 flex flex-col gap-4">
+
+        <!-- Live Narration Box -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Narration</h2>
+          </div>
+          <p id="narrationText" class="text-sm text-slate-100 leading-relaxed min-h-[48px] font-medium">
+            Press Play or Step Forward to begin Merge Sort.
+          </p>
+        </div>
+
+        <!-- Live Metrics Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Comparisons</div>
+            <div id="metricComparisons" class="text-2xl font-mono font-bold text-rose-400 mt-1">0</div>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Array Writes</div>
+            <div id="metricWrites" class="text-2xl font-mono font-bold text-violet-400 mt-1">0</div>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Recursion Depth</div>
+            <div class="mt-1 flex items-baseline gap-1.5 font-mono">
+              <span id="metricDepth" class="text-2xl font-bold text-cyan-400">0</span>
+              <span class="text-xs text-slate-500">/ max <span id="metricMaxDepth" class="text-slate-300">0</span></span>
+            </div>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Array Size (n)</div>
+            <div id="metricSize" class="text-2xl font-mono font-bold text-emerald-400 mt-1">12</div>
+          </div>
+        </div>
+
+        <!-- Synchronized Pseudocode Panel -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Algorithm Trace</h2>
+            <span class="text-[11px] font-mono text-slate-500">Pseudocode</span>
+          </div>
+          <div id="pseudocodeContainer" class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 font-mono text-[11.5px] leading-6 overflow-x-auto flex-1">
+            <!-- Lines injected by JS -->
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. PSEUDOCODE DEFINITION
+      // =========================================================================
+      const PSEUDOCODE = [
+        { line: 1,  text: 'function mergeSort(arr, left, right):' },
+        { line: 2,  text: '  if left >= right: return          // Base case' },
+        { line: 3,  text: '  mid = floor((left + right) / 2)' },
+        { line: 4,  text: '  mergeSort(arr, left, mid)         // Sort left half' },
+        { line: 5,  text: '  mergeSort(arr, mid + 1, right)    // Sort right half' },
+        { line: 6,  text: '  merge(arr, left, mid, right)      // Combine halves' },
+        { line: 7,  text: '' },
+        { line: 8,  text: 'function merge(arr, left, mid, right):' },
+        { line: 9,  text: '  L = arr[left..mid], R = arr[mid+1..right]' },
+        { line: 10, text: '  i = 0, j = 0, k = left' },
+        { line: 11, text: '  while i < L.length and j < R.length:' },
+        { line: 12, text: '    if L[i] <= R[j]: arr[k++] = L[i++]' },
+        { line: 13, text: '    else:            arr[k++] = R[j++]' },
+        { line: 14, text: '  copy remaining elements of L and R into arr' },
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        initialArray: [],
+        snapshots: [],
+        treeNodes: [],       // Static structure of recursion tree for current array
+        treeEdges: [],
+        nodeFirstStep: {},   // Map nodeId -> first snapshot index where it's active
+        currentStep: 0,
+        isPlaying: false,
+        timerId: null,
+        speed: 65,           // 1 (slowest) to 100 (fastest)
+        viewMode: 'split',   // 'bars' | 'split' | 'tree'
+        soundEnabled: false,
+        audioCtx: null,
+      };
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const dom = {
+        sizeSlider: document.getElementById('sizeSlider'),
+        sizeValue: document.getElementById('sizeValue'),
+        customArrayInput: document.getElementById('customArrayInput'),
+        loadCustomBtn: document.getElementById('loadCustomBtn'),
+        inputErrorBanner: document.getElementById('inputErrorBanner'),
+        inputErrorText: document.getElementById('inputErrorText'),
+        dismissErrorBtn: document.getElementById('dismissErrorBtn'),
+        barChartStage: document.getElementById('barChartStage'),
+        rangeHighlight: document.getElementById('rangeHighlight'),
+        mergeWorkspace: document.getElementById('mergeWorkspace'),
+        mergePointerInfo: document.getElementById('mergePointerInfo'),
+        activeRangeBadge: document.getElementById('activeRangeBadge'),
+        phaseBadge: document.getElementById('phaseBadge'),
+        recursionTreeSvg: document.getElementById('recursionTreeSvg'),
+        barsPanel: document.getElementById('barsPanel'),
+        treePanel: document.getElementById('treePanel'),
+        timelineScrubber: document.getElementById('timelineScrubber'),
+        stepCounterLabel: document.getElementById('stepCounterLabel'),
+        progressPercent: document.getElementById('progressPercent'),
+        resetBtn: document.getElementById('resetBtn'),
+        stepBackBtn: document.getElementById('stepBackBtn'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        playIcon: document.getElementById('playIcon'),
+        pauseIcon: document.getElementById('pauseIcon'),
+        playPauseText: document.getElementById('playPauseText'),
+        stepForwardBtn: document.getElementById('stepForwardBtn'),
+        speedSlider: document.getElementById('speedSlider'),
+        speedLabel: document.getElementById('speedLabel'),
+        narrationText: document.getElementById('narrationText'),
+        metricComparisons: document.getElementById('metricComparisons'),
+        metricWrites: document.getElementById('metricWrites'),
+        metricDepth: document.getElementById('metricDepth'),
+        metricMaxDepth: document.getElementById('metricMaxDepth'),
+        metricSize: document.getElementById('metricSize'),
+        pseudocodeContainer: document.getElementById('pseudocodeContainer'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        soundOffIcon: document.getElementById('soundOffIcon'),
+        soundOnIcon: document.getElementById('soundOnIcon'),
+        soundLabel: document.getElementById('soundLabel'),
+      };
+
+      // =========================================================================
+      // 4. WEB AUDIO SYNTHESIS (Subtle Marimba/Sine Tones)
+      // =========================================================================
+      function playTone(value, type = 'compare') {
+        if (!state.soundEnabled) return;
+        try {
+          if (!state.audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            state.audioCtx = new AudioContext();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+          }
+          const ctx = state.audioCtx;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          // Map value to a pleasant pentatonic-ish frequency range (220Hz - 880Hz)
+          const maxVal = Math.max(...state.initialArray, 100);
+          const minVal = Math.min(...state.initialArray, 1);
+          const ratio = maxVal === minVal ? 0.5 : (value - minVal) / (maxVal - minVal);
+          const freq = 240 + ratio * 580;
+
+          osc.type = type === 'write' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+          const now = ctx.currentTime;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(type === 'done' ? 0.08 : 0.05, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch (e) {
+          // Silently ignore audio errors if blocked by browser policy
+        }
+      }
+
+      // =========================================================================
+      // 5. ARRAY GENERATORS
+      // =========================================================================
+      function generateArray(size, preset = 'random') {
+        const arr = [];
+        if (preset === 'random') {
+          for (let i = 0; i < size; i++) {
+            arr.push(Math.floor(Math.random() * 90) + 10);
+          }
+        } else if (preset === 'reversed') {
+          for (let i = 0; i < size; i++) {
+            arr.push(Math.round(95 - (i * (80 / Math.max(size - 1, 1)))));
+          }
+        } else if (preset === 'nearly') {
+          for (let i = 0; i < size; i++) {
+            arr.push(Math.round(12 + (i * (80 / Math.max(size - 1, 1)))));
+          }
+          // Swap a few adjacent pairs
+          const swaps = Math.max(1, Math.floor(size / 4));
+          for (let s = 0; s < swaps; s++) {
+            const idx = Math.floor(Math.random() * (size - 1));
+            [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
+          }
+        } else if (preset === 'duplicates') {
+          const pool = [18, 36, 54, 72, 90];
+          for (let i = 0; i < size; i++) {
+            arr.push(pool[Math.floor(Math.random() * pool.length)]);
+          }
+        }
+        return arr;
+      }
+
+      // =========================================================================
+      // 6. MERGE SORT SNAPSHOT RECORDING ENGINE
+      // =========================================================================
+      function recordMergeSort(inputArr) {
+        const arr = [...inputArr];
+        const n = arr.length;
+        const snapshots = [];
+        const treeNodes = [];
+        const treeEdges = [];
+        const nodeFirstStep = {};
+        const nodeStates = {}; // nodeId -> { status, values }
+
+        let comparisons = 0;
+        let writes = 0;
+        let maxDepth = 0;
+
+        // Helper to clone nodeStates for each snapshot
+        function cloneNodeStates() {
+          const copy = {};
+          for (const key in nodeStates) {
+            copy[key] = {
+              status: nodeStates[key].status,
+              values: [...nodeStates[key].values],
+            };
+          }
+          return copy;
+        }
+
+        // Pre-build static recursion tree structure so layout never shifts
+        function buildTreeStructure(l, r, depth, parentId = null) {
+          const id = `${l}-${r}`;
+          maxDepth = Math.max(maxDepth, depth);
+          treeNodes.push({ id, l, r, depth, parentId });
+          if (parentId !== null) {
+            treeEdges.push({ from: parentId, to: id });
+          }
+          nodeStates[id] = {
+            status: 'pending',
+            values: arr.slice(l, r + 1),
+          };
+          if (l < r) {
+            const mid = Math.floor((l + r) / 2);
+            buildTreeStructure(l, mid, depth + 1, id);
+            buildTreeStructure(mid + 1, r, depth + 1, id);
+          }
+        }
+        buildTreeStructure(0, n - 1, 0, null);
+
+        function pushSnapshot(opts) {
+          const stepIdx = snapshots.length;
+          if (opts.activeNodeId && nodeFirstStep[opts.activeNodeId] === undefined) {
+            nodeFirstStep[opts.activeNodeId] = stepIdx;
+          }
+          snapshots.push({
+            array: [...arr],
+            left: opts.left ?? null,
+            mid: opts.mid ?? null,
+            right: opts.right ?? null,
+            phase: opts.phase || 'init',
+            leftArr: opts.leftArr ? [...opts.leftArr] : null,
+            rightArr: opts.rightArr ? [...opts.rightArr] : null,
+            i: opts.i ?? null,
+            j: opts.j ?? null,
+            k: opts.k ?? null,
+            comparing: opts.comparing || null,
+            writingIdx: opts.writingIdx ?? null,
+            sortedAll: opts.sortedAll || false,
+            activeNodeId: opts.activeNodeId || null,
+            nodeStates: cloneNodeStates(),
+            narration: opts.narration || '',
+            codeLine: opts.codeLine || 1,
+            metrics: {
+              comparisons,
+              writes,
+              depth: opts.depth ?? 0,
+              maxDepth,
+            },
+            soundValue: opts.soundValue ?? null,
+            soundType: opts.soundType ?? null,
+          });
+        }
+
+        // Initial snapshot
+        pushSnapshot({
+          left: 0,
+          right: n - 1,
+          phase: 'init',
+          activeNodeId: `0-${n - 1}`,
+          depth: 0,
+          codeLine: 1,
+          narration: `Ready to sort ${n} elements using Merge Sort. Click Play or Step Forward to begin dividing the array.`,
+        });
+
+        // Recursive Merge Sort with detailed step capture
+        function mergeSort(l, r, depth) {
+          const nodeId = `${l}-${r}`;
+          nodeStates[nodeId] = { status: 'active', values: arr.slice(l, r + 1) };
+
+          if (l >= r) {
+            nodeStates[nodeId] = { status: 'merged', values: [arr[l]] };
+            pushSnapshot({
+              left: l,
+              right: r,
+              phase: 'base',
+              activeNodeId: nodeId,
+              depth,
+              codeLine: 2,
+              narration: `Base case reached at index ${l} (value ${arr[l]}). A single element is already sorted.`,
+            });
+            return;
+          }
+
+          const mid = Math.floor((l + r) / 2);
+          nodeStates[nodeId] = { status: 'splitting', values: arr.slice(l, r + 1) };
+
+          pushSnapshot({
+            left: l,
+            mid,
+            right: r,
+            phase: 'split',
+            activeNodeId: nodeId,
+            depth,
+            codeLine: 3,
+            narration: `Dividing subarray [${l}..${r}] at mid = ${mid} into Left [${l}..${mid}] and Right [${mid + 1}..${r}].`,
+          });
+
+          // Recurse Left
+          mergeSort(l, mid, depth + 1);
+
+          // Recurse Right
+          mergeSort(mid + 1, r, depth + 1);
+
+          // Merge Phase
+          merge(l, mid, r, depth);
+        }
+
+        function merge(l, mid, r, depth) {
+          const nodeId = `${l}-${r}`;
+          const L = arr.slice(l, mid + 1);
+          const R = arr.slice(mid + 1, r + 1);
+
+          nodeStates[nodeId] = { status: 'merging', values: arr.slice(l, r + 1) };
+
+          pushSnapshot({
+            left: l,
+            mid,
+            right: r,
+            phase: 'merge_start',
+            leftArr: L,
+            rightArr: R,
+            i: 0,
+            j: 0,
+            k: l,
+            activeNodeId: nodeId,
+            depth,
+            codeLine: 9,
+            narration: `Merging sorted halves Left [${l}..${mid}] and Right [${mid + 1}..${r}] into temporary buffers L and R.`,
+          });
+
+          let i = 0;
+          let j = 0;
+          let k = l;
+
+          while (i < L.length && j < R.length) {
+            comparisons++;
+            const leftVal = L[i];
+            const rightVal = R[j];
+            const pickLeft = leftVal <= rightVal;
+
+            pushSnapshot({
+              left: l,
+              mid,
+              right: r,
+              phase: 'compare',
+              leftArr: L,
+              rightArr: R,
+              i,
+              j,
+              k,
+              comparing: { leftIdx: i, rightIdx: j },
+              activeNodeId: nodeId,
+              depth,
+              codeLine: 11,
+              narration: `Comparing L[${i}] = ${leftVal} and R[${j}] = ${rightVal} → ${pickLeft ? leftVal : rightVal} is ${leftVal === rightVal ? 'equal (picking Left for stability)' : 'smaller'}.`,
+              soundValue: pickLeft ? leftVal : rightVal,
+              soundType: 'compare',
+            });
+
+            if (pickLeft) {
+              arr[k] = leftVal;
+              writes++;
+              nodeStates[nodeId] = { status: 'merging', values: arr.slice(l, r + 1) };
+              pushSnapshot({
+                left: l,
+                mid,
+                right: r,
+                phase: 'write',
+                leftArr: L,
+                rightArr: R,
+                i: i + 1,
+                j,
+                k,
+                writingIdx: k,
+                activeNodeId: nodeId,
+                depth,
+                codeLine: 12,
+                narration: `Placing L[${i}] = ${leftVal} into main array at index ${k}. Advancing pointer i.`,
+                soundValue: leftVal,
+                soundType: 'write',
+              });
+              i++;
+            } else {
+              arr[k] = rightVal;
+              writes++;
+              nodeStates[nodeId] = { status: 'merging', values: arr.slice(l, r + 1) };
+              pushSnapshot({
+                left: l,
+                mid,
+                right: r,
+                phase: 'write',
+                leftArr: L,
+                rightArr: R,
+                i,
+                j: j + 1,
+                k,
+                writingIdx: k,
+                activeNodeId: nodeId,
+                depth,
+                codeLine: 13,
+                narration: `Placing R[${j}] = ${rightVal} into main array at index ${k}. Advancing pointer j.`,
+                soundValue: rightVal,
+                soundType: 'write',
+              });
+              j++;
+            }
+            k++;
+          }
+
+          // Copy remaining elements of L
+          while (i < L.length) {
+            const val = L[i];
+            arr[k] = val;
+            writes++;
+            nodeStates[nodeId] = { status: 'merging', values: arr.slice(l, r + 1) };
+            pushSnapshot({
+              left: l,
+              mid,
+              right: r,
+              phase: 'copy_rem',
+              leftArr: L,
+              rightArr: R,
+              i: i + 1,
+              j,
+              k,
+              writingIdx: k,
+              activeNodeId: nodeId,
+              depth,
+              codeLine: 14,
+              narration: `Right buffer exhausted. Copying remaining L[${i}] = ${val} into index ${k}.`,
+              soundValue: val,
+              soundType: 'write',
+            });
+            i++;
+            k++;
+          }
+
+          // Copy remaining elements of R
+          while (j < R.length) {
+            const val = R[j];
+            arr[k] = val;
+            writes++;
+            nodeStates[nodeId] = { status: 'merging', values: arr.slice(l, r + 1) };
+            pushSnapshot({
+              left: l,
+              mid,
+              right: r,
+              phase: 'copy_rem',
+              leftArr: L,
+              rightArr: R,
+              i,
+              j: j + 1,
+              k,
+              writingIdx: k,
+              activeNodeId: nodeId,
+              depth,
+              codeLine: 14,
+              narration: `Left buffer exhausted. Copying remaining R[${j}] = ${val} into index ${k}.`,
+              soundValue: val,
+              soundType: 'write',
+            });
+            j++;
+            k++;
+          }
+
+          nodeStates[nodeId] = { status: 'merged', values: arr.slice(l, r + 1) };
+          pushSnapshot({
+            left: l,
+            mid,
+            right: r,
+            phase: 'merge_done',
+            activeNodeId: nodeId,
+            depth,
+            codeLine: 6,
+            narration: `Subarray [${l}..${r}] is now merged and sorted: [${arr.slice(l, r + 1).join(', ')}].`,
+          });
+        }
+
+        mergeSort(0, n - 1, 0);
+
+        // Final Completed Snapshot
+        pushSnapshot({
+          left: 0,
+          right: n - 1,
+          phase: 'done',
+          sortedAll: true,
+          activeNodeId: `0-${n - 1}`,
+          depth: 0,
+          codeLine: 6,
+          narration: `Merge Sort complete! All ${n} elements are sorted in ${comparisons} comparisons and ${writes} array writes.`,
+          soundValue: arr[n - 1],
+          soundType: 'done',
+        });
+
+        return { snapshots, treeNodes, treeEdges, nodeFirstStep };
+      }
+
+      // =========================================================================
+      // 7. RENDERING FUNCTIONS
+      // =========================================================================
+      function renderPseudocode(activeLine) {
+        dom.pseudocodeContainer.innerHTML = PSEUDOCODE.map((item) => {
+          const isActive = item.line === activeLine;
+          const bgClass = isActive
+            ? 'bg-sky-500/20 text-sky-200 border-l-2 border-sky-400'
+            : 'text-slate-400 border-l-2 border-transparent';
+          return `
+            <div class="flex items-start px-2 py-0.5 rounded-r transition-colors ${bgClass}">
+              <span class="w-6 text-slate-600 select-none text-right pr-2.5">${item.line}</span>
+              <span class="whitespace-pre">${item.text || ' '}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderBarChart(snap) {
+        const arr = snap.array;
+        const n = arr.length;
+        const maxVal = Math.max(...arr, 1);
+
+        // Clear existing bars (keep rangeHighlight element)
+        const existingBars = dom.barChartStage.querySelectorAll('.bar-col');
+        if (existingBars.length !== n) {
+          existingBars.forEach((el) => el.remove());
+          for (let idx = 0; idx < n; idx++) {
+            const col = document.createElement('div');
+            col.className = 'bar-col relative flex-1 flex flex-col items-center justify-end h-full min-w-[12px] max-w-[56px] z-10';
+            col.innerHTML = `
+              <span class="bar-val text-[10px] sm:text-xs font-mono font-semibold text-slate-200 mb-1 select-none leading-none"></span>
+              <div class="bar-rect bar-transition w-full rounded-t-md shadow-sm"></div>
+              <span class="bar-idx absolute -bottom-6 text-[10px] font-mono text-slate-500 select-none">${idx}</span>
+            `;
+            dom.barChartStage.appendChild(col);
+          }
+        }
+
+        const cols = dom.barChartStage.querySelectorAll('.bar-col');
+        const showLabels = n <= 24;
+
+        cols.forEach((col, idx) => {
+          const val = arr[idx];
+          const valEl = col.querySelector('.bar-val');
+          const rectEl = col.querySelector('.bar-rect');
+          const idxEl = col.querySelector('.bar-idx');
+
+          const pct = Math.max(8, Math.round((val / maxVal) * 100));
+          rectEl.style.height = `${pct}%`;
+          valEl.textContent = showLabels ? val : '';
+          valEl.style.display = showLabels ? 'block' : 'none';
+
+          // Determine bar color based on algorithm state
+          let colorClass = 'bg-slate-600/80';
+          let ringClass = '';
+
+          if (snap.sortedAll) {
+            colorClass = 'bg-emerald-500';
+          } else if (snap.writingIdx === idx) {
+            colorClass = 'bg-violet-500';
+            ringClass = 'ring-2 ring-violet-300/80 shadow-lg shadow-violet-500/30';
+          } else if (snap.left !== null && snap.right !== null && idx >= snap.left && idx <= snap.right) {
+            if (snap.phase === 'merge_done' || snap.phase === 'base') {
+              colorClass = 'bg-emerald-500/90';
+            } else if (snap.mid !== null) {
+              colorClass = idx <= snap.mid ? 'bg-cyan-500' : 'bg-amber-500';
+            } else {
+              colorClass = 'bg-sky-500';
+            }
+          } else {
+            colorClass = 'bg-slate-700/60';
+          }
+
+          rectEl.className = `bar-rect bar-transition w-full rounded-t-md ${colorClass} ${ringClass}`;
+          idxEl.className = `bar-idx absolute -bottom-6 text-[10px] font-mono select-none ${
+            snap.writingIdx === idx ? 'text-violet-300 font-bold' : 'text-slate-500'
+          }`;
+        });
+
+        // Position active subarray highlight bracket
+        if (snap.left !== null && snap.right !== null && !snap.sortedAll && cols.length > 0) {
+          const firstCol = cols[snap.left];
+          const lastCol = cols[snap.right];
+          if (firstCol && lastCol) {
+            const stageRect = dom.barChartStage.getBoundingClientRect();
+            const leftRect = firstCol.getBoundingClientRect();
+            const rightRect = lastCol.getBoundingClientRect();
+            const leftPx = leftRect.left - stageRect.left - 4;
+            const widthPx = rightRect.right - leftRect.left + 8;
+            dom.rangeHighlight.style.left = `${leftPx}px`;
+            dom.rangeHighlight.style.width = `${widthPx}px`;
+            dom.rangeHighlight.classList.remove('hidden');
+          }
+        } else {
+          dom.rangeHighlight.classList.add('hidden');
+        }
+      }
+
+      function renderMergeWorkspace(snap) {
+        if (!snap.leftArr || !snap.rightArr) {
+          dom.mergePointerInfo.textContent = snap.sortedAll ? 'Completed' : 'Idle';
+          dom.mergeWorkspace.innerHTML = `
+            <p class="text-xs text-slate-500 italic text-center">
+              ${snap.sortedAll
+                ? 'All subarrays have been merged into the final sorted array.'
+                : 'Temporary Left (L) and Right (R) buffers will appear here during the merge phase.'}
+            </p>
+          `;
+          return;
+        }
+
+        dom.mergePointerInfo.textContent = `i = ${snap.i}  |  j = ${snap.j}  |  k = ${snap.k}`;
+
+        const renderBuffer = (label, items, activePtr, accentColor, compareIdx, pointerName) => {
+          const cells = items.map((val, idx) => {
+            const isConsumed = idx < activePtr;
+            const isComparing = compareIdx === idx;
+            const isActive = idx === activePtr;
+
+            let cellStyle = 'bg-slate-800/90 border-slate-700 text-slate-200';
+            if (isConsumed) {
+              cellStyle = 'bg-slate-900/60 border-slate-800/60 text-slate-600 line-through opacity-50';
+            } else if (isComparing) {
+              cellStyle = 'bg-rose-500/25 border-rose-400 text-rose-100 ring-2 ring-rose-500/40 scale-105';
+            } else if (isActive) {
+              cellStyle = accentColor === 'cyan'
+                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
+                : 'bg-amber-500/20 border-amber-400 text-amber-100';
+            }
+
+            return `
+              <div class="flex flex-col items-center">
+                <div class="h-4 flex items-center justify-center text-[10px] font-mono font-bold ${
+                  isActive ? (accentColor === 'cyan' ? 'text-cyan-400' : 'text-amber-400') : 'text-transparent'
+                }">
+                  ${isActive ? `${pointerName}↓` : '.'}
+                </div>
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-semibold transition-all ${cellStyle}">
+                  ${val}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const titleColor = accentColor === 'cyan' ? 'text-cyan-400' : 'text-amber-400';
+          return `
+            <div class="flex flex-col items-center gap-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider ${titleColor} font-semibold">${label}</span>
+              <div class="flex flex-wrap items-center justify-center gap-1.5">${cells}</div>
+            </div>
+          `;
+        };
+
+        const leftHtml = renderBuffer(
+          `Left Buffer (L)`,
+          snap.leftArr,
+          snap.i,
+          'cyan',
+          snap.comparing ? snap.comparing.leftIdx : null,
+          'i'
+        );
+        const rightHtml = renderBuffer(
+          `Right Buffer (R)`,
+          snap.rightArr,
+          snap.j,
+          'amber',
+          snap.comparing ? snap.comparing.rightIdx : null,
+          'j'
+        );
+
+        dom.mergeWorkspace.innerHTML = `
+          <div class="w-full flex flex-col sm:flex-row items-center justify-around gap-4">
+            ${leftHtml}
+            <div class="hidden sm:flex items-center justify-center text-slate-600 font-mono text-xs px-2">vs</div>
+            ${rightHtml}
+          </div>
+        `;
+      }
+
+      function renderRecursionTree(snap) {
+        const svg = dom.recursionTreeSvg;
+        const nodes = state.treeNodes;
+        const edges = state.treeEdges;
+        const n = state.initialArray.length;
+        if (nodes.length === 0) return;
+
+        const maxDepth = Math.max(...nodes.map((nd) => nd.depth), 1);
+        const width = Math.max(580, n * 44);
+        const levelHeight = 56;
+        const height = Math.max(240, (maxDepth + 1) * levelHeight + 36);
+
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.style.minWidth = `${width}px`;
+        svg.style.height = `${height}px`;
+
+        // Compute x, y for each node based on its subarray center (l + r) / 2
+        const posMap = {};
+        const padX = 36;
+        const usableW = width - padX * 2;
+        nodes.forEach((nd) => {
+          const centerIdx = (nd.l + nd.r) / 2;
+          const x = n === 1 ? width / 2 : padX + (centerIdx / (n - 1)) * usableW;
+          const y = 28 + nd.depth * levelHeight;
+          posMap[nd.id] = { x, y };
+        });
+
+        let svgContent = '';
+
+        // Draw Edges
+        edges.forEach((edge) => {
+          const p1 = posMap[edge.from];
+          const p2 = posMap[edge.to];
+          const childState = snap.nodeStates[edge.to]?.status || 'pending';
+          const isActiveEdge = snap.activeNodeId === edge.to || snap.activeNodeId === edge.from;
+          const stroke = isActiveEdge
+            ? '#38bdf8'
+            : childState === 'merged'
+            ? '#10b981'
+            : childState === 'pending'
+            ? '#1e293b'
+            : '#475569';
+          const strokeWidth = isActiveEdge ? 2 : 1.3;
+          const midY = (p1.y + p2.y) / 2;
+          svgContent += `<path d="M ${p1.x} ${p1.y + 12} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y - 12}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" />`;
+        });
+
+        // Draw Nodes
+        nodes.forEach((nd) => {
+          const { x, y } = posMap[nd.id];
+          const st = snap.nodeStates[nd.id] || { status: 'pending', values: [] };
+          const isCurrent = snap.activeNodeId === nd.id;
+
+          let fill = '#0f172a';
+          let stroke = '#334155';
+          let textColor = '#94a3b8';
+
+          if (st.status === 'merged') {
+            fill = '#064e3b';
+            stroke = '#10b981';
+            textColor = '#a7f3d0';
+          } else if (st.status === 'merging') {
+            fill = '#4c1d95';
+            stroke = '#8b5cf6';
+            textColor = '#ddd6fe';
+          } else if (st.status === 'splitting' || st.status === 'active') {
+            fill = '#0c4a6e';
+            stroke = '#38bdf8';
+            textColor = '#e0f2fe';
+          }
+
+          if (isCurrent) {
+            stroke = '#f43f5e';
+          }
+
+          const label = st.values.length <= 5
+            ? `[${st.values.join(',')}]`
+            : `[${nd.l}..${nd.r}]`;
+          const boxW = Math.max(42, label.length * 6.8 + 12);
+          const boxH = 24;
+
+          svgContent += `
+            <g class="tree-node cursor-pointer" data-node-id="${nd.id}" transform="translate(${x}, ${y})">
+              <rect x="${-boxW / 2}" y="${-boxH / 2}" width="${boxW}" height="${boxH}" rx="6"
+                fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 2.4 : 1.3}" />
+              <text text-anchor="middle" dy="0.35em" fill="${textColor}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="${isCurrent ? '700' : '500'}">
+                ${label}
+              </text>
+            </g>
+          `;
+        });
+
+        svg.innerHTML = svgContent;
+
+        // Attach click listeners to jump to node's first active step
+        svg.querySelectorAll('.tree-node').forEach((el) => {
+          el.addEventListener('click', () => {
+            const nodeId = el.getAttribute('data-node-id');
+            const targetStep = state.nodeFirstStep[nodeId];
+            if (targetStep !== undefined) {
+              pausePlayback();
+              goToStep(targetStep);
+            }
+          });
+        });
+      }
+
+      function renderStep(stepIdx, playAudio = false) {
+        const snap = state.snapshots[stepIdx];
+        if (!snap) return;
+
+        // Update Visualizer Panels
+        renderBarChart(snap);
+        renderMergeWorkspace(snap);
+        if (state.viewMode !== 'bars') {
+          renderRecursionTree(snap);
+        }
+
+        // Update Narration & Pseudocode
+        dom.narrationText.textContent = snap.narration;
+        renderPseudocode(snap.codeLine);
+
+        // Update Badges
+        dom.activeRangeBadge.textContent =
+          snap.left !== null && snap.right !== null
+            ? `Range: [${snap.left}..${snap.right}]`
+            : 'Range: —';
+
+        const phaseLabels = {
+          init: 'Ready',
+          split: 'Dividing',
+          base: 'Base Case',
+          merge_start: 'Merge Init',
+          compare: 'Comparing',
+          write: 'Writing',
+          copy_rem: 'Copying Remaining',
+          merge_done: 'Subarray Sorted',
+          done: 'Sorted!',
+        };
+        dom.phaseBadge.textContent = phaseLabels[snap.phase] || snap.phase;
+
+        // Update Metrics
+        dom.metricComparisons.textContent = snap.metrics.comparisons;
+        dom.metricWrites.textContent = snap.metrics.writes;
+        dom.metricDepth.textContent = snap.metrics.depth;
+        dom.metricMaxDepth.textContent = snap.metrics.maxDepth;
+        dom.metricSize.textContent = state.initialArray.length;
+
+        // Update Scrubber & Step Counter
+        const total = state.snapshots.length - 1;
+        dom.timelineScrubber.max = total;
+        dom.timelineScrubber.value = stepIdx;
+        dom.stepCounterLabel.textContent = `Step ${stepIdx} / ${total}`;
+        const pct = total > 0 ? Math.round((stepIdx / total) * 100) : 0;
+        dom.progressPercent.textContent = `${pct}%`;
+
+        // Play audio if requested
+        if (playAudio && snap.soundValue !== null) {
+          playTone(snap.soundValue, snap.soundType);
+        }
+      }
+
+      // =========================================================================
+      // 8. PLAYBACK ENGINE
+      // =========================================================================
+      function getDelayMs() {
+        // Map speed 1..100 -> 1100ms..25ms (non-linear for finer control)
+        const s = state.speed;
+        return Math.round(1100 * Math.pow(1 - (s - 1) / 99, 2.2) + 25);
+      }
+
+      function updateSpeedLabel() {
+        const s = state.speed;
+        if (s < 20) dom.speedLabel.textContent = 'Very Slow';
+        else if (s < 45) dom.speedLabel.textContent = 'Slow';
+        else if (s < 75) dom.speedLabel.textContent = 'Medium';
+        else if (s < 92) dom.speedLabel.textContent = 'Fast';
+        else dom.speedLabel.textContent = 'Turbo';
+      }
+
+      function scheduleNextStep() {
+        if (!state.isPlaying) return;
+        if (state.currentStep >= state.snapshots.length - 1) {
+          pausePlayback();
+          return;
+        }
+        state.timerId = setTimeout(() => {
+          state.currentStep++;
+          renderStep(state.currentStep, true);
+          scheduleNextStep();
+        }, getDelayMs());
+      }
+
+      function startPlayback() {
+        if (state.currentStep >= state.snapshots.length - 1) {
+          state.currentStep = 0;
+          renderStep(0, false);
+        }
+        state.isPlaying = true;
+        dom.playIcon.classList.add('hidden');
+        dom.pauseIcon.classList.remove('hidden');
+        dom.playPauseText.textContent = 'Pause';
+        scheduleNextStep();
+      }
+
+      function pausePlayback() {
+        state.isPlaying = false;
+        if (state.timerId) {
+          clearTimeout(state.timerId);
+          state.timerId = null;
+        }
+        dom.playIcon.classList.remove('hidden');
+        dom.pauseIcon.classList.add('hidden');
+        dom.playPauseText.textContent = 'Play';
+      }
+
+      function goToStep(idx, playAudio = false) {
+        const clamped = Math.max(0, Math.min(idx, state.snapshots.length - 1));
+        state.currentStep = clamped;
+        renderStep(clamped, playAudio);
+      }
+
+      // =========================================================================
+      // 9. INITIALIZATION & ARRAY LOADING
+      // =========================================================================
+      function loadArray(newArr) {
+        pausePlayback();
+        hideError();
+        state.initialArray = [...newArr];
+        const recorded = recordMergeSort(state.initialArray);
+        state.snapshots = recorded.snapshots;
+        state.treeNodes = recorded.treeNodes;
+        state.treeEdges = recorded.treeEdges;
+        state.nodeFirstStep = recorded.nodeFirstStep;
+        state.currentStep = 0;
+
+        dom.sizeSlider.value = newArr.length;
+        dom.sizeValue.textContent = newArr.length;
+        renderStep(0, false);
+      }
+
+      function showError(msg) {
+        dom.inputErrorText.textContent = msg;
+        dom.inputErrorBanner.classList.remove('hidden');
+      }
+
+      function hideError() {
+        dom.inputErrorBanner.classList.add('hidden');
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        document.querySelectorAll('.view-tab').forEach((btn) => {
+          const isSelected = btn.getAttribute('data-view') === mode;
+          btn.className = isSelected
+            ? 'view-tab px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-sky-500/20 text-sky-300 border border-sky-500/30'
+            : 'view-tab px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-300 hover:text-white border border-transparent';
+        });
+
+        if (mode === 'bars') {
+          dom.barsPanel.classList.remove('hidden');
+          dom.treePanel.classList.add('hidden');
+        } else if (mode === 'tree') {
+          dom.barsPanel.classList.add('hidden');
+          dom.treePanel.classList.remove('hidden');
+          renderRecursionTree(state.snapshots[state.currentStep]);
+        } else {
+          dom.barsPanel.classList.remove('hidden');
+          dom.treePanel.classList.remove('hidden');
+          renderRecursionTree(state.snapshots[state.currentStep]);
+        }
+        // Re-render current step so highlight bracket recalculates cleanly
+        requestAnimationFrame(() => renderStep(state.currentStep, false));
+      }
+
+      // =========================================================================
+      // 10. EVENT LISTENERS
+      // =========================================================================
+      dom.sizeSlider.addEventListener('input', (e) => {
+        const size = parseInt(e.target.value, 10);
+        dom.sizeValue.textContent = size;
+        loadArray(generateArray(size, 'random'));
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.getAttribute('data-preset');
+          const size = parseInt(dom.sizeSlider.value, 10);
+          loadArray(generateArray(size, preset));
+        });
+      });
+
+      dom.loadCustomBtn.addEventListener('click', () => {
+        const raw = dom.customArrayInput.value.trim();
+        if (!raw) {
+          showError('Please enter comma-separated numbers (e.g., 38, 27, 43, 3, 9, 82, 10).');
+          return;
+        }
+        const parts = raw.split(/[\s,]+/).filter(Boolean);
+        const nums = parts.map(Number);
+        if (nums.some((n) => Number.isNaN(n) || !Number.isFinite(n))) {
+          showError('Invalid input detected. Please enter only valid numbers separated by commas.');
+          return;
+        }
+        if (nums.length < 2 || nums.length > 32) {
+          showError('Please enter between 2 and 32 numbers.');
+          return;
+        }
+        if (nums.some((n) => n < 1 || n > 999)) {
+          showError('Please keep values between 1 and 999 for optimal bar scaling.');
+          return;
+        }
+        loadArray(nums);
+      });
+
+      dom.customArrayInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') dom.loadCustomBtn.click();
+      });
+
+      dom.dismissErrorBtn.addEventListener('click', hideError);
+
+      document.querySelectorAll('.view-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setViewMode(btn.getAttribute('data-view')));
+      });
+
+      dom.playPauseBtn.addEventListener('click', () => {
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      });
+
+      dom.resetBtn.addEventListener('click', () => {
+        pausePlayback();
+        goToStep(0, false);
+      });
+
+      dom.stepForwardBtn.addEventListener('click', () => {
+        pausePlayback();
+        goToStep(state.currentStep + 1, true);
+      });
+
+      dom.stepBackBtn.addEventListener('click', () => {
+        pausePlayback();
+        goToStep(state.currentStep - 1, false);
+      });
+
+      dom.timelineScrubber.addEventListener('input', (e) => {
+        pausePlayback();
+        goToStep(parseInt(e.target.value, 10), false);
+      });
+
+      dom.speedSlider.addEventListener('input', (e) => {
+        state.speed = parseInt(e.target.value, 10);
+        updateSpeedLabel();
+      });
+
+      dom.soundToggleBtn.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        dom.soundOffIcon.classList.toggle('hidden', state.soundEnabled);
+        dom.soundOnIcon.classList.toggle('hidden', !state.soundEnabled);
+        dom.soundLabel.textContent = state.soundEnabled ? 'Sound: On' : 'Sound: Off';
+        if (state.soundEnabled) {
+          playTone(50, 'compare');
+        }
+      });
+
+      // Keyboard Shortcuts (Space: Play/Pause, Arrows: Step, R: Reset)
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === dom.customArrayInput) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.isPlaying) pausePlayback();
+          else startPlayback();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          pausePlayback();
+          goToStep(state.currentStep + 1, true);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          pausePlayback();
+          goToStep(state.currentStep - 1, false);
+        } else if (e.key === 'r' || e.key === 'R') {
+          pausePlayback();
+          goToStep(0, false);
+        }
+      });
+
+      // Recalculate active subarray bracket on window resize
+      window.addEventListener('resize', () => {
+        renderStep(state.currentStep, false);
+      });
+
+      // =========================================================================
+      // 11. BOOTSTRAP
+      // =========================================================================
+      updateSpeedLabel();
+      loadArray(generateArray(12, 'random'));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Circular Linked List Studio &amp; DSA Exam Lab</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121933;
+    --panel-2: #182244;
+    --panel-3: #1e2a54;
+    --border: #27345f;
+    --text: #e6ecff;
+    --muted: #93a4d1;
+    --accent: #6366f1;
+    --cyan: #22d3ee;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --purple: #a855f7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ==================== HEADER ==================== */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-logo {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
+  }
+  .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+  .top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .seg button {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 11.5px; padding: 4px 8px; border-radius: 6px;
+    cursor: pointer; font-weight: 600; transition: all 0.15s;
+  }
+  .seg button:hover { color: #fff; }
+  .seg button.active { background: var(--accent); color: #fff; }
+  .seg.mode-seg button.active { background: linear-gradient(135deg, #4f46e5, #0891b2); }
+
+  .btn-ghost {
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 11.5px; padding: 5px 9px;
+    border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.15s;
+  }
+  .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+  .btn-ghost.active-toggle { border-color: var(--green); color: var(--green); }
+
+  /* ==================== WORKSPACE ==================== */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 315px 1fr 330px;
+    min-height: 0;
+  }
+  .sidebar, .right-panel {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .right-panel { border-right: none; border-left: 1px solid var(--border); }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-body::-webkit-scrollbar, .code-box::-webkit-scrollbar { width: 5px; }
+  .panel-body::-webkit-scrollbar-thumb, .code-box::-webkit-scrollbar-thumb {
+    background: #2f3f73; border-radius: 99px;
+  }
+
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .card h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--cyan); display: flex; justify-content: space-between; align-items: center;
+  }
+  .row { display: flex; gap: 6px; align-items: center; }
+  input[type="number"], input[type="text"], select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 5px 8px; border-radius: 6px;
+    font-size: 12px; font-family: var(--mono); outline: none;
+  }
+  input:focus, select:focus { border-color: var(--cyan); }
+  .btn {
+    background: var(--accent); border: none; color: #fff;
+    padding: 6px 9px; border-radius: 7px; font-size: 11.5px;
+    font-weight: 600; cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+  .btn.sec { background: #26335e; color: var(--text); }
+  .btn.green { background: var(--green); color: #052e16; }
+  .btn.amber { background: var(--amber); color: #1c1917; }
+  .btn.rose { background: var(--rose); color: #fff; }
+  .btn.purple { background: var(--purple); color: #fff; }
+  .btn.cyan { background: var(--cyan); color: #082f49; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  code { font-family: var(--mono); color: var(--cyan); font-size: 11px; }
+
+  /* ==================== CENTER STAGE ==================== */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #131c3a 0%, #0b1020 78%);
+  }
+  .banner {
+    padding: 7px 12px;
+    background: rgba(18, 25, 51, 0.94);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12px;
+  }
+  .banner-msg { color: var(--text); line-height: 1.35; }
+  .banner-tag {
+    font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 6px;
+    background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.35); white-space: nowrap; font-weight: 700;
+  }
+
+  /* Diagnostics Bar (Sandbox) */
+  .diag-bar {
+    display: none;
+    padding: 6px 12px;
+    background: #0f172a;
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+    font-family: var(--mono);
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .diag-bar.show { display: flex; }
+  .diag-pill {
+    padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 11px;
+  }
+  .diag-ok { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
+  .diag-warn { background: rgba(245, 158, 11, 0.2); color: var(--amber); border: 1px solid var(--amber); }
+  .diag-err { background: rgba(244, 63, 94, 0.2); color: var(--rose); border: 1px solid var(--rose); }
+
+  .canvas-wrap {
+    flex: 1; position: relative; min-height: 0; overflow: hidden;
+    cursor: grab;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  svg { width: 100%; height: 100%; display: block; }
+
+  .canvas-toolbar {
+    position: absolute; bottom: 10px; right: 10px;
+    display: flex; gap: 5px; z-index: 10;
+  }
+  .canvas-hint {
+    position: absolute; bottom: 10px; left: 10px;
+    font-size: 10.5px; color: var(--muted); background: rgba(11, 16, 32, 0.78);
+    padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);
+    pointer-events: none;
+  }
+
+  /* Inline Floating Node Popover */
+  .node-popover {
+    position: absolute;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    width: 195px;
+    background: rgba(18, 25, 51, 0.97);
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+    padding: 9px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+    z-index: 30;
+  }
+  .node-popover.open { display: flex; }
+  .popover-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 11px; color: var(--cyan); font-weight: 700;
+  }
+  .popover-close {
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px;
+  }
+
+  /* ==================== PLAYBACK BAR ==================== */
+  .playback {
+    padding: 7px 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pb-controls { display: flex; align-items: center; gap: 5px; }
+  .scrubber-wrap { flex: 1; min-width: 120px; display: flex; align-items: center; gap: 8px; }
+  .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+  .step-info { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .speed-wrap input[type="range"] { width: 75px; accent-color: var(--accent); cursor: pointer; }
+
+  /* ==================== RIGHT PANEL ==================== */
+  .tabs {
+    display: flex; border-bottom: 1px solid var(--border); background: var(--panel-2);
+  }
+  .tabs button {
+    flex: 1; padding: 8px 6px; background: transparent; border: none;
+    color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs button.active { color: #fff; border-bottom-color: var(--cyan); }
+  .code-box {
+    flex: 1; min-height: 150px; overflow-y: auto;
+    background: #080d1a; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 0; font-family: var(--mono); font-size: 11px; line-height: 1.55;
+  }
+  .code-line { padding: 1px 10px; white-space: pre-wrap; color: #cbd5f5; }
+  .code-line.active {
+    background: rgba(99, 102, 241, 0.3);
+    border-left: 3px solid var(--cyan); color: #fff; font-weight: 700;
+  }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: var(--mono); }
+  .meta-table td { padding: 4px 5px; border-bottom: 1px solid var(--border); }
+  .meta-table td:first-child { color: var(--muted); }
+  .meta-table td:last-child { text-align: right; color: var(--cyan); font-weight: 600; }
+
+  /* Mission & Quiz Styles */
+  .mission-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .mission-item.solved { border-color: var(--green); }
+  .mission-title { font-size: 12px; font-weight: 700; color: #fff; display: flex; justify-content: space-between; }
+  .quiz-opt {
+    text-align: left; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 8px; border-radius: 6px; font-size: 11.5px;
+    cursor: pointer; transition: 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); }
+  .quiz-opt.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--green); color: #6ee7b7; }
+  .quiz-opt.wrong { background: rgba(244, 63, 94, 0.2); border-color: var(--rose); color: #fda4af; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 8, 18, 0.8);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 780px; width: 100%; max-height: 86vh; overflow-y: auto;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal h2 { font-size: 15px; color: var(--cyan); }
+  .modal table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .modal th, .modal td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  .modal th { background: var(--panel-2); color: #fff; }
+
+  /* SVG Interactive Cursors */
+  .svg-node { cursor: pointer; }
+  .wire-port { cursor: crosshair; transition: r 0.12s; }
+  .wire-port:hover { r: 8; }
+
+  @media (max-width: 1100px) {
+    .workspace { grid-template-columns: 270px 1fr 270px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP NAVIGATION ==================== -->
+<header>
+  <div class="brand">
+    <div class="brand-logo">CL</div>
+    <h1>Circular Linked List Studio</h1>
+  </div>
+
+  <!-- 3 Main Modes -->
+  <div class="seg mode-seg" id="appModeSeg">
+    <button class="active" data-val="SIM">1. Simulator</button>
+    <button data-val="LAB">2. DSA &amp; Exam Lab</button>
+    <button data-val="SANDBOX">3. Pointer Sandbox</button>
+  </div>
+
+  <!-- Structural & Visual Controls -->
+  <div class="top-controls">
+    <div class="seg" id="listTypeSeg" title="Singly vs Doubly Circular">
+      <button class="active" data-val="SCLL">SCLL</button>
+      <button data-val="DCLL">DCLL</button>
+    </div>
+    <div class="seg" id="ptrModeSeg" title="Pointer Architecture">
+      <button class="active" data-val="HEAD">Head Ptr</button>
+      <button data-val="TAIL">Tail-Only</button>
+      <button data-val="SENTINEL">Sentinel</button>
+    </div>
+    <div class="seg" id="nodeStyleSeg" title="Node Visual Style">
+      <button class="active" data-val="CIRCLE">Circle</button>
+      <button data-val="STRUCT">Memory Struct</button>
+    </div>
+    <div class="seg" id="layoutSeg" title="Canvas Layout">
+      <button class="active" data-val="RING">Ring</button>
+      <button data-val="LINEAR">Linear Wrap</button>
+    </div>
+    <button class="btn-ghost" id="soundBtn" title="Toggle Web Audio Sound">Sound: Off</button>
+    <button class="btn-ghost" id="cheatSheetBtn">Exam Cheat Sheet</button>
+  </div>
+</header>
+
+<!-- ==================== WORKSPACE ==================== -->
+<div class="workspace">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <!-- MODE 1: SIMULATOR -->
+    <div class="panel-body" id="side-SIM">
+      <div class="card">
+        <h3>Core Operations</h3>
+        <div class="row">
+          <input type="text" id="valInput" value="25" maxlength="6" placeholder="Value" />
+          <input type="number" id="idxInput" value="1" min="0" placeholder="Idx" style="max-width:68px" />
+        </div>
+        <div class="grid-2">
+          <button class="btn green" onclick="opInsertHead()">Insert Head</button>
+          <button class="btn green" onclick="opInsertTail()">Insert Tail</button>
+          <button class="btn sec" onclick="opInsertAt()">Insert @ Idx</button>
+          <button class="btn rose" onclick="opDeleteHead()">Delete Head</button>
+          <button class="btn rose" onclick="opDeleteTail()">Delete Tail</button>
+          <button class="btn sec" onclick="opDeleteVal()">Delete Value</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn" onclick="opSearch()">Search Value</button>
+          <button class="btn purple" onclick="opTraverse()">Traverse (1 Cycle)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Round-Robin CPU Scheduler</h3>
+        <div class="row">
+          <span class="hint" style="white-space:nowrap">Quantum q:</span>
+          <input type="number" id="rrQuantum" value="2" min="1" max="10" style="max-width:64px" />
+          <button class="btn cyan" onclick="opRoundRobin()" style="flex:1">Run Scheduler</button>
+        </div>
+        <p class="hint">Loads processes <code>P1(5), P2(3), P3(6), P4(2)</code>, executes cyclically by quantum <code>q</code>, and unlinks finished tasks.</p>
+      </div>
+
+      <div class="card">
+        <h3>Quick Presets</h3>
+        <div class="grid-2">
+          <button class="btn sec" onclick="loadPreset('sorted')">Sorted [10..50]</button>
+          <button class="btn sec" onclick="loadPreset('odd')">Odd (5 Nodes)</button>
+          <button class="btn sec" onclick="loadPreset('even')">Even (6 Nodes)</button>
+          <button class="btn sec" onclick="loadPreset('dups')">All Duplicates</button>
+          <button class="btn sec" onclick="loadPreset('single')">Single Node</button>
+          <button class="btn sec" onclick="loadPreset('empty')">Empty List</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE 2: DSA & EXAM LAB -->
+    <div class="panel-body" id="side-LAB" style="display:none">
+      <div class="card">
+        <h3>1. Sorted Insert (LeetCode 708)</h3>
+        <div class="row">
+          <input type="number" id="sortedValInput" value="35" placeholder="Value x" />
+          <button class="btn green" onclick="opSortedInsert()">Run</button>
+        </div>
+        <p class="hint">Handles Empty, Single, Normal (<code>prev&lt;=x&lt;=curr</code>), Pivot (new min/max), &amp; All Duplicates.</p>
+      </div>
+
+      <div class="card">
+        <h3>2. Split into Two Halves</h3>
+        <button class="btn" onclick="opSplitHalf()">Run Slow / Fast Split</button>
+        <p class="hint">Separates into Half 1 (cyan ring) &amp; Half 2 (purple ring) using Floyd's pointers.</p>
+      </div>
+
+      <div class="card">
+        <h3>3. In-Place Reversal</h3>
+        <button class="btn amber" onclick="opReverse()">Reverse O(n) / O(1)</button>
+        <p class="hint">Flips all links with <code>prev, curr, next</code> while preserving circular wrap.</p>
+      </div>
+
+      <div class="card">
+        <h3>4. Josephus Problem</h3>
+        <div class="row">
+          <span class="hint">k:</span>
+          <input type="number" id="josephusK" value="3" min="1" style="max-width:60px" />
+          <button class="btn rose" onclick="opJosephus()" style="flex:1">Eliminate Every k-th</button>
+        </div>
+        <div id="josephusLog" class="hint" style="font-family:var(--mono);color:var(--amber)">Recurrence: J(n,k) = (J(n-1,k) + k) % n</div>
+      </div>
+
+      <div class="card">
+        <h3>5. O(1) Concatenation</h3>
+        <button class="btn purple" onclick="opConcat()">Merge List B [90, 95, 99]</button>
+        <p class="hint">Displays List A &amp; B side-by-side and swaps <code>tail1-&gt;next</code> &amp; <code>tail2-&gt;next</code> in O(1).</p>
+      </div>
+
+      <div class="card">
+        <h3>6. Circular vs. Rho-Cycle</h3>
+        <div class="row">
+          <select id="cycleTopo">
+            <option value="CIRCULAR">True Circular (tail-&gt;head)</option>
+            <option value="RHO">Rho Mid-Cycle (tail-&gt;node[2])</option>
+            <option value="LINEAR">Linear List (tail-&gt;NULL)</option>
+          </select>
+          <button class="btn cyan" onclick="opCycleCheck()">Test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE 3: POINTER SANDBOX & EXAM QUIZ -->
+    <div class="panel-body" id="side-SANDBOX" style="display:none">
+      <div class="seg" id="sandboxSubSeg" style="width:100%">
+        <button class="active" data-val="MISSIONS" style="flex:1">5 Missions</button>
+        <button data-val="QUIZ" style="flex:1">Exam Quiz (6)</button>
+      </div>
+
+      <div id="sandbox-MISSIONS" style="display:flex;flex-direction:column;gap:8px">
+        <div class="hint">Drag from any node's glowing <b>cyan port</b> and drop onto another node (or itself) to rewire <code>next</code> directly!</div>
+        <div id="missionsList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div id="sandbox-QUIZ" style="display:none;flex-direction:column;gap:8px">
+        <div id="quizContainer" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER STAGE -->
+  <main class="stage">
+    <div class="banner">
+      <div class="banner-msg" id="bannerMsg">Ready. Drag nodes, click a node to edit, double-click canvas to add, or run an algorithm.</div>
+      <div class="banner-tag" id="bannerTag">IDLE</div>
+    </div>
+
+    <!-- Live Invariant Diagnostics Bar (Visible in Sandbox) -->
+    <div class="diag-bar" id="diagBar">
+      <span id="diagStatus" class="diag-pill diag-ok">VALID CIRCULAR LIST</span>
+      <span id="diagDetail" style="color:var(--muted)">0 leaked | 0 NULL links</span>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <svg id="canvas" viewBox="0 0 860 520"></svg>
+
+      <!-- Inline Floating Node Popover -->
+      <div class="node-popover" id="nodePopover">
+        <div class="popover-head">
+          <span id="popTitle">Node 0x100</span>
+          <button class="popover-close" onclick="closePopover()">&times;</button>
+        </div>
+        <div class="row">
+          <input type="text" id="popValInput" maxlength="6" />
+          <button class="btn green" onclick="popSaveVal()">Set</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn sec" onclick="popInsertAfter()">+ Insert After</button>
+          <button class="btn rose" onclick="popDeleteNode()">Delete</button>
+          <button class="btn sec" onclick="popSetHead()">Set Head</button>
+          <button class="btn sec" onclick="popSetTail()">Set Tail</button>
+        </div>
+        <div id="popMemInfo" class="hint" style="font-family:var(--mono);font-size:10.5px"></div>
+      </div>
+
+      <div class="canvas-hint" id="canvasHint">Drag nodes &bull; Click node for menu &bull; Double-click bg to add &bull; Wheel to zoom</div>
+      <div class="canvas-toolbar">
+        <button class="btn-ghost" onclick="zoomCanvas(0.85)">+</button>
+        <button class="btn-ghost" onclick="zoomCanvas(1.18)">&minus;</button>
+        <button class="btn-ghost" onclick="fitView()">Fit View</button>
+      </div>
+    </div>
+
+    <!-- Playback Bar -->
+    <div class="playback">
+      <div class="pb-controls">
+        <button class="btn sec" id="prevBtn" title="Left Arrow">Prev</button>
+        <button class="btn" id="playBtn" title="Space">Play</button>
+        <button class="btn sec" id="nextBtn" title="Right Arrow">Next</button>
+        <button class="btn sec" id="resetBtn">Reset</button>
+      </div>
+      <div class="scrubber-wrap">
+        <input type="range" id="stepScrubber" min="0" max="0" value="0" />
+        <span class="step-info" id="stepInfo">Step 0 / 0</span>
+      </div>
+      <div class="speed-wrap">
+        <span>Speed</span>
+        <input type="range" id="speedRange" min="150" max="1500" step="50" value="750" />
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="tabs" id="langTabs">
+      <button class="active" data-lang="pseudo">Pseudocode</button>
+      <button data-lang="cpp">C++</button>
+      <button data-lang="py">Python</button>
+    </div>
+    <div class="panel-body">
+      <div class="code-box" id="codeBox"></div>
+      <div class="card">
+        <h3>State &amp; Complexity Inspector</h3>
+        <table class="meta-table">
+          <tr><td>Operation</td><td id="metaOp">None</td></tr>
+          <tr><td>Time Complexity</td><td id="metaTime">&mdash;</td></tr>
+          <tr><td>Space Complexity</td><td id="metaSpace">O(1)</td></tr>
+          <tr><td>Architecture</td><td id="metaPtr">SCLL / HEAD</td></tr>
+          <tr><td>Node Count</td><td id="metaCount">0</td></tr>
+          <tr><td>Active Pointers</td><td id="metaVars">&mdash;</td></tr>
+          <tr><td>Edge-Case Status</td><td id="metaEdge">Normal</td></tr>
+        </table>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- EXAM CHEAT SHEET MODAL -->
+<div class="modal-backdrop" id="cheatModal">
+  <div class="modal">
+    <div class="row" style="justify-content:space-between">
+      <h2>Circular Linked List — Competitive Exam &amp; Interview Cheat Sheet</h2>
+      <button class="btn sec" onclick="document.getElementById('cheatModal').classList.remove('open')">Close</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Design / Algorithm</th><th>Time</th><th>Space</th><th>Key Exam Condition / Invariant</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Head-Only SCLL</b></td><td>Ins Head/Tail: O(n)</td><td>O(1)</td><td>Must scan to tail to update <code>tail-&gt;next = newHead</code>.</td></tr>
+        <tr><td><b>Tail-Only (<code>last</code>) SCLL</b></td><td>Ins Head &amp; Tail: <b>O(1)</b></td><td>O(1)</td><td><code>head = last-&gt;next</code>. Delete tail is still O(n) in SCLL, O(1) in DCLL.</td></tr>
+        <tr><td><b>Sentinel Dummy Header</b></td><td>Uniform O(1)</td><td>O(1)</td><td>Dummy never deleted; empty check is <code>header-&gt;next == header</code>.</td></tr>
+        <tr><td><b>Sorted Insert (LC 708)</b></td><td>O(n)</td><td>O(1)</td><td>3 cases: (1) <code>prev&lt;=x&lt;=curr</code>, (2) Pivot <code>prev&gt;curr</code> &amp; (<code>x&gt;=prev || x&lt;=curr</code>), (3) All equal.</td></tr>
+        <tr><td><b>Split in Half</b></td><td>O(n)</td><td>O(1)</td><td>Stop when <code>fast-&gt;next == head || fast-&gt;next-&gt;next == head</code>. Even length advances <code>fast</code> once more.</td></tr>
+        <tr><td><b>In-Place Reversal</b></td><td>O(n)</td><td>O(1)</td><td>Flip links with <code>prev, curr, next</code> until <code>curr == head</code>, then update <code>head = prev</code>.</td></tr>
+        <tr><td><b>Josephus Problem</b></td><td>O(n&middot;k)</td><td>O(1)</td><td>Skip <code>k-1</code> nodes, unlink <code>curr</code> until <code>curr-&gt;next == curr</code>. Recurrence: <code>J(n,k)=(J(n-1,k)+k)%n</code>.</td></tr>
+        <tr><td><b>O(1) Concatenation</b></td><td><b>O(1)</b></td><td>O(1)</td><td><code>h1=t1-&gt;next; t1-&gt;next=t2-&gt;next; t2-&gt;next=h1;</code></td></tr>
+        <tr><td><b>Circular vs. Rho-Cycle</b></td><td>O(n)</td><td>O(1)</td><td>Floyd detects any cycle; true circular requires <code>tail-&gt;next == head</code> (no linear stem).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// ==================== 1. STATE & CONSTANTS ====================
+const state = {
+  appMode: 'SIM',       // SIM | LAB | SANDBOX
+  listType: 'SCLL',     // SCLL | DCLL
+  ptrMode: 'HEAD',      // HEAD | TAIL | SENTINEL
+  nodeStyle: 'CIRCLE',  // CIRCLE | STRUCT
+  layout: 'RING',       // RING | LINEAR
+  lang: 'pseudo',       // pseudo | cpp | py
+  soundOn: false,
+
+  // Graph-based node model: { id, val, addr, nextId, prevId, x, y, burst?, group? }
+  nodes: [],
+  headId: null,
+  tailId: null,
+  nextUid: 1,
+  nextAddr: 0x1000,
+
+  // Playback
+  steps: [],
+  stepIdx: 0,
+  timer: null,
+
+  // ViewBox (Zoom & Pan)
+  vb: { x: 0, y: 0, w: 860, h: 520 },
+
+  // Interaction
+  draggingNodeId: null,
+  dragMoved: false,
+  panning: false,
+  panStart: null,
+  wiringFromId: null,
+  wireMouse: null,
+  selectedNodeId: null,
+
+  // Sandbox Missions & Quiz
+  activeMissionId: null,
+  solvedMissions: new Set(),
+  quizAnswers: {}
+};
+
+// ==================== 2. WEB AUDIO SYNTH ====================
+let audioCtx = null;
+function playTone(freq = 520, dur = 0.06, type = 'sine') {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+// ==================== 3. CODE LIBRARY ====================
+const CODE_DB = {
+  insertHead: {
+    pseudo: [
+      'newNode = Node(val)',
+      'if list is empty:',
+      '    newNode.next = newNode; head = tail = newNode',
+      'else:',
+      '    newNode.next = head',
+      '    tail.next = newNode    // O(1) with tail ptr!',
+      '    head = newNode'
+    ],
+    cpp: [
+      'Node* n = new Node(val);',
+      'if (!last) { n->next = n; last = n; return; }',
+      'n->next = last->next; // old head',
+      'last->next = n;       // O(1) insert at head!'
+    ],
+    py: [
+      'n = Node(val)',
+      'if not last: n.next = n; last = n; return',
+      'n.next = last.next  # old head',
+      'last.next = n       # O(1) insert at head!'
+    ]
+  },
+  insertTail: {
+    pseudo: [
+      'newNode = Node(val)',
+      'if list is empty:',
+      '    newNode.next = newNode; head = tail = newNode',
+      'else:',
+      '    newNode.next = head',
+      '    tail.next = newNode',
+      '    tail = newNode         // O(1) with tail ptr!'
+    ],
+    cpp: [
+      'Node* n = new Node(val);',
+      'if (!last) { n->next = n; last = n; return; }',
+      'n->next = last->next;',
+      'last->next = n; last = n;'
+    ],
+    py: [
+      'n = Node(val)',
+      'if not last: n.next = n; last = n; return',
+      'n.next = last.next',
+      'last.next = n; last = n'
+    ]
+  },
+  deleteHead: {
+    pseudo: [
+      'if list is empty: return',
+      'if head.next == head: head = tail = NULL; return',
+      'tail.next = head.next',
+      'head = head.next'
+    ],
+    cpp: [
+      'if (!last) return;',
+      'Node* h = last->next;',
+      'if (h == last) { delete h; last = nullptr; return; }',
+      'last->next = h->next; delete h;'
+    ],
+    py: [
+      'if not last: return',
+      'h = last.next',
+      'if h == last: last = None; return',
+      'last.next = h.next'
+    ]
+  },
+  deleteTail: {
+    pseudo: [
+      'if list is empty: return',
+      'if head.next == head: head = tail = NULL; return',
+      'curr = head',
+      'while curr.next != tail: curr = curr.next',
+      'curr.next = head; tail = curr'
+    ],
+    cpp: [
+      'if (!last) return;',
+      'if (last->next == last) { delete last; last = nullptr; return; }',
+      'Node* c = last->next;',
+      'while (c->next != last) c = c->next;',
+      'c->next = last->next; delete last; last = c;'
+    ],
+    py: [
+      'if not last: return',
+      'if last.next == last: last = None; return',
+      'c = last.next',
+      'while c.next != last: c = c.next',
+      'c.next = last.next; last = c'
+    ]
+  },
+  search: {
+    pseudo: [
+      'if empty: return NOT_FOUND',
+      'curr = head',
+      'do:',
+      '    if curr.val == target: return FOUND',
+      '    curr = curr.next',
+      'while curr != head   // prevents infinite loop',
+      'return NOT_FOUND'
+    ],
+    cpp: [
+      'if (!head) return false;',
+      'Node* curr = head;',
+      'do {',
+      '    if (curr->val == target) return true;',
+      '    curr = curr->next;',
+      '} while (curr != head);',
+      'return false;'
+    ],
+    py: [
+      'if not head: return False',
+      'curr = head',
+      'while True:',
+      '    if curr.val == target: return True',
+      '    curr = curr.next',
+      '    if curr == head: break',
+      'return False'
+    ]
+  },
+  roundRobin: {
+    pseudo: [
+      'curr = head',
+      'while list is not empty:',
+      '    curr.burst -= min(q, curr.burst)',
+      '    if curr.burst == 0:',
+      '        unlink(curr)  // process complete!',
+      '    curr = curr.next  // next process in ring'
+    ],
+    cpp: [
+      'while (head) {',
+      '    curr->burst -= min(q, curr->burst);',
+      '    if (curr->burst == 0) curr = unlink(curr);',
+      '    else curr = curr->next;',
+      '}'
+    ],
+    py: [
+      'while head:',
+      '    curr.burst -= min(q, curr.burst)',
+      '    if curr.burst == 0: curr = unlink(curr)',
+      '    else: curr = curr.next'
+    ]
+  },
+  sortedInsert: {
+    pseudo: [
+      'if empty: create self-loop and return',
+      'prev = head; curr = head.next',
+      'do:',
+      '  if prev.val <= x <= curr.val: INSERT',
+      '  else if prev.val > curr.val: // wrap-around pivot',
+      '    if x >= prev.val or x <= curr.val: INSERT',
+      '  prev = curr; curr = curr.next',
+      'while prev != head',
+      'INSERT between prev & curr // all duplicates'
+    ],
+    cpp: [
+      'if (!head) { Node* n = new Node(x); n->next = n; return n; }',
+      'Node *prev = head, *curr = head->next;',
+      'do {',
+      '  if (prev->val <= x && x <= curr->val) break;',
+      '  if (prev->val > curr->val && (x >= prev->val || x <= curr->val)) break;',
+      '  prev = curr; curr = curr->next;',
+      '} while (prev != head);',
+      'prev->next = new Node(x, curr);'
+    ],
+    py: [
+      'if not head: n = Node(x); n.next = n; return n',
+      'prev, curr = head, head.next',
+      'while True:',
+      '    if prev.val <= x <= curr.val: break',
+      '    if prev.val > curr.val and (x >= prev.val or x <= curr.val): break',
+      '    prev, curr = curr, curr.next',
+      '    if prev == head: break',
+      'prev.next = Node(x, curr)'
+    ]
+  },
+  splitHalf: {
+    pseudo: [
+      'slow = head; fast = head',
+      'while fast.next != head and fast.next.next != head:',
+      '    fast = fast.next.next; slow = slow.next',
+      'if fast.next.next == head: fast = fast.next // even',
+      'head1 = head; head2 = slow.next',
+      'fast.next = head2; slow.next = head1'
+    ],
+    cpp: [
+      'Node *slow = head, *fast = head;',
+      'while (fast->next != head && fast->next->next != head) {',
+      '    fast = fast->next->next; slow = slow->next;',
+      '}',
+      'if (fast->next->next == head) fast = fast->next;',
+      'head1 = head; head2 = slow->next;',
+      'fast->next = head2; slow->next = head1;'
+    ],
+    py: [
+      'slow = fast = head',
+      'while fast.next != head and fast.next.next != head:',
+      '    fast = fast.next.next; slow = slow.next',
+      'if fast.next.next == head: fast = fast.next',
+      'head1, head2 = head, slow.next',
+      'fast.next = head2; slow.next = head1'
+    ]
+  },
+  reverse: {
+    pseudo: [
+      'if empty or single node: return',
+      'prev = tail; curr = head',
+      'do:',
+      '    nextNode = curr.next',
+      '    curr.next = prev',
+      '    prev = curr; curr = nextNode',
+      'while curr != head',
+      'head = prev'
+    ],
+    cpp: [
+      'if (!head || head->next == head) return;',
+      'Node *prev = tail, *curr = head, *nxt;',
+      'do {',
+      '    nxt = curr->next; curr->next = prev;',
+      '    prev = curr; curr = nxt;',
+      '} while (curr != head);',
+      'head = prev;'
+    ],
+    py: [
+      'if not head or head.next == head: return',
+      'prev, curr = tail, head',
+      'while True:',
+      '    nxt = curr.next; curr.next = prev',
+      '    prev, curr = curr, nxt',
+      '    if curr == head: break',
+      'head = prev'
+    ]
+  },
+  josephus: {
+    pseudo: [
+      'curr = head; prev = tail',
+      'while curr.next != curr:',
+      '    for step = 1 to k - 1: prev = curr; curr = curr.next',
+      '    prev.next = curr.next  // eliminate curr',
+      '    curr = prev.next',
+      'return curr // SURVIVOR'
+    ],
+    cpp: [
+      'Node *curr = head, *prev = tail;',
+      'while (curr->next != curr) {',
+      '    for (int i = 1; i < k; ++i) { prev = curr; curr = curr->next; }',
+      '    prev->next = curr->next; delete curr; curr = prev->next;',
+      '}',
+      'return curr;'
+    ],
+    py: [
+      'curr, prev = head, tail',
+      'while curr.next != curr:',
+      '    for _ in range(k - 1): prev, curr = curr, curr.next',
+      '    prev.next = curr.next; curr = prev.next',
+      'return curr'
+    ]
+  },
+  concat: {
+    pseudo: [
+      'head1 = tail1.next; head2 = tail2.next',
+      'tail1.next = head2   // O(1) link',
+      'tail2.next = head1   // O(1) wrap',
+      'tail1 = tail2        // Merged in O(1)!'
+    ],
+    cpp: [
+      'Node *h1 = tail1->next, *h2 = tail2->next;',
+      'tail1->next = h2;',
+      'tail2->next = h1;',
+      'tail1 = tail2; // O(1)'
+    ],
+    py: [
+      'h1, h2 = tail1.next, tail2.next',
+      'tail1.next = h2; tail2.next = h1',
+      'tail1 = tail2  # O(1)'
+    ]
+  },
+  cycleCheck: {
+    pseudo: [
+      'slow = head; fast = head',
+      'while fast != NULL and fast.next != NULL:',
+      '    slow = slow.next; fast = fast.next.next',
+      '    if slow == fast:',
+      '        return (tail.next == head) ? CIRCULAR : RHO_CYCLE',
+      'return LINEAR_NO_CYCLE'
+    ],
+    cpp: [
+      'Node *slow = head, *fast = head;',
+      'while (fast && fast->next) {',
+      '    slow = slow->next; fast = fast->next->next;',
+      '    if (slow == fast)',
+      '        return (tail->next == head) ? "CIRCULAR" : "RHO";',
+      '}',
+      'return "LINEAR";'
+    ],
+    py: [
+      'slow = fast = head',
+      'while fast and fast.next:',
+      '    slow = slow.next; fast = fast.next.next',
+      '    if slow == fast:',
+      '        return "CIRCULAR" if tail.next == head else "RHO"',
+      'return "LINEAR"'
+    ]
+  }
+};
+
+// ==================== 4. NODE & LAYOUT HELPERS ====================
+function allocNode(val, extra = {}) {
+  const id = state.nextUid++;
+  const addr = '0x' + state.nextAddr.toString(16).toUpperCase();
+  state.nextAddr += 4;
+  return { id, val: String(val), addr, nextId: null, prevId: null, x: 430, y: 260, group: 0, ...extra };
+}
+
+function cloneSnap(nodes = state.nodes) {
+  return nodes.map(n => ({ ...n }));
+}
+
+function getById(nodes, id) {
+  return nodes.find(n => n.id === id) || null;
+}
+
+function getOrderedFrom(nodes, headId) {
+  const out = [];
+  const seen = new Set();
+  let c = getById(nodes, headId);
+  while (c && !seen.has(c.id)) {
+    out.push(c);
+    seen.add(c.id);
+    c = getById(nodes, c.nextId);
+  }
+  nodes.forEach(n => { if (!seen.has(n.id)) out.push(n); });
+  return out;
+}
+
+function relinkCircular(ordered) {
+  const n = ordered.length;
+  for (let i = 0; i < n; i++) {
+    ordered[i].nextId = ordered[(i + 1) % n].id;
+    ordered[i].prevId = ordered[(i - 1 + n) % n].id;
+  }
+  state.nodes = ordered;
+  state.headId = n ? ordered[0].id : null;
+  state.tailId = n ? ordered[n - 1].id : null;
+}
+
+function layoutNodes(nodes, layout = state.layout, center = { x: 430, y: 260 }, radiusOverride = null) {
+  const n = nodes.length;
+  if (n === 0) return;
+  if (layout === 'RING') {
+    const r = radiusOverride || Math.min(185, Math.max(90, n * 26));
+    nodes.forEach((nd, i) => {
+      const ang = (2 * Math.PI * i) / n - Math.PI / 2;
+      nd.x = center.x + r * Math.cos(ang);
+      nd.y = center.y + r * Math.sin(ang);
+    });
+  } else {
+    const span = 680;
+    const step = n > 1 ? Math.min(135, span / (n - 1)) : 0;
+    const startX = center.x - (step * (n - 1)) / 2;
+    nodes.forEach((nd, i) => {
+      nd.x = startX + i * step;
+      nd.y = center.y - 10;
+    });
+  }
+}
+
+function stopPlay() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  document.getElementById('playBtn').textContent = 'Play';
+}
+
+function pushPlayback(steps, opName, timeC, spaceC, codeKey) {
+  stopPlay();
+  closePopover();
+  state.steps = steps.map(s => ({ ...s, opName, timeC, spaceC, codeKey }));
+  state.stepIdx = 0;
+  const scrub = document.getElementById('stepScrubber');
+  scrub.max = Math.max(0, state.steps.length - 1);
+  scrub.value = 0;
+  renderStep();
+  if (state.steps.length > 1) togglePlay();
+}
+
+function makeStaticStep(msg, tag = 'READY') {
+  state.steps = [{
+    nodes: cloneSnap(),
+    headId: state.headId,
+    tailId: state.tailId,
+    msg, tag, line: -1, ptrs: {}, hiIds: [],
+    opName: 'Interactive', timeC: '—', spaceC: 'O(1)', codeKey: 'insertHead'
+  }];
+  state.stepIdx = 0;
+  document.getElementById('stepScrubber').max = 0;
+  document.getElementById('stepScrubber').value = 0;
+  renderStep();
+}
+
+// ==================== 5. MODE 1: CORE OPERATIONS & ROUND-ROBIN ====================
+function opInsertHead() {
+  const val = document.getElementById('valInput').value.trim() || '10';
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const steps = [];
+  const nn = allocNode(val);
+  const timeC = (state.ptrMode === 'TAIL' || state.ptrMode === 'SENTINEL' || state.listType === 'DCLL') ? 'O(1)' : 'O(n)';
+
+  steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Allocated node (${val}) at ${nn.addr}.`, tag: 'ALLOC', line: 0, ptrs: {} });
+  if (ordered.length === 0) {
+    relinkCircular([nn]);
+    layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Empty list edge case: ${val} points to itself (self-loop).`, tag: 'SELF-LOOP', line: 2, ptrs: { new: nn.id }, hiIds: [nn.id] });
+  } else {
+    if (state.ptrMode === 'HEAD' && state.listType === 'SCLL') {
+      ordered.forEach(nd => {
+        steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Head-only SCLL: scanning to tail (${nd.val}) to update tail->next.`, tag: 'SCAN', line: 5, ptrs: { curr: nd.id }, hiIds: [nd.id] });
+      });
+    } else {
+      steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `${state.ptrMode} mode gives O(1) access to tail/head boundary!`, tag: 'O(1)', line: 5, ptrs: { head: state.headId, tail: state.tailId } });
+    }
+    ordered.unshift(nn);
+    relinkCircular(ordered);
+    layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Inserted ${val} at HEAD. Tail now wraps to ${val}.`, tag: 'DONE', line: 6, ptrs: { new: nn.id }, hiIds: [nn.id] });
+  }
+  pushPlayback(steps, 'Insert Head', timeC, 'O(1)', 'insertHead');
+}
+
+function opInsertTail() {
+  const val = document.getElementById('valInput').value.trim() || '99';
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const steps = [];
+  const nn = allocNode(val);
+  const timeC = (state.ptrMode === 'TAIL' || state.ptrMode === 'SENTINEL' || state.listType === 'DCLL') ? 'O(1)' : 'O(n)';
+
+  steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Allocated node (${val}) at ${nn.addr}.`, tag: 'ALLOC', line: 0, ptrs: {} });
+  if (ordered.length === 0) {
+    relinkCircular([nn]);
+    layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Empty list: ${val} forms a single-node self-loop.`, tag: 'SELF-LOOP', line: 2, ptrs: { new: nn.id }, hiIds: [nn.id] });
+  } else {
+    if (state.ptrMode === 'HEAD' && state.listType === 'SCLL') {
+      ordered.forEach(nd => {
+        steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Scanning to tail: at ${nd.val}.`, tag: 'SCAN', line: 5, ptrs: { curr: nd.id }, hiIds: [nd.id] });
+      });
+    }
+    ordered.push(nn);
+    relinkCircular(ordered);
+    layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Appended ${val} at TAIL and wrapped tail->next to HEAD.`, tag: 'DONE', line: 6, ptrs: { new: nn.id }, hiIds: [nn.id] });
+  }
+  pushPlayback(steps, 'Insert Tail', timeC, 'O(1)', 'insertTail');
+}
+
+function opInsertAt() {
+  const val = document.getElementById('valInput').value.trim() || '55';
+  const idx = parseInt(document.getElementById('idxInput').value, 10);
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  if (isNaN(idx) || idx < 0 || idx > ordered.length) return;
+  if (idx === 0) return opInsertHead();
+  if (idx === ordered.length) return opInsertTail();
+
+  const steps = [];
+  for (let i = 0; i < idx; i++) {
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Stepping to index ${idx - 1}: at ${ordered[i].val}.`, tag: 'STEP', line: 4, ptrs: { curr: ordered[i].id }, hiIds: [ordered[i].id] });
+  }
+  const nn = allocNode(val);
+  ordered.splice(idx, 0, nn);
+  relinkCircular(ordered);
+  layoutNodes(state.nodes);
+  steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Inserted ${val} at index ${idx}.`, tag: 'DONE', line: 6, ptrs: { new: nn.id }, hiIds: [nn.id] });
+  pushPlayback(steps, `Insert @ ${idx}`, 'O(n)', 'O(1)', 'insertTail');
+}
+
+function opDeleteHead() {
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const steps = [];
+  if (ordered.length === 0) {
+    steps.push({ nodes: [], headId: null, tailId: null, msg: `Underflow: list is empty.`, tag: 'EMPTY', line: 0, ptrs: {} });
+    return pushPlayback(steps, 'Delete Head', 'O(1)', 'O(1)', 'deleteHead');
+  }
+  steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Targeting HEAD (${ordered[0].val}) for deletion.`, tag: 'TARGET', line: 1, ptrs: { del: ordered[0].id }, hiIds: [ordered[0].id] });
+  ordered.shift();
+  relinkCircular(ordered);
+  layoutNodes(state.nodes);
+  const msg = ordered.length ? `Deleted HEAD. Tail now wraps to new HEAD (${ordered[0].val}).` : `Single-node self-loop deleted. List is now empty.`;
+  steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg, tag: 'DONE', line: 3, ptrs: state.headId ? { head: state.headId } : {} });
+  pushPlayback(steps, 'Delete Head', state.ptrMode === 'HEAD' && state.listType === 'SCLL' ? 'O(n)' : 'O(1)', 'O(1)', 'deleteHead');
+}
+
+function opDeleteTail() {
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const steps = [];
+  if (ordered.length === 0) {
+    steps.push({ nodes: [], headId: null, tailId: null, msg: `Underflow: list is empty.`, tag: 'EMPTY', line: 0, ptrs: {} });
+    return pushPlayback(steps, 'Delete Tail', 'O(1)', 'O(1)', 'deleteTail');
+  }
+  if (ordered.length === 1) {
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Single node (${ordered[0].val}): removing self-loop.`, tag: 'SINGLE', line: 1, ptrs: { del: ordered[0].id }, hiIds: [ordered[0].id] });
+    relinkCircular([]);
+    steps.push({ nodes: [], headId: null, tailId: null, msg: `List is now empty.`, tag: 'DONE', line: 1, ptrs: {} });
+  } else {
+    if (state.listType === 'SCLL') {
+      for (let i = 0; i < ordered.length - 1; i++) {
+        steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `SCLL O(n) scan to node before tail: at ${ordered[i].val}.`, tag: 'SCAN', line: 3, ptrs: { curr: ordered[i].id }, hiIds: [ordered[i].id] });
+      }
+    } else {
+      steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `DCLL accesses tail->prev in O(1)!`, tag: 'O(1)', line: 3, ptrs: { prev: ordered[ordered.length - 2].id, del: ordered[ordered.length - 1].id }, hiIds: [ordered[ordered.length - 1].id] });
+    }
+    ordered.pop();
+    relinkCircular(ordered);
+    layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Deleted TAIL. New tail (${ordered[ordered.length - 1].val}) wraps to HEAD.`, tag: 'DONE', line: 4, ptrs: { tail: state.tailId } });
+  }
+  pushPlayback(steps, 'Delete Tail', state.listType === 'DCLL' ? 'O(1)' : 'O(n)', 'O(1)', 'deleteTail');
+}
+
+function opDeleteVal() {
+  const val = document.getElementById('valInput').value.trim();
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const idx = ordered.findIndex(n => n.val === val);
+  if (idx === 0) return opDeleteHead();
+  if (idx === ordered.length - 1 && idx !== -1) return opDeleteTail();
+  const steps = [];
+  for (let i = 0; i < ordered.length; i++) {
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Checking ${ordered[i].val} == ${val}.`, tag: 'SCAN', line: 3, ptrs: { curr: ordered[i].id }, hiIds: [ordered[i].id] });
+    if (i === idx) break;
+  }
+  if (idx === -1) {
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Returned to HEAD — "${val}" not found.`, tag: 'NOT FOUND', line: 6, ptrs: {} });
+  } else {
+    ordered.splice(idx, 1);
+    relinkCircular(ordered);
+    layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Unlinked and deleted "${val}".`, tag: 'DONE', line: 4, ptrs: {} });
+  }
+  pushPlayback(steps, `Delete ${val}`, 'O(n)', 'O(1)', 'search');
+}
+
+function opSearch() {
+  const val = document.getElementById('valInput').value.trim();
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const steps = [];
+  if (ordered.length === 0) {
+    steps.push({ nodes: [], headId: null, tailId: null, msg: `List is empty.`, tag: 'EMPTY', line: 0, ptrs: {} });
+    return pushPlayback(steps, 'Search', 'O(1)', 'O(1)', 'search');
+  }
+  let found = false;
+  for (let i = 0; i < ordered.length; i++) {
+    if (ordered[i].val === val) {
+      steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Found "${val}" at ${ordered[i].addr}!`, tag: 'FOUND', line: 3, ptrs: { curr: ordered[i].id }, hiIds: [ordered[i].id] });
+      found = true; break;
+    }
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `curr = ${ordered[i].val} != ${val}. Advancing curr = curr->next.`, tag: 'SCAN', line: 4, ptrs: { curr: ordered[i].id }, hiIds: [ordered[i].id] });
+  }
+  if (!found) {
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `curr == HEAD again — loop stops to prevent infinite loop! "${val}" not found.`, tag: 'STOPPED', line: 5, ptrs: { curr: state.headId } });
+  }
+  pushPlayback(steps, `Search ${val}`, 'O(n)', 'O(1)', 'search');
+}
+
+function opTraverse() {
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const steps = [];
+  if (!ordered.length) return;
+  ordered.forEach((nd, i) => {
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Visiting node ${i}: ${nd.val} (${nd.addr}).`, tag: 'VISIT', line: 4, ptrs: { curr: nd.id }, hiIds: [nd.id] });
+  });
+  steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Returned to HEAD — 1 full circular cycle complete.`, tag: 'CYCLE END', line: 5, ptrs: { curr: state.headId } });
+  pushPlayback(steps, 'Traverse', 'O(n)', 'O(1)', 'search');
+}
+
+function opRoundRobin() {
+  const q = Math.max(1, parseInt(document.getElementById('rrQuantum').value, 10) || 2);
+  let procs = [
+    allocNode('P1', { burst: 5 }),
+    allocNode('P2', { burst: 3 }),
+    allocNode('P3', { burst: 6 }),
+    allocNode('P4', { burst: 2 })
+  ];
+  relinkCircular(procs);
+  layoutNodes(procs);
+  const steps = [];
+  let idx = 0;
+  steps.push({ nodes: cloneSnap(procs), headId: procs[0].id, tailId: procs[procs.length - 1].id, msg: `Round-Robin CPU Queue initialized with quantum q = ${q}.`, tag: `q=${q}`, line: 0, ptrs: { curr: procs[0].id } });
+
+  while (procs.length > 0) {
+    const p = procs[idx];
+    const run = Math.min(q, p.burst);
+    p.burst -= run;
+    steps.push({
+      nodes: cloneSnap(procs), headId: procs[0].id, tailId: procs[procs.length - 1].id,
+      msg: `CPU runs ${p.val} for ${run}ms. Remaining burst: ${p.burst}ms.`,
+      tag: `EXEC ${p.val}`, line: 2, ptrs: { curr: p.id }, hiIds: [p.id]
+    });
+    if (p.burst === 0) {
+      steps.push({
+        nodes: cloneSnap(procs), headId: procs[0].id, tailId: procs[procs.length - 1].id,
+        msg: `${p.val} completed! Unlinking ${p.val} from circular ready queue.`,
+        tag: 'UNLINK', line: 4, ptrs: { del: p.id }, hiIds: [p.id]
+      });
+      procs.splice(idx, 1);
+      if (procs.length > 0) {
+        relinkCircular(procs);
+        layoutNodes(procs);
+        idx = idx % procs.length;
+      }
+    } else {
+      idx = (idx + 1) % procs.length;
+    }
+  }
+  relinkCircular([]);
+  steps.push({ nodes: [], headId: null, tailId: null, msg: `All processes completed! CPU Ready Queue is empty.`, tag: 'ALL DONE', line: 5, ptrs: {} });
+  pushPlayback(steps, `Round-Robin (q=${q})`, 'O(Σburst/q)', 'O(1)', 'roundRobin');
+}
+
+// ==================== 6. MODE 2: DSA & EXAM LAB ====================
+function opSortedInsert() {
+  const x = parseInt(document.getElementById('sortedValInput').value, 10);
+  if (isNaN(x)) return;
+  const ordered = getOrderedFrom(cloneSnap(), state.headId).sort((a, b) => Number(a.val) - Number(b.val));
+  relinkCircular(ordered);
+  layoutNodes(ordered);
+  const steps = [];
+  const n = ordered.length;
+  const nn = allocNode(x);
+
+  if (n === 0) {
+    relinkCircular([nn]); layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Case 0 (Empty): inserted ${x} as self-loop.`, tag: 'EMPTY', line: 0, ptrs: { new: nn.id }, hiIds: [nn.id] });
+    return pushPlayback(steps, `Sorted Insert(${x})`, 'O(1)', 'O(1)', 'sortedInsert');
+  }
+
+  let insertPos = n, reason = 'Case 3 (All duplicates): inserted after full loop.', hitLine = 8;
+  for (let i = 0; i < n; i++) {
+    const prev = ordered[i], currIdx = (i + 1) % n, curr = ordered[currIdx];
+    const pv = Number(prev.val), cv = Number(curr.val);
+    steps.push({
+      nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId,
+      msg: `Checking gap: prev=${pv}, curr=${cv} for x=${x}.`, tag: 'CHECK', line: 3,
+      ptrs: { prev: prev.id, curr: curr.id }, hiIds: [prev.id, curr.id]
+    });
+    if (pv <= x && x <= cv) {
+      insertPos = i + 1; reason = `Case 1 (Normal): ${pv} <= ${x} <= ${cv}.`; hitLine = 3; break;
+    }
+    if (pv > cv && (x >= pv || x <= cv)) {
+      insertPos = i + 1; reason = `Case 2 (Wrap Pivot): ${x} is new ${x >= pv ? 'MAX' : 'MIN'} at pivot (${pv}->${cv}).`; hitLine = 5; break;
+    }
+  }
+  ordered.splice(insertPos, 0, nn);
+  if (insertPos === n && x < Number(ordered[0].val)) {
+    ordered.pop(); ordered.unshift(nn);
+  }
+  relinkCircular(ordered);
+  layoutNodes(state.nodes);
+  steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `${reason} Inserted ${x}.`, tag: 'INSERTED', line: hitLine, ptrs: { new: nn.id }, hiIds: [nn.id] });
+  pushPlayback(steps, `Sorted Insert(${x})`, 'O(n)', 'O(1)', 'sortedInsert');
+}
+
+function opSplitHalf() {
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const n = ordered.length;
+  const steps = [];
+  if (n < 2) {
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Need >= 2 nodes to split.`, tag: 'EDGE CASE', line: 0, ptrs: {} });
+    return pushPlayback(steps, 'Split Half', 'O(1)', 'O(1)', 'splitHalf');
+  }
+  let slow = 0, fast = 0;
+  steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Init slow = HEAD, fast = HEAD.`, tag: 'INIT', line: 0, ptrs: { slow: ordered[0].id, fast: ordered[0].id }, hiIds: [ordered[0].id] });
+
+  while ((fast + 1) % n !== 0 && (fast + 2) % n !== 0) {
+    fast = (fast + 2) % n; slow = (slow + 1) % n;
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `slow -> ${ordered[slow].val}, fast -> ${ordered[fast].val}.`, tag: 'FLOYD', line: 2, ptrs: { slow: ordered[slow].id, fast: ordered[fast].id }, hiIds: [ordered[slow].id, ordered[fast].id] });
+  }
+  if ((fast + 2) % n === 0) {
+    fast = (fast + 1) % n;
+    steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Even length (${n}): advance fast once more to tail (${ordered[fast].val}).`, tag: 'EVEN FIX', line: 3, ptrs: { slow: ordered[slow].id, fast: ordered[fast].id }, hiIds: [ordered[slow].id, ordered[fast].id] });
+  }
+
+  // Create two visually separated circular rings!
+  const h1 = ordered.slice(0, slow + 1).map(nd => ({ ...nd, group: 1 }));
+  const h2 = ordered.slice(slow + 1).map(nd => ({ ...nd, group: 2 }));
+  for (let i = 0; i < h1.length; i++) { h1[i].nextId = h1[(i + 1) % h1.length].id; h1[i].prevId = h1[(i - 1 + h1.length) % h1.length].id; }
+  for (let i = 0; i < h2.length; i++) { h2[i].nextId = h2[(i + 1) % h2.length].id; h2[i].prevId = h2[(i - 1 + h2.length) % h2.length].id; }
+  layoutNodes(h1, 'RING', { x: 245, y: 265 }, 115);
+  layoutNodes(h2, 'RING', { x: 615, y: 265 }, 115);
+
+  steps.push({
+    nodes: h1.concat(h2), headId: h1[0].id, tailId: h1[h1.length - 1].id,
+    msg: `Split complete! Half 1 (${h1.length} nodes, cyan) & Half 2 (${h2.length} nodes, purple) are independent circular rings.`,
+    tag: '2 RINGS', line: 5, ptrs: { head1: h1[0].id, head2: h2[0].id }, hiIds: []
+  });
+  pushPlayback(steps, 'Split in Half', 'O(n)', 'O(1)', 'splitHalf');
+}
+
+function opReverse() {
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const n = ordered.length;
+  const steps = [];
+  if (n <= 1) return;
+  let prev = n - 1, curr = 0;
+  steps.push({ nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId, msg: `Init prev = TAIL (${ordered[prev].val}), curr = HEAD (${ordered[curr].val}).`, tag: 'INIT', line: 1, ptrs: { prev: ordered[prev].id, curr: ordered[curr].id }, hiIds: [ordered[prev].id, ordered[curr].id] });
+  for (let i = 0; i < n; i++) {
+    const nxt = (curr + 1) % n;
+    steps.push({
+      nodes: cloneSnap(ordered), headId: state.headId, tailId: state.tailId,
+      msg: `Flipping ${ordered[curr].val}.next -> ${ordered[prev].val} (saving next = ${ordered[nxt].val}).`,
+      tag: 'FLIP', line: 4, ptrs: { prev: ordered[prev].id, curr: ordered[curr].id, next: ordered[nxt].id }, hiIds: [ordered[curr].id]
+    });
+    prev = curr; curr = nxt;
+  }
+  ordered.reverse();
+  relinkCircular(ordered);
+  layoutNodes(state.nodes);
+  steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `In-place reversal complete! New HEAD = ${ordered[0].val}.`, tag: 'REVERSED', line: 7, ptrs: { head: state.headId }, hiIds: [state.headId] });
+  pushPlayback(steps, 'In-Place Reverse', 'O(n)', 'O(1)', 'reverse');
+}
+
+function opJosephus() {
+  const k = Math.max(1, parseInt(document.getElementById('josephusK').value, 10) || 3);
+  let arr = getOrderedFrom(cloneSnap(), state.headId);
+  if (!arr.length) return;
+  const steps = [];
+  const elimOrder = [];
+  let curr = 0;
+  steps.push({ nodes: cloneSnap(arr), headId: arr[0].id, tailId: arr[arr.length - 1].id, msg: `Josephus Problem (n=${arr.length}, k=${k}).`, tag: `k=${k}`, line: 0, ptrs: { curr: arr[0].id }, hiIds: [arr[0].id] });
+
+  while (arr.length > 1) {
+    for (let s = 1; s < k; s++) {
+      curr = (curr + 1) % arr.length;
+      steps.push({ nodes: cloneSnap(arr), headId: arr[0].id, tailId: arr[arr.length - 1].id, msg: `Count ${s + 1}/${k}: at ${arr[curr].val}.`, tag: `COUNT ${s + 1}`, line: 2, ptrs: { curr: arr[curr].id }, hiIds: [arr[curr].id] });
+    }
+    const target = arr[curr];
+    elimOrder.push(target.val);
+    steps.push({ nodes: cloneSnap(arr), headId: arr[0].id, tailId: arr[arr.length - 1].id, msg: `Eliminating ${target.val}! Order: [${elimOrder.join(', ')}]`, tag: 'ELIMINATE', line: 3, ptrs: { del: target.id }, hiIds: [target.id] });
+    arr.splice(curr, 1);
+    relinkCircular(arr);
+    layoutNodes(arr);
+    curr = curr % arr.length;
+  }
+  document.getElementById('josephusLog').textContent = `Eliminated: [${elimOrder.join('→')}] | Survivor: ${arr[0].val}`;
+  steps.push({ nodes: cloneSnap(arr), headId: arr[0].id, tailId: arr[0].id, msg: `Survivor is ${arr[0].val}!`, tag: 'SURVIVOR', line: 5, ptrs: { survivor: arr[0].id }, hiIds: [arr[0].id] });
+  pushPlayback(steps, `Josephus (k=${k})`, 'O(n·k)', 'O(1)', 'josephus');
+}
+
+function opConcat() {
+  const listA = getOrderedFrom(cloneSnap(), state.headId).map(n => ({ ...n, group: 1 }));
+  const listB = [allocNode(90, { group: 2 }), allocNode(95, { group: 2 }), allocNode(99, { group: 2 })];
+  for (let i = 0; i < listB.length; i++) { listB[i].nextId = listB[(i + 1) % listB.length].id; listB[i].prevId = listB[(i - 1 + listB.length) % listB.length].id; }
+
+  const steps = [];
+  if (!listA.length) {
+    relinkCircular(listB); layoutNodes(state.nodes);
+    steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `List A was empty; result is List B.`, tag: 'DONE', line: 3, ptrs: {} });
+    return pushPlayback(steps, 'O(1) Concat', 'O(1)', 'O(1)', 'concat');
+  }
+  layoutNodes(listA, 'RING', { x: 250, y: 265 }, 115);
+  layoutNodes(listB, 'RING', { x: 630, y: 265 }, 95);
+  const t1 = listA[listA.length - 1], t2 = listB[listB.length - 1];
+
+  steps.push({ nodes: cloneSnap(listA.concat(listB)), headId: listA[0].id, tailId: t1.id, msg: `List A (cyan) & List B (purple) ready. Only tail1 & tail2 pointers needed!`, tag: '2 RINGS', line: 0, ptrs: { tail1: t1.id, tail2: t2.id }, hiIds: [t1.id, t2.id] });
+  steps.push({ nodes: cloneSnap(listA.concat(listB)), headId: listA[0].id, tailId: t1.id, msg: `O(1) Swap: tail1.next = head2 (90) and tail2.next = head1 (${listA[0].val}).`, tag: 'O(1) SWAP', line: 1, ptrs: { tail1: t1.id, tail2: t2.id }, hiIds: [t1.id, t2.id, listA[0].id, listB[0].id] });
+
+  const merged = listA.concat(listB).map(n => ({ ...n, group: 0 }));
+  relinkCircular(merged);
+  layoutNodes(state.nodes);
+  steps.push({ nodes: cloneSnap(), headId: state.headId, tailId: state.tailId, msg: `Merged into one circular ring in O(1) time!`, tag: 'MERGED', line: 3, ptrs: { head: state.headId, tail: state.tailId } });
+  pushPlayback(steps, 'O(1) Concat', 'O(1)', 'O(1)', 'concat');
+}
+
+function opCycleCheck() {
+  const topo = document.getElementById('cycleTopo').value;
+  if (state.nodes.length < 4) loadPreset('odd');
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const n = ordered.length;
+  layoutNodes(ordered, 'LINEAR');
+
+  // Wire according to selected topology
+  for (let i = 0; i < n - 1; i++) ordered[i].nextId = ordered[i + 1].id;
+  if (topo === 'CIRCULAR') ordered[n - 1].nextId = ordered[0].id;
+  else if (topo === 'RHO') ordered[n - 1].nextId = ordered[2].id;
+  else ordered[n - 1].nextId = null;
+
+  const steps = [];
+  let slow = ordered[0], fast = ordered[0];
+  steps.push({ nodes: cloneSnap(ordered), headId: ordered[0].id, tailId: ordered[n - 1].id, topo, msg: `Topology: ${topo}. Running Floyd's Slow & Fast pointers.`, tag: topo, line: 0, ptrs: { slow: slow.id, fast: fast.id }, hiIds: [slow.id] });
+
+  let met = false;
+  for (let g = 0; g < n * 3; g++) {
+    const f1 = getById(ordered, fast.nextId);
+    const f2 = f1 ? getById(ordered, f1.nextId) : null;
+    if (!f1 || !f2) {
+      steps.push({ nodes: cloneSnap(ordered), headId: ordered[0].id, tailId: ordered[n - 1].id, topo, msg: `fast hit NULL! Confirmed: LINEAR list (no cycle).`, tag: 'LINEAR', line: 5, ptrs: { slow: slow.id, fast: fast.id } });
+      return pushPlayback(steps, 'Cycle Check', 'O(n)', 'O(1)', 'cycleCheck');
+    }
+    slow = getById(ordered, slow.nextId);
+    fast = f2;
+    steps.push({ nodes: cloneSnap(ordered), headId: ordered[0].id, tailId: ordered[n - 1].id, topo, msg: `slow -> ${slow.val}, fast -> ${fast.val}.`, tag: 'STEP', line: 2, ptrs: { slow: slow.id, fast: fast.id }, hiIds: [slow.id, fast.id] });
+    if (slow.id === fast.id) { met = true; break; }
+  }
+  if (met) {
+    if (topo === 'CIRCULAR') {
+      steps.push({ nodes: cloneSnap(ordered), headId: ordered[0].id, tailId: ordered[n - 1].id, topo, msg: `Met at ${slow.val} & tail->next == HEAD. Confirmed: TRUE CIRCULAR LIST!`, tag: 'CIRCULAR', line: 4, ptrs: { meet: slow.id }, hiIds: [slow.id] });
+    } else {
+      steps.push({ nodes: cloneSnap(ordered), headId: ordered[0].id, tailId: ordered[n - 1].id, topo, msg: `Met at ${slow.val}, but tail->next == ${ordered[2].val} != HEAD. Confirmed: RHO MID-CYCLE!`, tag: 'RHO CYCLE', line: 4, ptrs: { meet: slow.id }, hiIds: [slow.id, ordered[2].id] });
+    }
+  }
+  pushPlayback(steps, 'Cycle Check', 'O(n)', 'O(1)', 'cycleCheck');
+}
+
+// ==================== 7. MODE 3: SANDBOX DIAGNOSTICS, MISSIONS & QUIZ ====================
+function analyzeTopology(nodes, headId) {
+  if (!nodes.length) return { valid: true, status: 'EMPTY LIST', cls: 'diag-ok', detail: '0 nodes', leaked: 0, nulls: 0, isRho: false };
+  const nulls = nodes.filter(n => !n.nextId || !getById(nodes, n.nextId)).length;
+  const visited = new Set();
+  let curr = getById(nodes, headId);
+  let closedAtHead = false, isRho = false;
+
+  while (curr) {
+    if (visited.has(curr.id)) {
+      if (curr.id === headId) closedAtHead = true;
+      else isRho = true;
+      break;
+    }
+    visited.add(curr.id);
+    curr = getById(nodes, curr.nextId);
+  }
+  const leaked = nodes.length - visited.size;
+  if (closedAtHead && leaked === 0 && nulls === 0) {
+    return { valid: true, status: 'VALID CIRCULAR LIST', cls: 'diag-ok', detail: `${nodes.length} nodes in 1 closed ring`, leaked: 0, nulls: 0, isRho: false };
+  }
+  if (isRho) {
+    return { valid: false, status: 'RHO MID-CYCLE TRAP', cls: 'diag-err', detail: `Cycle does not return to HEAD | ${leaked} leaked`, leaked, nulls, isRho: true };
+  }
+  if (nulls > 0) {
+    return { valid: false, status: 'DANGLING / NULL LINK', cls: 'diag-err', detail: `${nulls} NULL pointer(s) | ${leaked} leaked`, leaked, nulls, isRho: false };
+  }
+  return { valid: false, status: 'ORPHANED / LEAKED NODES', cls: 'diag-warn', detail: `${leaked} node(s) unreachable from HEAD`, leaked, nulls, isRho: false };
+}
+
+const MISSIONS = [
+  {
+    id: 1, title: '1. Repair the Broken Ring',
+    desc: 'Node 40 currently points to NULL. Drag its cyan port to Node 10 to restore circularity.',
+    hint: 'Drag the cyan handle on node 40 and drop it onto node 10 (HEAD).',
+    setup() {
+      const arr = [allocNode(10), allocNode(20), allocNode(30), allocNode(40)];
+      relinkCircular(arr); layoutNodes(arr, 'RING');
+      arr[3].nextId = null; // break ring
+      state.nodes = arr; state.headId = arr[0].id; state.tailId = arr[3].id;
+    },
+    check() { return analyzeTopology(state.nodes, state.headId).valid && state.nodes.length === 4; }
+  },
+  {
+    id: 2, title: '2. O(1) Insert at Head (using last)',
+    desc: 'Node 5 is unlinked. Wire 5->next to 10, and wire tail (30)->next to 5 so all 4 nodes form a ring.',
+    hint: 'Drag 5 -> 10, then drag 30 -> 5.',
+    setup() {
+      const a = [allocNode(10), allocNode(20), allocNode(30)];
+      relinkCircular(a); layoutNodes(a, 'RING', { x: 470, y: 270 }, 135);
+      const nn = allocNode(5, { x: 220, y: 150 });
+      state.nodes = a.concat([nn]); state.headId = nn.id; state.tailId = a[2].id;
+    },
+    check() { return analyzeTopology(state.nodes, state.headId).valid && state.nodes.length === 4; }
+  },
+  {
+    id: 3, title: '3. Safe Middle Unlink',
+    desc: 'Bypass node 20 by wiring node 10 directly to node 30 so 10->30->40->10 is a valid 3-node ring.',
+    hint: 'Drag node 10\'s cyan port onto node 30.',
+    setup() {
+      const arr = [allocNode(10), allocNode(20), allocNode(30), allocNode(40)];
+      relinkCircular(arr); layoutNodes(arr, 'RING');
+      state.nodes = arr; state.headId = arr[0].id; state.tailId = arr[3].id;
+    },
+    check() {
+      const n10 = state.nodes.find(n => n.val === '10');
+      const n30 = state.nodes.find(n => n.val === '30');
+      return n10 && n30 && n10.nextId === n30.id;
+    }
+  },
+  {
+    id: 4, title: '4. Complete O(1) Concatenation',
+    desc: 'Merge Ring A [10,20] and Ring B [30,40] into one 4-node ring by rewiring 20->30 and 40->10.',
+    hint: 'Drag 20 -> 30, then drag 40 -> 10.',
+    setup() {
+      const a = [allocNode(10, { group: 1 }), allocNode(20, { group: 1 })];
+      const b = [allocNode(30, { group: 2 }), allocNode(40, { group: 2 })];
+      a[0].nextId = a[1].id; a[1].nextId = a[0].id;
+      b[0].nextId = b[1].id; b[1].nextId = b[0].id;
+      layoutNodes(a, 'RING', { x: 250, y: 260 }, 95);
+      layoutNodes(b, 'RING', { x: 610, y: 260 }, 95);
+      state.nodes = a.concat(b); state.headId = a[0].id; state.tailId = b[1].id;
+    },
+    check() { return analyzeTopology(state.nodes, state.headId).valid && state.nodes.length === 4; }
+  },
+  {
+    id: 5, title: '5. Single-Node Self-Loop',
+    desc: 'Node 99 has a NULL pointer. Wire it to itself to create a valid 1-node circular linked list.',
+    hint: 'Drag node 99\'s cyan port and drop it back onto node 99.',
+    setup() {
+      const n = allocNode(99, { x: 430, y: 260 });
+      state.nodes = [n]; state.headId = n.id; state.tailId = n.id;
+    },
+    check() { return analyzeTopology(state.nodes, state.headId).valid && state.nodes.length === 1; }
+  }
+];
+
+const QUIZ = [
+  {
+    q: '1. In a Singly Circular Linked List, which single pointer gives O(1) insertion at BOTH head and tail?',
+    opts: ['Head pointer only', 'Tail (last) pointer only', 'Middle pointer', 'None of the above'],
+    ans: 1,
+    exp: 'With a tail (last) pointer, head is last->next. Both insertHead and insertTail only update last->next (and last) in O(1).'
+  },
+  {
+    q: '2. What is the empty-list check in a Circular Linked List with a Sentinel Dummy Header?',
+    opts: ['header == NULL', 'header->next == NULL', 'header->next == header', 'tail == NULL'],
+    ans: 2,
+    exp: 'The permanent dummy header points to itself when empty, eliminating NULL special cases.'
+  },
+  {
+    q: '3. In LeetCode 708 (Insert into Sorted Circular List), when is x inserted at the wrap-around pivot (prev > curr)?',
+    opts: ['prev <= x <= curr', 'x >= prev OR x <= curr', 'x > prev AND x < curr', 'Never'],
+    ans: 1,
+    exp: 'At the max->min wrap-around pivot, any new maximum (x >= prev) or new minimum (x <= curr) belongs right between prev and curr.'
+  },
+  {
+    q: '4. What is the worst-case time complexity of deleting the TAIL node in a Tail-Only SCLL vs DCLL?',
+    opts: ['O(1) in both', 'O(n) in SCLL, O(1) in DCLL', 'O(1) in SCLL, O(n) in DCLL', 'O(n) in both'],
+    ans: 1,
+    exp: 'SCLL has no prev pointer, so finding the node before tail takes O(n). DCLL uses tail->prev in O(1).'
+  },
+  {
+    q: '5. When splitting a circular list using slow/fast pointers, what stops the loop?',
+    opts: ['fast == NULL', 'fast->next == head || fast->next->next == head', 'slow == fast', 'fast == head'],
+    ans: 1,
+    exp: 'There is no NULL. Checking fast->next == head (odd) and fast->next->next == head (even) stops slow at the exact midpoint.'
+  },
+  {
+    q: '6. Floyd\'s Cycle Detection finds a meeting point in a linked list. Does that guarantee it is a Circular Linked List?',
+    opts: ['Yes, always', 'No — it could be a Rho (mid-list) cycle where tail->next != head', 'Only if length is even', 'Only in DCLL'],
+    ans: 1,
+    exp: 'A true circular linked list has no linear stem; tail->next must point specifically to HEAD.'
+  }
+];
+
+function renderMissions() {
+  const box = document.getElementById('missionsList');
+  box.innerHTML = MISSIONS.map(m => {
+    const solved = state.solvedMissions.has(m.id);
+    return `
+      <div class="mission-item ${solved ? 'solved' : ''}">
+        <div class="mission-title">
+          <span>${m.title}</span>
+          <span style="color:${solved ? 'var(--green)' : 'var(--muted)'}">${solved ? '✓ SOLVED' : ''}</span>
+        </div>
+        <div class="hint">${m.desc}</div>
+        <div class="row">
+          <button class="btn sec" onclick="loadMission(${m.id})">Load</button>
+          <button class="btn green" onclick="checkMission(${m.id})">Check</button>
+          <button class="btn-ghost" onclick="showMissionHint(${m.id})">Hint</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadMission(id) {
+  const m = MISSIONS.find(x => x.id === id);
+  if (!m) return;
+  state.activeMissionId = id;
+  m.setup();
+  fitView();
+  makeStaticStep(`Mission ${id}: ${m.desc}`, 'MISSION');
+}
+
+function checkMission(id) {
+  const m = MISSIONS.find(x => x.id === id);
+  if (!m) return;
+  if (m.check()) {
+    state.solvedMissions.add(id);
+    playTone(740, 0.12, 'triangle');
+    renderMissions();
+    makeStaticStep(`Mission ${id} SOLVED! Great pointer work!`, 'SOLVED');
+  } else {
+    playTone(220, 0.12, 'sawtooth');
+    makeStaticStep(`Not quite yet! Check the Diagnostics bar or click Hint.`, 'TRY AGAIN');
+  }
+}
+
+function showMissionHint(id) {
+  const m = MISSIONS.find(x => x.id === id);
+  if (m) makeStaticStep(`Hint: ${m.hint}`, 'HINT');
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizContainer');
+  box.innerHTML = QUIZ.map((item, qi) => {
+    const chosen = state.quizAnswers[qi];
+    return `
+      <div class="card">
+        <div style="font-size:12px;font-weight:700;line-height:1.35">${item.q}</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          ${item.opts.map((opt, oi) => {
+            let cls = 'quiz-opt';
+            if (chosen !== undefined) {
+              if (oi === item.ans) cls += ' correct';
+              else if (oi === chosen) cls += ' wrong';
+            }
+            return `<button class="${cls}" onclick="answerQuiz(${qi}, ${oi})">${opt}</button>`;
+          }).join('')}
+        </div>
+        ${chosen !== undefined ? `<div class="hint" style="color:var(--cyan)">${item.exp}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function answerQuiz(qi, oi) {
+  state.quizAnswers[qi] = oi;
+  playTone(oi === QUIZ[qi].ans ? 660 : 240, 0.08);
+  renderQuiz();
+}
+
+// ==================== 8. PRESETS ====================
+function loadPreset(type) {
+  stopPlay();
+  closePopover();
+  const vals = {
+    sorted: [10, 20, 30, 40, 50],
+    odd: [11, 22, 33, 44, 55],
+    even: [10, 20, 30, 40, 50, 60],
+    dups: [7, 7, 7, 7],
+    single: [42],
+    empty: []
+  }[type] || [10, 20, 30];
+  const arr = vals.map(v => allocNode(v));
+  relinkCircular(arr);
+  layoutNodes(state.nodes);
+  fitView();
+  makeStaticStep(`Loaded preset: ${type} (${arr.length} nodes).`, 'PRESET');
+}
+
+// ==================== 9. SVG RENDERER ====================
+function renderStep() {
+  const step = state.steps[state.stepIdx] || {
+    nodes: cloneSnap(), headId: state.headId, tailId: state.tailId,
+    msg: 'Ready.', tag: 'IDLE', line: -1, ptrs: {}, hiIds: [],
+    opName: 'None', timeC: '—', spaceC: 'O(1)', codeKey: 'insertHead'
+  };
+
+  document.getElementById('bannerMsg').textContent = step.msg;
+  document.getElementById('bannerTag').textContent = step.tag;
+  document.getElementById('stepInfo').textContent = `Step ${state.steps.length ? state.stepIdx + 1 : 0} / ${state.steps.length}`;
+  document.getElementById('stepScrubber').value = state.stepIdx;
+
+  // Inspector
+  document.getElementById('metaOp').textContent = step.opName || 'None';
+  document.getElementById('metaTime').textContent = step.timeC || '—';
+  document.getElementById('metaSpace').textContent = step.spaceC || 'O(1)';
+  document.getElementById('metaPtr').textContent = `${state.listType} / ${state.ptrMode}`;
+  document.getElementById('metaCount').textContent = step.nodes.length + (state.ptrMode === 'SENTINEL' ? ' (+1 dummy)' : '');
+  const pEntries = Object.entries(step.ptrs || {}).map(([k, id]) => {
+    const nd = getById(step.nodes, id);
+    return nd ? `${k}=${nd.val}` : k;
+  }).join(', ');
+  document.getElementById('metaVars').textContent = pEntries || '—';
+
+  const diag = analyzeTopology(step.nodes, step.headId);
+  document.getElementById('metaEdge').textContent = step.nodes.length === 0 ? 'Empty' : step.nodes.length === 1 ? 'Self-Loop' : diag.status;
+
+  // Diagnostics bar
+  const diagStatus = document.getElementById('diagStatus');
+  diagStatus.textContent = diag.status;
+  diagStatus.className = 'diag-pill ' + diag.cls;
+  document.getElementById('diagDetail').textContent = diag.detail;
+
+  // Code tracer
+  const lines = (CODE_DB[step.codeKey] && CODE_DB[step.codeKey][state.lang]) || CODE_DB.insertHead[state.lang];
+  document.getElementById('codeBox').innerHTML = lines
+    .map((l, i) => `<div class="code-line ${i === step.line ? 'active' : ''}">${l.replace(/</g, '&lt;')}</div>`)
+    .join('');
+
+  drawSVG(step);
+}
+
+function drawSVG(step) {
+  const svg = document.getElementById('canvas');
+  svg.setAttribute('viewBox', `${state.vb.x} ${state.vb.y} ${state.vb.w} ${state.vb.h}`);
+
+  let displayNodes = step.nodes.map(n => ({ ...n, isSentinel: false }));
+  if (state.ptrMode === 'SENTINEL' && state.appMode !== 'SANDBOX') {
+    const dummy = { id: -999, val: 'DUMMY', addr: '0x0000', nextId: step.headId || -999, prevId: step.tailId || -999, x: 430, y: 72, isSentinel: true, group: 0 };
+    displayNodes.unshift(dummy);
+  }
+
+  let html = `
+    <defs>
+      <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+      </marker>
+      <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" />
+      </marker>
+      <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+      </marker>
+      <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+      </marker>
+    </defs>`;
+
+  if (displayNodes.length === 0) {
+    html += `<text x="430" y="260" text-anchor="middle" fill="#93a4d1" font-size="15" font-family="var(--mono)">HEAD / LAST = NULL (Double-click to insert a node)</text>`;
+    svg.innerHTML = html;
+    return;
+  }
+
+  const isStruct = state.nodeStyle === 'STRUCT';
+  const nodeR = isStruct ? 42 : 28;
+
+  // Draw edges
+  const drawEdge = (a, b, color, marker, curve = 0, dashed = false) => {
+    if (a.id === b.id) {
+      html += `<path d="M ${a.x + 18} ${a.y - 24} C ${a.x + 75} ${a.y - 88}, ${a.x - 75} ${a.y - 88}, ${a.x - 18} ${a.y - 24}" fill="none" stroke="${color}" stroke-width="2.2" ${dashed ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#${marker})" />`;
+      return;
+    }
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist, uy = dy / dist;
+    const sx = a.x + ux * nodeR, sy = a.y + uy * (isStruct ? 24 : nodeR);
+    const ex = b.x - ux * (nodeR + 5), ey = b.y - uy * ((isStruct ? 24 : nodeR) + 5);
+    const mx = (sx + ex) / 2 - uy * curve;
+    const my = (sy + ey) / 2 + ux * curve;
+    html += `<path d="M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}" fill="none" stroke="${color}" stroke-width="2.2" ${dashed ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#${marker})" />`;
+  };
+
+  displayNodes.forEach(nd => {
+    const nxt = getById(displayNodes, nd.nextId);
+    if (!nxt) {
+      // Dangling NULL arrow
+      html += `<line x1="${nd.x + nodeR}" y1="${nd.y}" x2="${nd.x + nodeR + 34}" y2="${nd.y}" stroke="#f43f5e" stroke-width="2.2" marker-end="url(#arrRose)" />`;
+      html += `<text x="${nd.x + nodeR + 40}" y="${nd.y + 4}" fill="#f43f5e" font-size="11" font-family="var(--mono)">NULL</text>`;
+    } else {
+      const isWrap = (state.layout === 'LINEAR' || step.topo) && nd.x > nxt.x + 40;
+      const col = nd.group === 2 ? '#a855f7' : (step.topo === 'RHO' && isWrap ? '#f59e0b' : '#22d3ee');
+      const mk = col === '#a855f7' ? 'arrPurple' : (col === '#f59e0b' ? 'arrAmber' : 'arrCyan');
+      drawEdge(nd, nxt, col, mk, isWrap ? 115 : (state.listType === 'DCLL' ? 18 : 0));
+    }
+    if (state.listType === 'DCLL' && !step.topo && state.appMode !== 'SANDBOX') {
+      const prv = getById(displayNodes, nd.prevId);
+      if (prv) {
+        const isWrap = state.layout === 'LINEAR' && nd.x < prv.x - 40;
+        drawEdge(nd, prv, '#a855f7', 'arrPurple', isWrap ? -115 : 18, true);
+      }
+    }
+  });
+
+  // Active drag-to-wire rubber band
+  if (state.wiringFromId && state.wireMouse) {
+    const src = getById(displayNodes, state.wiringFromId);
+    if (src) {
+      html += `<line x1="${src.x + nodeR}" y1="${src.y}" x2="${state.wireMouse.x}" y2="${state.wireMouse.y}" stroke="#22d3ee" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrCyan)" />`;
+    }
+  }
+
+  // Draw nodes
+  displayNodes.forEach(nd => {
+    const isHi = (step.hiIds || []).includes(nd.id);
+    const fill = nd.isSentinel ? '#312e81' : (isHi ? '#1e3a8a' : '#182244');
+    const stroke = isHi ? '#f59e0b' : (nd.isSentinel ? '#a855f7' : (nd.group === 2 ? '#a855f7' : '#3b4f8f'));
+    const nxt = getById(displayNodes, nd.nextId);
+    const prv = getById(displayNodes, nd.prevId);
+    const label = nd.burst !== undefined ? `${nd.val}(${nd.burst})` : nd.val;
+
+    html += `<g class="svg-node" data-id="${nd.id}">`;
+    if (isStruct) {
+      const w = 112, h = 44;
+      html += `<rect x="${nd.x - w / 2}" y="${nd.y - h / 2}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${isHi ? 3 : 2}" />`;
+      html += `<line x1="${nd.x - 20}" y1="${nd.y - h / 2}" x2="${nd.x - 20}" y2="${nd.y + h / 2}" stroke="#27345f" />`;
+      html += `<line x1="${nd.x + 20}" y1="${nd.y - h / 2}" x2="${nd.x + 20}" y2="${nd.y + h / 2}" stroke="#27345f" />`;
+      html += `<text x="${nd.x - 38}" y="${nd.y + 3}" text-anchor="middle" fill="#a855f7" font-size="8.5" font-family="var(--mono)">${state.listType === 'DCLL' && prv ? prv.addr.slice(-3) : '—'}</text>`;
+      html += `<text x="${nd.x}" y="${nd.y + 4}" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="var(--mono)">${label}</text>`;
+      html += `<text x="${nd.x + 38}" y="${nd.y + 3}" text-anchor="middle" fill="#22d3ee" font-size="8.5" font-family="var(--mono)">${nxt ? nxt.addr.slice(-3) : 'NUL'}</text>`;
+      html += `<text x="${nd.x}" y="${nd.y + h / 2 + 13}" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="var(--mono)">${nd.addr}</text>`;
+    } else {
+      html += `<circle cx="${nd.x}" cy="${nd.y}" r="28" fill="${fill}" stroke="${stroke}" stroke-width="${isHi ? 3.5 : 2.2}" />`;
+      html += `<text x="${nd.x}" y="${nd.y + 4}" text-anchor="middle" fill="#fff" font-size="${nd.isSentinel ? 9.5 : 12.5}" font-weight="700" font-family="var(--mono)">${label}</text>`;
+      html += `<text x="${nd.x}" y="${nd.y + 42}" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="var(--mono)">${nd.addr}</text>`;
+    }
+
+    // Drag-to-Wire Output Port in Sandbox Mode
+    if (state.appMode === 'SANDBOX' && !nd.isSentinel) {
+      html += `<circle class="wire-port" data-port-id="${nd.id}" cx="${nd.x + (isStruct ? 56 : 28)}" cy="${nd.y}" r="6" fill="#22d3ee" stroke="#0b1020" stroke-width="2" />`;
+    }
+
+    // Pointer Badges
+    const badges = [];
+    if (nd.isSentinel) badges.push({ t: 'SENTINEL', c: '#a855f7' });
+    if (!nd.isSentinel && nd.id === step.headId && (state.ptrMode === 'HEAD' || state.appMode === 'SANDBOX')) badges.push({ t: 'HEAD', c: '#10b981' });
+    if (!nd.isSentinel && nd.id === step.tailId && state.ptrMode === 'TAIL') badges.push({ t: 'LAST', c: '#f59e0b' });
+    if (!nd.isSentinel && nd.id === step.headId && state.ptrMode === 'TAIL') badges.push({ t: 'last->next', c: '#22d3ee' });
+
+    Object.entries(step.ptrs || {}).forEach(([k, id]) => {
+      if (id === nd.id) badges.push({ t: k.toUpperCase(), c: '#f43f5e' });
+    });
+
+    badges.forEach((b, bi) => {
+      const by = nd.y - (isStruct ? 28 : 35) - bi * 17;
+      html += `<rect x="${nd.x - 34}" y="${by - 11}" width="68" height="14" rx="4" fill="${b.c}" />`;
+      html += `<text x="${nd.x}" y="${by - 1}" text-anchor="middle" fill="#0b1020" font-size="9" font-weight="800" font-family="var(--mono)">${b.t}</text>`;
+    });
+
+    html += `</g>`;
+  });
+
+  svg.innerHTML = html;
+}
+
+// ==================== 10. DIRECT ON-CANVAS INTERACTION ====================
+const svgEl = document.getElementById('canvas');
+const wrapEl = document.getElementById('canvasWrap');
+
+function clientToSvg(clientX, clientY) {
+  const rect = svgEl.getBoundingClientRect();
+  return {
+    x: state.vb.x + ((clientX - rect.left) / rect.width) * state.vb.w,
+    y: state.vb.y + ((clientY - rect.top) / rect.height) * state.vb.h
+  };
+}
+
+svgEl.addEventListener('mousedown', (e) => {
+  const port = e.target.closest('.wire-port');
+  if (port) {
+    state.wiringFromId = Number(port.dataset.portId);
+    state.wireMouse = clientToSvg(e.clientX, e.clientY);
+    e.stopPropagation();
+    return;
+  }
+  const nodeG = e.target.closest('.svg-node');
+  if (nodeG) {
+    const id = Number(nodeG.dataset.id);
+    if (id < 0) return;
+    state.draggingNodeId = id;
+    state.dragMoved = false;
+    e.stopPropagation();
+    return;
+  }
+  closePopover();
+  state.panning = true;
+  state.panStart = { x: e.clientX, y: e.clientY, vx: state.vb.x, vy: state.vb.y };
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (state.wiringFromId) {
+    state.wireMouse = clientToSvg(e.clientX, e.clientY);
+    renderStep();
+    return;
+  }
+  if (state.draggingNodeId !== null) {
+    const pt = clientToSvg(e.clientX, e.clientY);
+    const step = state.steps[state.stepIdx];
+    const nd = getById(state.nodes, state.draggingNodeId);
+    const snd = step ? getById(step.nodes, state.draggingNodeId) : null;
+    if (nd) { nd.x = pt.x; nd.y = pt.y; }
+    if (snd) { snd.x = pt.x; snd.y = pt.y; }
+    state.dragMoved = true;
+    renderStep();
+    return;
+  }
+  if (state.panning && state.panStart) {
+    const rect = svgEl.getBoundingClientRect();
+    const dx = ((e.clientX - state.panStart.x) / rect.width) * state.vb.w;
+    const dy = ((e.clientY - state.panStart.y) / rect.height) * state.vb.h;
+    state.vb.x = state.panStart.vx - dx;
+    state.vb.y = state.panStart.vy - dy;
+    renderStep();
+  }
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (state.wiringFromId) {
+    const pt = clientToSvg(e.clientX, e.clientY);
+    const target = state.nodes.find(n => Math.hypot(n.x - pt.x, n.y - pt.y) < 38);
+    if (target) {
+      const src = getById(state.nodes, state.wiringFromId);
+      if (src) {
+        src.nextId = target.id;
+        playTone(620, 0.07);
+        makeStaticStep(`Wired ${src.val}->next = ${target.val} (${target.addr}).`, 'WIRED');
+      }
+    }
+    state.wiringFromId = null;
+    state.wireMouse = null;
+    renderStep();
+    return;
+  }
+  if (state.draggingNodeId !== null) {
+    if (!state.dragMoved) openPopover(state.draggingNodeId, e.clientX, e.clientY);
+    state.draggingNodeId = null;
+    return;
+  }
+  state.panning = false;
+});
+
+svgEl.addEventListener('dblclick', (e) => {
+  if (e.target.closest('.svg-node')) return;
+  const pt = clientToSvg(e.clientX, e.clientY);
+  const nn = allocNode(Math.floor(Math.random() * 89) + 10, { x: pt.x, y: pt.y });
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  ordered.push(nn);
+  relinkCircular(ordered);
+  playTone(540, 0.06);
+  makeStaticStep(`Quick-inserted node ${nn.val} at (${Math.round(pt.x)}, ${Math.round(pt.y)}).`, 'ADDED');
+});
+
+svgEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoomCanvas(e.deltaY > 0 ? 1.1 : 0.9);
+}, { passive: false });
+
+function zoomCanvas(factor) {
+  const nw = Math.max(320, Math.min(1800, state.vb.w * factor));
+  const nh = Math.max(200, Math.min(1100, state.vb.h * factor));
+  state.vb.x += (state.vb.w - nw) / 2;
+  state.vb.y += (state.vb.h - nh) / 2;
+  state.vb.w = nw; state.vb.h = nh;
+  renderStep();
+}
+
+function fitView() {
+  state.vb = { x: 0, y: 0, w: 860, h: 520 };
+  renderStep();
+}
+
+// Inline Node Popover
+function openPopover(id, cx, cy) {
+  const nd = getById(state.nodes, id);
+  if (!nd) return;
+  state.selectedNodeId = id;
+  const pop = document.getElementById('nodePopover');
+  const rect = wrapEl.getBoundingClientRect();
+  pop.style.left = Math.min(rect.width - 205, Math.max(8, cx - rect.left + 12)) + 'px';
+  pop.style.top = Math.min(rect.height - 165, Math.max(8, cy - rect.top - 20)) + 'px';
+  document.getElementById('popTitle').textContent = `Node ${nd.addr}`;
+  document.getElementById('popValInput').value = nd.val;
+  const nxt = getById(state.nodes, nd.nextId);
+  document.getElementById('popMemInfo').textContent = `next: ${nxt ? nxt.addr : 'NULL'}`;
+  pop.classList.add('open');
+}
+function closePopover() { document.getElementById('nodePopover').classList.remove('open'); }
+function popSaveVal() {
+  const nd = getById(state.nodes, state.selectedNodeId);
+  if (nd) { nd.val = document.getElementById('popValInput').value.trim() || nd.val; makeStaticStep(`Updated ${nd.addr} value to ${nd.val}.`, 'EDITED'); }
+  closePopover();
+}
+function popInsertAfter() {
+  const ordered = getOrderedFrom(cloneSnap(), state.headId);
+  const idx = ordered.findIndex(n => n.id === state.selectedNodeId);
+  if (idx !== -1) {
+    const nn = allocNode(Math.floor(Math.random() * 89) + 10);
+    ordered.splice(idx + 1, 0, nn);
+    relinkCircular(ordered); layoutNodes(state.nodes);
+    makeStaticStep(`Inserted ${nn.val} after ${ordered[idx].val}.`, 'INSERTED');
+  }
+  closePopover();
+}
+function popDeleteNode() {
+  const ordered = getOrderedFrom(cloneSnap(), state.headId).filter(n => n.id !== state.selectedNodeId);
+  relinkCircular(ordered); layoutNodes(state.nodes);
+  makeStaticStep(`Deleted node.`, 'DELETED');
+  closePopover();
+}
+function popSetHead() {
+  state.headId = state.selectedNodeId;
+  makeStaticStep(`Set HEAD to selected node.`, 'HEAD');
+  closePopover();
+}
+function popSetTail() {
+  state.tailId = state.selectedNodeId;
+  makeStaticStep(`Set TAIL to selected node.`, 'TAIL');
+  closePopover();
+}
+
+// ==================== 11. PLAYBACK & UI WIRING ====================
+function togglePlay() {
+  if (state.timer) { stopPlay(); return; }
+  if (state.steps.length <= 1) return;
+  if (state.stepIdx >= state.steps.length - 1) state.stepIdx = 0;
+  document.getElementById('playBtn').textContent = 'Pause';
+  const delay = 1650 - parseInt(document.getElementById('speedRange').value, 10);
+  state.timer = setInterval(() => {
+    if (state.stepIdx < state.steps.length - 1) {
+      state.stepIdx++;
+      playTone(460 + state.stepIdx * 18, 0.04);
+      renderStep();
+    } else {
+      stopPlay();
+    }
+  }, delay);
+}
+
+document.getElementById('playBtn').onclick = togglePlay;
+document.getElementById('prevBtn').onclick = () => { stopPlay(); if (state.stepIdx > 0) { state.stepIdx--; renderStep(); } };
+document.getElementById('nextBtn').onclick = () => { stopPlay(); if (state.stepIdx < state.steps.length - 1) { state.stepIdx++; renderStep(); } };
+document.getElementById('resetBtn').onclick = () => { stopPlay(); state.stepIdx = 0; renderStep(); };
+document.getElementById('stepScrubber').oninput = (e) => { stopPlay(); state.stepIdx = Number(e.target.value); renderStep(); };
+document.getElementById('cheatSheetBtn').onclick = () => document.getElementById('cheatModal').classList.add('open');
+document.getElementById('soundBtn').onclick = (e) => {
+  state.soundOn = !state.soundOn;
+  e.target.textContent = `Sound: ${state.soundOn ? 'On' : 'Off'}`;
+  e.target.classList.toggle('active-toggle', state.soundOn);
+};
+
+window.addEventListener('keydown', (e) => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.code === 'ArrowRight') { stopPlay(); if (state.stepIdx < state.steps.length - 1) { state.stepIdx++; renderStep(); } }
+  else if (e.code === 'ArrowLeft') { stopPlay(); if (state.stepIdx > 0) { state.stepIdx--; renderStep(); } }
+});
+
+function wireSeg(id, cb) {
+  document.querySelectorAll(`#${id} button`).forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(`#${id} button`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cb(btn.dataset.val);
+    };
+  });
+}
+
+wireSeg('appModeSeg', (val) => {
+  state.appMode = val;
+  ['SIM', 'LAB', 'SANDBOX'].forEach(m => document.getElementById('side-' + m).style.display = m === val ? 'flex' : 'none');
+  document.getElementById('diagBar').classList.toggle('show', val === 'SANDBOX');
+  document.getElementById('canvasHint').textContent = val === 'SANDBOX'
+    ? 'Drag cyan port to wire next pointers • Drag nodes to rearrange • Click Check to verify mission'
+    : 'Drag nodes • Click node for menu • Double-click bg to add • Wheel to zoom';
+  if (val === 'SANDBOX' && !state.activeMissionId) loadMission(1);
+  else renderStep();
+});
+wireSeg('listTypeSeg', (val) => { state.listType = val; renderStep(); });
+wireSeg('ptrModeSeg', (val) => { state.ptrMode = val; renderStep(); });
+wireSeg('nodeStyleSeg', (val) => { state.nodeStyle = val; renderStep(); });
+wireSeg('layoutSeg', (val) => { state.layout = val; layoutNodes(state.nodes, val); makeStaticStep(`Switched to ${val} layout.`, val); });
+wireSeg('sandboxSubSeg', (val) => {
+  document.getElementById('sandbox-MISSIONS').style.display = val === 'MISSIONS' ? 'flex' : 'none';
+  document.getElementById('sandbox-QUIZ').style.display = val === 'QUIZ' ? 'flex' : 'none';
+});
+document.querySelectorAll('#langTabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#langTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.lang = btn.dataset.lang;
+    renderStep();
+  };
+});
+
+// ==================== 12. INIT ====================
+renderMissions();
+renderQuiz();
+loadPreset('sorted');
+</script>
+</body>
+</html>

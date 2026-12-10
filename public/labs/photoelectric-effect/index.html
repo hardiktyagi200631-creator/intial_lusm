@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photoelectric Effect Lab Simulator — Precision Quantum Instrument</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (Zero-Dependency Scientific Instrument Theme)
+    ========================================================================= */
+    :root {
+      --bg-bench: #0b1120;
+      --bg-deep: #070b14;
+      --surface-1: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #263449;
+      --border: #28354d;
+      --border-bright: #3b4f70;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.16);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.16);
+      --violet: #a855f7;
+      --violet-dim: rgba(168, 85, 247, 0.16);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-bench);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+
+    /* =========================================================================
+       2. HEADER & TELEMETRY BAR
+    ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-row {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.15);
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Segmented Toggle */
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover { color: var(--text-main); }
+    .seg-btn.active-quantum {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .seg-btn.active-classical {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: #f8fafc;
+      border-color: var(--border-bright);
+    }
+
+    /* Standard Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover { background: var(--surface-3); border-color: var(--border-bright); }
+    .btn:active { transform: translateY(1px); }
+    .btn-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(56, 189, 248, 0.4); }
+    .btn-cyan:hover { background: rgba(56, 189, 248, 0.25); }
+    .btn-emerald { background: var(--emerald-dim); color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.25); }
+    .btn-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.25); }
+    .btn-violet { background: var(--violet-dim); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+    .btn-violet:hover { background: rgba(168, 85, 247, 0.25); }
+    .btn-rose { background: var(--rose-dim); color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      border-top: 1px solid rgba(40, 53, 77, 0.7);
+      background: rgba(17, 24, 39, 0.75);
+    }
+
+    .telemetry-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 6px;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .meter-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+    }
+
+    .meter-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .meter-val {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .equation-pill {
+      background: var(--bg-deep);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       3. MAIN WORKSPACE GRID
+    ========================================================================= */
+    .workspace {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-main);
+    }
+
+    .badge-emerald { background: var(--emerald-dim); color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); }
+    .badge-rose { background: var(--rose-dim); color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
+    .badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .badge-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(56, 189, 248, 0.4); }
+
+    /* Canvas Wrappers */
+    .canvas-box {
+      width: 100%;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+
+    #benchWrapper { height: 440px; }
+    #energyWrapper { height: 220px; }
+    #graphWrapper { height: 270px; }
+
+    @media (max-width: 640px) {
+      #benchWrapper { height: 370px; }
+      #energyWrapper { height: 200px; }
+      #graphWrapper { height: 240px; }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bench-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .bench-hint span strong { color: var(--cyan); font-weight: 600; }
+
+    /* Classical Callout Banner */
+    .classical-callout {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .classical-callout.visible { display: block; }
+    .classical-callout strong { color: var(--amber); }
+
+    /* =========================================================================
+       4. CONTROLS DECK
+    ========================================================================= */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .ctrl-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-bright);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid var(--cyan);
+      margin-top: -6px;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+
+    #wavelengthSlider::-webkit-slider-runnable-track {
+      background: linear-gradient(
+        90deg,
+        #4c1d95 0%,
+        #7c3aed 26%,
+        #9333ea 37.3%,
+        #4f46e5 42%,
+        #2563eb 48%,
+        #06b6d4 52%,
+        #22c55e 57.3%,
+        #eab308 64%,
+        #f97316 69.3%,
+        #ef4444 76%,
+        #991b1b 86.7%,
+        #450a0a 100%
+      );
+    }
+
+    select, input[type="number"] {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-bright);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    select:focus, input[type="number"]:focus { border-color: var(--cyan); }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pill {
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pill:hover { color: #fff; border-color: var(--cyan); }
+    .pill.active { background: var(--cyan-dim); color: var(--cyan); border-color: var(--cyan); }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input { accent-color: var(--cyan); width: 14px; height: 14px; cursor: pointer; }
+
+    /* Mystery Metal Box */
+    .mystery-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mystery-box.visible { display: flex; }
+
+    /* =========================================================================
+       5. DATA LOGGER TABLE & OLS REGRESSION
+    ========================================================================= */
+    .table-wrap {
+      max-height: 165px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-deep);
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th, td {
+      padding: 5px 7px;
+      text-align: right;
+      border-bottom: 1px solid rgba(40, 53, 77, 0.55);
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+
+    .del-row {
+      background: transparent;
+      border: none;
+      color: var(--rose);
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    .ols-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .ols-item span { display: block; font-size: 9px; color: var(--text-muted); text-transform: uppercase; }
+    .ols-item strong { color: var(--emerald); font-size: 12px; }
+
+    .pinned-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      font-size: 10px;
+    }
+
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* =========================================================================
+       6. SLIDE-OVER LAB GUIDE DRAWER
+    ========================================================================= */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      background: var(--surface-1);
+      border-left: 1px solid var(--border-bright);
+      z-index: 60;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-deep);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .exp-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .exp-card h3 { font-size: 13px; color: var(--cyan); }
+    .exp-card p { font-size: 12px; color: var(--text-main); }
+    .exp-card .tip { font-size: 11px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- ======================= TOP BAR & TELEMETRY ======================= -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">hν</div>
+        <div>
+          <h1>Photoelectric Effect Lab Simulator</h1>
+          <p>Precision Optical Bench • CODATA Physics • OLS Regression</p>
+        </div>
+      </div>
+
+      <!-- Quantum vs Classical Toggle -->
+      <div class="seg-control" role="group" aria-label="Physics Model">
+        <button id="btnModelQuantum" class="seg-btn active-quantum">⚛ Quantum (Einstein)</button>
+        <button id="btnModelClassical" class="seg-btn">〰 Classical Wave Model</button>
+      </div>
+
+      <!-- Time Controls & Utilities -->
+      <div class="toolbar-group">
+        <div class="seg-control" role="group" aria-label="Time Controls">
+          <button id="btnTime1x" class="seg-btn active">1× Normal</button>
+          <button id="btnTimeSlow" class="seg-btn">0.15× Slow</button>
+          <button id="btnTimePause" class="seg-btn">⏸ Freeze</button>
+          <button id="btnTimeStep" class="seg-btn" title="Advance single frame">⏭ Step</button>
+        </div>
+        <button id="btnSound" class="btn" title="Toggle Web Audio effects">🔊 Sound: On</button>
+        <button id="btnLabGuide" class="btn btn-violet">📘 Lab Manual</button>
+        <button id="btnReset" class="btn">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- Live Digital Telemetry Strip -->
+    <div class="telemetry-strip">
+      <div class="telemetry-inner">
+        <div class="meter-grid">
+          <div class="meter-box">
+            <div class="meter-label">Wavelength (λ)</div>
+            <div id="mLambda" class="meter-val mono" style="color:var(--cyan)">365.0 nm</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Frequency (f)</div>
+            <div id="mFreq" class="meter-val mono" style="color:#a5b4fc">8.21 ×10¹⁴ Hz</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Photon (E=hf)</div>
+            <div id="mEnergy" class="meter-val mono" style="color:var(--amber)">3.40 eV</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Work Func (φ)</div>
+            <div id="mPhi" class="meter-val mono" style="color:var(--emerald)">2.28 eV</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Max KE (K_max)</div>
+            <div id="mKmax" class="meter-val mono" style="color:#67e8f9">1.12 eV</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Rail Dist (d)</div>
+            <div id="mDist" class="meter-val mono" style="color:#cbd5e1">20.0 cm</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Irradiance</div>
+            <div id="mIrrad" class="meter-val mono" style="color:#fde047">50.0 W/m²</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Voltage (V)</div>
+            <div id="mVolt" class="meter-val mono" style="color:#f8fafc">+0.00 V</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label">Current (I)</div>
+            <div id="mCurr" class="meter-val mono" style="color:#a3e635">5.00 µA</div>
+          </div>
+        </div>
+        <div id="equationPill" class="equation-pill mono">K_max = 3.40 − 2.28 = 1.12 eV</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================= MAIN WORKSPACE ======================= -->
+  <main class="workspace">
+
+    <!-- LEFT COLUMN: INTERACTIVE LAB BENCH + PRECISION CONTROLS -->
+    <div class="col-stack">
+
+      <!-- Interactive Optical Bench Canvas -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="status-dot" id="benchStatusDot"></span>
+            Interactive Optical Bench &amp; Phototube Circuit
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span id="emissionBadge" class="badge badge-emerald mono">Photoemission Active</span>
+            <span id="timeModeBadge" class="badge mono">1.00× Real-Time</span>
+          </div>
+        </div>
+
+        <div id="benchWrapper" class="canvas-box">
+          <canvas id="benchCanvas"></canvas>
+        </div>
+
+        <div class="bench-hint">
+          <span><strong>Drag Lamp</strong> on rail (10–50 cm)</span>
+          <span><strong>Click Filter Wheel</strong> on lamp</span>
+          <span><strong>Click Cathode</strong> to swap metal</span>
+          <span><strong>Click Commutator</strong> to flip polarity</span>
+          <span><strong>Drag Rheostat Wiper</strong> to vary V</span>
+        </div>
+
+        <!-- Classical Wave Model Callout -->
+        <div id="classicalCallout" class="classical-callout">
+          <strong>Classical Wave Theory Prediction vs. Experimental Fact:</strong> Classical EM theory predicts that light energy is spread continuously over the wavefront, so <em>any</em> wavelength can eject electrons if intensity is high enough, $K_{\max}$ should scale with intensity, and weak light should cause a measurable <strong>thermal time-lag</strong>. In real experiments, emission is instantaneous (&lt;10⁻⁹ s), has a strict threshold frequency $f_0$, and $K_{\max}$ depends <em>only</em> on frequency $f$.
+        </div>
+      </section>
+
+      <!-- Precision Controls Deck -->
+      <section class="panel">
+        <div class="controls-grid">
+          <!-- Optical Source Card -->
+          <div class="ctrl-card">
+            <div class="ctrl-row">
+              <span class="ctrl-label">Monochromatic Source &amp; Hg Filter</span>
+              <span id="wlLabel" class="mono" style="font-weight:700; color:var(--cyan);">365.0 nm (UV)</span>
+            </div>
+            <input id="wavelengthSlider" type="range" min="100" max="850" step="0.1" value="365.0" />
+            <div class="preset-pills" id="hgPills">
+              <button class="pill" data-wl="253.7">Hg 253.7</button>
+              <button class="pill" data-wl="313.2">Hg 313.2</button>
+              <button class="pill active" data-wl="365.0">Hg 365.0</button>
+              <button class="pill" data-wl="404.7">Hg 404.7</button>
+              <button class="pill" data-wl="435.8">Hg 435.8</button>
+              <button class="pill" data-wl="546.1">Hg 546.1</button>
+              <button class="pill" data-wl="577.0">Hg 577.0</button>
+            </div>
+            <div class="ctrl-row" style="margin-top:4px;">
+              <span class="ctrl-label">Lamp Power (P)</span>
+              <span id="powerLabel" class="mono" style="color:var(--amber); font-weight:700;">50%</span>
+            </div>
+            <input id="powerSlider" type="range" min="0" max="100" step="1" value="50" />
+          </div>
+
+          <!-- Cathode & Voltage Card -->
+          <div class="ctrl-card">
+            <div class="ctrl-row">
+              <span class="ctrl-label">Cathode Target Metal</span>
+              <select id="metalSelect">
+                <option value="Cs">Cesium (Cs) — 2.14 eV</option>
+                <option value="Na" selected>Sodium (Na) — 2.28 eV</option>
+                <option value="K">Potassium (K) — 2.30 eV</option>
+                <option value="Ca">Calcium (Ca) — 2.90 eV</option>
+                <option value="Zn">Zinc (Zn) — 4.30 eV</option>
+                <option value="Cu">Copper (Cu) — 4.65 eV</option>
+                <option value="Pt">Platinum (Pt) — 6.35 eV</option>
+                <option value="Mystery">Mystery Metal X — (??? eV)</option>
+              </select>
+            </div>
+
+            <div class="ctrl-row" style="margin-top:4px;">
+              <span class="ctrl-label">Fine Voltage Trim</span>
+              <span id="voltFineLabel" class="mono" style="font-weight:700;">+0.00 V</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <button class="btn btn-sm mono" id="btnVm01">-0.1V</button>
+              <button class="btn btn-sm mono" id="btnVm001">-0.01V</button>
+              <button class="btn btn-sm btn-cyan mono" id="btnVZero">0.00V</button>
+              <button class="btn btn-sm mono" id="btnVp001">+0.01V</button>
+              <button class="btn btn-sm mono" id="btnVp01">+0.1V</button>
+              <button class="btn btn-sm btn-amber" id="btnFindV0" title="Auto-set voltage to exact stopping potential">🎯 Find V₀</button>
+            </div>
+
+            <!-- Mystery Metal Verification Bar -->
+            <div id="mysteryBox" class="mystery-box">
+              <span style="font-size:11px; color:#fde68a;"><strong>Mystery X:</strong> Measure φ (eV):</span>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <input id="mysteryInput" type="number" step="0.01" min="1" max="8" placeholder="e.g. 3.15" style="width:82px;" class="mono" />
+                <button id="btnCheckMystery" class="btn btn-sm btn-amber">Verify</button>
+                <button id="btnNewMystery" class="btn btn-sm">New X</button>
+              </div>
+              <div id="mysteryFeedback" style="width:100%; font-size:11px; display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Physics & Visual Overlay Toggles -->
+        <div class="checkbox-row" style="margin-top:10px; justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:12px;">
+            <label class="check-label"><input type="checkbox" id="chkPhotons" checked /> Photon Wavepackets</label>
+            <label class="check-label"><input type="checkbox" id="chkEField" /> Electric Field (E)</label>
+            <label class="check-label"><input type="checkbox" id="chkEnergyColor" checked /> Electron Energy Colors</label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <div class="seg-control">
+              <button id="btnDistReal" class="seg-btn active">Realistic KE (Fermi)</button>
+              <button id="btnDistIdeal" class="seg-btn">Idealized (K_max)</button>
+            </div>
+            <div class="seg-control">
+              <button id="btnFluxIntensity" class="seg-btn active">Const. Intensity</button>
+              <button id="btnFluxPhoton" class="seg-btn">Const. Photon Flux</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: ENERGY WELL + MULTI-TAB GRAPHS + DATA LOGGER / OLS -->
+    <div class="col-stack">
+
+      <!-- Synchronized Energy-Well / Band Diagram -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Synchronized Energy-Well &amp; Retarding Barrier</div>
+          <span id="wellStatusBadge" class="badge badge-cyan mono">hf &gt; φ (Escape)</span>
+        </div>
+        <div id="energyWrapper" class="canvas-box">
+          <canvas id="energyCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Multi-Tab Real-Time Graphs -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="seg-control" id="graphTabs">
+            <button class="seg-btn active" data-tab="iv">I vs. V</button>
+            <button class="seg-btn" data-tab="kvf">K_max &amp; V₀ vs. f</button>
+            <button class="seg-btn" data-tab="int">I vs. Intensity &amp; 1/d²</button>
+          </div>
+          <div id="pinTools" style="display:flex; gap:5px;">
+            <button id="btnPinCurve" class="btn btn-sm btn-emerald">📌 Pin Curve</button>
+            <button id="btnClearPins" class="btn btn-sm">Clear</button>
+          </div>
+        </div>
+        <div id="graphWrapper" class="canvas-box">
+          <canvas id="graphCanvas"></canvas>
+        </div>
+        <div id="pinnedLegend" class="pinned-legend"></div>
+      </section>
+
+      <!-- Experimental Data Logger & OLS Linear Regression -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Observation Table &amp; OLS Linear Regression (h)</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button id="btnRecordPt" class="btn btn-sm btn-cyan">＋ Record Point (f, V₀)</button>
+            <button id="btnExportCSV" class="btn btn-sm btn-emerald">⬇ Export CSV</button>
+            <button id="btnClearLog" class="btn btn-sm btn-rose">Clear</button>
+          </div>
+        </div>
+
+        <div id="recordWarn" style="display:none; font-size:11px; color:var(--amber); margin-bottom:6px;">
+          ⚠ Note: Current |I| &gt; 0.05 µA. For an accurate stopping potential V₀, adjust V until I ≈ 0.00 µA (or use 🎯 Find V₀).
+        </div>
+
+        <div class="table-wrap">
+          <table class="mono">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Metal</th>
+                <th>λ (nm)</th>
+                <th>f (10¹⁴Hz)</th>
+                <th>V (V)</th>
+                <th>I (µA)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="obsTableBody">
+              <tr><td colspan="7" style="text-align:center; color:var(--text-dim); padding:12px;">No points logged yet. Measure V₀ at different Hg lines and click "Record Point".</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- OLS Linear Regression Summary -->
+        <div id="olsBox" class="ols-box mono" style="display:none;">
+          <div class="ols-item"><span>Slope (h/e)</span><strong id="olsSlope">—</strong></div>
+          <div class="ols-item"><span>Exp. Planck h (J·s)</span><strong id="olsHJ">—</strong></div>
+          <div class="ols-item"><span>% Error vs CODATA</span><strong id="olsErr">—</strong></div>
+          <div class="ols-item"><span>Exp. f₀ &amp; φ</span><strong id="olsPhi">—</strong></div>
+          <div class="ols-item"><span>Fit R²</span><strong id="olsR2">—</strong></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======================= SLIDE-OVER LAB MANUAL DRAWER ======================= -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <aside id="labDrawer" class="drawer">
+    <div class="drawer-head">
+      <div>
+        <h2 style="font-size:15px; color:#f8fafc;">Guided Lab Manual</h2>
+        <p style="font-size:11px; color:var(--text-muted);">AP Physics / IB / University Modern Physics</p>
+      </div>
+      <button id="btnCloseDrawer" class="btn btn-sm">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="exp-card">
+        <div class="ctrl-row">
+          <h3>1. Threshold Frequency &amp; Stopping Potential</h3>
+          <button class="btn btn-sm btn-cyan exp-load" data-exp="1">Load Setup</button>
+        </div>
+        <p>Set cathode to <strong>Sodium (Na, φ = 2.28 eV)</strong> and voltage to 0 V. Slowly slide wavelength from 365 nm toward 600 nm until photoemission ceases (λ₀ ≈ 544 nm).</p>
+        <p class="tip">Next, set λ = 365.0 nm, flip the Commutator Switch to Retarding (−), and drag the Rheostat Wiper until I = 0.00 µA. Switch to 0.15× Slow-Motion to watch electrons turn around mid-tube!</p>
+      </div>
+
+      <div class="exp-card">
+        <div class="ctrl-row">
+          <h3>2. Millikan's Determination of Planck's Constant h</h3>
+          <button class="btn btn-sm btn-emerald exp-load" data-exp="2">Load Setup</button>
+        </div>
+        <p>Select <strong>Potassium (K)</strong> and switch to the <strong>K_max &amp; V₀ vs. f</strong> graph tab. Select at least 4 Mercury spectral lines (253.7, 313.2, 365.0, 404.7, 435.8 nm).</p>
+        <p class="tip">For each line, find the stopping potential V₀ (where I → 0) and click <strong>Record Point</strong>. Watch the live OLS Linear Regression compute experimental <em>h</em>, <em>f₀</em>, <em>φ</em>, and <em>R²</em>, then Export CSV!</p>
+      </div>
+
+      <div class="exp-card">
+        <div class="ctrl-row">
+          <h3>3. Classical vs. Quantum Contradiction</h3>
+          <button class="btn btn-sm btn-amber exp-load" data-exp="3">Load Setup</button>
+        </div>
+        <p>Switch to <strong>Classical Wave Model</strong> in the top bar with Red/Yellow light (577 nm) on Zinc (4.30 eV). Notice how Classical physics predicts delayed thermal emission even below threshold.</p>
+        <p class="tip">Switch back to <strong>Quantum (Einstein)</strong>: emission immediately drops to zero regardless of lamp distance or power!</p>
+      </div>
+
+      <div class="exp-card">
+        <div class="ctrl-row">
+          <h3>4. Identify Mystery Metal X</h3>
+          <button class="btn btn-sm btn-violet exp-load" data-exp="4">Start Challenge</button>
+        </div>
+        <p>Work function φ is hidden. Use two or more Hg lines to measure V₀, run the OLS regression to find experimental φ, and enter your value in the <strong>Mystery X Verify</strong> box.</p>
+      </div>
+
+      <div class="exp-card mono" style="font-size:11px; color:var(--text-muted);">
+        <strong style="color:#f8fafc;">CODATA 2018 Exact Constants:</strong>
+        <div>h  = 6.62607015 × 10⁻³⁴ J·s</div>
+        <div>h  = 4.135667696 × 10⁻¹⁵ eV·s</div>
+        <div>c  = 2.99792458 × 10⁸ m/s</div>
+        <div>e  = 1.602176634 × 10⁻¹⁹ C</div>
+        <div>hc = 1239.841984 eV·nm</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================= SIMULATION ENGINE ======================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CODATA CONSTANTS & MATERIALS
+      ======================================================================= */
+      const CODATA = {
+        h_Js: 6.62607015e-34,
+        h_eVs: 4.135667696e-15,
+        c: 2.99792458e8,
+        e: 1.602176634e-19,
+        m_e: 9.1093837015e-31,
+        hc_eVnm: 1239.841984,
+      };
+
+      const METALS = {
+        Cs:      { key: 'Cs',      name: 'Cesium (Cs)',      phi: 2.14, color: '#d4af37', hi: '#fef08a' },
+        Na:      { key: 'Na',      name: 'Sodium (Na)',      phi: 2.28, color: '#cbd5e1', hi: '#f8fafc' },
+        K:       { key: 'K',       name: 'Potassium (K)',    phi: 2.30, color: '#a8b5c8', hi: '#e2e8f0' },
+        Ca:      { key: 'Ca',      name: 'Calcium (Ca)',     phi: 2.90, color: '#94a3b8', hi: '#cbd5e1' },
+        Zn:      { key: 'Zn',      name: 'Zinc (Zn)',        phi: 4.30, color: '#64748b', hi: '#94a3b8' },
+        Cu:      { key: 'Cu',      name: 'Copper (Cu)',      phi: 4.65, color: '#c26b4a', hi: '#fdba74' },
+        Pt:      { key: 'Pt',      name: 'Platinum (Pt)',    phi: 6.35, color: '#e2e8f0', hi: '#ffffff' },
+        Mystery: { key: 'Mystery', name: 'Mystery Metal X',  phi: 3.35, color: '#8b5cf6', hi: '#d8b4fe' },
+      };
+      const METAL_KEYS = Object.keys(METALS);
+
+      const HG_LINES = [
+        { wl: 253.7, label: 'Hg 253.7 nm (UV)' },
+        { wl: 313.2, label: 'Hg 313.2 nm (UV)' },
+        { wl: 365.0, label: 'Hg 365.0 nm (UV)' },
+        { wl: 404.7, label: 'Hg 404.7 nm (Violet)' },
+        { wl: 435.8, label: 'Hg 435.8 nm (Blue)' },
+        { wl: 546.1, label: 'Hg 546.1 nm (Green)' },
+        { wl: 577.0, label: 'Hg 577.0 nm (Yellow)' },
+      ];
+
+      /* =======================================================================
+         2. APPLICATION STATE
+      ======================================================================= */
+      const state = {
+        model: 'quantum',         // 'quantum' | 'classical'
+        wavelength: 365.0,        // nm (100 - 850)
+        hgIndex: 2,               // index in HG_LINES
+        power: 50,                // % (0 - 100)
+        distanceCm: 20.0,         // cm (10 - 50)
+        metalKey: 'Na',
+        mysteryRevealed: false,
+
+        polarity: 1,              // +1 (Accelerating) or -1 (Retarding)
+        rheostatMag: 0.00,        // 0.00 to 5.00 V
+        voltage: 0.00,            // polarity * rheostatMag (-5.00 to +5.00 V)
+        commutatorAnim: 1,        // smooth visual interpolation between -1 and +1
+
+        timeScale: 1.0,           // 1.0 | 0.15 | 0
+        paused: false,
+        stepPending: false,
+
+        showPhotons: true,
+        showEField: false,
+        energyColors: true,
+        distMode: 'realistic',    // 'realistic' | 'ideal'
+        fluxMode: 'intensity',    // 'intensity' | 'photon'
+
+        activeTab: 'iv',          // 'iv' | 'kvf' | 'int'
+        pinnedCurves: [],         // up to 4 pinned I-V curves
+        obsLog: [],               // logged experimental points
+        soundOn: true,
+
+        // Classical thermal accumulation (0 to 1)
+        classicalHeat: 0,
+        wirePhase: 0,
+        wavePhase: 0,
+      };
+
+      function randomizeMystery() {
+        METALS.Mystery.phi = Math.round((2.05 + Math.random() * 3.1) * 100) / 100;
+        state.mysteryRevealed = false;
+      }
+      randomizeMystery();
+
+      // Particle pools
+      const photons = [];
+      const electrons = [];
+      const sparks = [];
+      let spawnAccum = 0;
+
+      // Pointer drag state for Bench Canvas
+      let dragTarget = null; // 'lamp' | 'rheostat' | null
+      let benchGeom = null;
+
+      /* =======================================================================
+         3. WEB AUDIO API SYNTHESIZER (Zero Dependencies)
+      ======================================================================= */
+      let audioCtx = null;
+      let lastTickTime = 0;
+
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playSwitchClick() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.045);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      function playLogBeep() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.setValueAtTime(988, now + 0.055);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      function playElectronTick() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (now - lastTickTime < 0.09) return;
+        lastTickTime = now;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1400 + Math.random() * 400, now);
+        gain.gain.setValueAtTime(0.012, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.015);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.018);
+      }
+
+      /* =======================================================================
+         4. PHYSICS ENGINE (CODATA + REALISTIC FERMI DISTRIBUTION + CLASSICAL)
+      ======================================================================= */
+      function computePhysics(opts = {}) {
+        const wl = opts.wavelength ?? state.wavelength;
+        const power = opts.power ?? state.power;
+        const dist = opts.distanceCm ?? state.distanceCm;
+        const volt = opts.voltage ?? state.voltage;
+        const mKey = opts.metalKey ?? state.metalKey;
+        const model = opts.model ?? state.model;
+        const distMode = opts.distMode ?? state.distMode;
+        const fluxMode = opts.fluxMode ?? state.fluxMode;
+
+        const phi = METALS[mKey].phi;
+        const E = CODATA.hc_eVnm / wl;                  // eV
+        const freq = CODATA.c / (wl * 1e-9);            // Hz
+        const freq14 = freq / 1e14;                     // 10^14 Hz
+        const lambda0 = CODATA.hc_eVnm / phi;           // nm
+        const f0_14 = (phi / CODATA.h_eVs) / 1e14;      // 10^14 Hz
+
+        // Inverse-square irradiance: 100 W/m^2 at 100% power and d = 20 cm
+        const irradiance = power * Math.pow(20 / dist, 2); // W/m^2 (0 to 400)
+        // Normalized flux factor (at 50% power, 20cm -> irradiance = 50 -> 5.0 uA reference)
+        let fluxFactor = irradiance / 100;
+        if (fluxMode === 'intensity') {
+          // At fixed intensity (W/m^2), photon flux = I / hf ∝ I * lambda
+          // Normalize to reference 365 nm so 50 W/m^2 at 365 nm gives 5.0 uA
+          fluxFactor *= (wl / 365.0);
+        }
+
+        let canEmit = false;
+        let Kmax = 0;
+        let Vs = 0;
+        let Isat = 0;
+        let I = 0;
+
+        if (model === 'quantum') {
+          canEmit = E > phi && power > 0;
+          Kmax = E > phi ? (E - phi) : 0;
+          Vs = Kmax;
+          Isat = canEmit ? Math.min(20, fluxFactor * 10.0) : 0;
+          I = computeCurrent(volt, Isat, Vs, canEmit, distMode);
+        } else {
+          // CLASSICAL WAVE MODEL:
+          // No cutoff frequency; Kmax scales with irradiance; delayed by thermal accumulation
+          canEmit = power > 0 && state.classicalHeat >= 0.99;
+          Kmax = power > 0 ? Math.min(4.8, 0.35 + irradiance * 0.015) : 0;
+          Vs = Kmax;
+          Isat = canEmit ? Math.min(20, (irradiance / 100) * 10.0) : 0;
+          I = computeCurrent(volt, Isat, Vs, canEmit, distMode);
+        }
+
+        return { phi, E, freq, freq14, lambda0, f0_14, irradiance, fluxFactor, canEmit, Kmax, Vs, Isat, I };
+      }
+
+      function computeCurrent(V, Isat, Vs, canEmit, distMode) {
+        if (!canEmit || Isat <= 0) return 0;
+        if (V <= -Vs) return 0;
+        if (distMode === 'ideal') {
+          return V >= -Vs ? Isat : 0;
+        }
+        // Realistic Fermi-Dirac / sub-surface energy spread:
+        // Smooth saturation knee from V = -Vs through V = 0 to full saturation near V = +0.6V
+        if (V >= 0) {
+          // Slight geometric collection boost from 0.88*Isat at V=0 to Isat at V>=0.8V
+          return Isat * (0.88 + 0.12 * (1 - Math.exp(-V * 3.5)));
+        } else {
+          const ratio = Math.abs(V) / Math.max(0.0001, Vs);
+          return Isat * 0.88 * Math.pow(1 - ratio, 1.55);
+        }
+      }
+
+      /* =======================================================================
+         5. WAVELENGTH TO COLOR
+      ======================================================================= */
+      function wavelengthToColor(wl) {
+        let r = 0, g = 0, b = 0, region = 'Visible';
+        if (wl < 380) {
+          region = 'UV';
+          const t = Math.max(0, (wl - 100) / 280);
+          r = Math.round(140 + 45 * t);
+          g = Math.round(45 + 30 * t);
+          b = 255;
+        } else if (wl <= 750) {
+          region = 'Visible';
+          let R = 0, G = 0, B = 0;
+          if (wl < 440)      { R = -(wl - 440) / 60; G = 0; B = 1; }
+          else if (wl < 490) { R = 0; G = (wl - 440) / 50; B = 1; }
+          else if (wl < 510) { R = 0; G = 1; B = -(wl - 510) / 20; }
+          else if (wl < 580) { R = (wl - 510) / 70; G = 1; B = 0; }
+          else if (wl < 645) { R = 1; G = -(wl - 645) / 65; B = 0; }
+          else               { R = 1; G = 0; B = 0; }
+          let factor = 1.0;
+          if (wl < 420) factor = 0.45 + 0.55 * (wl - 380) / 40;
+          else if (wl > 700) factor = 0.45 + 0.55 * (750 - wl) / 50;
+          r = Math.round(255 * Math.pow(R * factor, 0.8));
+          g = Math.round(255 * Math.pow(G * factor, 0.8));
+          b = Math.round(255 * Math.pow(B * factor, 0.8));
+        } else {
+          region = 'IR';
+          const t = Math.min(1, (wl - 750) / 100);
+          r = Math.round(165 - 60 * t);
+          g = 22;
+          b = 28;
+        }
+        return { r, g, b, css: `rgb(${r},${g},${b})`, region };
+      }
+
+      // Color-code electron by kinetic energy ratio (0 -> cool blue, 1 -> bright gold/red)
+      function electronEnergyColor(ratio) {
+        const t = Math.max(0, Math.min(1, ratio));
+        if (t < 0.5) {
+          const u = t * 2;
+          const r = Math.round(56 + (34 - 56) * u);
+          const g = Math.round(189 + (211 - 189) * u);
+          const b = Math.round(248 + (238 - 248) * u);
+          return `rgb(${r},${g},${b})`;
+        } else {
+          const u = (t - 0.5) * 2;
+          const r = Math.round(34 + (251 - 34) * u);
+          const g = Math.round(211 + (146 - 211) * u);
+          const b = Math.round(238 + (60 - 238) * u);
+          return `rgb(${r},${g},${b})`;
+        }
+      }
+
+      /* =======================================================================
+         6. DOM REFERENCES & CANVAS SETUP
+      ======================================================================= */
+      const $ = id => document.getElementById(id);
+      const benchCanvas = $('benchCanvas');
+      const energyCanvas = $('energyCanvas');
+      const graphCanvas = $('graphCanvas');
+      const bCtx = benchCanvas.getContext('2d');
+      const eCtx = energyCanvas.getContext('2d');
+      const gCtx = graphCanvas.getContext('2d');
+
+      function resizeAllCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [
+          { wrap: $('benchWrapper'), cv: benchCanvas, ctx: bCtx },
+          { wrap: $('energyWrapper'), cv: energyCanvas, ctx: eCtx },
+          { wrap: $('graphWrapper'), cv: graphCanvas, ctx: gCtx },
+        ].forEach(({ wrap, cv, ctx }) => {
+          const rect = wrap.getBoundingClientRect();
+          cv.width = Math.max(260, Math.floor(rect.width * dpr));
+          cv.height = Math.max(160, Math.floor(rect.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+        drawEnergyWell();
+        drawGraph();
+      }
+      window.addEventListener('resize', resizeAllCanvases);
+
+      /* =======================================================================
+         7. UI SYNCHRONIZATION
+      ======================================================================= */
+      function syncVoltage(newV) {
+        const clamped = Math.max(-5.0, Math.min(5.0, Math.round(newV * 100) / 100));
+        state.voltage = clamped;
+        if (clamped > 0.001) state.polarity = 1;
+        else if (clamped < -0.001) state.polarity = -1;
+        state.rheostatMag = Math.abs(clamped);
+        updateUI();
+      }
+
+      function updateUI() {
+        const p = computePhysics();
+        const col = wavelengthToColor(state.wavelength);
+        const hidePhi = (state.metalKey === 'Mystery' && !state.mysteryRevealed);
+
+        $('mLambda').textContent = `${state.wavelength.toFixed(1)} nm`;
+        $('mFreq').textContent = `${p.freq14.toFixed(2)} ×10¹⁴ Hz`;
+        $('mEnergy').textContent = `${p.E.toFixed(2)} eV`;
+        $('mPhi').textContent = hidePhi ? '??? eV' : `${p.phi.toFixed(2)} eV`;
+        $('mKmax').textContent = hidePhi && state.model === 'quantum' ? (p.canEmit ? 'Active' : '0.00 eV') : `${p.Kmax.toFixed(2)} eV`;
+        $('mDist').textContent = `${state.distanceCm.toFixed(1)} cm`;
+        $('mIrrad').textContent = `${p.irradiance.toFixed(1)} W/m²`;
+        $('mVolt').textContent = `${state.voltage >= 0 ? '+' : ''}${state.voltage.toFixed(2)} V`;
+        $('mCurr').textContent = `${p.I.toFixed(2)} µA`;
+
+        $('wlLabel').textContent = `${state.wavelength.toFixed(1)} nm (${col.region})`;
+        $('wlLabel').style.color = col.region === 'IR' ? '#fca5a5' : col.css;
+        $('powerLabel').textContent = `${state.power}%`;
+        $('voltFineLabel').textContent = `${state.voltage >= 0 ? '+' : ''}${state.voltage.toFixed(2)} V`;
+        $('wavelengthSlider').value = state.wavelength;
+        $('powerSlider').value = state.power;
+        $('metalSelect').value = state.metalKey;
+
+        // Highlight active Hg pill
+        document.querySelectorAll('#hgPills .pill').forEach(btn => {
+          btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.wl) - state.wavelength) < 0.25);
+        });
+
+        // Equation / Classical Banner
+        const eqPill = $('equationPill');
+        if (state.model === 'classical') {
+          eqPill.textContent = `Classical Wave: K_max ∝ Irradiance (${p.Kmax.toFixed(2)} eV) | Heat: ${Math.round(state.classicalHeat * 100)}%`;
+          eqPill.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+          eqPill.style.color = 'var(--amber)';
+        } else if (hidePhi) {
+          eqPill.textContent = p.canEmit ? `Mystery X: Emission Active (E = ${p.E.toFixed(2)} eV > φ)` : `Mystery X: Below Threshold (E = ${p.E.toFixed(2)} eV ≤ φ)`;
+          eqPill.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+          eqPill.style.color = '#fde68a';
+        } else if (p.E > p.phi) {
+          eqPill.textContent = `K_max = ${p.E.toFixed(2)} − ${p.phi.toFixed(2)} = ${p.Kmax.toFixed(2)} eV  (V₀ = ${p.Vs.toFixed(2)} V)`;
+          eqPill.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+          eqPill.style.color = 'var(--cyan)';
+        } else {
+          eqPill.textContent = `No Emission: hf (${p.E.toFixed(2)} eV) ≤ φ (${p.phi.toFixed(2)} eV)`;
+          eqPill.style.borderColor = 'rgba(244, 63, 94, 0.45)';
+          eqPill.style.color = '#fda4af';
+        }
+
+        // Badges
+        const eb = $('emissionBadge');
+        const dot = $('benchStatusDot');
+        if (state.power === 0) {
+          eb.textContent = 'Lamp Off';
+          eb.className = 'badge mono';
+          dot.style.background = '#64748b';
+        } else if (p.canEmit) {
+          eb.textContent = state.model === 'classical' ? 'Classical Thermal Emission' : 'Photoemission Active';
+          eb.className = 'badge badge-emerald mono';
+          dot.style.background = 'var(--emerald)';
+        } else {
+          eb.textContent = state.model === 'classical' ? `Heating Cathode (${Math.round(state.classicalHeat * 100)}%)` : 'Below Cutoff (No Emission)';
+          eb.className = state.model === 'classical' ? 'badge badge-amber mono' : 'badge badge-rose mono';
+          dot.style.background = state.model === 'classical' ? 'var(--amber)' : 'var(--rose)';
+        }
+
+        const wb = $('wellStatusBadge');
+        if (state.model === 'classical') {
+          wb.textContent = 'Classical Thermal Absorption';
+          wb.className = 'badge badge-amber mono';
+        } else if (p.E > p.phi) {
+          wb.textContent = state.voltage < -p.Vs ? 'Stopped by Barrier (e|V| ≥ K_max)' : 'hf > φ (Photoemission)';
+          wb.className = state.voltage < -p.Vs ? 'badge badge-rose mono' : 'badge badge-emerald mono';
+        } else {
+          wb.textContent = 'hf ≤ φ (Trapped in Well)';
+          wb.className = 'badge badge-rose mono';
+        }
+
+        // Mystery Box
+        $('mysteryBox').classList.toggle('visible', state.metalKey === 'Mystery');
+        $('classicalCallout').classList.toggle('visible', state.model === 'classical');
+
+        drawEnergyWell();
+        drawGraph();
+      }
+
+      /* =======================================================================
+         8. PARTICLE & KINEMATICS SIMULATION
+      ======================================================================= */
+      function spawnElectron(yNorm, p) {
+        if (!p.canEmit || p.Kmax <= 0) return;
+        let Ki = p.Kmax;
+        if (state.distMode === 'realistic') {
+          // Realistic Fermi-Dirac / sub-surface distribution skewed toward mid-high energies
+          Ki = p.Kmax * Math.pow(Math.random(), 0.65);
+        }
+        const scale = 0.55;
+        const vx = Math.sqrt(2 * Math.max(0.01, Ki) * scale);
+        const vy = (Math.random() - 0.5) * 0.09;
+        electrons.push({
+          x: 0.01,
+          y: yNorm,
+          vx,
+          vy,
+          Ki,
+          Kratio: p.Kmax > 0 ? Ki / p.Kmax : 1,
+          scale,
+          trail: [],
+          turned: false,
+        });
+        sparks.push({ y: yNorm, life: 1.0 });
+      }
+
+      function stepPhysics(dt) {
+        // Smooth commutator lever animation
+        state.commutatorAnim += (state.polarity - state.commutatorAnim) * Math.min(1, dt * 16);
+
+        const p = computePhysics();
+
+        // Classical thermal accumulation / time-lag
+        if (state.model === 'classical') {
+          if (state.power > 0) {
+            // Low irradiance takes several seconds to heat up; high irradiance is faster
+            const rate = 0.08 + (p.irradiance / 100) * 0.45;
+            state.classicalHeat = Math.min(1, state.classicalHeat + rate * dt);
+          } else {
+            state.classicalHeat = Math.max(0, state.classicalHeat - 0.5 * dt);
+          }
+          state.wavePhase = (state.wavePhase + dt * 6.5) % (Math.PI * 2);
+        } else {
+          state.classicalHeat = 0;
+        }
+
+        // Wire current dots
+        if (p.I > 0) {
+          state.wirePhase = (state.wirePhase + dt * (0.6 + p.I * 0.18)) % 1;
+        }
+
+        // Spawn photons / electrons
+        if (state.power > 0) {
+          const rate = Math.min(34, p.fluxFactor * 22);
+          spawnAccum += rate * dt;
+          while (spawnAccum >= 1) {
+            spawnAccum -= 1;
+            const targetY = 0.16 + Math.random() * 0.68;
+            if (state.model === 'quantum' && state.showPhotons) {
+              photons.push({ t: 0, speed: 1.55 + Math.random() * 0.2, targetY, phase: Math.random() * 6.28 });
+            } else if (p.canEmit) {
+              spawnElectron(targetY, p);
+            }
+          }
+        }
+
+        // Update photons
+        for (let i = photons.length - 1; i >= 0; i--) {
+          const ph = photons[i];
+          ph.t += ph.speed * dt;
+          if (ph.t >= 1) {
+            if (p.canEmit) spawnElectron(ph.targetY, p);
+            photons.splice(i, 1);
+          }
+        }
+
+        // Update electrons (Exact 1D constant-acceleration kinematics)
+        for (let i = electrons.length - 1; i >= 0; i--) {
+          const e = electrons[i];
+          const a = state.voltage * e.scale;
+          const sub = 4;
+          const sdt = dt / sub;
+          for (let s = 0; s < sub; s++) {
+            const prevVx = e.vx;
+            e.vx += a * sdt;
+            e.x += (prevVx + e.vx) * 0.5 * sdt;
+            e.y += e.vy * sdt;
+            if (prevVx > 0 && e.vx <= 0) e.turned = true;
+          }
+          if (e.y < 0.08) { e.y = 0.08; e.vy *= -0.5; }
+          if (e.y > 0.92) { e.y = 0.92; e.vy *= -0.5; }
+          e.trail.push({ x: e.x, y: e.y });
+          if (e.trail.length > 12) e.trail.shift();
+
+          if (e.x >= 1.0) {
+            playElectronTick();
+            electrons.splice(i, 1);
+          } else if (e.x <= 0.0) {
+            electrons.splice(i, 1);
+          }
+        }
+
+        // Update sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          sparks[i].life -= dt * 3.8;
+          if (sparks[i].life <= 0) sparks.splice(i, 1);
+        }
+      }
+
+      /* =======================================================================
+         9. BENCH GEOMETRY & POINTER INTERACTION (Drag Lamp, Rheostat, Clicks)
+      ======================================================================= */
+      function computeBenchGeom(W, H) {
+        // Optical rail on top-left to center
+        const railX1 = Math.max(36, W * 0.06);
+        const railX2 = Math.min(W * 0.44, railX1 + 260);
+        const railY = H * 0.34;
+
+        // Lamp position on rail: d=50cm -> railX1, d=10cm -> railX2
+        const dFrac = (50 - state.distanceCm) / 40;
+        const lampX = railX1 + dFrac * (railX2 - railX1);
+        const lampY = railY - 38;
+
+        // Filter wheel on front of lamp
+        const wheelX = lampX + 26;
+        const wheelY = lampY;
+        const wheelR = 14;
+
+        // Phototube on right half
+        const tubeX = railX2 + 36;
+        const tubeW = Math.min(W - tubeX - 36, 300);
+        const tubeH = Math.min(H * 0.34, 145);
+        const tubeY = railY - tubeH * 0.55;
+
+        const cathodeX = tubeX + tubeW * 0.18;
+        const anodeX = tubeX + tubeW * 0.84;
+        const plateTop = tubeY + tubeH * 0.16;
+        const plateBot = tubeY + tubeH * 0.84;
+        const plateH = plateBot - plateTop;
+
+        // Circuit bench lower region
+        const circuitY = H * 0.78;
+        const rheoX1 = Math.max(50, W * 0.10);
+        const rheoX2 = Math.min(W * 0.48, rheoX1 + 240);
+        const rheoY = circuitY;
+        const wiperX = rheoX1 + (state.rheostatMag / 5.0) * (rheoX2 - rheoX1);
+
+        // Commutator switch between rheostat and tube
+        const commX = Math.min(W * 0.62, rheoX2 + 75);
+        const commY = circuitY;
+        const commR = 26;
+
+        return {
+          W, H, railX1, railX2, railY, lampX, lampY, wheelX, wheelY, wheelR,
+          tubeX, tubeY, tubeW, tubeH, cathodeX, anodeX, plateTop, plateBot, plateH,
+          circuitY, rheoX1, rheoX2, rheoY, wiperX, commX, commY, commR
+        };
+      }
+
+      function getCanvasPos(ev) {
+        const rect = benchCanvas.getBoundingClientRect();
+        return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+      }
+
+      benchCanvas.addEventListener('pointerdown', ev => {
+        if (!benchGeom) return;
+        const { x, y } = getCanvasPos(ev);
+        const G = benchGeom;
+
+        // 1. Click Filter Wheel
+        if (Math.hypot(x - G.wheelX, y - G.wheelY) <= G.wheelR + 6) {
+          state.hgIndex = (state.hgIndex + 1) % HG_LINES.length;
+          state.wavelength = HG_LINES[state.hgIndex].wl;
+          playSwitchClick();
+          updateUI();
+          return;
+        }
+
+        // 2. Drag Lamp on Optical Rail
+        if (Math.abs(x - G.lampX) <= 32 && Math.abs(y - G.lampY) <= 36) {
+          dragTarget = 'lamp';
+          benchCanvas.setPointerCapture(ev.pointerId);
+          return;
+        }
+
+        // 3. Click Cathode Plate to cycle metal
+        if (Math.abs(x - G.cathodeX) <= 18 && y >= G.plateTop - 8 && y <= G.plateBot + 8) {
+          const idx = (METAL_KEYS.indexOf(state.metalKey) + 1) % METAL_KEYS.length;
+          state.metalKey = METAL_KEYS[idx];
+          playSwitchClick();
+          updateUI();
+          return;
+        }
+
+        // 4. Click Commutator Switch to flip polarity
+        if (Math.hypot(x - G.commX, y - G.commY) <= G.commR + 8) {
+          state.polarity *= -1;
+          state.voltage = Math.round(state.polarity * state.rheostatMag * 100) / 100;
+          playSwitchClick();
+          updateUI();
+          return;
+        }
+
+        // 5. Drag Rheostat Wiper
+        if (x >= G.rheoX1 - 14 && x <= G.rheoX2 + 14 && Math.abs(y - G.rheoY) <= 30) {
+          dragTarget = 'rheostat';
+          benchCanvas.setPointerCapture(ev.pointerId);
+          updateRheostatFromX(x, G);
+          return;
+        }
+      });
+
+      function updateRheostatFromX(x, G) {
+        const frac = Math.max(0, Math.min(1, (x - G.rheoX1) / (G.rheoX2 - G.rheoX1)));
+        state.rheostatMag = Math.round(frac * 500) / 100;
+        state.voltage = Math.round(state.polarity * state.rheostatMag * 100) / 100;
+        updateUI();
+      }
+
+      benchCanvas.addEventListener('pointermove', ev => {
+        if (!benchGeom) return;
+        const { x, y } = getCanvasPos(ev);
+        const G = benchGeom;
+
+        if (dragTarget === 'lamp') {
+          const frac = Math.max(0, Math.min(1, (x - G.railX1) / (G.railX2 - G.railX1)));
+          state.distanceCm = Math.round((50 - frac * 40) * 10) / 10;
+          updateUI();
+          return;
+        }
+        if (dragTarget === 'rheostat') {
+          updateRheostatFromX(x, G);
+          return;
+        }
+
+        // Cursor hover feedback
+        const overInteractive =
+          Math.hypot(x - G.wheelX, y - G.wheelY) <= G.wheelR + 6 ||
+          (Math.abs(x - G.lampX) <= 32 && Math.abs(y - G.lampY) <= 36) ||
+          (Math.abs(x - G.cathodeX) <= 18 && y >= G.plateTop - 8 && y <= G.plateBot + 8) ||
+          Math.hypot(x - G.commX, y - G.commY) <= G.commR + 8 ||
+          (x >= G.rheoX1 - 14 && x <= G.rheoX2 + 14 && Math.abs(y - G.rheoY) <= 30);
+        benchCanvas.style.cursor = overInteractive ? 'pointer' : 'default';
+      });
+
+      benchCanvas.addEventListener('pointerup', () => { dragTarget = null; });
+      benchCanvas.addEventListener('pointercancel', () => { dragTarget = null; });
+
+      /* =======================================================================
+         10. RENDER MAIN BENCH CANVAS
+      ======================================================================= */
+      function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+        if (fill) ctx.fill();
+        if (stroke) ctx.stroke();
+      }
+
+      function drawBench() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = benchCanvas.width / dpr;
+        const H = benchCanvas.height / dpr;
+        const G = computeBenchGeom(W, H);
+        benchGeom = G;
+
+        const p = computePhysics();
+        const col = wavelengthToColor(state.wavelength);
+        const metal = METALS[state.metalKey];
+
+        bCtx.clearRect(0, 0, W, H);
+        // Lab bench subtle gradient
+        const bg = bCtx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0a101f');
+        bg.addColorStop(1, '#060a13');
+        bCtx.fillStyle = bg;
+        bCtx.fillRect(0, 0, W, H);
+
+        // Subtle engineering grid
+        bCtx.strokeStyle = 'rgba(56, 189, 248, 0.04)';
+        bCtx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 28) { bCtx.beginPath(); bCtx.moveTo(gx, 0); bCtx.lineTo(gx, H); bCtx.stroke(); }
+        for (let gy = 0; gy < H; gy += 28) { bCtx.beginPath(); bCtx.moveTo(0, gy); bCtx.lineTo(W, gy); bCtx.stroke(); }
+
+        // --- 1. GRADUATED OPTICAL RAIL (10 cm to 50 cm) ---
+        bCtx.fillStyle = '#1e293b';
+        bCtx.strokeStyle = '#334155';
+        bCtx.lineWidth = 1.5;
+        roundRect(bCtx, G.railX1 - 12, G.railY, (G.railX2 - G.railX1) + 24, 14, 4, true, true);
+
+        bCtx.fillStyle = '#94a3b8';
+        bCtx.font = '10px ui-monospace, monospace';
+        bCtx.textAlign = 'center';
+        for (let d = 10; d <= 50; d += 10) {
+          const tx = G.railX1 + ((50 - d) / 40) * (G.railX2 - G.railX1);
+          bCtx.strokeStyle = '#64748b';
+          bCtx.beginPath(); bCtx.moveTo(tx, G.railY); bCtx.lineTo(tx, G.railY + 7); bCtx.stroke();
+          bCtx.fillText(`${d}cm`, tx, G.railY + 26);
+        }
+
+        // --- 2. LIGHT BEAM / CLASSICAL WAVEFRONTS ---
+        const beamStartX = G.wheelX + 8;
+        const beamStartY = G.lampY;
+        const beamEndX = G.cathodeX + 4;
+        const midTubeY = G.tubeY + G.tubeH / 2;
+
+        if (state.power > 0) {
+          const alpha = Math.min(0.55, 0.07 + (p.irradiance / 160) * 0.4);
+          const beamGrad = bCtx.createLinearGradient(beamStartX, beamStartY, beamEndX, midTubeY);
+          beamGrad.addColorStop(0, `rgba(${col.r},${col.g},${col.b},${alpha})`);
+          beamGrad.addColorStop(1, `rgba(${col.r},${col.g},${col.b},${alpha * 0.35})`);
+          bCtx.fillStyle = beamGrad;
+          bCtx.beginPath();
+          bCtx.moveTo(beamStartX, beamStartY - 9);
+          bCtx.lineTo(beamEndX, G.plateTop + 4);
+          bCtx.lineTo(beamEndX, G.plateBot - 4);
+          bCtx.lineTo(beamStartX, beamStartY + 9);
+          bCtx.closePath();
+          bCtx.fill();
+
+          // In Classical Wave Mode: draw continuous oscillating EM wavefront arcs
+          if (state.model === 'classical') {
+            bCtx.save();
+            bCtx.strokeStyle = `rgba(${col.r},${col.g},${col.b}, 0.75)`;
+            bCtx.lineWidth = 2;
+            const numWaves = 8;
+            for (let i = 0; i < numWaves; i++) {
+              const frac = ((i / numWaves) + (state.wavePhase / (Math.PI * 2))) % 1;
+              const wx = beamStartX + frac * (beamEndX - beamStartX);
+              const halfH = 9 + frac * (G.plateH * 0.42);
+              bCtx.beginPath();
+              bCtx.moveTo(wx, beamStartY - halfH);
+              bCtx.quadraticCurveTo(wx + 8, midTubeY, wx, beamStartY + halfH);
+              bCtx.stroke();
+            }
+            bCtx.restore();
+          }
+        }
+
+        // --- 3. DRAGGABLE MONOCHROMATIC LAMP & FILTER WHEEL ---
+        // Carriage on rail
+        bCtx.fillStyle = '#334155';
+        bCtx.strokeStyle = '#64748b';
+        roundRect(bCtx, G.lampX - 16, G.railY - 12, 32, 14, 3, true, true);
+        // Stand post
+        bCtx.fillStyle = '#475569';
+        bCtx.fillRect(G.lampX - 4, G.lampY + 14, 8, G.railY - G.lampY - 24);
+        // Lamp housing
+        bCtx.fillStyle = '#1e293b';
+        bCtx.strokeStyle = dragTarget === 'lamp' ? '#38bdf8' : '#64748b';
+        bCtx.lineWidth = 2;
+        roundRect(bCtx, G.lampX - 26, G.lampY - 18, 46, 36, 7, true, true);
+        bCtx.fillStyle = '#cbd5e1';
+        bCtx.font = '700 9px system-ui, sans-serif';
+        bCtx.textAlign = 'center';
+        bCtx.fillText('Hg LAMP', G.lampX - 3, G.lampY + 3);
+
+        // Clickable Spectral Filter Wheel
+        bCtx.save();
+        bCtx.fillStyle = state.power > 0 ? col.css : '#334155';
+        bCtx.shadowColor = state.power > 0 ? col.css : 'transparent';
+        bCtx.shadowBlur = state.power > 0 ? 12 : 0;
+        bCtx.beginPath();
+        bCtx.arc(G.wheelX, G.wheelY, G.wheelR, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.strokeStyle = '#f8fafc';
+        bCtx.lineWidth = 1.5;
+        bCtx.stroke();
+        bCtx.restore();
+
+        // --- 4. EXTERNAL CIRCUIT WIRES ---
+        const rightWireX = G.tubeX + G.tubeW + 18;
+        bCtx.strokeStyle = '#334155';
+        bCtx.lineWidth = 2.8;
+        bCtx.lineJoin = 'round';
+        bCtx.beginPath();
+        // Cathode down to commutator
+        bCtx.moveTo(G.cathodeX, midTubeY);
+        bCtx.lineTo(G.tubeX - 12, midTubeY);
+        bCtx.lineTo(G.tubeX - 12, G.circuitY - 16);
+        bCtx.lineTo(G.commX, G.circuitY - 16);
+        // Anode right & down to ammeter & commutator
+        bCtx.moveTo(G.anodeX, midTubeY);
+        bCtx.lineTo(rightWireX, midTubeY);
+        bCtx.lineTo(rightWireX, G.circuitY + 16);
+        bCtx.lineTo(G.commX, G.circuitY + 16);
+        // Rheostat to Commutator
+        bCtx.moveTo(G.rheoX1, G.rheoY + 16);
+        bCtx.lineTo(G.commX - 24, G.circuitY + 16);
+        bCtx.moveTo(G.wiperX, G.rheoY - 16);
+        bCtx.lineTo(G.commX - 24, G.circuitY - 16);
+        bCtx.stroke();
+
+        // Animated current dots when I > 0
+        if (p.I > 0) {
+          bCtx.fillStyle = '#38bdf8';
+          for (let i = 0; i < 6; i++) {
+            const t = ((i / 6) + state.wirePhase) % 1;
+            const dy = midTubeY + t * (G.circuitY + 16 - midTubeY);
+            bCtx.beginPath(); bCtx.arc(rightWireX, dy, 2.4, 0, Math.PI * 2); bCtx.fill();
+          }
+        }
+
+        // --- 5. EVACUATED QUARTZ PHOTOTUBE ---
+        const tubeGrad = bCtx.createLinearGradient(G.tubeX, G.tubeY, G.tubeX, G.tubeY + G.tubeH);
+        tubeGrad.addColorStop(0, 'rgba(148, 163, 184, 0.16)');
+        tubeGrad.addColorStop(0.25, 'rgba(15, 23, 42, 0.5)');
+        tubeGrad.addColorStop(0.85, 'rgba(15, 23, 42, 0.6)');
+        tubeGrad.addColorStop(1, 'rgba(148, 163, 184, 0.14)');
+        bCtx.fillStyle = tubeGrad;
+        bCtx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        bCtx.lineWidth = 2;
+        roundRect(bCtx, G.tubeX, G.tubeY, G.tubeW, G.tubeH, G.tubeH * 0.44, true, true);
+
+        // Electric Field Arrows
+        if (state.showEField && Math.abs(state.voltage) >= 0.05) {
+          const dir = state.voltage > 0 ? -1 : 1;
+          const ea = Math.min(0.65, 0.2 + Math.abs(state.voltage) / 7);
+          bCtx.strokeStyle = `rgba(245, 158, 11, ${ea})`;
+          bCtx.fillStyle = `rgba(245, 158, 11, ${ea})`;
+          bCtx.lineWidth = 1.4;
+          for (let r = 0; r < 3; r++) {
+            const ay = G.plateTop + G.plateH * (0.25 + r * 0.25);
+            const x1 = G.cathodeX + 26, x2 = G.anodeX - 26;
+            bCtx.beginPath(); bCtx.moveTo(x1, ay); bCtx.lineTo(x2, ay); bCtx.stroke();
+            const tip = dir === 1 ? x2 : x1;
+            bCtx.beginPath();
+            bCtx.moveTo(tip, ay);
+            bCtx.lineTo(tip - dir * 7, ay - 4);
+            bCtx.lineTo(tip - dir * 7, ay + 4);
+            bCtx.closePath(); bCtx.fill();
+          }
+        }
+
+        // Cathode Plate (Clickable)
+        const catGrad = bCtx.createLinearGradient(G.cathodeX - 6, G.plateTop, G.cathodeX + 6, G.plateTop);
+        catGrad.addColorStop(0, metal.color);
+        catGrad.addColorStop(0.5, metal.hi);
+        catGrad.addColorStop(1, metal.color);
+        bCtx.fillStyle = catGrad;
+        roundRect(bCtx, G.cathodeX - 6, G.plateTop, 12, G.plateH, 3, true, false);
+
+        // Classical Thermal Meter Bar on Cathode
+        if (state.model === 'classical') {
+          const barH = G.plateH * state.classicalHeat;
+          bCtx.fillStyle = 'rgba(245, 158, 11, 0.75)';
+          bCtx.fillRect(G.cathodeX - 12, G.plateBot - barH, 4, barH);
+        }
+
+        // Anode Plate
+        bCtx.fillStyle = '#64748b';
+        roundRect(bCtx, G.anodeX - 5, G.plateTop, 10, G.plateH, 3, true, false);
+
+        // Plate Labels & Charge Signs
+        bCtx.fillStyle = '#cbd5e1';
+        bCtx.font = '600 10px system-ui, sans-serif';
+        bCtx.textAlign = 'center';
+        bCtx.fillText(`Cathode (${metal.key})`, G.cathodeX, G.tubeY + G.tubeH + 14);
+        bCtx.fillText('Anode', G.anodeX, G.tubeY + G.tubeH + 14);
+
+        if (Math.abs(state.voltage) >= 0.02) {
+          bCtx.font = '700 13px ui-monospace, monospace';
+          bCtx.fillStyle = state.voltage > 0 ? '#38bdf8' : '#f43f5e';
+          bCtx.fillText(state.voltage > 0 ? '−' : '+', G.cathodeX, G.plateTop - 7);
+          bCtx.fillStyle = state.voltage > 0 ? '#f43f5e' : '#38bdf8';
+          bCtx.fillText(state.voltage > 0 ? '+' : '−', G.anodeX, G.plateTop - 7);
+        }
+
+        // --- 6. PHOTONS & ELECTRONS ---
+        if (state.model === 'quantum' && state.showPhotons) {
+          for (const ph of photons) {
+            const ty = G.plateTop + ph.targetY * G.plateH;
+            const px = beamStartX + (beamEndX - beamStartX) * ph.t;
+            const py = beamStartY + (ty - beamStartY) * ph.t;
+            bCtx.save();
+            bCtx.shadowColor = col.css;
+            bCtx.shadowBlur = 9;
+            bCtx.fillStyle = col.css;
+            bCtx.beginPath(); bCtx.arc(px, py, 3.2, 0, Math.PI * 2); bCtx.fill();
+            bCtx.fillStyle = '#ffffff';
+            bCtx.beginPath(); bCtx.arc(px, py, 1.3, 0, Math.PI * 2); bCtx.fill();
+            bCtx.restore();
+          }
+        }
+
+        for (const sp of sparks) {
+          const sy = G.plateTop + sp.y * G.plateH;
+          bCtx.fillStyle = `rgba(56, 189, 248, ${sp.life * 0.7})`;
+          bCtx.beginPath(); bCtx.arc(G.cathodeX + 6, sy, (1.1 - sp.life) * 7 + 2, 0, Math.PI * 2); bCtx.fill();
+        }
+
+        const spanX = (G.anodeX - 6) - (G.cathodeX + 6);
+        for (const e of electrons) {
+          const ex = (G.cathodeX + 6) + e.x * spanX;
+          const ey = G.plateTop + e.y * G.plateH;
+          const eColor = state.energyColors ? electronEnergyColor(e.Kratio) : '#38bdf8';
+
+          if (e.trail.length > 1) {
+            bCtx.beginPath();
+            for (let t = 0; t < e.trail.length; t++) {
+              const tx = (G.cathodeX + 6) + e.trail[t].x * spanX;
+              const ty = G.plateTop + e.trail[t].y * G.plateH;
+              if (t === 0) bCtx.moveTo(tx, ty); else bCtx.lineTo(tx, ty);
+            }
+            bCtx.strokeStyle = e.turned ? 'rgba(244, 63, 94, 0.5)' : 'rgba(56, 189, 248, 0.4)';
+            bCtx.lineWidth = 1.8;
+            bCtx.stroke();
+          }
+
+          bCtx.save();
+          bCtx.shadowColor = eColor;
+          bCtx.shadowBlur = 8;
+          bCtx.fillStyle = eColor;
+          bCtx.beginPath(); bCtx.arc(ex, ey, 4, 0, Math.PI * 2); bCtx.fill();
+          bCtx.shadowBlur = 0;
+          bCtx.fillStyle = '#070b14';
+          bCtx.fillRect(ex - 2, ey - 0.7, 4, 1.4);
+          bCtx.restore();
+        }
+
+        // --- 7. INTERACTIVE SLIDING RHEOSTAT (POTENTIAL DIVIDER) ---
+        const rheoW = G.rheoX2 - G.rheoX1;
+        bCtx.fillStyle = '#1e293b';
+        bCtx.strokeStyle = '#475569';
+        bCtx.lineWidth = 1.5;
+        roundRect(bCtx, G.rheoX1 - 8, G.rheoY - 12, rheoW + 16, 24, 5, true, true);
+
+        // Wire coils
+        bCtx.strokeStyle = '#64748b';
+        bCtx.lineWidth = 1.2;
+        for (let cx = G.rheoX1; cx <= G.rheoX2; cx += 7) {
+          bCtx.beginPath(); bCtx.moveTo(cx, G.rheoY - 11); bCtx.lineTo(cx, G.rheoY + 11); bCtx.stroke();
+        }
+
+        // Draggable Wiper / Jockey
+        bCtx.fillStyle = dragTarget === 'rheostat' ? '#38bdf8' : '#f8fafc';
+        bCtx.strokeStyle = '#38bdf8';
+        bCtx.lineWidth = 2;
+        roundRect(bCtx, G.wiperX - 8, G.rheoY - 22, 16, 16, 4, true, true);
+        bCtx.fillStyle = '#94a3b8';
+        bCtx.font = '600 10px system-ui, sans-serif';
+        bCtx.textAlign = 'center';
+        bCtx.fillText(`RHEOSTAT (${state.rheostatMag.toFixed(2)} V)`, (G.rheoX1 + G.rheoX2) / 2, G.rheoY + 28);
+
+        // --- 8. INTERACTIVE 4-POLE REVERSING COMMUTATOR SWITCH ---
+        bCtx.fillStyle = '#111827';
+        bCtx.strokeStyle = state.polarity > 0 ? '#10b981' : '#f43f5e';
+        bCtx.lineWidth = 2;
+        bCtx.beginPath(); bCtx.arc(G.commX, G.commY, G.commR, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+
+        // Animated lever inside commutator
+        bCtx.save();
+        bCtx.translate(G.commX, G.commY);
+        bCtx.rotate(state.commutatorAnim * 0.55);
+        bCtx.strokeStyle = '#f8fafc';
+        bCtx.lineWidth = 3.5;
+        bCtx.lineCap = 'round';
+        bCtx.beginPath(); bCtx.moveTo(-14, 0); bCtx.lineTo(14, 0); bCtx.stroke();
+        bCtx.fillStyle = state.polarity > 0 ? '#10b981' : '#f43f5e';
+        bCtx.beginPath(); bCtx.arc(0, 0, 5, 0, Math.PI * 2); bCtx.fill();
+        bCtx.restore();
+
+        bCtx.fillStyle = state.polarity > 0 ? '#10b981' : '#fda4af';
+        bCtx.font = '700 10px ui-monospace, monospace';
+        bCtx.textAlign = 'center';
+        bCtx.fillText(state.polarity > 0 ? 'ACCEL (+V)' : 'RETARD (−V)', G.commX, G.commY + G.commR + 14);
+
+        // --- 9. ON-BENCH DIGITAL METERS (VOLTMETER & MICROAMMETER) ---
+        const meterX = Math.min(W - 92, G.commX + 54);
+        // Voltmeter
+        bCtx.fillStyle = '#070b14';
+        bCtx.strokeStyle = '#38bdf8';
+        bCtx.lineWidth = 1.5;
+        roundRect(bCtx, meterX, G.circuitY - 34, 82, 30, 6, true, true);
+        bCtx.fillStyle = '#94a3b8'; bCtx.font = '700 8px system-ui'; bCtx.fillText('VOLTMETER', meterX + 41, G.circuitY - 23);
+        bCtx.fillStyle = '#38bdf8'; bCtx.font = '700 11px ui-monospace, monospace';
+        bCtx.fillText(`${state.voltage >= 0 ? '+' : ''}${state.voltage.toFixed(2)} V`, meterX + 41, G.circuitY - 10);
+
+        // Microammeter
+        bCtx.fillStyle = '#070b14';
+        bCtx.strokeStyle = p.I > 0 ? '#a3e635' : '#475569';
+        roundRect(bCtx, meterX, G.circuitY + 4, 82, 30, 6, true, true);
+        bCtx.fillStyle = '#94a3b8'; bCtx.font = '700 8px system-ui'; bCtx.fillText('MICROAMMETER', meterX + 41, G.circuitY + 15);
+        bCtx.fillStyle = p.I > 0 ? '#a3e635' : '#64748b'; bCtx.font = '700 11px ui-monospace, monospace';
+        bCtx.fillText(`${p.I.toFixed(2)} µA`, meterX + 41, G.circuitY + 28);
+      }
+
+      /* =======================================================================
+         11. SYNCHRONIZED ENERGY-WELL / BAND DIAGRAM CANVAS
+      ======================================================================= */
+      function drawEnergyWell() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = energyCanvas.width / dpr;
+        const H = energyCanvas.height / dpr;
+        const ctx = eCtx;
+        const p = computePhysics();
+        const col = wavelengthToColor(state.wavelength);
+        const hidePhi = (state.metalKey === 'Mystery' && !state.mysteryRevealed);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, W, H);
+
+        // Vertical energy scale: -7 eV (bottom) to +6 eV (top)
+        const eMin = -7.0, eMax = 6.0;
+        const mapY = e => 18 + (1 - (e - eMin) / (eMax - eMin)) * (H - 34);
+        const vacY = mapY(0);
+
+        // Vacuum Level (0 eV) dashed line
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(16, vacY); ctx.lineTo(W - 16, vacY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('Vacuum (0 eV)', W - 18, vacY - 5);
+
+        // Cathode Potential Well (Left side)
+        const wellX = 24, wellW = W * 0.42;
+        const phiDisplay = hidePhi ? 3.5 : p.phi;
+        const fermiY = mapY(-phiDisplay);
+
+        // Filled Conduction Band
+        const bandGrad = ctx.createLinearGradient(wellX, fermiY, wellX, H - 14);
+        bandGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+        bandGrad.addColorStop(1, 'rgba(30, 58, 138, 0.55)');
+        ctx.fillStyle = bandGrad;
+        ctx.fillRect(wellX, fermiY, wellW, (H - 14) - fermiY);
+
+        // Well walls
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(wellX, vacY);
+        ctx.lineTo(wellX, H - 14);
+        ctx.lineTo(wellX + wellW, H - 14);
+        ctx.lineTo(wellX + wellW, vacY);
+        ctx.stroke();
+
+        // Fermi Level label
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(hidePhi ? 'E_F (−φ = ???)' : `E_F (−${p.phi.toFixed(2)} eV)`, wellX + 6, fermiY + 13);
+
+        // Work Function (φ) Bracket
+        const brX = wellX + wellW + 10;
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(brX, vacY); ctx.lineTo(brX + 6, vacY);
+        ctx.moveTo(brX + 3, vacY); ctx.lineTo(brX + 3, fermiY);
+        ctx.moveTo(brX, fermiY); ctx.lineTo(brX + 6, fermiY);
+        ctx.stroke();
+        ctx.fillStyle = '#10b981';
+        ctx.fillText(hidePhi ? 'φ=?' : `φ=${p.phi.toFixed(2)}`, brX + 9, (vacY + fermiY) / 2 + 3);
+
+        // Photon Energy Arrow (E = hf)
+        if (state.power > 0 && state.model === 'quantum') {
+          const arrowX = wellX + wellW * 0.55;
+          const topE = Math.min(eMax - 0.5, -phiDisplay + p.E);
+          const topY = mapY(topE);
+
+          ctx.strokeStyle = col.css;
+          ctx.fillStyle = col.css;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(arrowX, fermiY); ctx.lineTo(arrowX, topY); ctx.stroke();
+          // Arrowhead
+          ctx.beginPath();
+          ctx.moveTo(arrowX, topY);
+          ctx.lineTo(arrowX - 5, topY + 8);
+          ctx.lineTo(arrowX + 5, topY + 8);
+          ctx.closePath(); ctx.fill();
+
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillText(`hf=${p.E.toFixed(2)}eV`, arrowX + 8, Math.max(24, topY + 10));
+
+          // Excess K_max bracket if escaped
+          if (!hidePhi && p.E > p.phi) {
+            const kX = wellX + wellW + 10;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(kX, topY); ctx.lineTo(kX + 6, topY);
+            ctx.moveTo(kX + 3, topY); ctx.lineTo(kX + 3, vacY);
+            ctx.moveTo(kX, vacY); ctx.lineTo(kX + 6, vacY);
+            ctx.stroke();
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillText(`K_max=${p.Kmax.toFixed(2)}`, kX + 9, (vacY + topY) / 2 + 3);
+          }
+        }
+
+        // Retarding Potential Barrier (e|V|) on Right Side when V < 0
+        const barX = W * 0.68;
+        const barW = W * 0.26;
+        if (state.voltage < -0.02) {
+          const barrierE = Math.min(eMax - 0.4, Math.abs(state.voltage));
+          const barrierY = mapY(barrierE);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(barX, barrierY, barW, vacY - barrierY);
+          ctx.strokeRect(barX, barrierY, barW, vacY - barrierY);
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`e|V| = ${Math.abs(state.voltage).toFixed(2)} eV`, barX + barW / 2, barrierY - 5);
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('No Retarding Barrier', barX + barW / 2, vacY - 14);
+        }
+      }
+
+      /* =======================================================================
+         12. MULTI-TAB REAL-TIME GRAPHS CANVAS
+      ======================================================================= */
+      function drawGraph() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = graphCanvas.width / dpr;
+        const H = graphCanvas.height / dpr;
+        const ctx = gCtx;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, W, H);
+
+        if (state.activeTab === 'iv') drawIVGraph(ctx, W, H);
+        else if (state.activeTab === 'kvf') drawKvfGraph(ctx, W, H);
+        else drawIntensityGraph(ctx, W, H);
+      }
+
+      function drawIVGraph(ctx, W, H) {
+        const pad = { l: 46, r: 18, t: 20, b: 36 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const mapX = v => pad.l + ((v + 5) / 10) * pw;
+        const mapY = i => pad.t + ph - (Math.min(16, i) / 16) * ph;
+
+        // Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.lineWidth = 1;
+        for (let v = -5; v <= 5; v += 1) {
+          const x = mapX(v); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        }
+        for (let i = 0; i <= 16; i += 4) {
+          const y = mapY(i); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(mapX(0), pad.t); ctx.lineTo(mapX(0), pad.t + ph);
+        ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(pad.l + pw, mapY(0));
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center';
+        for (let v = -4; v <= 4; v += 2) ctx.fillText(`${v}V`, mapX(v), pad.t + ph + 14);
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 16; i += 4) ctx.fillText(`${i}`, pad.l - 6, mapY(i) + 3);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('Voltage V (Volts)', pad.l + pw / 2, H - 6);
+
+        const plotCurve = (opts, color, dashed, width) => {
+          const base = computePhysics(opts);
+          ctx.save();
+          ctx.strokeStyle = color; ctx.lineWidth = width;
+          if (dashed) ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let s = 0; s <= 120; s++) {
+            const v = -5 + (s / 120) * 10;
+            const cur = computeCurrent(v, base.Isat, base.Vs, base.canEmit, opts.distMode ?? state.distMode);
+            const x = mapX(v), y = mapY(cur);
+            if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Pinned curves
+        state.pinnedCurves.forEach(pin => plotCurve(pin, pin.color, true, 1.8));
+        // Active curve
+        plotCurve({}, '#38bdf8', false, 2.5);
+
+        // Operating point
+        const p = computePhysics();
+        const ox = mapX(state.voltage), oy = mapY(p.I);
+        ctx.save();
+        ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawKvfGraph(ctx, W, H) {
+        const pad = { l: 46, r: 18, t: 20, b: 36 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const fMax = 20, eMin = -6, eMax = 8;
+        const mapX = f => pad.l + (f / fMax) * pw;
+        const mapY = e => pad.t + ph - ((e - eMin) / (eMax - eMin)) * ph;
+
+        // Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        for (let f = 0; f <= fMax; f += 4) { const x = mapX(f); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); }
+        for (let e = -6; e <= 8; e += 2) { const y = mapY(e); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); }
+
+        // Zero axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(pad.l + pw, mapY(0));
+        ctx.moveTo(mapX(0), pad.t); ctx.lineTo(mapX(0), pad.t + ph);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center';
+        for (let f = 0; f <= fMax; f += 4) ctx.fillText(`${f}`, mapX(f), pad.t + ph + 14);
+        ctx.textAlign = 'right';
+        for (let e = -6; e <= 8; e += 2) ctx.fillText(`${e}`, pad.l - 6, mapY(e) + 3);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('Frequency f (×10¹⁴ Hz)  |  Y: K_max (eV) / V₀ (V)', pad.l + pw / 2, H - 6);
+
+        const p = computePhysics();
+        const hidePhi = (state.metalKey === 'Mystery' && !state.mysteryRevealed);
+
+        // Theoretical Einstein line
+        if (!hidePhi) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.5)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(mapX(0), mapY(-p.phi)); ctx.lineTo(mapX(p.f0_14), mapY(0)); ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+          const eAtMax = (CODATA.h_eVs * fMax * 1e14) - p.phi;
+          ctx.beginPath(); ctx.moveTo(mapX(p.f0_14), mapY(0)); ctx.lineTo(mapX(fMax), mapY(Math.min(eMax, eAtMax))); ctx.stroke();
+        }
+
+        // Logged experimental scatter points for current metal
+        const pts = state.obsLog.filter(pt => pt.metalKey === state.metalKey);
+        pts.forEach(pt => {
+          const x = mapX(Math.min(fMax, pt.freq14));
+          const y = mapY(Math.abs(pt.voltage));
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // OLS Regression Fit Line if >= 2 points
+        const reg = computeOLS(pts);
+        if (reg) {
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+          const y0 = Math.max(eMin, reg.intercept);
+          const y1 = Math.min(eMax, reg.slope14 * fMax + reg.intercept);
+          ctx.beginPath(); ctx.moveTo(mapX(0), mapY(y0)); ctx.lineTo(mapX(fMax), mapY(y1)); ctx.stroke();
+        }
+
+        // Live Operating Point
+        const ox = mapX(Math.min(fMax, p.freq14)), oy = mapY(p.Kmax);
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ox, oy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      function drawIntensityGraph(ctx, W, H) {
+        const pad = { l: 46, r: 18, t: 20, b: 36 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const maxIrr = 200;
+        const mapX = ir => pad.l + (Math.min(maxIrr, ir) / maxIrr) * pw;
+        const mapY = i => pad.t + ph - (Math.min(16, i) / 16) * ph;
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        for (let ir = 0; ir <= maxIrr; ir += 50) { const x = mapX(ir); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); }
+        for (let i = 0; i <= 16; i += 4) { const y = mapY(i); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center';
+        for (let ir = 0; ir <= maxIrr; ir += 50) ctx.fillText(`${ir}`, mapX(ir), pad.t + ph + 14);
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 16; i += 4) ctx.fillText(`${i}`, pad.l - 6, mapY(i) + 3);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('Irradiance I ∝ P/d² (W/m²)', pad.l + pw / 2, H - 6);
+
+        const pNow = computePhysics();
+        const p200 = computePhysics({ power: 100, distanceCm: 14.14 }); // ~200 W/m^2
+        ctx.strokeStyle = pNow.canEmit ? '#10b981' : '#f43f5e'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(mapX(0), mapY(0)); ctx.lineTo(mapX(maxIrr), mapY(p200.I)); ctx.stroke();
+
+        const ox = mapX(pNow.irradiance), oy = mapY(pNow.I);
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      /* =======================================================================
+         13. DATA LOGGER, OLS LINEAR REGRESSION & CSV EXPORT
+      ======================================================================= */
+      function computeOLS(pts) {
+        if (pts.length < 2) return null;
+        // x = freq14 (10^14 Hz), y = |V| (Volts)
+        const n = pts.length;
+        let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+        for (const p of pts) {
+          const x = p.freq14, y = Math.abs(p.voltage);
+          sumX += x; sumY += y; sumXY += x * y; sumX2 += x * x;
+        }
+        const denom = n * sumX2 - sumX * sumX;
+        if (Math.abs(denom) < 1e-9) return null;
+
+        const slope14 = (n * sumXY - sumX * sumY) / denom; // V / (10^14 Hz)
+        const intercept = (sumY - slope14 * sumX) / n;     // -phi (eV)
+        const h_eVs = slope14 * 1e-14;
+        const h_Js = h_eVs * CODATA.e;
+        const pctErr = ((h_Js - CODATA.h_Js) / CODATA.h_Js) * 100;
+        const phiExp = -intercept;
+        const f0Exp = phiExp / Math.max(1e-9, slope14);
+
+        // R^2
+        const meanY = sumY / n;
+        let ssTot = 0, ssRes = 0;
+        for (const p of pts) {
+          const y = Math.abs(p.voltage);
+          const yHat = slope14 * p.freq14 + intercept;
+          ssTot += (y - meanY) ** 2;
+          ssRes += (y - yHat) ** 2;
+        }
+        const r2 = ssTot > 1e-9 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+
+        return { slope14, intercept, h_eVs, h_Js, pctErr, phiExp, f0Exp, r2 };
+      }
+
+      function renderObsTable() {
+        const tbody = $('obsTableBody');
+        if (state.obsLog.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-dim); padding:12px;">No points logged yet. Measure V₀ at different Hg lines and click "Record Point".</td></tr>';
+          $('olsBox').style.display = 'none';
+          return;
+        }
+
+        tbody.innerHTML = state.obsLog.map((pt, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${pt.metalKey}</td>
+            <td>${pt.wavelength.toFixed(1)}</td>
+            <td>${pt.freq14.toFixed(2)}</td>
+            <td>${pt.voltage.toFixed(2)}</td>
+            <td>${pt.current.toFixed(2)}</td>
+            <td><button class="del-row" data-idx="${i}">✕</button></td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.del-row').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.obsLog.splice(parseInt(btn.dataset.idx, 10), 1);
+            renderObsTable();
+            drawGraph();
+          });
+        });
+
+        // Compute OLS for current metal
+        const pts = state.obsLog.filter(pt => pt.metalKey === state.metalKey);
+        const reg = computeOLS(pts);
+        if (reg) {
+          $('olsBox').style.display = 'grid';
+          $('olsSlope').textContent = `${reg.h_eVs.toExponential(3)} eV·s`;
+          $('olsHJ').textContent = `${reg.h_Js.toExponential(3)} J·s`;
+          $('olsErr').textContent = `${reg.pctErr >= 0 ? '+' : ''}${reg.pctErr.toFixed(2)}%`;
+          $('olsPhi').textContent = `f₀=${reg.f0Exp.toFixed(2)} | φ=${reg.phiExp.toFixed(2)} eV`;
+          $('olsR2').textContent = reg.r2.toFixed(5);
+        } else {
+          $('olsBox').style.display = 'none';
+        }
+      }
+
+      function exportCSV() {
+        if (state.obsLog.length === 0) return;
+        let csv = 'Index,Metal,Wavelength_nm,Frequency_1e14Hz,Voltage_V,Current_uA\n';
+        state.obsLog.forEach((pt, i) => {
+          csv += `${i + 1},${pt.metalKey},${pt.wavelength.toFixed(1)},${pt.freq14.toFixed(4)},${pt.voltage.toFixed(3)},${pt.current.toFixed(3)}\n`;
+        });
+        const reg = computeOLS(state.obsLog.filter(pt => pt.metalKey === state.metalKey));
+        if (reg) {
+          csv += `\nOLS_Regression_Summary (${state.metalKey})\n`;
+          csv += `Experimental_h_Js,${reg.h_Js.toExponential(6)}\n`;
+          csv += `Experimental_h_eVs,${reg.h_eVs.toExponential(6)}\n`;
+          csv += `Percent_Error_vs_CODATA,${reg.pctErr.toFixed(3)}%\n`;
+          csv += `Experimental_Work_Function_eV,${reg.phiExp.toFixed(4)}\n`;
+          csv += `R_Squared,${reg.r2.toFixed(6)}\n`;
+        }
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `photoelectric_lab_${state.metalKey}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =======================================================================
+         14. EVENT WIRING
+      ======================================================================= */
+      $('btnModelQuantum').addEventListener('click', () => {
+        state.model = 'quantum';
+        $('btnModelQuantum').className = 'seg-btn active-quantum';
+        $('btnModelClassical').className = 'seg-btn';
+        playSwitchClick();
+        updateUI();
+      });
+
+      $('btnModelClassical').addEventListener('click', () => {
+        state.model = 'classical';
+        state.classicalHeat = 0;
+        $('btnModelClassical').className = 'seg-btn active-classical';
+        $('btnModelQuantum').className = 'seg-btn';
+        playSwitchClick();
+        updateUI();
+      });
+
+      // Time controls
+      function setTimeUI(mode) {
+        $('btnTime1x').classList.toggle('active', mode === '1x');
+        $('btnTimeSlow').classList.toggle('active', mode === 'slow');
+        $('btnTimePause').classList.toggle('active', mode === 'pause');
+        $('timeModeBadge').textContent = mode === '1x' ? '1.00× Real-Time' : mode === 'slow' ? '0.15× Slow-Mo' : 'Freeze-Frame';
+      }
+      $('btnTime1x').addEventListener('click', () => { state.timeScale = 1.0; state.paused = false; setTimeUI('1x'); });
+      $('btnTimeSlow').addEventListener('click', () => { state.timeScale = 0.15; state.paused = false; setTimeUI('slow'); });
+      $('btnTimePause').addEventListener('click', () => { state.paused = true; setTimeUI('pause'); });
+      $('btnTimeStep').addEventListener('click', () => { state.paused = true; state.stepPending = true; setTimeUI('pause'); });
+
+      $('btnSound').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        $('btnSound').textContent = state.soundOn ? '🔊 Sound: On' : '🔇 Sound: Off';
+      });
+
+      $('wavelengthSlider').addEventListener('input', e => { state.wavelength = parseFloat(e.target.value); updateUI(); });
+      $('powerSlider').addEventListener('input', e => { state.power = parseInt(e.target.value, 10); updateUI(); });
+      $('metalSelect').addEventListener('change', e => { state.metalKey = e.target.value; updateUI(); renderObsTable(); });
+
+      document.querySelectorAll('#hgPills .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wavelength = parseFloat(btn.dataset.wl);
+          playSwitchClick();
+          updateUI();
+        });
+      });
+
+      $('btnVm01').addEventListener('click', () => syncVoltage(state.voltage - 0.1));
+      $('btnVm001').addEventListener('click', () => syncVoltage(state.voltage - 0.01));
+      $('btnVZero').addEventListener('click', () => syncVoltage(0));
+      $('btnVp001').addEventListener('click', () => syncVoltage(state.voltage + 0.01));
+      $('btnVp01').addEventListener('click', () => syncVoltage(state.voltage + 0.1));
+      $('btnFindV0').addEventListener('click', () => {
+        const p = computePhysics();
+        if (p.Vs > 0) {
+          syncVoltage(-Math.min(5.0, Math.round(p.Vs * 100) / 100));
+          playSwitchClick();
+        }
+      });
+
+      // Mystery Metal Verification
+      $('btnCheckMystery').addEventListener('click', () => {
+        const val = parseFloat($('mysteryInput').value);
+        const fb = $('mysteryFeedback');
+        fb.style.display = 'block';
+        if (isNaN(val)) { fb.textContent = 'Enter a numeric value in eV.'; fb.style.color = '#fda4af'; return; }
+        const diff = Math.abs(val - METALS.Mystery.phi);
+        if (diff <= 0.12) {
+          state.mysteryRevealed = true;
+          fb.textContent = `✓ Verified! True φ = ${METALS.Mystery.phi.toFixed(2)} eV (error ${diff.toFixed(2)} eV).`;
+          fb.style.color = '#10b981';
+          playLogBeep();
+          updateUI();
+        } else {
+          fb.textContent = `✗ ${val.toFixed(2)} eV is ${val < METALS.Mystery.phi ? 'too low' : 'too high'}. Use OLS regression on 2+ Hg lines!`;
+          fb.style.color = '#fde047';
+        }
+      });
+      $('btnNewMystery').addEventListener('click', () => {
+        randomizeMystery();
+        $('mysteryInput').value = '';
+        $('mysteryFeedback').style.display = 'none';
+        updateUI();
+      });
+
+      // Toggles
+      $('chkPhotons').addEventListener('change', e => { state.showPhotons = e.target.checked; if (!state.showPhotons) photons.length = 0; });
+      $('chkEField').addEventListener('change', e => { state.showEField = e.target.checked; });
+      $('chkEnergyColor').addEventListener('change', e => { state.energyColors = e.target.checked; });
+
+      $('btnDistReal').addEventListener('click', () => {
+        state.distMode = 'realistic';
+        $('btnDistReal').classList.add('active'); $('btnDistIdeal').classList.remove('active');
+        updateUI();
+      });
+      $('btnDistIdeal').addEventListener('click', () => {
+        state.distMode = 'ideal';
+        $('btnDistIdeal').classList.add('active'); $('btnDistReal').classList.remove('active');
+        updateUI();
+      });
+
+      $('btnFluxIntensity').addEventListener('click', () => {
+        state.fluxMode = 'intensity';
+        $('btnFluxIntensity').classList.add('active'); $('btnFluxPhoton').classList.remove('active');
+        updateUI();
+      });
+      $('btnFluxPhoton').addEventListener('click', () => {
+        state.fluxMode = 'photon';
+        $('btnFluxPhoton').classList.add('active'); $('btnFluxIntensity').classList.remove('active');
+        updateUI();
+      });
+
+      // Graph tabs & Pinning
+      document.querySelectorAll('#graphTabs .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('#graphTabs .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          $('pinTools').style.display = state.activeTab === 'iv' ? 'flex' : 'none';
+          $('pinnedLegend').style.display = state.activeTab === 'iv' ? 'flex' : 'none';
+          drawGraph();
+        });
+      });
+
+      const PIN_COLORS = ['#f59e0b', '#ec4899', '#a855f7', '#10b981'];
+      function renderPinLegend() {
+        $('pinnedLegend').innerHTML = state.pinnedCurves.map((c, i) => `
+          <span class="legend-chip mono">
+            <span class="legend-dot" style="background:${c.color}"></span>
+            #${i + 1}: ${c.metalKey} ${c.wavelength.toFixed(0)}nm ${c.distanceCm.toFixed(0)}cm
+          </span>
+        `).join('');
+      }
+      $('btnPinCurve').addEventListener('click', () => {
+        if (state.pinnedCurves.length >= 4) state.pinnedCurves.shift();
+        const used = state.pinnedCurves.map(c => c.color);
+        const color = PIN_COLORS.find(c => !used.includes(c)) || PIN_COLORS[0];
+        state.pinnedCurves.push({
+          wavelength: state.wavelength,
+          power: state.power,
+          distanceCm: state.distanceCm,
+          metalKey: state.metalKey,
+          distMode: state.distMode,
+          fluxMode: state.fluxMode,
+          color
+        });
+        renderPinLegend();
+        drawGraph();
+      });
+      $('btnClearPins').addEventListener('click', () => { state.pinnedCurves = []; renderPinLegend(); drawGraph(); });
+
+      // Data Logger buttons
+      $('btnRecordPt').addEventListener('click', () => {
+        const p = computePhysics();
+        $('recordWarn').style.display = Math.abs(p.I) > 0.05 ? 'block' : 'none';
+        state.obsLog.push({
+          metalKey: state.metalKey,
+          wavelength: state.wavelength,
+          freq14: p.freq14,
+          voltage: state.voltage,
+          current: p.I,
+        });
+        playLogBeep();
+        renderObsTable();
+        drawGraph();
+      });
+      $('btnClearLog').addEventListener('click', () => { state.obsLog = []; $('recordWarn').style.display = 'none'; renderObsTable(); drawGraph(); });
+      $('btnExportCSV').addEventListener('click', exportCSV);
+
+      // Drawer
+      function setDrawer(open) {
+        $('labDrawer').classList.toggle('open', open);
+        $('drawerOverlay').classList.toggle('open', open);
+      }
+      $('btnLabGuide').addEventListener('click', () => setDrawer(true));
+      $('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
+      $('drawerOverlay').addEventListener('click', () => setDrawer(false));
+
+      document.querySelectorAll('.exp-load').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.exp;
+          if (id === '1') {
+            state.model = 'quantum'; state.metalKey = 'Na'; state.wavelength = 365.0; state.power = 60; state.distanceCm = 20; syncVoltage(0);
+            $('btnModelQuantum').click();
+          } else if (id === '2') {
+            state.model = 'quantum'; state.metalKey = 'K'; state.wavelength = 253.7; state.power = 70; state.distanceCm = 20; syncVoltage(0);
+            $('btnModelQuantum').click();
+            document.querySelector('#graphTabs .seg-btn[data-tab="kvf"]').click();
+          } else if (id === '3') {
+            state.metalKey = 'Zn'; state.wavelength = 577.0; state.power = 80; state.distanceCm = 15; syncVoltage(0);
+            $('btnModelClassical').click();
+          } else if (id === '4') {
+            randomizeMystery();
+            state.model = 'quantum'; state.metalKey = 'Mystery'; state.wavelength = 253.7; state.power = 70; state.distanceCm = 20; syncVoltage(0);
+            $('btnModelQuantum').click();
+          }
+          setDrawer(false);
+          updateUI();
+        });
+      });
+
+      // Reset
+      $('btnReset').addEventListener('click', () => {
+        state.model = 'quantum';
+        state.wavelength = 365.0;
+        state.power = 50;
+        state.distanceCm = 20.0;
+        state.metalKey = 'Na';
+        state.polarity = 1;
+        state.rheostatMag = 0;
+        state.voltage = 0;
+        state.timeScale = 1.0;
+        state.paused = false;
+        state.pinnedCurves = [];
+        state.obsLog = [];
+        photons.length = 0;
+        electrons.length = 0;
+        $('btnModelQuantum').className = 'seg-btn active-quantum';
+        $('btnModelClassical').className = 'seg-btn';
+        setTimeUI('1x');
+        renderPinLegend();
+        renderObsTable();
+        updateUI();
+      });
+
+      /* =======================================================================
+         15. MAIN ANIMATION LOOP
+      ======================================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const rawDt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+
+        if (!state.paused) {
+          stepPhysics(rawDt * state.timeScale);
+        } else if (state.stepPending) {
+          stepPhysics(0.016);
+          state.stepPending = false;
+        }
+
+        drawBench();
+        if (state.model === 'classical') {
+          // Keep thermal heat readout live
+          const p = computePhysics();
+          $('mCurr').textContent = `${p.I.toFixed(2)} µA`;
+          $('equationPill').textContent = `Classical Wave: K_max ∝ Irradiance (${p.Kmax.toFixed(2)} eV) | Heat: ${Math.round(state.classicalHeat * 100)}%`;
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        resizeAllCanvases();
+        updateUI();
+        renderObsTable();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

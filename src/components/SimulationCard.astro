@@ -1,0 +1,183 @@
+---
+import type { SimulationEntry } from '../lib/simulations';
+
+interface Props {
+  simulation: SimulationEntry;
+}
+
+const { simulation } = Astro.props;
+
+const difficultyClass =
+  simulation.difficulty === 'Beginner'
+    ? 'badge-beginner'
+    : simulation.difficulty === 'Intermediate'
+      ? 'badge-intermediate'
+      : 'badge-advanced';
+---
+
+<article
+  class="sim-card card"
+  data-name={simulation.name.toLowerCase()}
+  data-subject={simulation.subject}
+  data-category={simulation.category}
+  data-difficulty={simulation.difficulty}
+  data-tags={simulation.tags.join(',').toLowerCase()}
+  data-desc={simulation.shortDescription.toLowerCase()}
+>
+  <a href={`/simulations/${simulation.slug}/`} class="sim-thumb-link">
+    <div class="sim-thumb-wrap">
+      {simulation.thumbnail ? (
+        <img
+          src={simulation.thumbnail}
+          alt={`${simulation.name} preview`}
+          loading="lazy"
+          decoding="async"
+          width="640"
+          height="360"
+        />
+      ) : (
+        <div class="sim-thumb-fallback">{simulation.subject}</div>
+      )}
+    </div>
+  </a>
+
+  <div class="sim-card-body">
+    <div class="sim-meta-row">
+      <span class="sim-subject">{simulation.subject}</span>
+      <span class="sim-dot" aria-hidden="true">·</span>
+      <span class="sim-category">{simulation.category}</span>
+    </div>
+
+    <h3 class="sim-card-title">
+      <a href={`/simulations/${simulation.slug}/`}>{simulation.name}</a>
+    </h3>
+
+    <p class="sim-card-desc">{simulation.shortDescription}</p>
+
+    <div class="sim-card-footer">
+      <span class={`badge ${difficultyClass}`}>{simulation.difficulty}</span>
+      <a href={`/simulations/${simulation.slug}/`} class="launch-link">
+        Launch lab
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .sim-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+
+  .sim-card[hidden] {
+    display: none !important;
+  }
+
+  .sim-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .sim-thumb-wrap {
+    aspect-ratio: 16 / 9;
+    background-color: #090d16;
+    border-bottom: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+
+  .sim-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
+
+  .sim-card:hover .sim-thumb-wrap img {
+    transform: scale(1.018);
+  }
+
+  .sim-thumb-fallback {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .sim-card-body {
+    padding: 1.05rem 1.15rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .sim-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .sim-subject {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .sim-card-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+  }
+
+  .sim-card-title a:hover {
+    color: var(--accent);
+  }
+
+  .sim-card-desc {
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .sim-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    margin-top: 0.35rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .launch-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: color 0.14s ease, gap 0.14s ease;
+  }
+
+  .sim-card:hover .launch-link {
+    color: var(--accent);
+    gap: 0.5rem;
+  }
+</style>

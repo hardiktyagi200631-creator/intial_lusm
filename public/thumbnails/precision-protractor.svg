@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#0B1120"/>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <!-- Baseline -->
+  <line x1="110" y1="265" x2="530" y2="265" stroke="#64748B" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Angle Ray at 55 deg -->
+  <line x1="320" y1="265" x2="438" y2="96" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Angle Arc -->
+  <path d="M 390 265 A 70 70 0 0 0 360 208" stroke="#F59E0B" stroke-width="2.5" fill="rgba(245,158,11,0.14)"/>
+  <!-- Protractor Body -->
+  <path d="M 160 265 A 160 160 0 0 1 480 265 Z" fill="rgba(56,189,248,0.08)" stroke="#38BDF8" stroke-width="2.5"/>
+  <path d="M 205 265 A 115 115 0 0 1 435 265" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.7"/>
+  <!-- Tick marks -->
+  <g stroke="#38BDF8" stroke-width="1.6" opacity="0.85">
+    <line x1="320" y1="105" x2="320" y2="121"/>
+    <line x1="240" y1="126" x2="248" y2="140"/>
+    <line x1="400" y1="126" x2="392" y2="140"/>
+    <line x1="181" y1="185" x2="195" y2="193"/>
+    <line x1="459" y1="185" x2="445" y2="193"/>
+  </g>
+  <!-- 4x Loupe Badge -->
+  <circle cx="486" cy="112" r="46" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+  <line x1="454" y1="112" x2="518" y2="112" stroke="#334155" stroke-width="1"/>
+  <line x1="486" y1="80" x2="486" y2="144" stroke="#334155" stroke-width="1"/>
+  <line x1="466" y1="140" x2="506" y2="84" stroke="#F59E0B" stroke-width="2.5"/>
+  <text x="486" y="176" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace,monospace" font-size="12" font-weight="700">4x LOUPE · 55.0°</text>
+  <circle cx="320" cy="265" r="5.5" fill="#38BDF8"/>
+  <text x="320" y="314" text-anchor="middle" fill="#E2E8F0" font-family="system-ui,sans-serif" font-size="15" font-weight="600">180° / 360° / Vernier Bevel (5')</text>
+</svg>

@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Get in touch with Let Us Simulation for educational inquiries, simulation requests, or technical feedback."
+  canonicalPath="/contact/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">Contact</span>
+      </nav>
+      <h1 class="page-title">Contact Let Us Simulation</h1>
+      <p class="page-lead">
+        Have a question, classroom suggestion, or bug report for a simulation? Reach out directly via email.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container contact-grid">
+      <div class="card contact-card">
+        <span class="eyebrow">Direct Communication</span>
+        <h2>Email the Platform Team</h2>
+        <p>
+          Because Let Us Simulation runs as a static, privacy-first platform without a backend server, we handle inquiries directly over email rather than collecting form submissions.
+        </p>
+
+        <div class="email-box">
+          <code id="contact-email">contact@letussimulation.com</code>
+          <div class="email-actions">
+            <a href="mailto:contact@letussimulation.com" class="btn btn-primary btn-sm">
+              Open Email Client
+            </a>
+            <button type="button" id="copy-email-btn" class="btn btn-secondary btn-sm">
+              Copy Address
+            </button>
+          </div>
+        </div>
+        <p id="copy-feedback" class="copy-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="card contact-card">
+        <span class="eyebrow">How We Can Help</span>
+        <h2>Common Inquiries</h2>
+        <ul class="inquiry-list">
+          <li>
+            <strong>Simulation Suggestions:</strong> Request new physics, mathematics, or engineering modules for future releases.
+          </li>
+          <li>
+            <strong>Educator Feedback:</strong> Share how you use Let Us Simulation in lectures, labs, or self-study.
+          </li>
+          <li>
+            <strong>Technical Issues:</strong> Report browser compatibility issues, calculation edge cases, or layout bugs—include your browser and simulation name.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-block: 3rem 2.5rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .page-title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+  }
+
+  .page-lead {
+    margin-top: 0.6rem;
+    font-size: 1.04rem;
+    max-width: 58ch;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 820px) {
+    .contact-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+  }
+
+  .contact-card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .contact-card h2 {
+    font-size: 1.3rem;
+  }
+
+  .email-box {
+    margin-top: 0.4rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .email-box code {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  .email-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .copy-feedback {
+    font-size: 0.85rem;
+    color: var(--success);
+    min-height: 1.2em;
+  }
+
+  .inquiry-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+  }
+</style>
+
+<script>
+  const copyBtn = document.getElementById('copy-email-btn');
+  const emailEl = document.getElementById('contact-email');
+  const feedbackEl = document.getElementById('copy-feedback');
+
+  copyBtn?.addEventListener('click', async () => {
+    const email = emailEl?.textContent?.trim() ?? 'contact@letussimulation.com';
+    try {
+      await navigator.clipboard.writeText(email);
+      if (feedbackEl) feedbackEl.textContent = 'Email address copied to clipboard.';
+    } catch {
+      if (feedbackEl) feedbackEl.textContent = `Copy manually: ${email}`;
+    }
+  });
+</script>

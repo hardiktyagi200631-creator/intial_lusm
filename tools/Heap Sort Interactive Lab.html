@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heap Sort Interactive Lab — Zero-Dependency Visualizer</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (100% OFFLINE, ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-main: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-input: #0d1424;
+      --border: #26344d;
+      --border-light: #36496b;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --blue: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.35);
+      --cyan: #06b6d4;
+      --magenta: #ec4899;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* =========================================================================
+       2. TOP HEADER & MODE SWITCHER
+       ========================================================================= */
+    .top-header {
+      background: rgba(17, 24, 39, 0.94);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-row {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px var(--blue-glow);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-tab.active {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 2px 10px var(--blue-glow);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn {
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #23314c;
+      border-color: #4c648e;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #1d4ed8;
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+    .btn-amber:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-rose {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--rose);
+      color: #fda4af;
+    }
+    .btn-rose:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.28);
+    }
+
+    /* Dataset Sub-bar */
+    .dataset-bar {
+      border-top: 1px solid rgba(38, 52, 77, 0.7);
+      background: rgba(13, 20, 36, 0.75);
+    }
+
+    .dataset-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slider-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .mono-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #60a5fa;
+      min-width: 20px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #2c3c59;
+      height: 5px;
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #f8fafc;
+      cursor: pointer;
+    }
+
+    .text-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--blue);
+    }
+
+    .error-banner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 0 18px 8px;
+      font-size: 12px;
+      color: #fb7185;
+      display: none;
+    }
+
+    /* =========================================================================
+       3. MAIN WORKSPACE GRID
+       ========================================================================= */
+    .workspace {
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 18px 24px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+      flex: 1;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-main, .col-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-rose {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-purple {
+      background: rgba(168, 85, 247, 0.15);
+      color: #d8b4fe;
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+
+    /* =========================================================================
+       4. LEGEND & NODE INSPECTOR BAR
+       ========================================================================= */
+    .inspector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       5. BINARY TREE SVG STAGE
+       ========================================================================= */
+    .tree-stage {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #treeSvg {
+      width: 100%;
+      height: 295px;
+      display: block;
+      user-select: none;
+    }
+
+    .tree-node-circle {
+      transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+    }
+
+    .tree-node-group {
+      cursor: pointer;
+    }
+
+    .tree-node-group.selected .tree-node-circle {
+      stroke: var(--cyan);
+      stroke-width: 4;
+      filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.8));
+    }
+
+    .tree-node-group.hovered .tree-node-circle {
+      stroke: #ffffff;
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+    }
+
+    .tree-node-group.hint-ring .tree-node-circle {
+      stroke: var(--amber);
+      stroke-width: 4.5;
+      filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9));
+    }
+
+    .tree-node-group.drop-target .tree-node-circle {
+      stroke: var(--magenta);
+      stroke-width: 4.5;
+      filter: drop-shadow(0 0 12px rgba(236, 72, 153, 0.9));
+    }
+
+    /* Inline Double-Click Editor Overlay */
+    #inlineEditor {
+      position: absolute;
+      display: none;
+      z-index: 30;
+      width: 64px;
+      padding: 4px 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid var(--cyan);
+      border-radius: 8px;
+      box-shadow: 0 4px 18px rgba(6, 182, 212, 0.5);
+      outline: none;
+      transform: translate(-50%, -50%);
+    }
+
+    /* =========================================================================
+       6. ARRAY BARS & CELLS
+       ========================================================================= */
+    .bars-stage {
+      height: 128px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 12px 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .bar-col {
+      flex: 1;
+      max-width: 48px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .bar-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bar-rect {
+      width: 100%;
+      border-radius: 6px 6px 2px 2px;
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bar-col.hovered .bar-rect,
+    .bar-col.selected .bar-rect {
+      box-shadow: 0 0 0 2px #ffffff;
+      filter: brightness(1.15);
+    }
+
+    .cells-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .array-cell {
+      flex: 1;
+      min-width: 38px;
+      max-width: 52px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-light);
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+      user-select: none;
+    }
+
+    .array-cell .cell-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .array-cell .cell-idx {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .array-cell.hovered {
+      box-shadow: 0 0 0 2px #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .array-cell.selected {
+      box-shadow: 0 0 0 2.5px var(--cyan), 0 0 12px rgba(6, 182, 212, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .array-cell.hint-ring {
+      box-shadow: 0 0 0 2.5px var(--amber), 0 0 12px rgba(245, 158, 11, 0.6);
+    }
+
+    .boundary-divider {
+      width: 2px;
+      align-self: stretch;
+      border-left: 2px dashed var(--emerald);
+      margin: 0 2px;
+      opacity: 0.8;
+    }
+
+    /* =========================================================================
+       7. MODE-SPECIFIC CONTROL PANELS
+       ========================================================================= */
+    .mode-panel {
+      display: none;
+    }
+    .mode-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Simulator Playback */
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timeline-row input[type="range"] {
+      flex: 1;
+    }
+
+    .playback-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kbd-hints {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    kbd {
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-primary);
+    }
+
+    /* DIY Prompt & Feedback */
+    .diy-prompt-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--cyan);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .diy-prompt-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .diy-prompt-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .diy-feedback {
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .diy-feedback.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .diy-feedback.error {
+      display: block;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .diy-feedback.info {
+      display: block;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    @keyframes flashEmerald {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.25); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .animate-flash {
+      animation: flashEmerald 0.5s ease-out;
+    }
+
+    /* =========================================================================
+       8. SIDE PANEL: METRICS, VARIABLES, PSEUDOCODE
+       ========================================================================= */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .var-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .var-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 7px;
+      color: var(--text-secondary);
+    }
+
+    .var-pill strong {
+      color: #f8fafc;
+    }
+
+    .pseudocode-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 10px;
+      padding: 1px 6px;
+      border-left: 2.5px solid transparent;
+      border-radius: 0 5px 5px 0;
+      color: #cbd5e1;
+      white-space: pre;
+    }
+
+    .code-line.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-left-color: var(--blue);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .code-num {
+      color: var(--text-muted);
+      width: 16px;
+      text-align: right;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .explanation-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      color: #e2e8f0;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+    }
+
+    .validator-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .validator-banner.valid {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .validator-banner.invalid {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER & MODE SWITCHER ==================== -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
+            <circle cx="12" cy="5" r="2.5"></circle>
+            <circle cx="6" cy="15" r="2.5"></circle>
+            <circle cx="18" cy="15" r="2.5"></circle>
+            <path d="M10.4 7.1L7.4 12.7M13.6 7.1l3 5.6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Heap Sort Interactive Lab</h1>
+          <p>Zero-Dependency Engineering Visualizer</p>
+        </div>
+      </div>
+
+      <!-- 3 Switchable Modes -->
+      <nav class="mode-tabs" role="tablist" aria-label="Lab Modes">
+        <button class="mode-tab active" data-mode="simulator" role="tab" aria-selected="true">
+          1. Simulator
+        </button>
+        <button class="mode-tab" data-mode="diy" role="tab" aria-selected="false">
+          2. Hands-On DIY
+        </button>
+        <button class="mode-tab" data-mode="sandbox" role="tab" aria-selected="false">
+          3. Live Sandbox
+        </button>
+      </nav>
+
+      <!-- Heap Order & Sound Toggle -->
+      <div class="header-actions">
+        <div class="segmented" role="group" aria-label="Heap Order">
+          <button id="btnMaxHeap" class="seg-btn active">Max-Heap (Asc)</button>
+          <button id="btnMinHeap" class="seg-btn">Min-Heap (Desc)</button>
+        </div>
+        <button id="btnSound" class="btn" title="Toggle Web Audio Sound">
+          <span id="soundDot" class="dot" style="background: var(--text-muted);"></span>
+          <span id="soundLabel">Sound Off</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dataset Controls Bar -->
+    <div class="dataset-bar">
+      <div class="dataset-inner">
+        <div class="control-group">
+          <div class="slider-pill">
+            <label for="sizeSlider">Size</label>
+            <input id="sizeSlider" type="range" min="5" max="15" value="9" style="width: 90px;" />
+            <span id="sizeValue" class="mono-val">9</span>
+          </div>
+          <button class="btn preset-btn" data-preset="random">Random</button>
+          <button class="btn preset-btn" data-preset="reversed">Reversed</button>
+          <button class="btn preset-btn" data-preset="nearly">Nearly Sorted</button>
+          <button class="btn preset-btn" data-preset="duplicates">Duplicates</button>
+        </div>
+
+        <div class="control-group">
+          <input id="customInput" class="text-input" type="text" placeholder="Custom: 42, 17, 88, 5, 63, 29" style="width: 225px;" />
+          <button id="btnApplyCustom" class="btn btn-primary">Apply</button>
+        </div>
+      </div>
+      <div id="customError" class="error-banner"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="workspace">
+
+    <!-- LEFT COLUMN: VISUALIZATIONS + MODE CONTROLS -->
+    <section class="col-main">
+
+      <!-- Legend & Live Formula Inspector -->
+      <div class="card inspector-bar">
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background: var(--blue);"></span>Active Heap</span>
+          <span class="legend-item"><span class="dot" style="background: var(--purple);"></span>Focus</span>
+          <span class="legend-item"><span class="dot" style="background: var(--amber);"></span>Comparing</span>
+          <span class="legend-item"><span class="dot" style="background: var(--magenta);"></span>Swapping</span>
+          <span class="legend-item"><span class="dot" style="background: var(--emerald);"></span>Sorted</span>
+        </div>
+        <div id="formulaInspector" class="formula-box">
+          Hover or click any node to inspect Parent / Left / Right formulas
+        </div>
+      </div>
+
+      <!-- Binary Tree SVG Card -->
+      <div class="card" id="treeCard">
+        <div class="card-header">
+          <span class="card-title">Binary Tree Representation (SVG)</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="interactionHintBadge" class="badge badge-purple" style="display:none;">Click 2 nodes or Drag to Swap</span>
+            <span id="heapBoundaryBadge" class="badge">Heap Size: 9 / 9</span>
+          </div>
+        </div>
+        <div class="tree-stage" id="treeStage">
+          <svg id="treeSvg" viewBox="0 0 800 315" preserveAspectRatio="xMidYMid meet" aria-label="Binary Heap Tree">
+            <defs>
+              <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#ec4899" />
+              </marker>
+            </defs>
+            <g id="treeEdges"></g>
+            <g id="treeSwapArc"></g>
+            <g id="treeDragLine"></g>
+            <g id="treeNodes"></g>
+          </svg>
+          <input id="inlineEditor" type="number" min="-999" max="999" aria-label="Edit node value" />
+        </div>
+      </div>
+
+      <!-- Synchronized Array Bars & Cells -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Synchronized Array &amp; Proportional Bars</span>
+          <span id="rangeSummary" class="badge">Active [0..8] | Sorted [∅]</span>
+        </div>
+        <div id="barsContainer" class="bars-stage"></div>
+        <div id="cellsContainer" class="cells-stage"></div>
+      </div>
+
+      <!-- ==================== MODE 1 CONTROLS: SIMULATOR ==================== -->
+      <div id="panelSimulator" class="card mode-panel active">
+        <div class="timeline-row">
+          <span class="mono-val" style="min-width: 90px; text-align:left; font-size:12px; color: var(--text-secondary);">
+            Step <strong id="stepCurrent" style="color:#fff;">0</strong> / <span id="stepTotal">0</span>
+          </span>
+          <input id="timelineSlider" type="range" min="0" max="0" value="0" aria-label="Timeline Scrubber" />
+        </div>
+
+        <div class="playback-row">
+          <div class="control-group">
+            <button id="btnReset" class="btn" title="Reset (R)">↺ Reset</button>
+            <button id="btnStepBack" class="btn" title="Step Back (Left Arrow)">◀ Step</button>
+            <button id="btnPlayPause" class="btn btn-primary" style="min-width: 96px;" title="Play / Pause (Space)">▶ Play</button>
+            <button id="btnStepForward" class="btn" title="Step Forward (Right Arrow)">Step ▶</button>
+          </div>
+          <div class="slider-pill">
+            <label for="speedSlider">Speed</label>
+            <input id="speedSlider" type="range" min="0.25" max="4" step="0.25" value="1" style="width: 105px;" />
+            <span id="speedValue" class="mono-val" style="min-width: 40px;">1.00x</span>
+          </div>
+        </div>
+
+        <div class="kbd-hints">
+          <span><kbd>Space</kbd> Play/Pause</span>
+          <span><kbd>←</kbd> / <kbd>→</kbd> Step</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+      </div>
+
+      <!-- ==================== MODE 2 CONTROLS: HANDS-ON DIY ==================== -->
+      <div id="panelDiy" class="card mode-panel">
+        <div id="diyPromptBox" class="diy-prompt-box">
+          <div id="diyPhaseTitle" class="diy-prompt-title">Phase 1: Build Max-Heap</div>
+          <div id="diyPromptText" class="diy-prompt-text">Sift down node at index 3. Click two nodes or drag one onto another to swap, or confirm if valid.</div>
+        </div>
+
+        <div id="diyFeedback" class="diy-feedback"></div>
+
+        <div class="playback-row">
+          <div class="control-group">
+            <button id="btnDiyNoSwap" class="btn btn-emerald">✓ No Swap Needed (Valid)</button>
+            <button id="btnDiyHint" class="btn btn-amber">💡 Show Hint</button>
+            <button id="btnDiyAutoStep" class="btn">⚡ Auto-Complete Step</button>
+          </div>
+          <button id="btnDiyRestart" class="btn">↺ Restart Challenge</button>
+        </div>
+      </div>
+
+      <!-- ==================== MODE 3 CONTROLS: LIVE SANDBOX ==================== -->
+      <div id="panelSandbox" class="card mode-panel">
+        <div id="validatorBanner" class="validator-banner valid">
+          <span id="validatorText">✓ Valid Max-Heap — All parent-child edges satisfy the heap property.</span>
+          <button id="btnFixHeap" class="btn btn-rose" style="display:none;">Fix Heap (Heapify)</button>
+        </div>
+
+        <div class="playback-row">
+          <div class="control-group">
+            <input id="sandboxInsertInput" class="text-input" type="number" min="-999" max="999" placeholder="Value" style="width: 84px;" />
+            <button id="btnSandboxInsert" class="btn btn-primary">+ Insert Value</button>
+            <button id="btnSandboxInsertRand" class="btn">+ Insert Random</button>
+            <button id="btnSandboxExtract" class="btn btn-amber">⬆ Extract Root</button>
+          </div>
+          <span style="font-size: 11.5px; color: var(--text-secondary);">
+            Tip: <strong>Click 2 nodes</strong> or <strong>Drag</strong> to swap • <strong>Double-click</strong> any node/cell to edit
+          </span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE EDUCATIONAL TELEMETRY -->
+    <aside class="col-side">
+
+      <!-- Simulator / Sandbox Status Card -->
+      <div id="sideStatusCard" class="card">
+        <div class="card-header">
+          <span class="card-title" id="sideStatusTitle">Current Phase</span>
+          <span id="phaseBadge" class="badge">Ready</span>
+        </div>
+        <div id="explanationText" class="explanation-box">
+          Press Play or Step Forward to begin Heap Sort.
+        </div>
+      </div>
+
+      <!-- Metrics Grid (Switches between Sim metrics & DIY Score/Accuracy/Streak) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="metricsTitle">Live Telemetry</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label" id="metric1Label">Comparisons</div>
+            <div class="metric-val" id="metric1Val" style="color: var(--amber);">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="metric2Label">Swaps</div>
+            <div class="metric-val" id="metric2Val" style="color: var(--magenta);">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="metric3Label">Heap Size</div>
+            <div class="metric-val" id="metric3Val" style="color: var(--blue);">9</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Pseudocode & Variable Badges -->
+      <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+        <div class="card-header">
+          <span class="card-title">Live Pseudocode Trace</span>
+          <span id="pseudoModeTag" class="badge badge-purple">Max-Heap</span>
+        </div>
+        <div id="varBadges" class="var-badges">
+          <span class="var-pill">i: <strong>—</strong></span>
+          <span class="var-pill">left: <strong>—</strong></span>
+          <span class="var-pill">right: <strong>—</strong></span>
+          <span class="var-pill">target: <strong>—</strong></span>
+        </div>
+        <div id="pseudocodeContainer" class="pseudocode-box"></div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =======================================================================
+      // 1. CONSTANTS & SHARED STATE
+      // =======================================================================
+      const COLORS = {
+        active: '#3b82f6',
+        focus: '#a855f7',
+        comparing: '#f59e0b',
+        swapping: '#ec4899',
+        sorted: '#10b981',
+        edgeDefault: '#475569',
+        edgeSorted: '#26344d',
+        edgeValid: '#10b981',
+        edgeInvalid: '#f43f5e'
+      };
+
+      const state = {
+        labMode: 'simulator', // 'simulator' | 'diy' | 'sandbox'
+        heapOrder: 'max',     // 'max' | 'min'
+        baseArray: [],
+        soundEnabled: false,
+        audioCtx: null,
+        hoveredIndex: null,
+        selectedIndex: null,
+
+        // Drag-and-drop state
+        drag: {
+          active: false,
+          sourceIndex: null,
+          targetIndex: null,
+          startX: 0,
+          startY: 0,
+          moved: false
+        },
+
+        // Mode 1: Simulator
+        sim: {
+          snapshots: [],
+          step: 0,
+          isPlaying: false,
+          speed: 1.0,
+          timerId: null
+        },
+
+        // Mode 2: Hands-On DIY
+        diy: {
+          array: [],
+          heapSize: 0,
+          phase: 'BUILD',     // 'BUILD' | 'EXTRACT_SWAP' | 'EXTRACT_SIFT' | 'DONE'
+          buildIdx: 0,
+          currIdx: 0,
+          score: 0,
+          attempts: 0,
+          correct: 0,
+          streak: 0,
+          hintNodes: []
+        },
+
+        // Mode 3: Live Sandbox
+        sandbox: {
+          array: [],
+          animating: false,
+          focus: null,
+          comparing: [],
+          swapping: [],
+          timers: []
+        }
+      };
+
+      // =======================================================================
+      // 2. DOM REFERENCES
+      // =======================================================================
+      const dom = {
+        modeTabs: document.querySelectorAll('.mode-tab'),
+        btnMaxHeap: document.getElementById('btnMaxHeap'),
+        btnMinHeap: document.getElementById('btnMinHeap'),
+        btnSound: document.getElementById('btnSound'),
+        soundDot: document.getElementById('soundDot'),
+        soundLabel: document.getElementById('soundLabel'),
+
+        sizeSlider: document.getElementById('sizeSlider'),
+        sizeValue: document.getElementById('sizeValue'),
+        presetBtns: document.querySelectorAll('.preset-btn'),
+        customInput: document.getElementById('customInput'),
+        btnApplyCustom: document.getElementById('btnApplyCustom'),
+        customError: document.getElementById('customError'),
+
+        formulaInspector: document.getElementById('formulaInspector'),
+        interactionHintBadge: document.getElementById('interactionHintBadge'),
+        heapBoundaryBadge: document.getElementById('heapBoundaryBadge'),
+        rangeSummary: document.getElementById('rangeSummary'),
+
+        treeCard: document.getElementById('treeCard'),
+        treeStage: document.getElementById('treeStage'),
+        treeSvg: document.getElementById('treeSvg'),
+        treeEdges: document.getElementById('treeEdges'),
+        treeSwapArc: document.getElementById('treeSwapArc'),
+        treeDragLine: document.getElementById('treeDragLine'),
+        treeNodes: document.getElementById('treeNodes'),
+        inlineEditor: document.getElementById('inlineEditor'),
+
+        barsContainer: document.getElementById('barsContainer'),
+        cellsContainer: document.getElementById('cellsContainer'),
+
+        panelSimulator: document.getElementById('panelSimulator'),
+        panelDiy: document.getElementById('panelDiy'),
+        panelSandbox: document.getElementById('panelSandbox'),
+
+        // Simulator controls
+        stepCurrent: document.getElementById('stepCurrent'),
+        stepTotal: document.getElementById('stepTotal'),
+        timelineSlider: document.getElementById('timelineSlider'),
+        btnReset: document.getElementById('btnReset'),
+        btnStepBack: document.getElementById('btnStepBack'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        btnStepForward: document.getElementById('btnStepForward'),
+        speedSlider: document.getElementById('speedSlider'),
+        speedValue: document.getElementById('speedValue'),
+
+        // DIY controls
+        diyPromptBox: document.getElementById('diyPromptBox'),
+        diyPhaseTitle: document.getElementById('diyPhaseTitle'),
+        diyPromptText: document.getElementById('diyPromptText'),
+        diyFeedback: document.getElementById('diyFeedback'),
+        btnDiyNoSwap: document.getElementById('btnDiyNoSwap'),
+        btnDiyHint: document.getElementById('btnDiyHint'),
+        btnDiyAutoStep: document.getElementById('btnDiyAutoStep'),
+        btnDiyRestart: document.getElementById('btnDiyRestart'),
+
+        // Sandbox controls
+        validatorBanner: document.getElementById('validatorBanner'),
+        validatorText: document.getElementById('validatorText'),
+        btnFixHeap: document.getElementById('btnFixHeap'),
+        sandboxInsertInput: document.getElementById('sandboxInsertInput'),
+        btnSandboxInsert: document.getElementById('btnSandboxInsert'),
+        btnSandboxInsertRand: document.getElementById('btnSandboxInsertRand'),
+        btnSandboxExtract: document.getElementById('btnSandboxExtract'),
+
+        // Side telemetry
+        phaseBadge: document.getElementById('phaseBadge'),
+        explanationText: document.getElementById('explanationText'),
+        metricsTitle: document.getElementById('metricsTitle'),
+        metric1Label: document.getElementById('metric1Label'),
+        metric1Val: document.getElementById('metric1Val'),
+        metric2Label: document.getElementById('metric2Label'),
+        metric2Val: document.getElementById('metric2Val'),
+        metric3Label: document.getElementById('metric3Label'),
+        metric3Val: document.getElementById('metric3Val'),
+        pseudoModeTag: document.getElementById('pseudoModeTag'),
+        varBadges: document.getElementById('varBadges'),
+        pseudocodeContainer: document.getElementById('pseudocodeContainer')
+      };
+
+      // =======================================================================
+      // 3. WEB AUDIO API SYNTHESIZER
+      // =======================================================================
+      function ensureAudio() {
+        if (!state.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) state.audioCtx = new AC();
+        }
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+      }
+
+      function playSound(type, values = [], arr = []) {
+        if (!state.soundEnabled) return;
+        try {
+          ensureAudio();
+          if (!state.audioCtx) return;
+          const ctx = state.audioCtx;
+          const now = ctx.currentTime;
+
+          const minV = arr.length ? Math.min(...arr) : 0;
+          const maxV = arr.length ? Math.max(...arr) : 100;
+          const span = Math.max(maxV - minV, 1);
+          const toFreq = (v) => 240 + ((v - minV) / span) * 480;
+
+          if (type === 'compare') {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(toFreq(values[0] ?? 50), now);
+            g.gain.setValueAtTime(0.06, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.08);
+          } else if (type === 'swap') {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(toFreq(values[0] ?? 40), now);
+            osc.frequency.linearRampToValueAtTime(toFreq(values[1] ?? 70), now + 0.11);
+            g.gain.setValueAtTime(0.08, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.13);
+          } else if (type === 'success') {
+            [523.25, 659.25].forEach((f, i) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + i * 0.07);
+              g.gain.setValueAtTime(0.07, now + i * 0.07);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.16);
+              osc.connect(g); g.connect(ctx.destination);
+              osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.16);
+            });
+          } else if (type === 'error') {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.linearRampToValueAtTime(125, now + 0.16);
+            g.gain.setValueAtTime(0.06, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.18);
+          } else if (type === 'done') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + i * 0.08);
+              g.gain.setValueAtTime(0.07, now + i * 0.08);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+              osc.connect(g); g.connect(ctx.destination);
+              osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.25);
+            });
+          }
+        } catch (_) { /* ignore audio context restrictions */ }
+      }
+
+      // =======================================================================
+      // 4. HELPER FUNCTIONS
+      // =======================================================================
+      function isBetter(a, b) {
+        return state.heapOrder === 'max' ? a > b : a < b;
+      }
+
+      function getNodeCoords(index) {
+        const level = Math.floor(Math.log2(index + 1));
+        const pos = index - (Math.pow(2, level) - 1);
+        const count = Math.pow(2, level);
+        const usableW = 800 - 88;
+        const x = 44 + ((pos + 0.5) / count) * usableW;
+        const y = 44 + level * 74;
+        return { x, y };
+      }
+
+      function getSvgPoint(clientX, clientY) {
+        const pt = dom.treeSvg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = dom.treeSvg.getScreenCTM();
+        return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+      }
+
+      function generatePreset(type, size) {
+        const arr = [];
+        if (type === 'random') {
+          for (let i = 0; i < size; i++) arr.push(Math.floor(Math.random() * 88) + 10);
+        } else if (type === 'reversed') {
+          for (let i = 0; i < size; i++) arr.push(10 + (size - 1 - i) * Math.floor(80 / Math.max(size - 1, 1)));
+        } else if (type === 'nearly') {
+          for (let i = 0; i < size; i++) arr.push(12 + i * Math.floor(75 / Math.max(size - 1, 1)));
+          if (size >= 4) {
+            [arr[1], arr[2]] = [arr[2], arr[1]];
+            [arr[size - 2], arr[size - 1]] = [arr[size - 1], arr[size - 2]];
+          }
+        } else if (type === 'duplicates') {
+          const pool = [15, 32, 50, 74, 92];
+          for (let i = 0; i < size; i++) arr.push(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        return arr;
+      }
+
+      // =======================================================================
+      // 5. PSEUDOCODE RENDERER
+      // =======================================================================
+      function getPseudocodeLines() {
+        const isMax = state.heapOrder === 'max';
+        const ext = isMax ? 'largest' : 'smallest';
+        const op = isMax ? '>' : '<';
+        return [
+          `function buildHeap(arr, n):`,
+          `  for i = floor(n/2)-1 down to 0:`,
+          `    siftDown(arr, n, i)`,
+          `function extractRoot(arr, n):`,
+          `  for end = n-1 down to 1:`,
+          `    swap(arr[0], arr[end])`,
+          `    siftDown(arr, end, 0)`,
+          `function siftDown(arr, n, i):`,
+          `  ${ext} = i`,
+          `  left = 2*i+1, right = 2*i+2`,
+          `  if left < n and arr[left] ${op} arr[${ext}]: ${ext} = left`,
+          `  if right < n and arr[right] ${op} arr[${ext}]: ${ext} = right`,
+          `  if ${ext} != i:`,
+          `    swap(arr[i], arr[${ext}])`,
+          `    siftDown(arr, n, ${ext})`
+        ];
+      }
+
+      function renderPseudocode(activeLine, vars = {}) {
+        const isMax = state.heapOrder === 'max';
+        dom.pseudoModeTag.textContent = isMax ? 'Max-Heap' : 'Min-Heap';
+
+        const extLabel = isMax ? 'largest' : 'smallest';
+        dom.varBadges.innerHTML = `
+          <span class="var-pill">i: <strong>${vars.i ?? '—'}</strong></span>
+          <span class="var-pill">left: <strong>${vars.left ?? '—'}</strong></span>
+          <span class="var-pill">right: <strong>${vars.right ?? '—'}</strong></span>
+          <span class="var-pill">${extLabel}: <strong>${vars.ext ?? '—'}</strong></span>
+        `;
+
+        const lines = getPseudocodeLines();
+        dom.pseudocodeContainer.innerHTML = lines.map((txt, idx) => {
+          const ln = idx + 1;
+          return `<div class="code-line ${ln === activeLine ? 'active' : ''}"><span class="code-num">${ln}</span><span>${txt}</span></div>`;
+        }).join('');
+      }
+
+      // =======================================================================
+      // 6. MODE 1: SIMULATOR ENGINE (PRE-COMPUTED SNAPSHOTS)
+      // =======================================================================
+      function buildSimulatorSnapshots(initial) {
+        const arr = [...initial];
+        const n = arr.length;
+        const isMax = state.heapOrder === 'max';
+        const label = isMax ? 'Max-Heap' : 'Min-Heap';
+        const extWord = isMax ? 'largest' : 'smallest';
+        const snaps = [];
+        let comparisons = 0;
+        let swaps = 0;
+
+        const push = (cfg) => {
+          snaps.push({
+            array: [...arr],
+            heapSize: cfg.heapSize,
+            phase: cfg.phase,
+            focus: cfg.focus ?? null,
+            comparing: cfg.comparing ? [...cfg.comparing] : [],
+            swapping: cfg.swapping ? [...cfg.swapping] : [],
+            comparisons,
+            swaps,
+            codeLine: cfg.codeLine ?? 1,
+            vars: cfg.vars || {},
+            explanation: cfg.explanation || '',
+            sound: cfg.sound || null
+          });
+        };
+
+        push({
+          heapSize: n, phase: 'READY', codeLine: 1,
+          explanation: `Ready to sort ${n} elements using ${label}. Press Play or Step Forward.`
+        });
+
+        function siftDown(heapSize, i, phase) {
+          let ext = i;
+          const left = 2 * i + 1;
+          const right = 2 * i + 2;
+          const lStr = left < heapSize ? left : '—';
+          const rStr = right < heapSize ? right : '—';
+
+          push({
+            heapSize, phase, focus: i, codeLine: 9,
+            vars: { i, left: lStr, right: rStr, ext },
+            explanation: `Sift down index ${i} (val ${arr[i]}). Checking children left=${lStr}, right=${rStr}.`
+          });
+
+          if (left < heapSize) {
+            comparisons++;
+            const wins = isBetter(arr[left], arr[ext]);
+            push({
+              heapSize, phase, focus: i, comparing: [left, ext], codeLine: 11,
+              vars: { i, left, right: rStr, ext: wins ? left : ext },
+              explanation: `Compare left child arr[${left}]=${arr[left]} with arr[${ext}]=${arr[ext]}. ${wins ? `New ${extWord} is ${left}.` : 'Keep current.'}`,
+              sound: { type: 'compare', values: [arr[left], arr[ext]] }
+            });
+            if (wins) ext = left;
+          }
+
+          if (right < heapSize) {
+            comparisons++;
+            const wins = isBetter(arr[right], arr[ext]);
+            push({
+              heapSize, phase, focus: i, comparing: [right, ext], codeLine: 12,
+              vars: { i, left: lStr, right, ext: wins ? right : ext },
+              explanation: `Compare right child arr[${right}]=${arr[right]} with arr[${ext}]=${arr[ext]}. ${wins ? `New ${extWord} is ${right}.` : 'Keep current.'}`,
+              sound: { type: 'compare', values: [arr[right], arr[ext]] }
+            });
+            if (wins) ext = right;
+          }
+
+          if (ext !== i) {
+            swaps++;
+            const v1 = arr[i], v2 = arr[ext];
+            [arr[i], arr[ext]] = [arr[ext], arr[i]];
+            push({
+              heapSize, phase, focus: ext, swapping: [i, ext], codeLine: 14,
+              vars: { i, left: lStr, right: rStr, ext },
+              explanation: `Swap parent arr[${i}]=${v1} with ${extWord} child arr[${ext}]=${v2}, then continue sifting down.`,
+              sound: { type: 'swap', values: [v1, v2] }
+            });
+            siftDown(heapSize, ext, phase);
+          }
+        }
+
+        // Phase 1: Build Heap
+        const startIdx = Math.floor(n / 2) - 1;
+        push({
+          heapSize: n, phase: 'BUILD', codeLine: 2,
+          vars: { i: startIdx },
+          explanation: `Phase 1: Build ${label}. Start from last non-leaf node i = ${startIdx} down to 0.`
+        });
+        for (let i = startIdx; i >= 0; i--) {
+          siftDown(n, i, 'BUILD');
+        }
+
+        // Phase 2: Extract Root
+        push({
+          heapSize: n, phase: 'EXTRACT', codeLine: 5,
+          explanation: `${label} built! Phase 2: Repeatedly swap root arr[0] with last active element and sift down.`
+        });
+        for (let end = n - 1; end > 0; end--) {
+          swaps++;
+          const rVal = arr[0], eVal = arr[end];
+          [arr[0], arr[end]] = [arr[end], arr[0]];
+          push({
+            heapSize: end, phase: 'EXTRACT', swapping: [0, end], codeLine: 6,
+            vars: { i: 0, ext: end },
+            explanation: `Extract root (${rVal}) to sorted index ${end}. Heap size shrinks to ${end}.`,
+            sound: { type: 'swap', values: [rVal, eVal] }
+          });
+          siftDown(end, 0, 'EXTRACT');
+        }
+
+        push({
+          heapSize: 0, phase: 'DONE', codeLine: 1,
+          explanation: `Heap Sort complete! Array sorted in ${isMax ? 'ascending' : 'descending'} order (${comparisons} comparisons, ${swaps} swaps).`,
+          sound: { type: 'done', values: [] }
+        });
+
+        return snaps;
+      }
+
+      function simPause() {
+        state.sim.isPlaying = false;
+        if (state.sim.timerId) {
+          clearTimeout(state.sim.timerId);
+          state.sim.timerId = null;
+        }
+        dom.btnPlayPause.textContent = '▶ Play';
+      }
+
+      function simTick() {
+        if (!state.sim.isPlaying) return;
+        const delay = Math.max(110, Math.round(740 / state.sim.speed));
+        state.sim.timerId = setTimeout(() => {
+          if (state.sim.step < state.sim.snapshots.length - 1) {
+            state.sim.step++;
+            renderCurrentView(true);
+            simTick();
+          } else {
+            simPause();
+          }
+        }, delay);
+      }
+
+      function simTogglePlay() {
+        if (state.sim.isPlaying) {
+          simPause();
+        } else {
+          if (state.sim.step >= state.sim.snapshots.length - 1) {
+            state.sim.step = 0;
+            renderCurrentView(false);
+          }
+          state.sim.isPlaying = true;
+          dom.btnPlayPause.textContent = '❚❚ Pause';
+          simTick();
+        }
+      }
+
+      // =======================================================================
+      // 7. MODE 2: HANDS-ON DIY CHALLENGE ENGINE
+      // =======================================================================
+      function initDiy() {
+        const n = state.baseArray.length;
+        state.diy = {
+          array: [...state.baseArray],
+          heapSize: n,
+          phase: 'BUILD',
+          buildIdx: Math.floor(n / 2) - 1,
+          currIdx: Math.floor(n / 2) - 1,
+          score: 0,
+          attempts: 0,
+          correct: 0,
+          streak: 0,
+          hintNodes: []
+        };
+        state.selectedIndex = null;
+        setDiyFeedback('', '');
+        updateDiyPrompt();
+      }
+
+      function getDiyExpectedAction() {
+        const d = state.diy;
+        if (d.phase === 'DONE') return { type: 'DONE' };
+        if (d.phase === 'EXTRACT_SWAP') {
+          return { type: 'SWAP', a: 0, b: d.heapSize - 1 };
+        }
+        // BUILD or EXTRACT_SIFT
+        const i = d.currIdx;
+        const left = 2 * i + 1;
+        const right = 2 * i + 2;
+        let ext = i;
+        if (left < d.heapSize && isBetter(d.array[left], d.array[ext])) ext = left;
+        if (right < d.heapSize && isBetter(d.array[right], d.array[ext])) ext = right;
+
+        if (ext !== i) {
+          return { type: 'SWAP', a: i, b: ext };
+        }
+        return { type: 'NO_SWAP', i };
+      }
+
+      function advanceDiyAfterValid() {
+        const d = state.diy;
+        if (d.phase === 'BUILD') {
+          d.buildIdx--;
+          if (d.buildIdx >= 0) {
+            d.currIdx = d.buildIdx;
+          } else {
+            d.phase = 'EXTRACT_SWAP';
+          }
+        } else if (d.phase === 'EXTRACT_SIFT') {
+          if (d.heapSize > 1) {
+            d.phase = 'EXTRACT_SWAP';
+          } else {
+            d.heapSize = 0;
+            d.phase = 'DONE';
+            playSound('done');
+          }
+        }
+      }
+
+      function handleDiySwapAttempt(idxA, idxB) {
+        const d = state.diy;
+        if (d.phase === 'DONE' || idxA === idxB) return;
+
+        d.attempts++;
+        d.hintNodes = [];
+        const expected = getDiyExpectedAction();
+
+        if (expected.type === 'SWAP' &&
+            ((idxA === expected.a && idxB === expected.b) || (idxA === expected.b && idxB === expected.a))) {
+          // Correct swap!
+          const vA = d.array[expected.a], vB = d.array[expected.b];
+          [d.array[expected.a], d.array[expected.b]] = [d.array[expected.b], d.array[expected.a]];
+          d.correct++;
+          d.streak++;
+          d.score += 100 + Math.min(d.streak * 15, 150);
+          playSound('success');
+          flashTreeCard();
+
+          if (d.phase === 'EXTRACT_SWAP') {
+            setDiyFeedback('success', `Correct! Extracted root (${vA}) to sorted index ${expected.b}. Now sift down the new root at index 0.`);
+            d.heapSize--;
+            if (d.heapSize <= 1) {
+              d.heapSize = 0;
+              d.phase = 'DONE';
+              playSound('done');
+            } else {
+              d.currIdx = 0;
+              d.phase = 'EXTRACT_SIFT';
+            }
+          } else {
+            setDiyFeedback('success', `Correct! Swapped parent (${vA}) with child (${vB}). Continuing sift-down.`);
+            d.currIdx = expected.b;
+            // Auto-advance if new position is a leaf node
+            if (2 * d.currIdx + 1 >= d.heapSize) {
+              advanceDiyAfterValid();
+            }
+          }
+          updateDiyPrompt();
+          renderCurrentView(false);
+        } else {
+          // Incorrect swap!
+          d.streak = 0;
+          d.score = Math.max(0, d.score - 25);
+          playSound('error');
+          shakeElement(dom.diyPromptBox);
+
+          const extWord = state.heapOrder === 'max' ? 'larger' : 'smaller';
+          if (expected.type === 'NO_SWAP') {
+            setDiyFeedback('error', `Not quite! Node at index ${expected.i} (${d.array[expected.i]}) already satisfies the heap property. Click "No Swap Needed (Valid)".`);
+          } else if (d.phase === 'EXTRACT_SWAP') {
+            setDiyFeedback('error', `In the Extract Phase, swap the root (index 0, value ${d.array[0]}) with the last unsorted element (index ${d.heapSize - 1}, value ${d.array[d.heapSize - 1]}).`);
+          } else {
+            setDiyFeedback('error', `Not quite! Compare parent index ${expected.a} (${d.array[expected.a]}) with its ${extWord} child at index ${expected.b} (${d.array[expected.b]}).`);
+          }
+          renderCurrentView(false);
+        }
+      }
+
+      function handleDiyNoSwap() {
+        const d = state.diy;
+        if (d.phase === 'DONE') return;
+        d.attempts++;
+        d.hintNodes = [];
+        const expected = getDiyExpectedAction();
+
+        if (expected.type === 'NO_SWAP') {
+          d.correct++;
+          d.streak++;
+          d.score += 100 + Math.min(d.streak * 15, 150);
+          playSound('success');
+          flashTreeCard();
+          setDiyFeedback('success', `Spot on! Node at index ${expected.i} (${d.array[expected.i]}) is already in valid heap position.`);
+          advanceDiyAfterValid();
+          updateDiyPrompt();
+          renderCurrentView(false);
+        } else {
+          d.streak = 0;
+          d.score = Math.max(0, d.score - 25);
+          playSound('error');
+          shakeElement(dom.diyPromptBox);
+          if (d.phase === 'EXTRACT_SWAP') {
+            setDiyFeedback('error', `A swap IS required here! Swap root (index 0) with the last unsorted element (index ${d.heapSize - 1}).`);
+          } else {
+            const extWord = state.heapOrder === 'max' ? 'larger' : 'smaller';
+            setDiyFeedback('error', `A swap IS required! Parent ${d.array[expected.a]} (index ${expected.a}) must swap with its ${extWord} child ${d.array[expected.b]} (index ${expected.b}).`);
+          }
+          renderCurrentView(false);
+        }
+      }
+
+      function updateDiyPrompt() {
+        const d = state.diy;
+        const label = state.heapOrder === 'max' ? 'Max-Heap' : 'Min-Heap';
+        if (d.phase === 'BUILD') {
+          dom.diyPhaseTitle.textContent = `Phase 1: Build ${label}`;
+          dom.diyPromptText.textContent = `Sift down node at index ${d.currIdx} (value ${d.array[d.currIdx]}). Swap with its ${state.heapOrder === 'max' ? 'largest' : 'smallest'} child, or click "No Swap Needed".`;
+        } else if (d.phase === 'EXTRACT_SWAP') {
+          dom.diyPhaseTitle.textContent = 'Phase 2: Extract Root';
+          dom.diyPromptText.textContent = `Swap root at index 0 (value ${d.array[0]}) with the last unsorted element at index ${d.heapSize - 1} (value ${d.array[d.heapSize - 1]}).`;
+        } else if (d.phase === 'EXTRACT_SIFT') {
+          dom.diyPhaseTitle.textContent = 'Phase 2: Restore Heap (Sift Down)';
+          dom.diyPromptText.textContent = `Sift down node at index ${d.currIdx} (value ${d.array[d.currIdx]}) within active heap [0..${d.heapSize - 1}].`;
+        } else {
+          dom.diyPhaseTitle.textContent = 'Challenge Complete!';
+          dom.diyPromptText.textContent = `You sorted the entire array! Final Score: ${d.score} • Accuracy: ${d.attempts ? Math.round((d.correct / d.attempts) * 100) : 100}%.`;
+        }
+        dom.btnDiyNoSwap.disabled = d.phase === 'DONE';
+        dom.btnDiyHint.disabled = d.phase === 'DONE';
+        dom.btnDiyAutoStep.disabled = d.phase === 'DONE';
+      }
+
+      function setDiyFeedback(type, msg) {
+        dom.diyFeedback.className = 'diy-feedback' + (type ? ` ${type}` : '');
+        dom.diyFeedback.textContent = msg;
+      }
+
+      function shakeElement(el) {
+        el.classList.remove('animate-shake');
+        void el.offsetWidth;
+        el.classList.add('animate-shake');
+      }
+
+      function flashTreeCard() {
+        dom.treeCard.classList.remove('animate-flash');
+        void dom.treeCard.offsetWidth;
+        dom.treeCard.classList.add('animate-flash');
+      }
+
+      // =======================================================================
+      // 8. MODE 3: LIVE SANDBOX ENGINE
+      // =======================================================================
+      function clearSandboxTimers() {
+        state.sandbox.timers.forEach((t) => clearTimeout(t));
+        state.sandbox.timers = [];
+        state.sandbox.animating = false;
+        state.sandbox.focus = null;
+        state.sandbox.comparing = [];
+        state.sandbox.swapping = [];
+      }
+
+      function initSandbox() {
+        clearSandboxTimers();
+        state.sandbox.array = [...state.baseArray];
+        state.selectedIndex = null;
+      }
+
+      function getSandboxViolations() {
+        const arr = state.sandbox.array;
+        const violations = new Set();
+        for (let i = 1; i < arr.length; i++) {
+          const p = Math.floor((i - 1) / 2);
+          if (isBetter(arr[i], arr[p])) {
+            violations.add(i); // edge (p -> i) violates heap property
+          }
+        }
+        return violations;
+      }
+
+      function sandboxInsert(val) {
+        if (state.sandbox.animating) return;
+        if (state.sandbox.array.length >= 15) {
+          showCustomError('Maximum 15 nodes in Sandbox for clean tree layout.');
+          return;
+        }
+        hideCustomError();
+        state.sandbox.array.push(val);
+        let idx = state.sandbox.array.length - 1;
+        state.sandbox.animating = true;
+
+        const steps = [];
+        const temp = [...state.sandbox.array];
+        while (idx > 0) {
+          const p = Math.floor((idx - 1) / 2);
+          steps.push({ type: 'compare', a: idx, b: p, arr: [...temp] });
+          if (isBetter(temp[idx], temp[p])) {
+            [temp[idx], temp[p]] = [temp[p], temp[idx]];
+            steps.push({ type: 'swap', a: idx, b: p, arr: [...temp] });
+            idx = p;
+          } else {
+            break;
+          }
+        }
+        runSandboxSteps(steps, `Inserted ${val} and ran siftUp.`);
+      }
+
+      function sandboxExtractRoot() {
+        if (state.sandbox.animating || state.sandbox.array.length === 0) return;
+        const arr = state.sandbox.array;
+        if (arr.length === 1) {
+          arr.pop();
+          renderCurrentView(false);
+          return;
+        }
+        state.sandbox.animating = true;
+        const steps = [];
+        const temp = [...arr];
+        const last = temp.length - 1;
+        [temp[0], temp[last]] = [temp[last], temp[0]];
+        const popped = temp.pop();
+        steps.push({ type: 'swap', a: 0, b: 0, arr: [...temp] });
+
+        let i = 0;
+        const n = temp.length;
+        while (true) {
+          let ext = i;
+          const l = 2 * i + 1, r = 2 * i + 2;
+          if (l < n && isBetter(temp[l], temp[ext])) ext = l;
+          if (r < n && isBetter(temp[r], temp[ext])) ext = r;
+          if (ext !== i) {
+            steps.push({ type: 'compare', a: i, b: ext, arr: [...temp] });
+            [temp[i], temp[ext]] = [temp[ext], temp[i]];
+            steps.push({ type: 'swap', a: i, b: ext, arr: [...temp] });
+            i = ext;
+          } else break;
+        }
+        runSandboxSteps(steps, `Extracted root (${popped}) and ran siftDown.`);
+      }
+
+      function sandboxFixHeap() {
+        if (state.sandbox.animating) return;
+        state.sandbox.animating = true;
+        const temp = [...state.sandbox.array];
+        const n = temp.length;
+        const steps = [];
+
+        function sift(i) {
+          let ext = i;
+          const l = 2 * i + 1, r = 2 * i + 2;
+          if (l < n && isBetter(temp[l], temp[ext])) ext = l;
+          if (r < n && isBetter(temp[r], temp[ext])) ext = r;
+          if (ext !== i) {
+            steps.push({ type: 'compare', a: i, b: ext, arr: [...temp] });
+            [temp[i], temp[ext]] = [temp[ext], temp[i]];
+            steps.push({ type: 'swap', a: i, b: ext, arr: [...temp] });
+            sift(ext);
+          }
+        }
+        for (let i = Math.floor(n / 2) - 1; i >= 0; i--) sift(i);
+        runSandboxSteps(steps, 'Heapified entire tree to restore heap property.');
+      }
+
+      function runSandboxSteps(steps, doneMsg) {
+        if (steps.length === 0) {
+          state.sandbox.animating = false;
+          renderCurrentView(false);
+          return;
+        }
+        steps.forEach((st, idx) => {
+          const t = setTimeout(() => {
+            state.sandbox.array = [...st.arr];
+            state.sandbox.comparing = st.type === 'compare' ? [st.a, st.b] : [];
+            state.sandbox.swapping = st.type === 'swap' ? [st.a, st.b] : [];
+            playSound(st.type, [st.arr[st.a], st.arr[st.b]], st.arr);
+            renderCurrentView(false);
+            if (idx === steps.length - 1) {
+              const tEnd = setTimeout(() => {
+                state.sandbox.animating = false;
+                state.sandbox.comparing = [];
+                state.sandbox.swapping = [];
+                dom.explanationText.textContent = doneMsg;
+                renderCurrentView(false);
+              }, 320);
+              state.sandbox.timers.push(tEnd);
+            }
+          }, idx * 360);
+          state.sandbox.timers.push(t);
+        });
+      }
+
+      // =======================================================================
+      // 9. UNIFIED RENDERING ENGINE (TREE + BARS + CELLS + TELEMETRY)
+      // =======================================================================
+      function getActiveRenderModel() {
+        if (state.labMode === 'simulator') {
+          const snap = state.sim.snapshots[state.sim.step] || state.sim.snapshots[0];
+          return {
+            array: snap.array,
+            heapSize: snap.heapSize,
+            focus: snap.focus,
+            comparing: snap.comparing,
+            swapping: snap.swapping,
+            hintNodes: [],
+            violations: new Set(),
+            phase: snap.phase,
+            codeLine: snap.codeLine,
+            vars: snap.vars,
+            explanation: snap.explanation,
+            sound: snap.sound,
+            m1: snap.comparisons,
+            m2: snap.swaps,
+            m3: snap.heapSize
+          };
+        }
+        if (state.labMode === 'diy') {
+          const d = state.diy;
+          const acc = d.attempts ? Math.round((d.correct / d.attempts) * 100) + '%' : '100%';
+          return {
+            array: d.array,
+            heapSize: d.heapSize,
+            focus: d.phase === 'EXTRACT_SWAP' ? 0 : (d.phase === 'DONE' ? null : d.currIdx),
+            comparing: [],
+            swapping: [],
+            hintNodes: d.hintNodes,
+            violations: new Set(),
+            phase: d.phase,
+            codeLine: d.phase === 'EXTRACT_SWAP' ? 6 : (d.phase === 'DONE' ? 1 : 9),
+            vars: {
+              i: d.phase === 'EXTRACT_SWAP' ? 0 : d.currIdx,
+              left: 2 * d.currIdx + 1 < d.heapSize ? 2 * d.currIdx + 1 : '—',
+              right: 2 * d.currIdx + 2 < d.heapSize ? 2 * d.currIdx + 2 : '—',
+              ext: '—'
+            },
+            explanation: dom.diyPromptText.textContent,
+            sound: null,
+            m1: d.score,
+            m2: acc,
+            m3: d.streak
+          };
+        }
+        // Sandbox
+        const s = state.sandbox;
+        const violations = getSandboxViolations();
+        return {
+          array: s.array,
+          heapSize: s.array.length,
+          focus: s.focus,
+          comparing: s.comparing,
+          swapping: s.swapping,
+          hintNodes: [],
+          violations,
+          phase: violations.size === 0 ? 'VALID' : 'VIOLATION',
+          codeLine: 1,
+          vars: {},
+          explanation: violations.size === 0
+            ? `Sandbox active (${s.array.length} nodes). All parent-child edges satisfy the ${state.heapOrder === 'max' ? 'Max-Heap' : 'Min-Heap'} property.`
+            : `${violations.size} edge(s) violate the ${state.heapOrder === 'max' ? 'Max-Heap' : 'Min-Heap'} property. Drag/swap nodes or click "Fix Heap".`,
+          sound: null,
+          m1: s.array.length,
+          m2: violations.size,
+          m3: s.array.length ? Math.floor(Math.log2(s.array.length)) + 1 : 0
+        };
+      }
+
+      function getNodeColor(idx, model) {
+        if (idx >= model.heapSize) return COLORS.sorted;
+        if (model.swapping.includes(idx)) return COLORS.swapping;
+        if (model.comparing.includes(idx)) return COLORS.comparing;
+        if (model.focus === idx) return COLORS.focus;
+        return COLORS.active;
+      }
+
+      function renderCurrentView(triggerSound = false) {
+        const model = getActiveRenderModel();
+        const arr = model.array;
+        const n = arr.length;
+
+        // Badges & Telemetry
+        dom.heapBoundaryBadge.textContent = `Heap Size: ${model.heapSize} / ${n}`;
+        const activeStr = model.heapSize > 0 ? `0..${model.heapSize - 1}` : '∅';
+        const sortedStr = model.heapSize < n ? `${model.heapSize}..${n - 1}` : '∅';
+        dom.rangeSummary.textContent = `Active [${activeStr}] | Sorted [${sortedStr}]`;
+
+        // Mode-specific telemetry labels
+        if (state.labMode === 'simulator') {
+          dom.metricsTitle.textContent = 'Live Telemetry';
+          dom.metric1Label.textContent = 'Comparisons';
+          dom.metric2Label.textContent = 'Swaps';
+          dom.metric3Label.textContent = 'Heap Size';
+          dom.stepCurrent.textContent = state.sim.step;
+          dom.stepTotal.textContent = Math.max(0, state.sim.snapshots.length - 1);
+          dom.timelineSlider.max = Math.max(0, state.sim.snapshots.length - 1);
+          dom.timelineSlider.value = state.sim.step;
+        } else if (state.labMode === 'diy') {
+          dom.metricsTitle.textContent = 'Challenge Score';
+          dom.metric1Label.textContent = 'Score';
+          dom.metric2Label.textContent = 'Accuracy';
+          dom.metric3Label.textContent = 'Streak';
+        } else {
+          dom.metricsTitle.textContent = 'Sandbox Telemetry';
+          dom.metric1Label.textContent = 'Nodes';
+          dom.metric2Label.textContent = 'Violations';
+          dom.metric3Label.textContent = 'Tree Height';
+          const isValid = model.violations.size === 0;
+          dom.validatorBanner.className = `validator-banner ${isValid ? 'valid' : 'invalid'}`;
+          dom.validatorText.textContent = isValid
+            ? `✓ Valid ${state.heapOrder === 'max' ? 'Max-Heap' : 'Min-Heap'} — All edges satisfy the heap property.`
+            : `⚠ ${model.violations.size} Heap Violation(s) detected (highlighted in red).`;
+          dom.btnFixHeap.style.display = isValid ? 'none' : 'inline-flex';
+        }
+
+        dom.metric1Val.textContent = model.m1;
+        dom.metric2Val.textContent = model.m2;
+        dom.metric3Val.textContent = model.m3;
+        dom.phaseBadge.textContent = model.phase;
+        dom.explanationText.textContent = model.explanation;
+        renderPseudocode(model.codeLine, model.vars);
+
+        // Render SVG Tree
+        renderTree(model);
+
+        // Render Bars & Cells
+        renderBarsAndCells(model);
+
+        // Sound
+        if (triggerSound && model.sound) {
+          playSound(model.sound.type, model.sound.values, arr);
+        }
+      }
+
+      function renderTree(model) {
+        const arr = model.array;
+        const n = arr.length;
+        let edgesHtml = '';
+        let swapArcHtml = '';
+        let nodesHtml = '';
+
+        for (let i = 1; i < n; i++) {
+          const p = Math.floor((i - 1) / 2);
+          const cp = getNodeCoords(p);
+          const ci = getNodeCoords(i);
+          const isSorted = i >= model.heapSize || p >= model.heapSize;
+
+          let stroke = isSorted ? COLORS.edgeSorted : COLORS.edgeDefault;
+          let width = 2.2;
+          let dash = isSorted ? '5 4' : 'none';
+
+          if (state.labMode === 'sandbox') {
+            if (model.violations.has(i)) {
+              stroke = COLORS.edgeInvalid;
+              width = 3.5;
+            } else {
+              stroke = COLORS.edgeValid;
+              width = 2.2;
+            }
+          } else if (model.swapping.includes(i) && model.swapping.includes(p)) {
+            stroke = COLORS.swapping;
+            width = 3.5;
+          } else if (model.comparing.includes(i) && model.comparing.includes(p)) {
+            stroke = COLORS.comparing;
+            width = 3.2;
+          }
+
+          edgesHtml += `<line x1="${cp.x}" y1="${cp.y}" x2="${ci.x}" y2="${ci.y}" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-opacity="${isSorted ? 0.45 : 0.9}" />`;
+        }
+
+        if (model.swapping.length === 2 && model.swapping[0] !== model.swapping[1]) {
+          const ca = getNodeCoords(model.swapping[0]);
+          const cb = getNodeCoords(model.swapping[1]);
+          const mx = (ca.x + cb.x) / 2;
+          const my = Math.min(ca.y, cb.y) - 34;
+          swapArcHtml = `<path d="M ${ca.x} ${ca.y} Q ${mx} ${my} ${cb.x} ${cb.y}" fill="none" stroke="${COLORS.swapping}" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowHead)" />`;
+        }
+
+        const r = n > 12 ? 19 : 22;
+        for (let i = 0; i < n; i++) {
+          const { x, y } = getNodeCoords(i);
+          const fill = getNodeColor(i, model);
+          const classes = ['tree-node-group'];
+          if (state.selectedIndex === i) classes.push('selected');
+          if (state.hoveredIndex === i) classes.push('hovered');
+          if (model.hintNodes.includes(i)) classes.push('hint-ring');
+          if (state.drag.active && state.drag.targetIndex === i) classes.push('drop-target');
+
+          nodesHtml += `
+            <g class="${classes.join(' ')}" data-idx="${i}">
+              <circle class="tree-node-circle" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#090e1a" stroke-width="2.5" />
+              <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="${n > 12 ? 12.5 : 14}" font-weight="700" pointer-events="none">${arr[i]}</text>
+              <rect x="${x + r - 11}" y="${y - r - 5}" width="18" height="15" rx="4" fill="#090e1a" stroke="#475569" stroke-width="1" />
+              <text x="${x + r - 2}" y="${y - r + 6}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" pointer-events="none">${i}</text>
+            </g>
+          `;
+        }
+
+        dom.treeEdges.innerHTML = edgesHtml;
+        dom.treeSwapArc.innerHTML = swapArcHtml;
+        dom.treeNodes.innerHTML = nodesHtml;
+      }
+
+      function renderBarsAndCells(model) {
+        const arr = model.array;
+        const n = arr.length;
+        const maxAbs = Math.max(...arr.map(Math.abs), 1);
+        let barsHtml = '';
+        let cellsHtml = '';
+
+        for (let i = 0; i < n; i++) {
+          const val = arr[i];
+          const color = getNodeColor(i, model);
+          const pct = Math.max(14, Math.round((Math.abs(val) / maxAbs) * 100));
+          const isBoundary = i === model.heapSize && model.heapSize > 0 && model.heapSize < n;
+
+          const extraClass = [
+            state.hoveredIndex === i ? 'hovered' : '',
+            state.selectedIndex === i ? 'selected' : '',
+            model.hintNodes.includes(i) ? 'hint-ring' : ''
+          ].filter(Boolean).join(' ');
+
+          if (isBoundary) {
+            barsHtml += `<div class="boundary-divider" title="Heap / Sorted Boundary"></div>`;
+            cellsHtml += `<div class="boundary-divider" title="Heap / Sorted Boundary"></div>`;
+          }
+
+          barsHtml += `
+            <div class="bar-col ${extraClass}" data-idx="${i}">
+              <span class="bar-label">${val}</span>
+              <div class="bar-rect" style="height:${pct}%; background:${color};"></div>
+            </div>
+          `;
+
+          cellsHtml += `
+            <div class="array-cell ${extraClass}" data-idx="${i}" style="background:${color}22; border-color:${color};">
+              <span class="cell-val">${val}</span>
+              <span class="cell-idx">[${i}]</span>
+            </div>
+          `;
+        }
+
+        dom.barsContainer.innerHTML = barsHtml;
+        dom.cellsContainer.innerHTML = cellsHtml;
+      }
+
+      // =======================================================================
+      // 10. INTERACTION HANDLERS (HOVER, CLICK-TO-SWAP, DRAG-TO-SWAP, DBLCLICK)
+      // =======================================================================
+      function updateFormulaInspector(idx) {
+        const model = getActiveRenderModel();
+        if (idx === null || idx < 0 || idx >= model.array.length) {
+          dom.formulaInspector.textContent = 'Hover or click any node to inspect Parent / Left / Right formulas';
+          return;
+        }
+        const n = model.array.length;
+        const parent = idx === 0 ? '—' : Math.floor((idx - 1) / 2);
+        const left = 2 * idx + 1 < n ? 2 * idx + 1 : '—';
+        const right = 2 * idx + 2 < n ? 2 * idx + 2 : '—';
+        dom.formulaInspector.innerHTML =
+          `<strong style="color:#60a5fa">i=${idx}</strong> (val=${model.array[idx]}) &nbsp;|&nbsp; ` +
+          `Parent: <strong style="color:#d8b4fe">${parent}</strong> &nbsp;|&nbsp; ` +
+          `Left(2i+1): <strong style="color:#fcd34d">${left}</strong> &nbsp;|&nbsp; ` +
+          `Right(2i+2): <strong style="color:#fcd34d">${right}</strong>`;
+      }
+
+      function handleNodeClick(idx) {
+        if (state.labMode === 'simulator') {
+          state.selectedIndex = state.selectedIndex === idx ? null : idx;
+          updateFormulaInspector(state.selectedIndex);
+          renderCurrentView(false);
+          return;
+        }
+
+        // DIY or Sandbox: Click-to-Swap
+        if (state.labMode === 'sandbox' && state.sandbox.animating) return;
+
+        if (state.selectedIndex === null) {
+          state.selectedIndex = idx;
+          updateFormulaInspector(idx);
+          renderCurrentView(false);
+        } else if (state.selectedIndex === idx) {
+          state.selectedIndex = null;
+          renderCurrentView(false);
+        } else {
+          const a = state.selectedIndex;
+          const b = idx;
+          state.selectedIndex = null;
+          performInteractiveSwap(a, b);
+        }
+      }
+
+      function performInteractiveSwap(a, b) {
+        if (state.labMode === 'diy') {
+          handleDiySwapAttempt(a, b);
+        } else if (state.labMode === 'sandbox') {
+          if (state.sandbox.animating) return;
+          const arr = state.sandbox.array;
+          [arr[a], arr[b]] = [arr[b], arr[a]];
+          playSound('swap', [arr[a], arr[b]], arr);
+          renderCurrentView(false);
+        }
+      }
+
+      function openInlineEditor(idx, clientX, clientY) {
+        if (state.labMode !== 'sandbox' || state.sandbox.animating) return;
+        const rect = dom.treeStage.getBoundingClientRect();
+        const ed = dom.inlineEditor;
+        ed.value = state.sandbox.array[idx];
+        ed.dataset.idx = idx;
+        ed.style.left = `${Math.max(40, Math.min(rect.width - 40, clientX - rect.left))}px`;
+        ed.style.top = `${Math.max(24, Math.min(rect.height - 24, clientY - rect.top))}px`;
+        ed.style.display = 'block';
+        ed.focus();
+        ed.select();
+      }
+
+      function commitInlineEditor() {
+        const ed = dom.inlineEditor;
+        if (ed.style.display === 'none') return;
+        const idx = Number(ed.dataset.idx);
+        const val = parseInt(ed.value, 10);
+        ed.style.display = 'none';
+        if (!Number.isNaN(val) && val >= -999 && val <= 999 && idx >= 0 && idx < state.sandbox.array.length) {
+          state.sandbox.array[idx] = val;
+          playSound('compare', [val], state.sandbox.array);
+          renderCurrentView(false);
+        }
+      }
+
+      // Pointer Events on SVG for Drag-and-Drop Swap + Click
+      dom.treeSvg.addEventListener('pointerdown', (e) => {
+        const g = e.target.closest('.tree-node-group');
+        if (!g) return;
+        const idx = Number(g.dataset.idx);
+        if (state.labMode === 'simulator') {
+          handleNodeClick(idx);
+          return;
+        }
+        state.drag = {
+          active: true,
+          sourceIndex: idx,
+          targetIndex: null,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+        dom.treeSvg.setPointerCapture(e.pointerId);
+      });
+
+      dom.treeSvg.addEventListener('pointermove', (e) => {
+        if (!state.drag.active) {
+          const g = e.target.closest('.tree-node-group');
+          const idx = g ? Number(g.dataset.idx) : null;
+          if (state.hoveredIndex !== idx) {
+            state.hoveredIndex = idx;
+            updateFormulaInspector(idx);
+            renderCurrentView(false);
+          }
+          return;
+        }
+
+        const dist = Math.hypot(e.clientX - state.drag.startX, e.clientY - state.drag.startY);
+        if (dist > 6) state.drag.moved = true;
+        if (!state.drag.moved) return;
+
+        const pt = getSvgPoint(e.clientX, e.clientY);
+        const src = getNodeCoords(state.drag.sourceIndex);
+        dom.treeDragLine.innerHTML = `<line x1="${src.x}" y1="${src.y}" x2="${pt.x}" y2="${pt.y}" stroke="#06b6d4" stroke-width="3" stroke-dasharray="6 4" pointer-events="none" />`;
+
+        // Hit-test target node
+        const n = getActiveRenderModel().array.length;
+        let hit = null;
+        for (let i = 0; i < n; i++) {
+          if (i === state.drag.sourceIndex) continue;
+          const c = getNodeCoords(i);
+          if (Math.hypot(pt.x - c.x, pt.y - c.y) <= 28) {
+            hit = i;
+            break;
+          }
+        }
+        if (state.drag.targetIndex !== hit) {
+          state.drag.targetIndex = hit;
+          renderCurrentView(false);
+        }
+      });
+
+      dom.treeSvg.addEventListener('pointerup', (e) => {
+        if (!state.drag.active) return;
+        const { sourceIndex, targetIndex, moved } = state.drag;
+        state.drag.active = false;
+        state.drag.targetIndex = null;
+        dom.treeDragLine.innerHTML = '';
+
+        if (moved && targetIndex !== null) {
+          state.selectedIndex = null;
+          performInteractiveSwap(sourceIndex, targetIndex);
+        } else if (!moved) {
+          handleNodeClick(sourceIndex);
+        } else {
+          renderCurrentView(false);
+        }
+      });
+
+      dom.treeSvg.addEventListener('mouseleave', () => {
+        if (!state.drag.active && state.hoveredIndex !== null) {
+          state.hoveredIndex = null;
+          updateFormulaInspector(state.selectedIndex);
+          renderCurrentView(false);
+        }
+      });
+
+      dom.treeSvg.addEventListener('dblclick', (e) => {
+        const g = e.target.closest('.tree-node-group');
+        if (!g) return;
+        openInlineEditor(Number(g.dataset.idx), e.clientX, e.clientY);
+      });
+
+      // Delegated events for Bars & Cells
+      [dom.barsContainer, dom.cellsContainer].forEach((container) => {
+        container.addEventListener('mouseover', (e) => {
+          const el = e.target.closest('[data-idx]');
+          const idx = el ? Number(el.dataset.idx) : null;
+          if (state.hoveredIndex !== idx) {
+            state.hoveredIndex = idx;
+            updateFormulaInspector(idx);
+            renderCurrentView(false);
+          }
+        });
+        container.addEventListener('mouseleave', () => {
+          state.hoveredIndex = null;
+          updateFormulaInspector(state.selectedIndex);
+          renderCurrentView(false);
+        });
+        container.addEventListener('click', (e) => {
+          const el = e.target.closest('[data-idx]');
+          if (el) handleNodeClick(Number(el.dataset.idx));
+        });
+        container.addEventListener('dblclick', (e) => {
+          const el = e.target.closest('[data-idx]');
+          if (el && state.labMode === 'sandbox') {
+            const c = getNodeCoords(Number(el.dataset.idx));
+            const rect = dom.treeStage.getBoundingClientRect();
+            openInlineEditor(Number(el.dataset.idx), rect.left + (c.x / 800) * rect.width, rect.top + (c.y / 315) * rect.height);
+          }
+        });
+      });
+
+      dom.inlineEditor.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') commitInlineEditor();
+        if (e.key === 'Escape') dom.inlineEditor.style.display = 'none';
+      });
+      dom.inlineEditor.addEventListener('blur', commitInlineEditor);
+
+      // =======================================================================
+      // 11. MODE SWITCHING & DATASET LOADING
+      // =======================================================================
+      function switchMode(newMode) {
+        simPause();
+        clearSandboxTimers();
+        state.labMode = newMode;
+        state.selectedIndex = null;
+
+        dom.modeTabs.forEach((tab) => {
+          const isActive = tab.dataset.mode === newMode;
+          tab.classList.toggle('active', isActive);
+          tab.setAttribute('aria-selected', String(isActive));
+        });
+
+        dom.panelSimulator.classList.toggle('active', newMode === 'simulator');
+        dom.panelDiy.classList.toggle('active', newMode === 'diy');
+        dom.panelSandbox.classList.toggle('active', newMode === 'sandbox');
+        dom.interactionHintBadge.style.display = newMode === 'simulator' ? 'none' : 'inline-block';
+
+        if (newMode === 'diy') initDiy();
+        if (newMode === 'sandbox') initSandbox();
+        renderCurrentView(false);
+      }
+
+      function loadDataset(arr) {
+        simPause();
+        clearSandboxTimers();
+        hideCustomError();
+        state.baseArray = [...arr];
+        dom.sizeSlider.value = Math.min(15, Math.max(5, arr.length));
+        dom.sizeValue.textContent = arr.length;
+
+        state.sim.snapshots = buildSimulatorSnapshots(state.baseArray);
+        state.sim.step = 0;
+        initDiy();
+        initSandbox();
+        renderCurrentView(false);
+      }
+
+      function showCustomError(msg) {
+        dom.customError.textContent = msg;
+        dom.customError.style.display = 'block';
+      }
+      function hideCustomError() {
+        dom.customError.style.display = 'none';
+      }
+
+      // =======================================================================
+      // 12. BUTTON & KEYBOARD EVENT LISTENERS
+      // =======================================================================
+      dom.modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+      });
+
+      dom.btnMaxHeap.addEventListener('click', () => {
+        if (state.heapOrder === 'max') return;
+        state.heapOrder = 'max';
+        dom.btnMaxHeap.classList.add('active');
+        dom.btnMinHeap.classList.remove('active');
+        loadDataset(state.baseArray);
+      });
+
+      dom.btnMinHeap.addEventListener('click', () => {
+        if (state.heapOrder === 'min') return;
+        state.heapOrder = 'min';
+        dom.btnMinHeap.classList.add('active');
+        dom.btnMaxHeap.classList.remove('active');
+        loadDataset(state.baseArray);
+      });
+
+      dom.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        if (state.soundEnabled) ensureAudio();
+        dom.soundDot.style.background = state.soundEnabled ? 'var(--emerald)' : 'var(--text-muted)';
+        dom.soundLabel.textContent = state.soundEnabled ? 'Sound On' : 'Sound Off';
+      });
+
+      dom.sizeSlider.addEventListener('input', (e) => {
+        const size = Number(e.target.value);
+        dom.sizeValue.textContent = size;
+        loadDataset(generatePreset('random', size));
+      });
+
+      dom.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          loadDataset(generatePreset(btn.dataset.preset, Number(dom.sizeSlider.value)));
+        });
+      });
+
+      dom.btnApplyCustom.addEventListener('click', () => {
+        const raw = dom.customInput.value.trim();
+        if (!raw) return showCustomError('Enter 3 to 15 comma-separated integers.');
+        const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+        if (parts.length < 3 || parts.length > 15) return showCustomError(`Enter 3 to 15 integers (got ${parts.length}).`);
+        const nums = parts.map(Number);
+        if (nums.some((v) => !Number.isInteger(v) || v < -999 || v > 999)) return showCustomError('All values must be integers between -999 and 999.');
+        loadDataset(nums);
+      });
+
+      dom.customInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') dom.btnApplyCustom.click();
+      });
+
+      // Simulator controls
+      dom.btnPlayPause.addEventListener('click', simTogglePlay);
+      dom.btnStepForward.addEventListener('click', () => {
+        simPause();
+        if (state.sim.step < state.sim.snapshots.length - 1) {
+          state.sim.step++;
+          renderCurrentView(true);
+        }
+      });
+      dom.btnStepBack.addEventListener('click', () => {
+        simPause();
+        if (state.sim.step > 0) {
+          state.sim.step--;
+          renderCurrentView(false);
+        }
+      });
+      dom.btnReset.addEventListener('click', () => {
+        simPause();
+        state.sim.step = 0;
+        renderCurrentView(false);
+      });
+      dom.timelineSlider.addEventListener('input', (e) => {
+        simPause();
+        state.sim.step = Number(e.target.value);
+        renderCurrentView(false);
+      });
+      dom.speedSlider.addEventListener('input', (e) => {
+        state.sim.speed = Number(e.target.value);
+        dom.speedValue.textContent = `${state.sim.speed.toFixed(2)}x`;
+      });
+
+      // DIY controls
+      dom.btnDiyNoSwap.addEventListener('click', handleDiyNoSwap);
+      dom.btnDiyHint.addEventListener('click', () => {
+        const exp = getDiyExpectedAction();
+        if (exp.type === 'SWAP') {
+          state.diy.hintNodes = [exp.a, exp.b];
+          setDiyFeedback('info', `Hint: Highlighted nodes at index ${exp.a} (${state.diy.array[exp.a]}) and index ${exp.b} (${state.diy.array[exp.b]}) should be swapped.`);
+        } else if (exp.type === 'NO_SWAP') {
+          state.diy.hintNodes = [exp.i];
+          setDiyFeedback('info', `Hint: Node at index ${exp.i} already satisfies the heap property — click "No Swap Needed (Valid)".`);
+        }
+        renderCurrentView(false);
+      });
+      dom.btnDiyAutoStep.addEventListener('click', () => {
+        const exp = getDiyExpectedAction();
+        if (exp.type === 'SWAP') handleDiySwapAttempt(exp.a, exp.b);
+        else if (exp.type === 'NO_SWAP') handleDiyNoSwap();
+      });
+      dom.btnDiyRestart.addEventListener('click', () => {
+        initDiy();
+        renderCurrentView(false);
+      });
+
+      // Sandbox controls
+      dom.btnSandboxInsert.addEventListener('click', () => {
+        const val = parseInt(dom.sandboxInsertInput.value, 10);
+        if (Number.isNaN(val) || val < -999 || val > 999) {
+          showCustomError('Enter an integer between -999 and 999 to insert.');
+          return;
+        }
+        dom.sandboxInsertInput.value = '';
+        sandboxInsert(val);
+      });
+      dom.sandboxInsertInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') dom.btnSandboxInsert.click();
+      });
+      dom.btnSandboxInsertRand.addEventListener('click', () => {
+        sandboxInsert(Math.floor(Math.random() * 89) + 10);
+      });
+      dom.btnSandboxExtract.addEventListener('click', sandboxExtractRoot);
+      dom.btnFixHeap.addEventListener('click', sandboxFixHeap);
+
+      // Keyboard shortcuts (Simulator mode)
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT') return;
+        if (state.labMode !== 'simulator') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          simTogglePlay();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          dom.btnStepForward.click();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          dom.btnStepBack.click();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          dom.btnReset.click();
+        }
+      });
+
+      // =======================================================================
+      // 13. INITIAL BOOT
+      // =======================================================================
+      loadDataset(generatePreset('random', 9));
+    });
+  </script>
+</body>
+</html>

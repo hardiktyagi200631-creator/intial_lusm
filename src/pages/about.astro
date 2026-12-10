@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About Let Us Simulation"
+  description="Learn about the educational mission and engineering philosophy behind Let Us Simulation — an interactive STEM virtual laboratory."
+  canonicalPath="/about/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">About</span>
+      </nav>
+      <h1 class="page-title">Making complex STEM concepts tangible through experimentation</h1>
+      <p class="page-lead">
+        Let Us Simulation is built to bridge the gap between abstract textbook equations and real physical intuition.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-stack">
+      <div class="card about-block">
+        <h2>Our Mission</h2>
+        <p>
+          Students, teachers, and engineering enthusiasts often encounter scientific and mathematical concepts only as static diagrams or formulas on a page. Let Us Simulation transforms those concepts into interactive virtual instruments—allowing learners to vary parameters, observe live responses, take measurements, and test hypotheses directly in the browser.
+        </p>
+      </div>
+
+      <div class="about-grid">
+        <div class="card about-block">
+          <h3>Precision &amp; Fidelity</h3>
+          <p>
+            Rather than oversimplified animations, each simulation models real physical or geometric relationships—from 5-arcminute Vernier bevel scales to driven damped harmonic oscillators and coupled normal modes.
+          </p>
+        </div>
+
+        <div class="card about-block">
+          <h3>Isolated, Modular Architecture</h3>
+          <p>
+            Every simulation is maintained as a self-contained HTML5 laboratory embedded in an isolated workspace. New simulations can be added cleanly without disrupting existing modules.
+          </p>
+        </div>
+
+        <div class="card about-block">
+          <h3>Accessible Everywhere</h3>
+          <p>
+            Built on lightweight static web standards with zero required accounts or installations, the platform loads quickly on classroom laptops, tablets, and desktop workstations.
+          </p>
+        </div>
+
+        <div class="card about-block">
+          <h3>Expanding Virtual Library</h3>
+          <p>
+            Starting with geometry metrology and wave mechanics, Let Us Simulation is designed to grow steadily across physics, mathematics, mechanical engineering, and applied sciences.
+          </p>
+        </div>
+      </div>
+
+      <div class="about-cta card">
+        <div>
+          <h3>Ready to start experimenting?</h3>
+          <p>Open the simulation library and launch any available virtual lab.</p>
+        </div>
+        <a href="/simulations/" class="btn btn-primary">Explore Simulations</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-block: 3rem 2.5rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .page-title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+    font-weight: 800;
+    max-width: 24ch;
+  }
+
+  .page-lead {
+    margin-top: 0.65rem;
+    font-size: 1.06rem;
+    max-width: 60ch;
+  }
+
+  .about-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .about-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-block {
+    padding: 1.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .about-block h2 {
+    font-size: 1.35rem;
+  }
+
+  .about-block h3 {
+    font-size: 1.1rem;
+  }
+
+  .about-cta {
+    padding: 1.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-color: var(--border-strong);
+  }
+
+  .about-cta h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+  }
+</style>

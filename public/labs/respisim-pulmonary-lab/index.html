@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RespiSim Apex — Flagship Human Respiration &amp; Pulmonary Physiology Lab</title>
+  <style>
+    :root {
+      --bg: #090e1a;
+      --card: #111827;
+      --card2: #162032;
+      --input: #0b1220;
+      --border: #1e293b;
+      --border2: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --amber: #f59e0b;
+      --indigo: #818cf8;
+      --violet: #a78bfa;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==================== HEADER ==================== */
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(16,185,129,0.2));
+      border: 1px solid rgba(56,189,248,0.5);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vitals-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .vital {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .vital-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .vital-val {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==================== PRESETS BAR ==================== */
+    .presets-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .presets-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--card2);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.13s, border-color 0.13s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #1e2d44; border-color: #475569; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-cyan { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: #bae6fd; }
+    .btn-emerald { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.45); color: #a7f3d0; }
+    .btn-amber { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+    .btn-crimson { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.45); color: #fecaca; }
+    .btn-indigo { background: rgba(129,140,248,0.14); border-color: rgba(129,140,248,0.45); color: #e0e7ff; }
+
+    .btn-active { background: var(--cyan); border-color: #7dd3fc; color: #051322; }
+    .btn-active:hover { background: #7dd3fc; }
+    .btn-active-emerald { background: var(--emerald); border-color: #6ee7b7; color: #042419; }
+    .btn-active-crimson { background: var(--crimson); border-color: #fca5a5; color: #ffffff; }
+    .btn-active-amber { background: var(--amber); border-color: #fcd34d; color: #1c1002; }
+
+    /* ==================== WORKSPACE (47% / 53%) ==================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(380px, 47fr) minmax(400px, 53fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--card2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-hdr h2 {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+    }
+
+    .hdr-meta {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: radial-gradient(circle at 50% 35%, #101b33 0%, #070c18 90%);
+    }
+    .canvas-wrap.dark { background: #060a14; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    canvas.interactive { touch-action: none; }
+
+    #cThorax { aspect-ratio: 560 / 450; }
+    #cOsc    { aspect-ratio: 560 / 145; }
+    #cAlv    { aspect-ratio: 480 / 235; }
+    #cBohr   { aspect-ratio: 480 / 200; }
+    #cSpiro  { aspect-ratio: 480 / 175; }
+    #cLoops  { aspect-ratio: 480 / 205; }
+    #cReflex { aspect-ratio: 480 / 165; }
+    #cMito   { aspect-ratio: 480 / 175; }
+    #cRBC    { aspect-ratio: 480 / 315; }
+
+    .info-bar {
+      padding: 6px 12px;
+      background: rgba(11, 18, 32, 0.9);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .hold-meter {
+      display: none;
+      padding: 6px 12px;
+      background: rgba(239, 68, 68, 0.14);
+      border-top: 1px solid rgba(239, 68, 68, 0.35);
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fecaca;
+    }
+    .hold-meter.visible { display: flex; }
+    .hold-track {
+      flex: 1;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hold-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), var(--crimson));
+    }
+
+    /* ==================== PLEURA / VENT CONTROLS ==================== */
+    .pleura-bar {
+      padding: 9px 12px;
+      background: var(--card2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn-row .btn { flex: 1 1 auto; }
+
+    .peep-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      font-size: 11px;
+    }
+    .peep-row.visible { display: flex; }
+
+    /* ==================== SLIDERS ==================== */
+    .sliders-grid {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px 14px;
+    }
+    .sl-item { display: flex; flex-direction: column; gap: 3px; }
+    .sl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      gap: 4px;
+    }
+    .sl-val {
+      font-family: var(--mono);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #090e1a;
+      box-shadow: 0 0 6px rgba(56,189,248,0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #090e1a;
+    }
+
+    /* ==================== RIGHT COLUMN 5 TABS ==================== */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px;
+      background: var(--card2);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.13s, color 0.13s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab-btn:hover { background: rgba(148,163,184,0.1); color: var(--text); }
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #051322;
+      border-color: #7dd3fc;
+    }
+
+    .tab-pane { display: none; flex-direction: column; }
+    .tab-pane.active { display: flex; }
+
+    .sub-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(11, 18, 32, 0.85);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .tooltip-bar {
+      padding: 6px 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #bae6fd;
+      min-height: 27px;
+      display: flex;
+      align-items: center;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(11, 18, 32, 0.85);
+      border-top: 1px solid var(--border);
+    }
+    .metric-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 7px;
+    }
+    .metric-box span { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .metric-box strong { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+
+    .abg-panel {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(11, 18, 32, 0.9);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==================== TAB 4: RBC TRACER ==================== */
+    .rbc-controls {
+      padding: 8px 12px;
+      background: var(--card2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rbc-stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--input);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==================== TAB 5: MISSIONS & DATA ==================== */
+    .missions-wrap {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .mission-card {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.14s;
+    }
+    .mission-card:hover { border-color: var(--cyan); }
+    .mission-card.done {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .mission-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .mission-badge {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--card2);
+      color: var(--muted);
+    }
+    .mission-card.done .mission-badge {
+      background: rgba(16,185,129,0.22);
+      color: #6ee7b7;
+    }
+    .mission-desc { font-size: 10.5px; color: var(--muted); }
+    .mission-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .step-ok { color: var(--emerald); font-weight: 600; }
+
+    .pharm-bar {
+      padding: 8px 10px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-table-wrap {
+      max-height: 145px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--input);
+    }
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+    .log-table th, .log-table td {
+      padding: 4px 6px;
+      text-align: right;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+    }
+    .log-table th {
+      position: sticky;
+      top: 0;
+      background: var(--card2);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace { grid-template-columns: 1fr; }
+      .vitals-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .vitals-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sliders-grid { grid-template-columns: 1fr; }
+      .tab-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .metrics-grid, .rbc-stats, .abg-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mission-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ==================== HEADER & LIVE VITALS ==================== -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v9" />
+              <path d="M12 9c-2.3 0-4.4 1.3-5.7 3.8S4 18.2 5.6 20s4.5 1 5.5-1V12" />
+              <path d="M12 9c2.3 0 4.4 1.3 5.7 3.8S20 18.2 18.4 20s-4.5 1-5.5-1V12" />
+            </svg>
+          </div>
+          <div>
+            <h1>RespiSim Apex</h1>
+            <p>Flagship Human Respiration, Mechanical Ventilation, Gas Exchange &amp; Pulmonary Physiology Lab</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="btnAudio" class="btn">🔇 Breath Audio: Off</button>
+          <button id="btnPlay" class="btn btn-emerald">⏸ Pause</button>
+          <button id="btnReset" class="btn">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="vitals-strip" aria-label="Live Vitals">
+        <div class="vital"><span class="vital-lbl">SpO₂</span><span class="vital-val" id="vSpO2" style="color:var(--emerald)">98.1%</span></div>
+        <div class="vital"><span class="vital-lbl">PaO₂</span><span class="vital-val" id="vPaO2" style="color:var(--cyan)">96 mmHg</span></div>
+        <div class="vital"><span class="vital-lbl">PaCO₂</span><span class="vital-val" id="vPaCO2" style="color:var(--amber)">40 mmHg</span></div>
+        <div class="vital"><span class="vital-lbl">Arterial pH</span><span class="vital-val" id="vPH" style="color:var(--emerald)">7.40</span></div>
+        <div class="vital"><span class="vital-lbl">Resp Rate</span><span class="vital-val" id="vRR">14 BPM</span></div>
+        <div class="vital"><span class="vital-lbl">Minute Vent (V̇E)</span><span class="vital-val" id="vVE">7.0 L/min</span></div>
+        <div class="vital"><span class="vital-lbl">A-a Gradient</span><span class="vital-val" id="vAA">8 mmHg</span></div>
+      </div>
+    </header>
+
+    <!-- ==================== QUICK PRESETS BAR ==================== -->
+    <div class="presets-bar">
+      <span class="presets-lbl">Presets:</span>
+      <button class="btn preset-btn" data-preset="normal">Normal Rest</button>
+      <button class="btn preset-btn" data-preset="sprint">Intense Sprint</button>
+      <button class="btn preset-btn" data-preset="asthma">Asthma Attack</button>
+      <button class="btn preset-btn" data-preset="copd">COPD</button>
+      <button class="btn preset-btn" data-preset="fibrosis">Pulmonary Fibrosis</button>
+      <button class="btn preset-btn" data-preset="edema">Pulmonary Edema</button>
+      <button class="btn preset-btn" data-preset="altitude">High Altitude (5000m)</button>
+      <button class="btn preset-btn" data-preset="pneumo">Tension Pneumothorax</button>
+    </div>
+
+    <!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+        <!-- 1. THORAX CANVAS & PLEURAL CONTROLS -->
+        <section class="card">
+          <div class="card-hdr">
+            <h2>Thoracic Mechanics &amp; Pleural Sandbox</h2>
+            <span class="hdr-meta">Drag Diaphragm · Pinch Airway · Move Stethoscope</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cThorax" class="interactive"></canvas>
+          </div>
+          <div id="holdMeter" class="hold-meter">
+            <span id="holdLbl">CO₂ Buildup: 40 / 54 mmHg</span>
+            <div class="hold-track"><div id="holdFill" class="hold-fill"></div></div>
+          </div>
+          <div class="info-bar">
+            <span id="auscZone" style="color:var(--cyan);font-weight:700">🩺 Left Upper Zone</span>
+            <span id="auscSound" style="color:#cbd5e1">Normal Vesicular Breath Sounds</span>
+          </div>
+          <div class="pleura-bar">
+            <div class="btn-row">
+              <button id="btnVentMode" class="btn btn-cyan">Mode: Spontaneous</button>
+              <button id="btnDiaphMode" class="btn">Diaphragm: Auto</button>
+              <button id="btnPneumo" class="btn btn-crimson">Puncture Right Pleura</button>
+              <button id="btnSigh" class="btn btn-indigo">Deep Sigh</button>
+              <button id="btnHold" class="btn btn-amber">Hold Breath</button>
+            </div>
+            <div id="peepRow" class="peep-row">
+              <span style="font-weight:700;color:var(--cyan);white-space:nowrap">IPPV PEEP: <strong id="vPEEP">5 cmH₂O</strong></span>
+              <input type="range" id="slPEEP" min="0" max="18" step="1" value="5" style="flex:1" />
+              <span style="font-weight:700;color:var(--emerald);white-space:nowrap">Vt: <strong id="vVt">0.50 L</strong></span>
+              <input type="range" id="slVt" min="0.25" max="0.90" step="0.05" value="0.50" style="flex:1" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LIVE VENTILATOR & MECHANICS OSCILLOSCOPE -->
+        <section class="card">
+          <div class="card-hdr">
+            <h2>Ventilator &amp; Mechanics Oscilloscope</h2>
+            <span id="oscReadout" class="hdr-meta">CL: 0.20 L/cmH₂O · Raw: 2.0 · WOB: 0.42 J/L</span>
+          </div>
+          <div class="canvas-wrap dark">
+            <canvas id="cOsc"></canvas>
+          </div>
+        </section>
+
+        <!-- 3. CORE PHYSIOLOGY SLIDERS PANEL -->
+        <section class="card">
+          <div class="card-hdr">
+            <h2>Core Physiology Parameters</h2>
+            <button id="btnAutoDrive" class="btn btn-active-emerald" style="padding:3px 8px;font-size:10.5px">Auto Chemoreceptor Drive: ON</button>
+          </div>
+          <div class="sliders-grid">
+            <div class="sl-item">
+              <div class="sl-top"><label for="slFiO2">FiO₂ (Inspired O₂)</label><span class="sl-val" id="oFiO2">21%</span></div>
+              <input type="range" id="slFiO2" min="12" max="100" step="1" value="21" />
+            </div>
+            <div class="sl-item">
+              <div class="sl-top"><label for="slAlt">Altitude</label><span class="sl-val" id="oAlt">0 m (760 mmHg)</span></div>
+              <input type="range" id="slAlt" min="0" max="6000" step="100" value="0" />
+            </div>
+            <div class="sl-item">
+              <div class="sl-top"><label for="slRaw">Airway Resistance (Raw)</label><span class="sl-val" id="oRaw">2.0 cmH₂O/L/s</span></div>
+              <input type="range" id="slRaw" min="1.0" max="25.0" step="0.5" value="2.0" />
+            </div>
+            <div class="sl-item">
+              <div class="sl-top"><label for="slCL">Lung Compliance (CL)</label><span class="sl-val" id="oCL">0.20 L/cmH₂O</span></div>
+              <input type="range" id="slCL" min="0.03" max="0.35" step="0.01" value="0.20" />
+            </div>
+            <div class="sl-item">
+              <div class="sl-top"><label for="slMem">Membrane Thickness</label><span class="sl-val" id="oMem">1.0x</span></div>
+              <input type="range" id="slMem" min="1.0" max="5.0" step="0.1" value="1.0" />
+            </div>
+            <div class="sl-item">
+              <div class="sl-top"><label for="slMetab">Exercise / Metabolic Demand</label><span class="sl-val" id="oMetab">1.0x</span></div>
+              <input type="range" id="slMetab" min="1.0" max="5.0" step="0.1" value="1.0" />
+            </div>
+            <div class="sl-item">
+              <div class="sl-top"><label for="slTemp">Body Temperature</label><span class="sl-val" id="oTemp">37.0 °C</span></div>
+              <input type="range" id="slTemp" min="35.0" max="41.0" step="0.1" value="37.0" />
+            </div>
+            <div class="sl-item">
+              <div class="sl-top"><label for="slRR">Manual RR (when Auto OFF)</label><span class="sl-val" id="oRR">14 BPM</span></div>
+              <input type="range" id="slRR" min="6" max="40" step="1" value="14" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: 5 INSTANT-SWITCH LAB TABS -->
+      <div class="col">
+        <section class="card">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="tab1">1. Alveolus &amp; Bohr</button>
+            <button class="tab-btn" data-tab="tab2">2. Spirometry &amp; Loops</button>
+            <button class="tab-btn" data-tab="tab3">3. Reflex &amp; Cells</button>
+            <button class="tab-btn" data-tab="tab4">4. RBC Tracer</button>
+            <button class="tab-btn" data-tab="tab5">5. ICU Missions</button>
+          </div>
+
+          <!-- TAB 1: ALVEOLUS & BOHR -->
+          <div id="tab1" class="tab-pane active">
+            <div class="sub-hdr">
+              <span>Alveolar-Capillary Unit (Drag Bronchiole Clamp or Capillary Clot)</span>
+              <span id="vqBadge" style="font-family:var(--mono);color:var(--cyan)">V/Q: 0.85</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="cAlv" class="interactive"></canvas>
+            </div>
+            <div id="alvTooltip" class="tooltip-bar">Hover alveolus/capillary to inspect gases, or drag CLAMP (Shunt) / CLOT (Dead Space).</div>
+            <div class="sub-hdr">
+              <span>Oxyhemoglobin Dissociation Curve (Dynamic Bohr Shift)</span>
+              <span id="p50Badge" style="font-family:var(--mono);color:var(--amber)">P₅₀: 26.8 mmHg</span>
+            </div>
+            <div class="canvas-wrap dark">
+              <canvas id="cBohr"></canvas>
+            </div>
+          </div>
+
+          <!-- TAB 2: SPIROMETRY & LOOPS -->
+          <div id="tab2" class="tab-pane">
+            <div class="sub-hdr">
+              <span>Volume-Time Spirogram (RV · ERV · TV · IRV)</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
+                <button id="btnManTidal" class="btn" style="padding:3px 7px;font-size:10.5px">Normal Tidal</button>
+                <button id="btnManIC" class="btn btn-cyan" style="padding:3px 7px;font-size:10.5px">Max Inhale (IC)</button>
+                <button id="btnManFVC" class="btn btn-amber" style="padding:3px 7px;font-size:10.5px">Forced Exhale (FVC)</button>
+                <button id="btnManAlb" class="btn btn-emerald" style="padding:3px 7px;font-size:10.5px">Albuterol Test</button>
+              </div>
+            </div>
+            <div class="canvas-wrap dark">
+              <canvas id="cSpiro"></canvas>
+            </div>
+            <div id="albNote" class="tooltip-bar">Click "Forced Exhale (FVC)" to measure FEV₁/FVC, or "Albuterol Test" for reversibility.</div>
+            <div class="sub-hdr">
+              <span>Flow-Volume Loop (Left) &amp; Pressure-Volume Compliance Loop (Right)</span>
+              <span style="font-family:var(--mono);color:var(--muted)">Dashed = Normal Ref</span>
+            </div>
+            <div class="canvas-wrap dark">
+              <canvas id="cLoops"></canvas>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box"><span>FVC</span><strong id="mFVC">4.60 L</strong></div>
+              <div class="metric-box"><span>FEV₁</span><strong id="mFEV1">3.82 L</strong></div>
+              <div class="metric-box"><span>FEV₁/FVC</span><strong id="mRatio">83.0%</strong></div>
+              <div class="metric-box"><span>PEF</span><strong id="mPEF">8.5 L/s</strong></div>
+              <div class="metric-box"><span>Pattern</span><strong id="mPattern" style="color:var(--emerald)">Normal</strong></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: REFLEX & CELLS -->
+          <div id="tab3" class="tab-pane">
+            <div class="sub-hdr">
+              <span>Brainstem Chemoreceptors &amp; Phrenic Nerve</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
+                <button id="btnExpHold" class="btn btn-amber" style="padding:3px 7px;font-size:10.5px">Breath-Hold</button>
+                <button id="btnExpBag" class="btn btn-indigo" style="padding:3px 7px;font-size:10.5px">Paper Bag Rebreathe</button>
+                <button id="btnExpHyper" class="btn btn-cyan" style="padding:3px 7px;font-size:10.5px">Hyperventilate</button>
+              </div>
+            </div>
+            <div class="canvas-wrap dark">
+              <canvas id="cReflex"></canvas>
+            </div>
+            <div class="sub-hdr">
+              <span>Mitochondrial Cellular Respiration (Aerobic ATP vs. Lactate)</span>
+              <span id="abgClass" style="font-family:var(--mono);color:var(--emerald)">Normal ABG</span>
+            </div>
+            <div class="canvas-wrap dark">
+              <canvas id="cMito"></canvas>
+            </div>
+            <div class="abg-panel">
+              <div class="metric-box"><span>Arterial pH</span><strong id="abgPH">7.40</strong></div>
+              <div class="metric-box"><span>PaCO₂</span><strong id="abgCO2">40 mmHg</strong></div>
+              <div class="metric-box"><span>HCO₃⁻</span><strong id="abgHCO3">24.0 mEq/L</strong></div>
+              <div class="metric-box"><span>Lactate</span><strong id="abgLac">1.0 mM</strong></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: RBC TRACER -->
+          <div id="tab4" class="tab-pane">
+            <div class="sub-hdr">
+              <span>Single-RBC 6-Stage Cardiopulmonary Gas Transport Circuit</span>
+              <span id="rbcStageLbl" style="font-family:var(--mono);color:var(--cyan)">Stage 2: Alveolar Capillary</span>
+            </div>
+            <div class="canvas-wrap dark">
+              <canvas id="cRBC"></canvas>
+            </div>
+            <div class="rbc-controls">
+              <div style="display:flex;gap:6px">
+                <button id="btnRbcPlay" class="btn btn-emerald">⏸ Pause RBC</button>
+                <button id="btnRbcStep" class="btn btn-cyan">⏭ Step Stage</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;min-width:150px">
+                <span style="font-size:11px;color:var(--muted);font-weight:700">Speed</span>
+                <input type="range" id="slRbcSpd" min="0.2" max="2.5" step="0.1" value="1.0" />
+              </div>
+            </div>
+            <div class="rbc-stats">
+              <div class="metric-box"><span>Hb-O₂ Slots</span><strong id="rbcO2">4 / 4</strong></div>
+              <div class="metric-box"><span>Local PO₂</span><strong id="rbcPO2">96 mmHg</strong></div>
+              <div class="metric-box"><span>Local PCO₂</span><strong id="rbcPCO2">40 mmHg</strong></div>
+              <div class="metric-box"><span>Local pH</span><strong id="rbcPH">7.40</strong></div>
+              <div class="metric-box"><span>Cl⁻ Shift</span><strong id="rbcCl" style="color:var(--amber)">Cl⁻ Out</strong></div>
+            </div>
+          </div>
+
+          <!-- TAB 5: ICU MISSIONS & TELEMETRY -->
+          <div id="tab5" class="tab-pane">
+            <div class="missions-wrap">
+              <div class="mission-grid" id="missionGrid"></div>
+
+              <div class="pharm-bar">
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted)">Virtual Pharmacology &amp; ICU Interventions</div>
+                <div class="btn-row">
+                  <button id="phAlbuterol" class="btn btn-emerald">Albuterol</button>
+                  <button id="phChestTube" class="btn btn-cyan">Chest Tube</button>
+                  <button id="phFurosemide" class="btn btn-indigo">Furosemide</button>
+                  <button id="phTPA" class="btn btn-amber">Thrombolytic (tPA)</button>
+                  <button id="phNaloxone" class="btn btn-emerald">Naloxone</button>
+                  <button id="phO2" class="btn btn-cyan">100% O₂</button>
+                  <button id="phPEEP" class="btn btn-indigo">PEEP +8</button>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">
+                <div style="display:flex;gap:6px">
+                  <button id="btnLogRec" class="btn btn-emerald">● Record (1 Hz)</button>
+                  <button id="btnLogClear" class="btn">Clear</button>
+                  <button id="btnCsv" class="btn btn-amber">⬇ Export CSV</button>
+                </div>
+                <span id="logCount" style="font-family:var(--mono);font-size:11px;color:var(--muted)">0 rows</span>
+              </div>
+
+              <div class="log-table-wrap">
+                <table class="log-table">
+                  <thead>
+                    <tr>
+                      <th>Time(s)</th><th>Vol(L)</th><th>Palv</th><th>SpO₂%</th><th>PaO₂</th><th>PaCO₂</th><th>pH</th><th>A-a</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      // =========================================================================
+      // 1. SAFE MATH & FIXED LOGICAL HIDPI CANVAS HELPERS
+      // =========================================================================
+      const $ = (id) => document.getElementById(id);
+      const safe = (v, fb = 0) => (Number.isFinite(v) ? v : fb);
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, safe(v, lo)));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+
+      function rRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function initCanvas(id, W, H) {
+        const el = $(id);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        el.width = Math.round(W * dpr);
+        el.height = Math.round(H * dpr);
+        const ctx = el.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { el, ctx, w: W, h: H };
+      }
+
+      function mapPt(cObj, e) {
+        const rect = cObj.el.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (cObj.w / Math.max(1, rect.width)),
+          y: (e.clientY - rect.top) * (cObj.h / Math.max(1, rect.height))
+        };
+      }
+
+      const C_THORAX = initCanvas('cThorax', 560, 450);
+      const C_OSC    = initCanvas('cOsc',    560, 145);
+      const C_ALV    = initCanvas('cAlv',    480, 235);
+      const C_BOHR   = initCanvas('cBohr',   480, 200);
+      const C_SPIRO  = initCanvas('cSpiro',  480, 175);
+      const C_LOOPS  = initCanvas('cLoops',  480, 205);
+      const C_REFLEX = initCanvas('cReflex', 480, 165);
+      const C_MITO   = initCanvas('cMito',   480, 175);
+      const C_RBC    = initCanvas('cRBC',    480, 315);
+
+      // =========================================================================
+      // 2. COUPLED PHYSIOLOGY ENGINE STATE
+      // =========================================================================
+      const P = {
+        running: true,
+        time: 0,
+
+        // Modes
+        ventMode: 'spont',    // 'spont' | 'ippv'
+        peep: 5,              // cmH2O
+        ventVt: 0.50,         // L
+        manualDiaph: false,
+        autoDrive: true,
+
+        // Core Parameters
+        fio2: 21,             // %
+        altitude: 0,          // m
+        raw: 2.0,             // cmH2O/L/s (1 - 25)
+        cl: 0.20,             // L/cmH2O (0.03 - 0.35)
+        membrane: 1.0,        // 1 - 5x
+        metab: 1.0,           // 1 - 5x
+        temp: 37.0,           // C (35 - 41)
+        manualRR: 14,         // BPM
+        opioid: false,        // Central drive depression
+        paperBag: false,      // Rebreathing FiCO2
+        hypervent: false,
+
+        // Pleural & V/Q Sandbox
+        pneumoActive: false,
+        pneumoFrac: 0.0,      // 0 = expanded, 1 = collapsed
+        shuntClamp: 0.0,      // 0..1 (Bronchiole clamp -> V/Q -> 0)
+        deadSpaceClot: 0.0,   // 0..1 (Capillary clot -> V/Q -> inf)
+
+        // Maneuvers
+        holdingBreath: false,
+        sighTimer: 0,
+        fvcPhase: 'none',     // 'none' | 'inhale' | 'exhale'
+        fvcTimer: 0,
+        fvcPeakVol: 5.8,
+        fvcExhaleT: 0,
+        fvcVol1s: 2.0,
+        preAlbFEV1: null,
+        FVC: 4.60,
+        FEV1: 3.82,
+        FEV1FVC: 83.0,
+        PEF: 8.5,
+        pattern: 'Normal',
+
+        // Mechanics
+        diaphNorm: 0.28,
+        targetDiaph: 0.28,
+        cyclePhase: 0,
+        rr: 14,
+        vt: 0.50,
+        ve: 7.0,
+        lungVol: 2.40,
+        prevVol: 2.40,
+        flow: 0,
+        palv: 0,
+        ppl: -5.0,
+        wob: 0.42,
+
+        // Gas Exchange & Bohr
+        patm: 760,
+        PAO2: 104,
+        PaO2: 96,
+        PaCO2: 40,
+        PvO2: 40,
+        SaO2: 98.1,
+        SvO2: 75.0,
+        aaGrad: 8,
+        vq: 0.85,
+        P50: 26.8,
+
+        // Acid-Base & Cellular
+        pH: 7.40,
+        HCO3: 24.0,
+        lactate: 1.0,
+        atpFrac: 1.0,
+        abgLabel: 'Normal ABG',
+
+        // Interactive Handles
+        dragThorax: null,     // 'diaphragm' | 'pinch' | 'steth' | null
+        hoverThorax: null,
+        stethX: 350,
+        stethY: 185,
+        auscZone: 'Left Upper Zone',
+        auscSound: 'Normal Vesicular Breath Sounds',
+
+        dragAlv: null,        // 'clamp' | 'clot' | null
+        hoverAlv: null,
+
+        // Waveform Buffers
+        oscVol: new Array(200).fill(2.4),
+        oscPalv: new Array(200).fill(0),
+        oscPpl: new Array(200).fill(-5),
+        spiroBuf: new Array(220).fill(2.4),
+        fvLoop: [],
+        pvLoop: [],
+
+        // RBC Tracer
+        rbcRun: true,
+        rbcT: 0.22,
+        rbcSpd: 1.0,
+
+        // Telemetry Logger
+        recording: true,
+        logAccum: 0,
+        logs: [],
+        activeMission: null
+      };
+
+      // Thorax Handle Constants (560x450)
+      const D_TOP = 300, D_BOT = 396;
+      const PINCH_Y = 186, PINCH_OPEN = 376, PINCH_CLOSED = 312;
+      const getDiaphY = () => lerp(D_TOP, D_BOT, P.diaphNorm);
+      const getPinchX = () => lerp(PINCH_OPEN, PINCH_CLOSED, clamp((P.raw - 1.0) / 24.0, 0, 1));
+
+      // Alveolus Handle Constants (480x235)
+      const getClampX = () => lerp(296, 256, P.shuntClamp);
+      const getClotY  = () => lerp(208, 174, P.deadSpaceClot);
+
+      // Particle Pools
+      const airPts = Array.from({ length: 48 }, (_, i) => ({
+        t: Math.random(), side: i % 2 === 0 ? -1 : 1, br: Math.random(), off: (Math.random() - 0.5) * 0.6, spd: 0.75 + Math.random() * 0.5
+      }));
+      const alvRbcs = Array.from({ length: 14 }, (_, i) => ({ t: i / 14 }));
+      const gasDots = Array.from({ length: 22 }, (_, i) => ({
+        o2: i < 13, a: Math.random() * Math.PI * 2, d: 0.2 + Math.random() * 0.65, va: (Math.random() - 0.5) * 1.4, vd: (Math.random() - 0.5) * 0.35
+      }));
+      const nervePts = Array.from({ length: 6 }, (_, i) => ({ t: i / 6 }));
+      const mitoPts = Array.from({ length: 20 }, (_, i) => ({ t: Math.random(), lane: (i % 3) - 1, spd: 0.25 + Math.random() * 0.25 }));
+
+      // =========================================================================
+      // 3. WEB AUDIO AUSCULTATION (LAZY, TRY/CATCH SAFE)
+      // =========================================================================
+      const audio = { ctx: null, on: false, master: null, filter: null, nGain: null, wOsc: null, wGain: null };
+
+      function unlockAudio() {
+        try {
+          if (audio.ctx) {
+            if (audio.ctx.state === 'suspended') audio.ctx.resume();
+            return;
+          }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audio.ctx = new AC();
+          audio.master = audio.ctx.createGain();
+          audio.master.gain.value = 0;
+          audio.master.connect(audio.ctx.destination);
+
+          const buf = audio.ctx.createBuffer(1, audio.ctx.sampleRate * 2, audio.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+          const src = audio.ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+
+          audio.filter = audio.ctx.createBiquadFilter();
+          audio.filter.type = 'bandpass';
+          audio.filter.frequency.value = 360;
+          audio.filter.Q.value = 1.4;
+
+          audio.nGain = audio.ctx.createGain();
+          audio.nGain.gain.value = 0;
+          src.connect(audio.filter);
+          audio.filter.connect(audio.nGain);
+          audio.nGain.connect(audio.master);
+          src.start();
+
+          audio.wOsc = audio.ctx.createOscillator();
+          audio.wOsc.type = 'sine';
+          audio.wOsc.frequency.value = 520;
+          audio.wGain = audio.ctx.createGain();
+          audio.wGain.gain.value = 0;
+          audio.wOsc.connect(audio.wGain);
+          audio.wGain.connect(audio.master);
+          audio.wOsc.start();
+        } catch (_) {}
+      }
+
+      function updateAuscultation() {
+        const rightLung = P.stethX < 280;
+        const zoneY = P.stethY < 185 ? 'Upper' : (P.stethY < 245 ? 'Mid' : 'Lower');
+        P.auscZone = `${rightLung ? 'Right' : 'Left'} ${zoneY} Zone`;
+
+        let sound = 'Normal Vesicular Breath Sounds';
+        let absent = false, wheeze = false, crackles = false;
+        if (rightLung && P.pneumoFrac > 0.35) {
+          sound = 'Absent / Diminished Breath Sounds (Pneumothorax)';
+          absent = true;
+        } else if (P.raw >= 8.0) {
+          sound = 'High-Pitched Expiratory Wheeze (Bronchospasm)';
+          wheeze = true;
+        } else if (P.membrane >= 2.2) {
+          sound = 'Fine Inspiratory Crackles / Rales (Edema/Fibrosis)';
+          crackles = true;
+        }
+        P.auscSound = sound;
+        $('auscZone').textContent = `🩺 ${P.auscZone}`;
+        $('auscSound').textContent = P.auscSound;
+
+        try {
+          if (!audio.ctx || !audio.on || audio.ctx.state !== 'running') return;
+          const now = audio.ctx.currentTime;
+          const mag = clamp(Math.abs(P.flow), 0, 4.0);
+          if (absent || !P.running) {
+            audio.nGain.gain.setTargetAtTime(0, now, 0.05);
+            audio.wGain.gain.setTargetAtTime(0, now, 0.05);
+            return;
+          }
+          const freq = crackles ? 880 + Math.random() * 350 : 310 + mag * 110;
+          audio.filter.frequency.setTargetAtTime(freq, now, 0.04);
+          audio.filter.Q.setTargetAtTime(crackles ? 3.2 : 1.4, now, 0.05);
+          audio.nGain.gain.setTargetAtTime(mag * 0.10, now, 0.04);
+          const wg = (wheeze && P.flow < -0.15) ? clamp(mag * 0.055, 0, 0.13) : 0;
+          audio.wOsc.frequency.setTargetAtTime(460 + P.raw * 14, now, 0.05);
+          audio.wGain.gain.setTargetAtTime(wg, now, 0.05);
+          audio.master.gain.setTargetAtTime(0.85, now, 0.05);
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // 4. COUPLED PHYSIOLOGY STEP
+      // =========================================================================
+      function hillSat(po2, p50) {
+        const p = Math.max(0.5, safe(po2, 0.5));
+        const k = Math.max(10, safe(p50, 26.8));
+        const pn = Math.pow(p, 2.7), kn = Math.pow(k, 2.7);
+        return clamp((100 * pn) / Math.max(1e-6, pn + kn), 15, 100);
+      }
+
+      function stepPhysics(dt) {
+        P.time += dt;
+
+        // Right lung pneumothorax collapse fraction
+        P.pneumoFrac = lerp(P.pneumoFrac, P.pneumoActive ? 0.88 : 0.0, Math.min(1, dt * 2.2));
+
+        // Brainstem Chemoreceptor Drive
+        const co2Drive = Math.max(0, (P.PaCO2 - 40) * 0.85);
+        const o2Drive = Math.max(0, (65 - P.PaO2) * 0.25);
+        const metabDrive = (P.metab - 1.0) * 4.5;
+        let calcRR = P.autoDrive
+          ? clamp((P.opioid ? 5.5 : 14) + co2Drive + o2Drive + metabDrive, 4, 46)
+          : P.manualRR;
+        if (P.hypervent) calcRR = 34;
+        if (P.ventMode === 'ippv') calcRR = clamp(P.manualRR, 8, 36);
+        P.rr = lerp(P.rr, calcRR, Math.min(1, dt * 2.5));
+
+        // 1. Diaphragm / Ventilator / Maneuver Control
+        if (P.dragThorax === 'diaphragm') {
+          P.diaphNorm = lerp(P.diaphNorm, P.targetDiaph, Math.min(1, dt * 18));
+        } else if (P.fvcPhase !== 'none') {
+          P.fvcTimer += dt;
+          if (P.fvcPhase === 'inhale') {
+            P.diaphNorm = lerp(P.diaphNorm, 1.0, Math.min(1, dt * 5.2));
+            if (P.fvcTimer > 1.25) {
+              P.fvcPhase = 'exhale'; P.fvcTimer = 0; P.fvcExhaleT = 0;
+              P.fvcPeakVol = P.lungVol; P.PEF = 0; P.fvLoop = [];
+            }
+          } else {
+            P.fvcExhaleT += dt;
+            P.diaphNorm = lerp(P.diaphNorm, 0.0, Math.min(1, dt * 6.8));
+            if (P.flow < 0 && Math.abs(P.flow) > P.PEF) P.PEF = Math.abs(P.flow);
+            if (P.fvcExhaleT >= 1.0 && P.fvcExhaleT - dt < 1.0) P.fvcVol1s = P.lungVol;
+            if (P.fvcExhaleT > 3.0) {
+              P.FVC = clamp(P.fvcPeakVol - P.lungVol, 1.0, 5.2);
+              P.FEV1 = clamp(P.fvcPeakVol - P.fvcVol1s, 0.35, P.FVC);
+              P.FEV1FVC = clamp((P.FEV1 / Math.max(0.5, P.FVC)) * 100, 22, 96);
+              P.pattern = P.FEV1FVC < 70 ? 'Obstructive' : (P.FVC < 3.4 ? 'Restrictive' : 'Normal');
+              P.fvcPhase = 'none';
+            }
+          }
+        } else if (P.holdingBreath) {
+          if (P.PaCO2 > 54.0) {
+            P.holdingBreath = false;
+            P.sighTimer = 2.2;
+            syncHoldUI();
+          }
+        } else if (P.sighTimer > 0) {
+          P.sighTimer = Math.max(0, P.sighTimer - dt);
+          P.diaphNorm = lerp(P.diaphNorm, P.sighTimer > 1.2 ? 0.96 : 0.24, Math.min(1, dt * 3.8));
+        } else if (!P.manualDiaph) {
+          const cyc = 60 / Math.max(4, P.rr);
+          P.cyclePhase = (P.cyclePhase + dt / cyc) % 1.0;
+          let wave = 0;
+          if (P.cyclePhase < 0.38) {
+            wave = 0.5 * (1 - Math.cos(Math.PI * (P.cyclePhase / 0.38)));
+          } else {
+            wave = Math.pow(Math.max(0, 1 - (P.cyclePhase - 0.38) / 0.62), 1.45);
+          }
+          const depth = P.ventMode === 'ippv'
+            ? clamp(P.ventVt / 4.2, 0.06, 0.35)
+            : clamp((P.opioid ? 0.08 : 0.13) + (P.metab - 1.0) * 0.08 + co2Drive * 0.012, 0.07, 0.55);
+          P.targetDiaph = 0.25 + wave * depth;
+          P.diaphNorm = lerp(P.diaphNorm, P.targetDiaph, Math.min(1, dt * 10));
+        }
+
+        // 2. Volume, Flow, Palv, Ppl & WOB
+        P.prevVol = P.lungVol;
+        const maxVol = clamp(1.2 + (P.cl / 0.20) * 4.6, 2.2, 6.2);
+        const peepVol = P.ventMode === 'ippv' ? P.peep * P.cl * 0.35 : 0;
+        const desiredVol = clamp(1.2 + peepVol + P.diaphNorm * (maxVol - 1.2), 1.2, 6.2);
+
+        if (P.holdingBreath) {
+          P.flow = lerp(P.flow, 0, Math.min(1, dt * 12));
+        } else {
+          const isExh = desiredVol < P.lungVol;
+          const rScale = P.raw / 2.0;
+          const tau = isExh ? 0.12 * Math.pow(rScale, 0.9) : 0.08 * Math.pow(rScale, 0.55);
+          const alpha = clamp(dt / Math.max(0.02, tau), 0.01, 0.92);
+          P.lungVol = lerp(P.lungVol, desiredVol, alpha);
+          P.flow = lerp(P.flow, clamp((P.lungVol - P.prevVol) / Math.max(0.001, dt), -11, 11), Math.min(1, dt * 14));
+        }
+
+        const elasticP = (P.lungVol - 2.4) / Math.max(0.03, P.cl);
+        const resP = P.flow * (P.raw * 0.55);
+        if (P.ventMode === 'ippv') {
+          P.palv = lerp(P.palv, clamp(P.peep + Math.max(0, elasticP) + Math.max(0, resP), 0, 42), Math.min(1, dt * 14));
+          P.ppl = lerp(P.ppl, clamp(-4.0 + P.palv * 0.38, -8, 16), Math.min(1, dt * 14));
+        } else {
+          P.palv = lerp(P.palv, clamp(-resP, -18, 22), Math.min(1, dt * 14));
+          P.ppl = lerp(P.ppl, clamp(-5.0 - Math.max(0, elasticP) * 0.65 - Math.max(0, P.flow) * 0.9 + P.pneumoFrac * 5.0, -24, 6), Math.min(1, dt * 14));
+        }
+
+        P.vt = clamp(P.ventMode === 'ippv' ? P.ventVt : (0.50 * (P.cl / 0.20) * (P.opioid ? 0.68 : 1.0) * (1 + (P.metab - 1) * 0.35)), 0.18, 2.2);
+        P.ve = clamp(P.rr * P.vt, 1.5, 95);
+        P.wob = clamp(0.38 * (0.20 / Math.max(0.03, P.cl)) * (P.raw / 2.0) * (P.ve / 7.0), 0.1, 12.0);
+
+        // 3. Alveolar Gas Equation, Shunt, Dead Space & A-a Gradient
+        P.patm = 760 * Math.exp(-P.altitude / 8434);
+        const effLung = 1.0 - 0.5 * P.pneumoFrac;
+        const ventEff = P.holdingBreath ? 0 : clamp((P.ve / 7.0) * effLung * (1 - P.shuntClamp * 0.55) * (1 - P.deadSpaceClot * 0.45), 0.12, 5.0);
+        const perfEff = clamp(1.0 - P.deadSpaceClot * 0.85, 0.12, 1.0);
+        P.vq = clamp((0.85 * (1 - P.shuntClamp * 0.92)) / Math.max(0.08, perfEff), 0.05, 8.0);
+
+        const fiCO2 = P.paperBag ? 28 : 0;
+        const targetPaCO2 = P.holdingBreath
+          ? clamp(P.PaCO2 + dt * 3.2 * P.metab, 18, 82)
+          : clamp(fiCO2 + (40 * Math.pow(P.metab, 0.55)) / Math.max(0.22, ventEff), 18, 80);
+        P.PaCO2 = lerp(P.PaCO2, targetPaCO2, Math.min(1, dt * 1.2));
+
+        const targetPAO2 = P.holdingBreath
+          ? Math.max(22, P.PAO2 - dt * 5.8 * P.metab)
+          : Math.max(1, (P.patm - 47) * (P.fio2 / 100) - P.PaCO2 / 0.8);
+        P.PAO2 = lerp(P.PAO2, targetPAO2, Math.min(1, dt * 1.4));
+
+        const peepBenefit = P.ventMode === 'ippv' ? P.peep * 1.6 : 0;
+        const aaTarget = clamp(7 + (P.membrane - 1) * 16 + P.pneumoFrac * 38 + P.shuntClamp * 48 + P.deadSpaceClot * 30 - peepBenefit, 4, 240);
+        P.aaGrad = lerp(P.aaGrad, aaTarget, Math.min(1, dt * 1.5));
+        P.PaO2 = clamp(P.PAO2 - P.aaGrad, 20, 640);
+
+        // 4. Cellular Metabolism, Acid-Base & Dynamic Bohr Shift
+        const o2Deliv = (P.SaO2 / 98) * perfEff * effLung;
+        const demandRatio = P.metab / Math.max(0.22, o2Deliv * 2.3);
+        const targetLac = demandRatio > 1.0 ? clamp(1.0 + (demandRatio - 1.0) * 6.2, 1.0, 12.0) : 1.0;
+        P.lactate = lerp(P.lactate, targetLac, Math.min(1, dt * 0.9));
+        P.atpFrac = clamp(1.0 - (P.lactate - 1.0) / 11.0, 0.18, 1.0);
+
+        P.HCO3 = clamp(24.0 - (P.lactate - 1.0) * 1.15, 11.0, 26.0);
+        P.pH = clamp(6.1 + Math.log10(Math.max(0.1, P.HCO3 / Math.max(0.1, 0.03 * P.PaCO2))), 6.95, 7.65);
+
+        P.P50 = clamp(26.8 * Math.pow(10, 0.48 * (7.4 - P.pH)) + 0.15 * (P.temp - 37.0) + (P.PaCO2 - 40) * 0.06, 18, 44);
+        P.SaO2 = lerp(P.SaO2, hillSat(P.PaO2, P.P50), Math.min(1, dt * 2.2));
+        P.PvO2 = clamp(P.PaO2 * 0.42 / Math.pow(P.metab, 0.3), 16, 48);
+        P.SvO2 = hillSat(P.PvO2, P.P50 + 1.5);
+
+        if (P.pH < 7.35) P.abgLabel = P.lactate > 2.4 ? 'Metabolic Acidosis (Lactate)' : 'Respiratory Acidosis';
+        else if (P.pH > 7.45) P.abgLabel = 'Respiratory Alkalosis';
+        else P.abgLabel = 'Normal ABG';
+
+        // 5. Waveform Buffers
+        P.oscVol.push(P.lungVol); if (P.oscVol.length > 200) P.oscVol.shift();
+        P.oscPalv.push(P.palv);   if (P.oscPalv.length > 200) P.oscPalv.shift();
+        P.oscPpl.push(P.ppl);     if (P.oscPpl.length > 200) P.oscPpl.shift();
+        P.spiroBuf.push(P.lungVol); if (P.spiroBuf.length > 220) P.spiroBuf.shift();
+        P.fvLoop.push({ v: P.lungVol, f: -P.flow }); if (P.fvLoop.length > 160) P.fvLoop.shift();
+        P.pvLoop.push({ p: Math.abs(P.palv - P.ppl), v: P.lungVol }); if (P.pvLoop.length > 160) P.pvLoop.shift();
+
+        // 6. RBC Tracer
+        if (P.rbcRun) P.rbcT = (P.rbcT + dt * 0.11 * P.rbcSpd) % 1.0;
+
+        // 7. 1 Hz Telemetry Logger
+        if (P.recording) {
+          P.logAccum += dt;
+          if (P.logAccum >= 1.0) {
+            P.logAccum = 0;
+            P.logs.push({
+              t: P.time.toFixed(1), vol: P.lungVol.toFixed(2), palv: P.palv.toFixed(1),
+              spo2: P.SaO2.toFixed(1), pao2: P.PaO2.toFixed(0), paco2: P.PaCO2.toFixed(0),
+              ph: P.pH.toFixed(2), aa: P.aaGrad.toFixed(0)
+            });
+            if (P.logs.length > 300) P.logs.shift();
+            renderLogTable();
+          }
+        }
+      }
+
+      // =========================================================================
+      // 5. CANVAS RENDERERS
+      // =========================================================================
+      function renderThorax() {
+        const { ctx, w, h } = C_THORAX;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5, cy = 212;
+        const exp = clamp((P.lungVol - 1.2) / 4.8, 0, 1);
+        const resN = clamp((P.raw - 1.0) / 24.0, 0, 1);
+        const shiftX = P.pneumoFrac * 20; // Mediastinal shift to patient's left (viewer's right)
+        const diaphY = getDiaphY();
+
+        // Ribcage
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const ry = 114 + i * 31;
+          const rw = (134 + Math.sin((i / 5) * Math.PI) * 42) * (1 + exp * 0.08);
+          ctx.beginPath(); ctx.moveTo(cx - rw, ry); ctx.quadraticCurveTo(cx - rw * 1.08, ry + 13, cx - rw * 0.68, ry + 22); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + rw, ry); ctx.quadraticCurveTo(cx + rw * 1.08, ry + 13, cx + rw * 0.68, ry + 22); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Pleural Air Pocket on Right Lung (viewer's left)
+        if (P.pneumoFrac > 0.05) {
+          ctx.save();
+          ctx.fillStyle = `rgba(56,189,248,${P.pneumoFrac * 0.16})`;
+          ctx.strokeStyle = `rgba(56,189,248,${P.pneumoFrac * 0.55})`;
+          ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(cx - 100, cy + 4, 68, 102, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#7dd3fc'; ctx.font = '700 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('TENSION AIR', cx - 122, cy - 52);
+          ctx.restore();
+        }
+
+        // Lungs
+        const oxy = clamp((P.SaO2 - 55) / 45, 0.15, 1);
+        for (const side of [-1, 1]) {
+          const health = side === -1 ? (1 - P.pneumoFrac) : 1.0;
+          const scX = (1 + exp * 0.16) * (0.42 + 0.58 * health);
+          const scY = (1 + exp * 0.14) * (0.52 + 0.48 * health);
+          ctx.save();
+          ctx.translate(cx + shiftX * 0.5 + side * 20, cy);
+          ctx.scale(side * scX, scY);
+
+          const grad = ctx.createRadialGradient(48, 8, 10, 56, 18, 138);
+          grad.addColorStop(0, health < 0.45 ? 'rgba(71,85,105,0.55)' : `rgba(239,68,68,${0.22 + exp * 0.18 * oxy})`);
+          grad.addColorStop(1, P.membrane > 2.2 ? 'rgba(56,189,248,0.28)' : 'rgba(30,41,59,0.55)');
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = health < 0.45 ? '#64748b' : `rgba(248,113,113,${0.5 + exp * 0.3})`;
+          ctx.lineWidth = 2.2;
+
+          ctx.beginPath();
+          ctx.moveTo(8, -92);
+          ctx.bezierCurveTo(58, -110, 124, -46, 128, 42);
+          ctx.bezierCurveTo(130, 92, 100, 116, 58, 106);
+          ctx.bezierCurveTo(26, 98, 10, 78, 8, 48);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Bronchial Tree
+          const lum = Math.max(2.2, 10.5 - resN * 7.8);
+          ctx.strokeStyle = resN > 0.25 ? '#f59e0b' : 'rgba(148,163,184,0.65)';
+          ctx.lineCap = 'round'; ctx.lineWidth = lum;
+          ctx.beginPath(); ctx.moveTo(0, -36); ctx.quadraticCurveTo(36, -24, 62, -2); ctx.stroke();
+          ctx.lineWidth = Math.max(1.8, lum * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(34, -20); ctx.lineTo(70, -52);
+          ctx.moveTo(50, -10); ctx.lineTo(92, 16);
+          ctx.moveTo(62, -2);  ctx.lineTo(80, 56);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Trachea with Cartilage Rings
+        const tw = Math.max(12, 23 - resN * 5);
+        ctx.fillStyle = 'rgba(30,41,59,0.95)';
+        ctx.strokeStyle = resN > 0.28 ? '#f59e0b' : '#64748b'; ctx.lineWidth = 2;
+        rRect(ctx, cx + shiftX * 0.5 - tw / 2, 24, tw, 144, 6);
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.5;
+        for (let ry = 36; ry < 156; ry += 12) {
+          ctx.beginPath(); ctx.moveTo(cx + shiftX * 0.5 - tw / 2 + 2, ry); ctx.lineTo(cx + shiftX * 0.5 + tw / 2 - 2, ry); ctx.stroke();
+        }
+
+        // Airflow Particles
+        for (const p of airPts) {
+          const hs = p.side === -1 ? (1 - P.pneumoFrac) : 1.0;
+          p.t += P.flow * p.spd * 0.0085 * hs;
+          if (p.t > 1) p.t = 0.02; if (p.t < 0) p.t = 0.98;
+          let px, py;
+          if (p.t < 0.38) {
+            const u = p.t / 0.38;
+            px = cx + shiftX * 0.5 + p.off * tw * 0.32;
+            py = lerp(28, 166, u);
+          } else {
+            const u = (p.t - 0.38) / 0.62;
+            px = cx + shiftX * 0.5 + p.side * (20 + u * 86 * (0.55 + p.br * 0.45)) * (1 + exp * 0.14) * hs;
+            py = 168 + u * 112 * (0.55 + p.br * 0.45) * (1 + exp * 0.12);
+          }
+          ctx.fillStyle = P.flow >= 0 ? '#38bdf8' : '#f59e0b';
+          ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // HANDLE: PINCH AIRWAY
+        const px = getPinchX();
+        const pAct = P.dragThorax === 'pinch' || P.hoverThorax === 'pinch';
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245,158,11,0.5)'; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(cx + 22, PINCH_Y); ctx.lineTo(px, PINCH_Y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.shadowColor = resN > 0.2 ? '#ef4444' : '#f59e0b'; ctx.shadowBlur = pAct ? 14 : 6;
+        ctx.fillStyle = resN > 0.2 ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.22)';
+        ctx.strokeStyle = resN > 0.2 ? '#f87171' : '#f59e0b'; ctx.lineWidth = 2;
+        rRect(ctx, px - 52, PINCH_Y - 13, 104, 26, 13); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = '700 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`PINCH ${P.raw.toFixed(1)}`, px, PINCH_Y + 0.5);
+        ctx.restore();
+
+        // HANDLE: DIAPHRAGM
+        const dAct = P.dragThorax === 'diaphragm' || P.hoverThorax === 'diaphragm';
+        ctx.save();
+        const arch = lerp(30, 5, P.diaphNorm);
+        ctx.beginPath(); ctx.moveTo(cx - 174, 392); ctx.quadraticCurveTo(cx, diaphY - arch, cx + 174, 392);
+        ctx.strokeStyle = dAct ? '#10b981' : '#38bdf8'; ctx.lineWidth = 8.5; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.shadowColor = dAct ? '#10b981' : '#38bdf8'; ctx.shadowBlur = dAct ? 18 : 10;
+        ctx.fillStyle = dAct ? 'rgba(16,185,129,0.32)' : 'rgba(56,189,248,0.24)';
+        ctx.strokeStyle = dAct ? '#6ee7b7' : '#7dd3fc'; ctx.lineWidth = 2;
+        rRect(ctx, cx - 86, diaphY - 15, 172, 30, 15); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = '700 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('↕ DRAG DIAPHRAGM', cx, diaphY + 0.5);
+        ctx.restore();
+
+        // HANDLE: STETHOSCOPE
+        const sAct = P.dragThorax === 'steth' || P.hoverThorax === 'steth';
+        ctx.save();
+        ctx.shadowColor = '#10b981'; ctx.shadowBlur = sAct ? 16 : 8;
+        ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = sAct ? '#6ee7b7' : '#10b981'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(P.stethX, P.stethY, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.arc(P.stethX, P.stethY, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 9px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('STETH', P.stethX, P.stethY + 26);
+        ctx.restore();
+
+        // HUD
+        ctx.save();
+        ctx.font = '700 10.5px ui-monospace, monospace'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(`Vol: ${P.lungVol.toFixed(2)} L`, 12, 20);
+        ctx.fillStyle = '#f59e0b'; ctx.fillText(`Palv: ${P.palv >= 0 ? '+' : ''}${P.palv.toFixed(1)} cmH₂O`, 12, 35);
+        ctx.fillStyle = '#a78bfa'; ctx.fillText(`Ppl: ${P.ppl >= 0 ? '+' : ''}${P.ppl.toFixed(1)} cmH₂O`, 12, 50);
+        ctx.restore();
+      }
+
+      function renderOsc() {
+        const { ctx, w, h } = C_OSC;
+        ctx.clearRect(0, 0, w, h);
+        const pL = 10, pR = 10, pT = 18, pB = 10;
+        const gw = w - pL - pR, gh = h - pT - pB;
+
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+        ctx.strokeRect(pL, pT, gw, gh);
+        ctx.beginPath(); ctx.moveTo(pL, pT + gh * 0.5); ctx.lineTo(pL + gw, pT + gh * 0.5); ctx.stroke();
+
+        const drawTrace = (arr, lo, hi, color) => {
+          ctx.strokeStyle = color; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < arr.length; i++) {
+            const x = pL + (i / Math.max(1, arr.length - 1)) * gw;
+            const y = pT + gh - clamp((arr[i] - lo) / (hi - lo), 0, 1) * gh;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+
+        drawTrace(P.oscVol, 1.0, 6.0, '#38bdf8');
+        drawTrace(P.oscPalv, -15, 35, '#f59e0b');
+        drawTrace(P.oscPpl, -20, 15, '#a78bfa');
+
+        ctx.font = '700 10px ui-monospace, monospace'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('— Vol (L)', 14, 12);
+        ctx.fillStyle = '#f59e0b'; ctx.fillText('— Palv (cmH₂O)', 88, 12);
+        ctx.fillStyle = '#a78bfa'; ctx.fillText('— Ppl (cmH₂O)', 194, 12);
+      }
+
+      function renderAlveolus() {
+        const { ctx, w, h } = C_ALV;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.44;
+        const exp = clamp((P.lungVol - 1.2) / 4.8, 0, 1);
+        const alvR = 50 + exp * 11;
+        const memW = 3 + (P.membrane - 1) * 3.4;
+
+        // Bronchiole neck (pinched by shuntClamp)
+        const neckW = lerp(30, 8, P.shuntClamp);
+        ctx.fillStyle = 'rgba(30,41,59,0.9)'; ctx.strokeStyle = P.shuntClamp > 0.2 ? '#f59e0b' : '#64748b'; ctx.lineWidth = 2;
+        ctx.fillRect(cx - neckW / 2, 0, neckW, cy - alvR + 5);
+        ctx.strokeRect(cx - neckW / 2, 0, neckW, cy - alvR + 5);
+
+        // Alveolar Sac
+        const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, alvR);
+        grad.addColorStop(0, 'rgba(56,189,248,0.16)');
+        grad.addColorStop(1, 'rgba(244,114,182,0.22)');
+        ctx.fillStyle = grad; ctx.strokeStyle = P.membrane > 2.0 ? '#f59e0b' : '#f472b6'; ctx.lineWidth = memW;
+        ctx.beginPath(); ctx.arc(cx, cy, alvR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Edema Meniscus
+        if (P.membrane > 2.0) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cx, cy, alvR - memW * 0.5, 0, Math.PI * 2); ctx.clip();
+          const fh = clamp((P.membrane - 2.0) / 3.0, 0, 1) * (alvR * 0.85);
+          ctx.fillStyle = 'rgba(56,189,248,0.32)';
+          ctx.fillRect(cx - alvR, cy + alvR - fh, alvR * 2, fh);
+          ctx.restore();
+        }
+
+        // Gas Dots
+        for (const d of gasDots) {
+          d.a += d.va * 0.02; d.d = clamp(d.d + d.vd * 0.01, 0.15, 0.85);
+          if (d.d >= 0.85 || d.d <= 0.15) d.vd *= -1;
+          ctx.fillStyle = d.o2 ? '#38bdf8' : '#f59e0b';
+          ctx.beginPath(); ctx.arc(cx + Math.cos(d.a) * d.d * (alvR - 6), cy + Math.sin(d.a) * d.d * (alvR - 6), 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Capillary
+        const capR = alvR + 21 + memW * 0.5;
+        const a0 = Math.PI * 0.96, a1 = Math.PI * 0.04;
+        ctx.beginPath(); ctx.arc(cx, cy, capR, a0, a1, true);
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 24; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, capR, a0, a1, true);
+        ctx.strokeStyle = '#070c18'; ctx.lineWidth = 18; ctx.stroke();
+
+        const maxOxy = clamp((P.SaO2 - 50) / 50, 0.08, 1);
+        const rSpd = (0.0018 + (P.metab - 1) * 0.0008) * (1 - P.deadSpaceClot * 0.85);
+        for (const r of alvRbcs) {
+          r.t = (r.t + rSpd) % 1.0;
+          const oxy = r.t < 0.2 ? 0.05 : (r.t < 0.8 ? lerp(0.05, maxOxy, (r.t - 0.2) / 0.6) : maxOxy);
+          const ang = lerp(a0, a1, r.t);
+          ctx.save();
+          ctx.translate(cx + Math.cos(ang) * capR, cy + Math.sin(ang) * capR);
+          ctx.rotate(ang + Math.PI / 2);
+          ctx.fillStyle = `rgb(${Math.round(lerp(79,239,oxy))},${Math.round(lerp(70,68,oxy))},${Math.round(lerp(229,68,oxy))})`;
+          ctx.beginPath(); ctx.ellipse(0, 0, 8.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Handle 1: Bronchiole Clamp (Shunt)
+        const clX = getClampX(), clY = 30;
+        ctx.save();
+        ctx.fillStyle = P.shuntClamp > 0.2 ? 'rgba(239,68,68,0.32)' : 'rgba(245,158,11,0.24)';
+        ctx.strokeStyle = P.shuntClamp > 0.2 ? '#f87171' : '#f59e0b'; ctx.lineWidth = 1.8;
+        rRect(ctx, clX - 42, clY - 12, 84, 24, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '700 9.5px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`CLAMP ${Math.round(P.shuntClamp * 100)}%`, clX, clY + 0.5);
+        ctx.restore();
+
+        // Handle 2: Capillary Clot (Dead Space)
+        const ctX = cx - 72, ctY = getClotY();
+        ctx.save();
+        ctx.fillStyle = P.deadSpaceClot > 0.2 ? 'rgba(239,68,68,0.35)' : 'rgba(129,140,248,0.24)';
+        ctx.strokeStyle = P.deadSpaceClot > 0.2 ? '#f87171' : '#818cf8'; ctx.lineWidth = 1.8;
+        rRect(ctx, ctX - 42, ctY - 12, 84, 24, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '700 9.5px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`CLOT ${Math.round(P.deadSpaceClot * 100)}%`, ctX, ctY + 0.5);
+        ctx.restore();
+
+        ctx.font = '700 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#e0f2fe'; ctx.fillText(`PAO₂ ${Math.round(P.PAO2)} mmHg`, cx, cy - 5);
+        ctx.fillStyle = '#fde68a'; ctx.fillText(`PaCO₂ ${Math.round(P.PaCO2)} mmHg`, cx, cy + 11);
+      }
+
+      function renderBohr() {
+        const { ctx, w, h } = C_BOHR;
+        ctx.clearRect(0, 0, w, h);
+        const pL = 42, pR = 16, pT = 14, pB = 26;
+        const gw = w - pL - pR, gh = h - pT - pB;
+        const toX = (p) => pL + clamp(p / 120, 0, 1) * gw;
+        const toY = (s) => pT + gh - clamp(s / 100, 0, 1) * gh;
+
+        ctx.strokeStyle = '#1e293b'; ctx.strokeRect(pL, pT, gw, gh);
+
+        // Baseline Dashed
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let p = 0; p <= 120; p += 2) {
+          const x = toX(p), y = toY(hillSat(p, 26.8));
+          if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+
+        // Live Shifted Curve
+        ctx.strokeStyle = Math.abs(P.P50 - 26.8) > 1.5 ? '#f59e0b' : '#38bdf8'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let p = 0; p <= 120; p += 2) {
+          const x = toX(p), y = toY(hillSat(p, P.P50));
+          if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Arterial Point
+        const ax = toX(P.PaO2), ay = toY(P.SaO2);
+        ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 9.5px ui-monospace, monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`Art (${Math.round(P.PaO2)}, ${P.SaO2.toFixed(0)}%)`, Math.min(ax + 7, w - 110), ay + 12);
+
+        // Venous Point
+        const vx = toX(P.PvO2), vy = toY(P.SvO2);
+        ctx.fillStyle = '#818cf8'; ctx.beginPath(); ctx.arc(vx, vy, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText(`Ven (${Math.round(P.PvO2)}, ${P.SvO2.toFixed(0)}%)`, vx + 7, vy + 4);
+
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+        ctx.fillText('100%', pL - 5, pT + 8); ctx.fillText('50%', pL - 5, pT + gh * 0.5 + 3); ctx.fillText('0%', pL - 5, pT + gh);
+        ctx.textAlign = 'center'; ctx.fillText('PO₂ (0 – 120 mmHg)', pL + gw * 0.5, h - 7);
+      }
+
+      function renderSpiro() {
+        const { ctx, w, h } = C_SPIRO;
+        ctx.clearRect(0, 0, w, h);
+        const pL = 38, pR = 12, pT = 10, pB = 14;
+        const gw = w - pL - pR, gh = h - pT - pB;
+        const toY = (v) => pT + gh - clamp(v / 6.0, 0, 1) * gh;
+
+        const bands = [
+          { lo: 0, hi: 1.2, c: 'rgba(100,116,139,0.16)', l: 'RV' },
+          { lo: 1.2, hi: 2.4, c: 'rgba(245,158,11,0.10)', l: 'ERV' },
+          { lo: 2.4, hi: 2.9, c: 'rgba(16,185,129,0.14)', l: 'TV' },
+          { lo: 2.9, hi: 6.0, c: 'rgba(56,189,248,0.08)', l: 'IRV' }
+        ];
+        for (const b of bands) {
+          const y1 = toY(b.hi), y2 = toY(b.lo);
+          ctx.fillStyle = b.c; ctx.fillRect(pL, y1, gw, y2 - y1);
+          ctx.fillStyle = 'rgba(148,163,184,0.6)'; ctx.font = '700 9px ui-monospace, monospace'; ctx.textAlign = 'right';
+          ctx.fillText(b.l, pL + gw - 5, (y1 + y2) * 0.5 + 3);
+        }
+        ctx.strokeStyle = '#1e293b'; ctx.strokeRect(pL, pT, gw, gh);
+
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < P.spiroBuf.length; i++) {
+          const x = pL + (i / Math.max(1, P.spiroBuf.length - 1)) * gw;
+          const y = toY(P.spiroBuf[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '600 9.5px ui-monospace, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('6L', pL - 4, pT + 8); ctx.fillText('3L', pL - 4, toY(3) + 3); ctx.fillText('0L', pL - 4, pT + gh);
+      }
+
+      function renderLoops() {
+        const { ctx, w, h } = C_LOOPS;
+        ctx.clearRect(0, 0, w, h);
+        const mid = w * 0.5;
+
+        // LEFT HALF: Flow-Volume Loop
+        const pL = 34, pT = 18, pB = 22, gw = mid - pL - 12, gh = h - pT - pB;
+        const toX = (v) => pL + clamp((6.0 - v) / 4.8, 0, 1) * gw;
+        const toY = (f) => pT + gh * 0.55 - clamp(f / 10, -0.8, 1.0) * (gh * 0.5);
+        ctx.strokeStyle = '#1e293b'; ctx.strokeRect(pL, pT, gw, gh);
+        ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+        ctx.beginPath(); ctx.moveTo(pL, toY(0)); ctx.lineTo(pL + gw, toY(0)); ctx.stroke();
+
+        // Dashed normal reference
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(5.8), toY(0)); ctx.quadraticCurveTo(toX(5.2), toY(9.0), toX(4.8), toY(8.5));
+        ctx.lineTo(toX(1.2), toY(0)); ctx.quadraticCurveTo(toX(3.5), toY(-5.5), toX(5.8), toY(0));
+        ctx.stroke(); ctx.restore();
+
+        if (P.fvLoop.length > 1) {
+          ctx.strokeStyle = P.raw > 6 ? '#f59e0b' : '#10b981'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < P.fvLoop.length; i++) {
+            const x = toX(P.fvLoop[i].v), y = toY(P.fvLoop[i].f);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 9.5px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('Flow-Volume Loop', pL + gw * 0.5, 12);
+        ctx.fillText('TLC → RV', pL + gw * 0.5, h - 6);
+
+        // RIGHT HALF: Pressure-Volume Compliance Hysteresis Loop
+        const rL = mid + 24, rW = w - rL - 12;
+        const pvX = (p) => rL + clamp(p / 30, 0, 1) * rW;
+        const pvY = (v) => pT + gh - clamp((v - 1.0) / 5.0, 0, 1) * gh;
+        ctx.strokeStyle = '#1e293b'; ctx.strokeRect(rL, pT, rW, gh);
+
+        // Normal Compliance Slope
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.4)';
+        ctx.beginPath(); ctx.moveTo(pvX(4), pvY(2.2)); ctx.lineTo(pvX(20), pvY(5.4)); ctx.stroke(); ctx.restore();
+
+        if (P.pvLoop.length > 1) {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < P.pvLoop.length; i++) {
+            const x = pvX(P.pvLoop[i].p), y = pvY(P.pvLoop[i].v);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+        ctx.fillText('Pressure-Volume Loop', rL + rW * 0.5, 12);
+        ctx.fillText('Transpulmonary P (cmH₂O)', rL + rW * 0.5, h - 6);
+      }
+
+      function renderReflex() {
+        const { ctx, w, h } = C_REFLEX;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(129,140,248,0.18)'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
+        rRect(ctx, 18, 18, 140, 60, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e0e7ff'; ctx.font = '700 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('MEDULLA (DRG/VRG)', 88, 38);
+        ctx.fillStyle = '#a5b4fc'; ctx.font = '600 9.5px ui-monospace, monospace';
+        ctx.fillText(`Drive: ${P.rr.toFixed(0)} BPM`, 88, 56);
+        ctx.fillText(P.opioid ? 'OPIOID DEPRESSED' : `PaCO₂ ${P.PaCO2.toFixed(0)}`, 88, 70);
+
+        ctx.fillStyle = 'rgba(245,158,11,0.15)'; ctx.strokeStyle = '#f59e0b';
+        rRect(ctx, 18, 92, 140, 56, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.font = '700 10.5px system-ui, sans-serif';
+        ctx.fillText('CAROTID BODIES', 88, 112);
+        ctx.fillStyle = '#fde68a'; ctx.font = '600 9.5px ui-monospace, monospace';
+        ctx.fillText(`PaO₂ ${P.PaO2.toFixed(0)} · pH ${P.pH.toFixed(2)}`, 88, 132);
+
+        // Phrenic Nerve
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(158, 48); ctx.lineTo(324, 48); ctx.stroke();
+        const spd = 0.008 + (P.rr / 40) * 0.025;
+        for (const p of nervePts) {
+          p.t = (p.t + spd) % 1.0;
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath(); ctx.arc(lerp(162, 320, p.t), 48, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#7dd3fc'; ctx.font = '700 9.5px ui-monospace, monospace';
+        ctx.fillText('PHRENIC NERVE →', 241, 36);
+
+        ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.strokeStyle = '#38bdf8';
+        rRect(ctx, 324, 22, 138, 52, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.font = '700 10.5px system-ui, sans-serif';
+        ctx.fillText('DIAPHRAGM', 393, 43);
+        ctx.fillStyle = '#7dd3fc'; ctx.font = '600 9.5px ui-monospace, monospace';
+        ctx.fillText(P.flow > 0.1 ? 'CONTRACTING' : 'RELAXING', 393, 60);
+
+        const abgCol = P.abgLabel === 'Normal ABG' ? '#10b981' : '#ef4444';
+        ctx.fillStyle = 'rgba(11,18,32,0.9)'; ctx.strokeStyle = abgCol; ctx.lineWidth = 2;
+        rRect(ctx, 180, 92, 282, 56, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = abgCol; ctx.font = '700 11.5px system-ui, sans-serif';
+        ctx.fillText(P.abgLabel, 321, 114);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10px ui-monospace, monospace';
+        ctx.fillText(`pH ${P.pH.toFixed(2)} | PaCO₂ ${P.PaCO2.toFixed(0)} | HCO₃⁻ ${P.HCO3.toFixed(1)}`, 321, 134);
+      }
+
+      function renderMito() {
+        const { ctx, w, h } = C_MITO;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.5;
+        const ana = P.lactate > 2.2;
+
+        ctx.fillStyle = ana ? 'rgba(245,158,11,0.10)' : 'rgba(16,185,129,0.12)';
+        ctx.strokeStyle = ana ? '#f59e0b' : '#10b981'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 160, 62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = ana ? 'rgba(245,158,11,0.35)' : 'rgba(16,185,129,0.35)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx - 110, cy);
+        for (let x = -100; x <= 100; x += 20) ctx.lineTo(cx + x, cy + (x % 40 === 0 ? -30 : 30));
+        ctx.stroke();
+
+        for (const p of mitoPts) {
+          p.t = (p.t + p.spd * 0.015 * P.metab) % 1.0;
+          const px = lerp(45, w - 45, p.t), py = cy + p.lane * 24 + Math.sin(p.t * 10) * 5;
+          ctx.fillStyle = p.t < 0.45 ? '#38bdf8' : (ana && p.lane !== 0 ? '#f59e0b' : '#10b981');
+          ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('O₂ + Glucose →', 12, cy - 8);
+        ctx.fillStyle = ana ? '#f59e0b' : '#10b981'; ctx.textAlign = 'right'; ctx.fillText(ana ? '→ ATP + LACTATE' : '→ 36 ATP + CO₂', w - 12, cy - 8);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#f1f5f9';
+        ctx.fillText(ana ? 'ANAEROBIC GLYCOLYSIS SHIFT' : 'GLYCOLYSIS → KREBS → ETC (AEROBIC)', cx, h - 10);
+      }
+
+      const RBC_STAGES = [
+        { name: '1. Pulmonary Artery',  x: 110, y: 158, oxy: 0.45, cl: 'Cl⁻ In' },
+        { name: '2. Alveolar Capillary', x: 240, y: 66,  oxy: 1.00, cl: 'Cl⁻ Out (Haldane)' },
+        { name: '3. Left Heart',         x: 370, y: 158, oxy: 1.00, cl: 'Balanced' },
+        { name: '4. Systemic Artery',    x: 370, y: 238, oxy: 0.98, cl: 'Balanced' },
+        { name: '5. Tissue Capillary',   x: 240, y: 266, oxy: 0.50, cl: 'Cl⁻ In (Bohr)' },
+        { name: '6. Right Heart',        x: 110, y: 238, oxy: 0.48, cl: 'Cl⁻ In' }
+      ];
+
+      function renderRBC() {
+        const { ctx, w, h } = C_RBC;
+        ctx.clearRect(0, 0, w, h);
+
+        // Circuit Path
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 10; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        RBC_STAGES.forEach((s, i) => { if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+        ctx.closePath(); ctx.stroke();
+
+        // Stage Nodes
+        const idx = Math.floor(P.rbcT * 6) % 6;
+        const nextIdx = (idx + 1) % 6;
+        const frac = (P.rbcT * 6) % 1;
+
+        RBC_STAGES.forEach((s, i) => {
+          const act = i === idx;
+          ctx.fillStyle = act ? '#38bdf8' : '#1e293b';
+          ctx.strokeStyle = act ? '#bae6fd' : '#64748b'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(s.x, s.y, act ? 10 : 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = act ? '#f1f5f9' : '#94a3b8'; ctx.font = '700 9.5px ui-monospace, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(s.name, s.x, s.y + (i === 1 ? -18 : 22));
+        });
+
+        // Tracked Magnified RBC
+        const rx = lerp(RBC_STAGES[idx].x, RBC_STAGES[nextIdx].x, frac);
+        const ry = lerp(RBC_STAGES[idx].y, RBC_STAGES[nextIdx].y, frac);
+        const oxyFrac = lerp(RBC_STAGES[idx].oxy, RBC_STAGES[nextIdx].oxy, frac) * (P.SaO2 / 100);
+        const slots = Math.round(clamp(oxyFrac * 4, 0, 4));
+
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.fillStyle = `rgb(${Math.round(lerp(79,239,oxyFrac))},${Math.round(lerp(70,68,oxyFrac))},${Math.round(lerp(229,68,oxyFrac))})`;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 22, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 4 Hemoglobin O2 Binding Slots
+        for (let k = 0; k < 4; k++) {
+          const sx = -11 + k * 7.3;
+          ctx.fillStyle = k < slots ? '#38bdf8' : '#1e293b';
+          ctx.beginPath(); ctx.arc(sx, 0, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        // Update RBC Telemetry
+        const localPO2 = Math.round(lerp(P.PvO2, P.PaO2, oxyFrac));
+        const localPCO2 = Math.round(lerp(P.PaCO2 + 6, P.PaCO2, oxyFrac));
+        const localPH = (P.pH - (1 - oxyFrac) * 0.04).toFixed(2);
+        $('rbcStageLbl').textContent = `Stage ${RBC_STAGES[idx].name}`;
+        $('rbcO2').textContent = `${slots} / 4`;
+        $('rbcPO2').textContent = `${localPO2} mmHg`;
+        $('rbcPCO2').textContent = `${localPCO2} mmHg`;
+        $('rbcPH').textContent = localPH;
+        $('rbcCl').textContent = RBC_STAGES[idx].cl;
+      }
+
+      // =========================================================================
+      // 6. MISSIONS, PRESETS & DOM SYNC
+      // =========================================================================
+      const MISSIONS = [
+        { id: 'm1', title: '1. Acute Severe Asthma', desc: 'Reverse bronchospasm & restore FEV₁/FVC.', preset: 'asthma',
+          checks: () => [
+            { t: 'Raw < 4.0 cmH₂O/L/s', ok: P.raw < 4.0 },
+            { t: 'SpO₂ > 95%', ok: P.SaO2 > 95 }
+          ] },
+        { id: 'm2', title: '2. Tension Pneumothorax', desc: 'Decompress right pleura & re-expand lung.', preset: 'pneumo',
+          checks: () => [
+            { t: 'Chest Tube Inserted', ok: !P.pneumoActive && P.pneumoFrac < 0.2 },
+            { t: 'SpO₂ > 96%', ok: P.SaO2 > 96 }
+          ] },
+        { id: 'm3', title: '3. Pulmonary Embolism', desc: 'Dissolve capillary clot & restore V/Q.', preset: 'pe',
+          checks: () => [
+            { t: 'Clot < 15% (tPA)', ok: P.deadSpaceClot < 0.15 },
+            { t: 'SpO₂ > 95%', ok: P.SaO2 > 95 }
+          ] },
+        { id: 'm4', title: '4. High Altitude (HAPE)', desc: 'Treat hypoxic edema at 5000m.', preset: 'altitude',
+          checks: () => [
+            { t: 'FiO₂ ≥ 50% or Descend', ok: P.fio2 >= 50 || P.altitude < 1500 },
+            { t: 'SpO₂ > 94%', ok: P.SaO2 > 94 }
+          ] },
+        { id: 'm5', title: '5. Opioid Resp Depression', desc: 'Reverse central drive suppression.', preset: 'opioid',
+          checks: () => [
+            { t: 'Naloxone Given (Drive ON)', ok: !P.opioid },
+            { t: 'PaCO₂ < 45 mmHg', ok: P.PaCO2 < 45 }
+          ] },
+        { id: 'm6', title: '6. ARDS', desc: 'Improve oxygenation with PEEP + FiO₂.', preset: 'ards',
+          checks: () => [
+            { t: 'IPPV + PEEP ≥ 8 cmH₂O', ok: P.ventMode === 'ippv' && P.peep >= 8 },
+            { t: 'SpO₂ > 92%', ok: P.SaO2 > 92 }
+          ] }
+      ];
+
+      function renderMissions() {
+        const grid = $('missionGrid');
+        grid.innerHTML = MISSIONS.map((m) => {
+          const ch = m.checks();
+          const doneCount = ch.filter((c) => c.ok).length;
+          const allDone = doneCount === ch.length;
+          return `<div class="mission-card ${allDone ? 'done' : ''}" data-mpreset="${m.preset}">
+            <div class="mission-hdr"><span>${m.title}</span><span class="mission-badge">${doneCount}/${ch.length}</span></div>
+            <div class="mission-desc">${m.desc} (Click to load)</div>
+            <div class="mission-steps">${ch.map((c) => `<span class="${c.ok ? 'step-ok' : ''}">${c.ok ? '☑' : '☐'} ${c.t}</span>`).join('')}</div>
+          </div>`;
+        }).join('');
+        grid.querySelectorAll('.mission-card').forEach((el) => {
+          el.addEventListener('click', () => applyPreset(el.dataset.mpreset));
+        });
+      }
+
+      function renderLogTable() {
+        $('logCount').textContent = `${P.logs.length} rows`;
+        $('logBody').innerHTML = P.logs.slice(-16).reverse().map((r) =>
+          `<tr><td>${r.t}</td><td>${r.vol}</td><td>${r.palv}</td><td>${r.spo2}</td><td>${r.pao2}</td><td>${r.paco2}</td><td>${r.ph}</td><td>${r.aa}</td></tr>`
+        ).join('');
+      }
+
+      function exportCSV() {
+        const hdr = 'Time_s,LungVol_L,Palv_cmH2O,SpO2_pct,PaO2_mmHg,PaCO2_mmHg,pH,AaGrad_mmHg\n';
+        const rows = P.logs.map((r) => `${r.t},${r.vol},${r.palv},${r.spo2},${r.pao2},${r.paco2},${r.ph},${r.aa}`).join('\n');
+        const blob = new Blob([hdr + rows], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'respisim_apex_telemetry.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function updateDOM() {
+        $('vSpO2').textContent = `${P.SaO2.toFixed(1)}%`;
+        $('vSpO2').style.color = P.SaO2 < 90 ? 'var(--crimson)' : (P.SaO2 < 94 ? 'var(--amber)' : 'var(--emerald)');
+        $('vPaO2').textContent = `${Math.round(P.PaO2)} mmHg`;
+        $('vPaCO2').textContent = `${Math.round(P.PaCO2)} mmHg`;
+        $('vPH').textContent = P.pH.toFixed(2);
+        $('vPH').style.color = (P.pH < 7.35 || P.pH > 7.45) ? 'var(--crimson)' : 'var(--emerald)';
+        $('vRR').textContent = `${Math.round(P.rr)} BPM`;
+        $('vVE').textContent = `${P.ve.toFixed(1)} L/min`;
+        $('vAA').textContent = `${Math.round(P.aaGrad)} mmHg`;
+
+        $('oscReadout').textContent = `CL: ${P.cl.toFixed(2)} L/cmH₂O · Raw: ${P.raw.toFixed(1)} · WOB: ${P.wob.toFixed(2)} J/L`;
+        $('vqBadge').textContent = `V/Q: ${P.vq.toFixed(2)}`;
+        $('p50Badge').textContent = `P₅₀: ${P.P50.toFixed(1)} mmHg`;
+        $('mFVC').textContent = `${P.FVC.toFixed(2)} L`;
+        $('mFEV1').textContent = `${P.FEV1.toFixed(2)} L`;
+        $('mRatio').textContent = `${P.FEV1FVC.toFixed(1)}%`;
+        $('mPEF').textContent = `${P.PEF.toFixed(1)} L/s`;
+        $('mPattern').textContent = P.pattern;
+        $('mPattern').style.color = P.pattern === 'Normal' ? 'var(--emerald)' : 'var(--amber)';
+
+        $('abgClass').textContent = P.abgLabel;
+        $('abgPH').textContent = P.pH.toFixed(2);
+        $('abgCO2').textContent = `${Math.round(P.PaCO2)} mmHg`;
+        $('abgHCO3').textContent = `${P.HCO3.toFixed(1)} mEq/L`;
+        $('abgLac').textContent = `${P.lactate.toFixed(1)} mM`;
+
+        if (P.holdingBreath) {
+          $('holdLbl').textContent = `CO₂ Buildup: ${P.PaCO2.toFixed(1)} / 54.0 mmHg`;
+          $('holdFill').style.width = `${clamp(((P.PaCO2 - 35) / 19) * 100, 0, 100)}%`;
+        }
+      }
+
+      // =========================================================================
+      // 7. POINTER INTERACTION (NO setPointerCapture)
+      // =========================================================================
+      function hitThorax(pt) {
+        if (Math.hypot(pt.x - P.stethX, pt.y - P.stethY) <= 26) return 'steth';
+        if (Math.hypot(pt.x - getPinchX(), pt.y - PINCH_Y) <= 48) return 'pinch';
+        if (Math.abs(pt.y - getDiaphY()) <= 38 && pt.x >= 90 && pt.x <= 470) return 'diaphragm';
+        return null;
+      }
+
+      function applyThoraxDrag(e) {
+        const pt = mapPt(C_THORAX, e);
+        if (P.dragThorax === 'diaphragm') {
+          P.manualDiaph = true; P.holdingBreath = false; syncModeUI(); syncHoldUI();
+          P.targetDiaph = clamp((pt.y - D_TOP) / (D_BOT - D_TOP), 0, 1);
+        } else if (P.dragThorax === 'pinch') {
+          const f = clamp((PINCH_OPEN - pt.x) / (PINCH_OPEN - PINCH_CLOSED), 0, 1);
+          P.raw = +(1.0 + f * 24.0).toFixed(1);
+          syncSliders();
+        } else if (P.dragThorax === 'steth') {
+          P.stethX = clamp(pt.x, 115, 445);
+          P.stethY = clamp(pt.y, 115, 305);
+        }
+      }
+
+      C_THORAX.el.addEventListener('pointerdown', (e) => {
+        const hit = hitThorax(mapPt(C_THORAX, e));
+        if (hit) { P.dragThorax = hit; C_THORAX.el.style.cursor = 'grabbing'; applyThoraxDrag(e); e.preventDefault(); }
+      });
+
+      function hitAlv(pt) {
+        if (Math.hypot(pt.x - getClampX(), pt.y - 30) <= 44) return 'clamp';
+        if (Math.hypot(pt.x - (C_ALV.w * 0.5 - 72), pt.y - getClotY()) <= 44) return 'clot';
+        return null;
+      }
+
+      function applyAlvDrag(e) {
+        const pt = mapPt(C_ALV, e);
+        if (P.dragAlv === 'clamp') P.shuntClamp = clamp((296 - pt.x) / 40, 0, 1);
+        else if (P.dragAlv === 'clot') P.deadSpaceClot = clamp((208 - pt.y) / 34, 0, 1);
+      }
+
+      C_ALV.el.addEventListener('pointerdown', (e) => {
+        const hit = hitAlv(mapPt(C_ALV, e));
+        if (hit) { P.dragAlv = hit; C_ALV.el.style.cursor = 'grabbing'; applyAlvDrag(e); e.preventDefault(); }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (P.dragThorax) { applyThoraxDrag(e); return; }
+        if (P.dragAlv) { applyAlvDrag(e); return; }
+        const ht = hitThorax(mapPt(C_THORAX, e));
+        P.hoverThorax = ht; C_THORAX.el.style.cursor = ht ? 'grab' : 'default';
+        const ha = hitAlv(mapPt(C_ALV, e));
+        P.hoverAlv = ha; C_ALV.el.style.cursor = ha ? 'grab' : 'default';
+      });
+
+      const endAllDrag = () => {
+        P.dragThorax = null; P.dragAlv = null;
+        C_THORAX.el.style.cursor = 'default'; C_ALV.el.style.cursor = 'default';
+      };
+      window.addEventListener('pointerup', endAllDrag);
+      window.addEventListener('pointercancel', endAllDrag);
+
+      C_ALV.el.addEventListener('pointermove', (e) => {
+        if (P.dragAlv) return;
+        const pt = mapPt(C_ALV, e);
+        const d = Math.hypot(pt.x - C_ALV.w * 0.5, pt.y - C_ALV.h * 0.44);
+        $('alvTooltip').textContent = d < 62
+          ? `Alveolus: PAO₂ ${Math.round(P.PAO2)} mmHg | PaCO₂ ${Math.round(P.PaCO2)} mmHg | Membrane ${P.membrane.toFixed(1)}x`
+          : `Capillary: PaO₂ ${Math.round(P.PaO2)} mmHg | A-a ${Math.round(P.aaGrad)} mmHg | V/Q ${P.vq.toFixed(2)} | SpO₂ ${P.SaO2.toFixed(1)}%`;
+      });
+
+      // =========================================================================
+      // 8. UI CONTROLS, PRESETS & PHARMACOLOGY WIRING
+      // =========================================================================
+      function syncSliders() {
+        $('slFiO2').value = P.fio2; $('oFiO2').textContent = `${P.fio2}%`;
+        $('slAlt').value = P.altitude; $('oAlt').textContent = `${P.altitude} m (${Math.round(760 * Math.exp(-P.altitude / 8434))} mmHg)`;
+        $('slRaw').value = P.raw; $('oRaw').textContent = `${P.raw.toFixed(1)} cmH₂O/L/s`;
+        $('slCL').value = P.cl; $('oCL').textContent = `${P.cl.toFixed(2)} L/cmH₂O`;
+        $('slMem').value = P.membrane; $('oMem').textContent = `${P.membrane.toFixed(1)}x`;
+        $('slMetab').value = P.metab; $('oMetab').textContent = `${P.metab.toFixed(1)}x`;
+        $('slTemp').value = P.temp; $('oTemp').textContent = `${P.temp.toFixed(1)} °C`;
+        $('slRR').value = P.manualRR; $('oRR').textContent = `${P.manualRR} BPM`;
+        $('slPEEP').value = P.peep; $('vPEEP').textContent = `${P.peep} cmH₂O`;
+        $('slVt').value = P.ventVt; $('vVt').textContent = `${P.ventVt.toFixed(2)} L`;
+      }
+
+      function syncModeUI() {
+        $('btnVentMode').textContent = P.ventMode === 'ippv' ? 'Mode: Mech Vent (IPPV)' : 'Mode: Spontaneous';
+        $('btnVentMode').classList.toggle('btn-active', P.ventMode === 'ippv');
+        $('peepRow').classList.toggle('visible', P.ventMode === 'ippv');
+        $('btnDiaphMode').textContent = P.manualDiaph ? 'Diaphragm: Manual' : 'Diaphragm: Auto';
+        $('btnDiaphMode').classList.toggle('btn-active', P.manualDiaph);
+        $('btnPneumo').textContent = P.pneumoActive ? 'Insert Chest Tube' : 'Puncture Right Pleura';
+        $('btnPneumo').classList.toggle('btn-active-emerald', P.pneumoActive);
+        $('btnAutoDrive').textContent = P.autoDrive ? 'Auto Chemoreceptor Drive: ON' : 'Auto Chemoreceptor Drive: OFF';
+        $('btnAutoDrive').classList.toggle('btn-active-emerald', P.autoDrive);
+      }
+
+      function syncHoldUI() {
+        $('btnHold').classList.toggle('btn-active-crimson', P.holdingBreath);
+        $('btnHold').textContent = P.holdingBreath ? 'Release Breath' : 'Hold Breath';
+        $('holdMeter').classList.toggle('visible', P.holdingBreath);
+      }
+
+      function applyPreset(name) {
+        P.holdingBreath = false; P.paperBag = false; P.hypervent = false; P.opioid = false;
+        P.pneumoActive = false; P.shuntClamp = 0; P.deadSpaceClot = 0;
+        P.ventMode = 'spont'; P.manualDiaph = false; P.autoDrive = true;
+        P.fio2 = 21; P.altitude = 0; P.raw = 2.0; P.cl = 0.20; P.membrane = 1.0; P.metab = 1.0; P.temp = 37.0; P.manualRR = 14; P.peep = 5;
+
+        if (name === 'sprint') { P.metab = 4.2; P.temp = 38.4; }
+        else if (name === 'asthma') { P.raw = 18.0; }
+        else if (name === 'copd') { P.raw = 14.0; P.cl = 0.31; }
+        else if (name === 'fibrosis') { P.cl = 0.06; P.membrane = 2.8; }
+        else if (name === 'edema') { P.membrane = 4.2; P.cl = 0.11; }
+        else if (name === 'altitude') { P.altitude = 5000; P.membrane = 2.4; }
+        else if (name === 'pneumo') { P.pneumoActive = true; }
+        else if (name === 'pe') { P.deadSpaceClot = 0.85; }
+        else if (name === 'opioid') { P.opioid = true; }
+        else if (name === 'ards') { P.cl = 0.05; P.membrane = 4.5; P.shuntClamp = 0.45; }
+
+        syncSliders(); syncModeUI(); syncHoldUI();
+      }
+
+      // Header & Pleura Buttons
+      $('btnAudio').addEventListener('click', () => {
+        unlockAudio(); audio.on = !audio.on;
+        $('btnAudio').textContent = audio.on ? '🔊 Breath Audio: On' : '🔇 Breath Audio: Off';
+        $('btnAudio').classList.toggle('btn-active', audio.on);
+        if (!audio.on && audio.master && audio.ctx) { try { audio.master.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.04); } catch (_) {} }
+      });
+      $('btnPlay').addEventListener('click', () => { P.running = !P.running; $('btnPlay').textContent = P.running ? '⏸ Pause' : '▶ Play'; });
+      $('btnReset').addEventListener('click', () => applyPreset('normal'));
+      document.querySelectorAll('.preset-btn').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+      $('btnVentMode').addEventListener('click', () => { P.ventMode = P.ventMode === 'spont' ? 'ippv' : 'spont'; syncModeUI(); });
+      $('btnDiaphMode').addEventListener('click', () => { P.manualDiaph = !P.manualDiaph; syncModeUI(); });
+      $('btnPneumo').addEventListener('click', () => { P.pneumoActive = !P.pneumoActive; syncModeUI(); });
+      $('btnSigh').addEventListener('click', () => { P.holdingBreath = false; syncHoldUI(); P.sighTimer = 2.2; });
+      $('btnHold').addEventListener('click', () => { P.holdingBreath = !P.holdingBreath; syncHoldUI(); });
+      $('btnAutoDrive').addEventListener('click', () => { P.autoDrive = !P.autoDrive; syncModeUI(); });
+
+      // Sliders
+      $('slFiO2').addEventListener('input', (e) => { P.fio2 = +e.target.value; syncSliders(); });
+      $('slAlt').addEventListener('input', (e) => { P.altitude = +e.target.value; syncSliders(); });
+      $('slRaw').addEventListener('input', (e) => { P.raw = +e.target.value; syncSliders(); });
+      $('slCL').addEventListener('input', (e) => { P.cl = +e.target.value; syncSliders(); });
+      $('slMem').addEventListener('input', (e) => { P.membrane = +e.target.value; syncSliders(); });
+      $('slMetab').addEventListener('input', (e) => { P.metab = +e.target.value; syncSliders(); });
+      $('slTemp').addEventListener('input', (e) => { P.temp = +e.target.value; syncSliders(); });
+      $('slRR').addEventListener('input', (e) => { P.manualRR = +e.target.value; syncSliders(); });
+      $('slPEEP').addEventListener('input', (e) => { P.peep = +e.target.value; syncSliders(); });
+      $('slVt').addEventListener('input', (e) => { P.ventVt = +e.target.value; syncSliders(); });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active'); $(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Tab 2 Maneuvers
+      $('btnManTidal').addEventListener('click', () => { P.fvcPhase = 'none'; P.holdingBreath = false; syncHoldUI(); });
+      $('btnManIC').addEventListener('click', () => { P.sighTimer = 2.4; });
+      $('btnManFVC').addEventListener('click', () => { P.fvcPhase = 'inhale'; P.fvcTimer = 0; });
+      $('btnManAlb').addEventListener('click', () => {
+        P.preAlbFEV1 = P.FEV1;
+        P.raw = 2.0; syncSliders();
+        P.fvcPhase = 'inhale'; P.fvcTimer = 0;
+        $('albNote').textContent = `Albuterol given! Pre-BD FEV₁ was ${P.preAlbFEV1.toFixed(2)} L — running post-BD FVC maneuver...`;
+      });
+
+      // Tab 3 Reflex Experiments
+      $('btnExpHold').addEventListener('click', () => { P.holdingBreath = !P.holdingBreath; syncHoldUI(); });
+      $('btnExpBag').addEventListener('click', () => { P.paperBag = !P.paperBag; $('btnExpBag').classList.toggle('btn-active', P.paperBag); });
+      $('btnExpHyper').addEventListener('click', () => { P.hypervent = !P.hypervent; $('btnExpHyper').classList.toggle('btn-active', P.hypervent); });
+
+      // Tab 4 RBC Tracer
+      $('btnRbcPlay').addEventListener('click', () => { P.rbcRun = !P.rbcRun; $('btnRbcPlay').textContent = P.rbcRun ? '⏸ Pause RBC' : '▶ Play RBC'; });
+      $('btnRbcStep').addEventListener('click', () => { P.rbcRun = false; $('btnRbcPlay').textContent = '▶ Play RBC'; P.rbcT = ((Math.floor(P.rbcT * 6) + 1) % 6) / 6 + 0.01; });
+      $('slRbcSpd').addEventListener('input', (e) => { P.rbcSpd = +e.target.value; });
+
+      // Tab 5 Pharmacology & Logger
+      $('phAlbuterol').addEventListener('click', () => { P.raw = 2.0; P.shuntClamp = 0; syncSliders(); });
+      $('phChestTube').addEventListener('click', () => { P.pneumoActive = false; syncModeUI(); });
+      $('phFurosemide').addEventListener('click', () => { P.membrane = 1.2; syncSliders(); });
+      $('phTPA').addEventListener('click', () => { P.deadSpaceClot = 0; });
+      $('phNaloxone').addEventListener('click', () => { P.opioid = false; });
+      $('phO2').addEventListener('click', () => { P.fio2 = 100; syncSliders(); });
+      $('phPEEP').addEventListener('click', () => { P.ventMode = 'ippv'; P.peep = 8; syncModeUI(); syncSliders(); });
+
+      $('btnLogRec').addEventListener('click', () => {
+        P.recording = !P.recording;
+        $('btnLogRec').textContent = P.recording ? '● Record (1 Hz)' : '○ Paused';
+        $('btnLogRec').classList.toggle('btn-emerald', P.recording);
+      });
+      $('btnLogClear').addEventListener('click', () => { P.logs = []; renderLogTable(); });
+      $('btnCsv').addEventListener('click', exportCSV);
+
+      // =========================================================================
+      // 9. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastTs = 0, missionTick = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+
+        if (P.running) stepPhysics(dt);
+        updateAuscultation();
+        renderThorax();
+        renderOsc();
+        renderAlveolus();
+        renderBohr();
+        renderSpiro();
+        renderLoops();
+        renderReflex();
+        renderMito();
+        renderRBC();
+        updateDOM();
+
+        missionTick += dt;
+        if (missionTick > 0.5) { missionTick = 0; renderMissions(); }
+
+        requestAnimationFrame(loop);
+      }
+
+      syncSliders(); syncModeUI(); syncHoldUI(); renderMissions();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dijkstra's Algorithm — Flagship Interactive Educational Simulator</title>
+<style>
+  /* ==================== DESIGN SYSTEM & TOKENS ==================== */
+  :root {
+    --bg-0: #090e1a;
+    --bg-1: #0f172a;
+    --bg-2: #1e293b;
+    --bg-3: #283548;
+    --border: #334155;
+    --border-light: #475569;
+    --text-0: #f8fafc;
+    --text-1: #cbd5e1;
+    --text-2: #94a3b8;
+
+    --unvisited: #475569;
+    --frontier: #f59e0b;
+    --frontier-bg: rgba(245, 158, 11, 0.16);
+    --current: #06b6d4;
+    --current-bg: rgba(6, 182, 212, 0.18);
+    --settled: #10b981;
+    --settled-bg: rgba(16, 185, 129, 0.16);
+    --relaxed: #22c55e;
+    --rejected: #f43f5e;
+    --path: #8b5cf6;
+    --path-glow: rgba(139, 92, 246, 0.55);
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg-0);
+    color: var(--text-0);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .mono { font-family: var(--font-mono); }
+
+  /* Custom Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+  /* ==================== TOP NAVIGATION BAR ==================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.35);
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { font-size: 11px; color: var(--text-2); }
+
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--bg-0);
+    padding: 4px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+  .nav-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover { color: var(--text-0); background: rgba(255,255,255,0.04); }
+  .nav-tab.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ==================== BUTTONS & INPUTS ==================== */
+  .btn {
+    background: var(--bg-2);
+    color: var(--text-1);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg-3); color: var(--text-0); border-color: var(--border-light); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-emerald { background: rgba(16,185,129,0.18); color: #34d399; border-color: rgba(16,185,129,0.4); }
+  .btn-emerald:hover:not(:disabled) { background: rgba(16,185,129,0.28); color: #fff; }
+  .btn-danger { background: rgba(244,63,94,0.14); color: #fb7185; border-color: rgba(244,63,94,0.35); }
+  .btn-danger:hover:not(:disabled) { background: rgba(244,63,94,0.26); color: #fff; }
+  .btn-active {
+    background: rgba(99, 102, 241, 0.22);
+    color: #a5b4fc;
+    border-color: var(--accent);
+  }
+
+  select, input[type="number"], input[type="text"], textarea {
+    background: var(--bg-0);
+    color: var(--text-0);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* ==================== LAYOUT CONTAINERS ==================== */
+  .lab-view {
+    display: none;
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+    width: 100%;
+  }
+  .lab-view.active { display: block; }
+
+  .card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 10px 14px;
+    background: rgba(30, 41, 59, 0.55);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-2);
+  }
+
+  /* Mode 1 Grid */
+  .graph-lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .graph-lab-grid { grid-template-columns: 1fr; }
+  }
+
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+  }
+  .toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--bg-0);
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  /* SVG Canvas */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 490px;
+    background-color: #0b1120;
+    background-image: radial-gradient(#1e293b 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    overflow: hidden;
+  }
+  @media (max-width: 768px) {
+    .canvas-wrap { height: 370px; }
+  }
+  .canvas-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    background: rgba(15, 23, 42, 0.8);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-2);
+  }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 10px; }
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* Playback Bar */
+  .playback-bar {
+    padding: 10px 14px;
+    background: var(--bg-1);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .playback-controls { display: flex; align-items: center; gap: 5px; }
+  .scrubber-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 170px; max-width: 340px; }
+  .scrubber-wrap input { flex: 1; }
+
+  /* SVG Animations */
+  @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+  .edge-active { stroke-dasharray: 8 4; animation: dashFlow 0.65s linear infinite; }
+  @keyframes pathPulse {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.7)); }
+    50% { filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.95)); }
+  }
+  .path-highlight { animation: pathPulse 1.5s ease-in-out infinite; }
+
+  /* Right Inspector Sidebar */
+  .sidebar-stack { display: flex; flex-direction: column; gap: 12px; }
+  .sub-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-0);
+  }
+  .sub-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-2);
+    padding: 9px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sub-tab:hover { color: var(--text-0); }
+  .sub-tab.active { color: #a5b4fc; border-bottom-color: var(--accent); background: rgba(99, 102, 241, 0.08); }
+  .sub-pane { display: none; padding: 12px; }
+  .sub-pane.active { display: block; }
+
+  /* Badges & Pills */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .badge-slate { background: rgba(148,163,184,0.16); color: var(--text-1); }
+  .badge-amber { background: var(--frontier-bg); color: #fbbf24; }
+  .badge-cyan { background: var(--current-bg); color: #22d3ee; }
+  .badge-emerald { background: var(--settled-bg); color: #34d399; }
+  .badge-rose { background: rgba(244,63,94,0.16); color: #fb7185; }
+  .badge-violet { background: rgba(139,92,246,0.22); color: #c4b5fd; }
+
+  /* Tables */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.data-table th {
+    text-align: left;
+    padding: 7px 8px;
+    color: var(--text-2);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.6);
+    position: sticky;
+    top: 0;
+  }
+  table.data-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+  }
+  .row-flash { background: rgba(34, 197, 94, 0.16) !important; }
+  .row-current { background: rgba(6, 182, 212, 0.14); }
+
+  /* Pseudocode */
+  .pseudo-box {
+    background: #060a14;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  .pseudo-line {
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-2);
+    white-space: pre;
+  }
+  .pseudo-line.active {
+    background: rgba(99, 102, 241, 0.28);
+    color: #fff;
+    font-weight: 600;
+    border-left: 3px solid #818cf8;
+  }
+
+  /* PQ Heap & List */
+  .pq-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 36px;
+    align-items: center;
+  }
+  .pq-pill {
+    padding: 4px 9px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--text-0);
+  }
+  .pq-pill.min {
+    background: var(--frontier-bg);
+    border-color: var(--frontier);
+    color: #fde68a;
+  }
+  .pq-pill.stale {
+    opacity: 0.48;
+    text-decoration: line-through;
+    border-style: dashed;
+  }
+
+  /* Counters Grid */
+  .counters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .counter-card {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+  .counter-label { font-size: 10.5px; color: var(--text-2); }
+  .counter-val { font-size: 17px; font-weight: 700; font-family: var(--font-mono); color: var(--text-0); }
+
+  /* Banner */
+  .summary-banner {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  /* ==================== MODE 2: DIY CHALLENGE ==================== */
+  .diy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 1024px) { .diy-grid { grid-template-columns: 1fr; } }
+
+  .hud-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .hud-metric {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+  }
+  .hud-metric strong { font-family: var(--font-mono); font-size: 14px; margin-left: 4px; color: #38bdf8; }
+
+  /* ==================== MODE 3: NEGATIVE WEIGHT LAB ==================== */
+  .neg-compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  @media (max-width: 960px) { .neg-compare-grid { grid-template-columns: 1fr; } }
+  .neg-canvas { height: 320px; }
+
+  /* ==================== MODE 4: TERRAIN GRID LAB ==================== */
+  .terrain-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) { .terrain-layout { grid-template-columns: 1fr; } }
+
+  .terrain-grid-wrap {
+    padding: 12px;
+    background: var(--bg-0);
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;
+  }
+  .terrain-grid {
+    display: grid;
+    grid-template-columns: repeat(24, 24px);
+    grid-template-rows: repeat(14, 24px);
+    gap: 2px;
+    user-select: none;
+    touch-action: none;
+  }
+  @media (max-width: 680px) {
+    .terrain-grid {
+      grid-template-columns: repeat(24, 15px);
+      grid-template-rows: repeat(14, 15px);
+      gap: 1px;
+    }
+  }
+  .t-cell {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    cursor: crosshair;
+    position: relative;
+    transition: transform 0.1s ease, background-color 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .t-road { background: #1e293b; }
+  .t-grass { background: #14532d; }
+  .t-swamp { background: #713f12; }
+  .t-water { background: #1e3a8a; }
+  .t-wall { background: #020617; border: 1px solid #334155; }
+  .t-start { background: #10b981 !important; color: #fff; box-shadow: 0 0 8px #10b981; }
+  .t-goal { background: #f43f5e !important; color: #fff; box-shadow: 0 0 8px #f43f5e; }
+  .t-visited::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 2px;
+    background: rgba(56, 189, 248, 0.35);
+    pointer-events: none;
+  }
+  .t-path::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 3px;
+    background: #a855f7;
+    box-shadow: 0 0 8px #a855f7;
+    pointer-events: none;
+  }
+
+  /* ==================== MODALS & TOASTS ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-1);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    max-width: 520px;
+    width: 100%;
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .modal-header h3 { font-size: 16px; font-weight: 700; }
+
+  .toast-container {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 390px;
+  }
+  .toast {
+    background: var(--bg-2);
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--accent);
+    color: var(--text-0);
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .toast-warn { border-left-color: var(--rejected); }
+  .toast-ok { border-left-color: var(--settled); }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP NAVIGATION BAR ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">δ</div>
+    <div>
+      <h1>Dijkstra's Algorithm Lab</h1>
+      <p>Interactive Shortest-Path Educational Simulator</p>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-lab="lab-graph">1. Graph Lab</button>
+    <button class="nav-tab" data-lab="lab-diy">2. DIY Challenge</button>
+    <button class="nav-tab" data-lab="lab-negative">3. Negative-Weight Lab</button>
+    <button class="nav-tab" data-lab="lab-terrain">4. Terrain Grid Lab</button>
+  </nav>
+
+  <div class="top-actions">
+    <button id="btn-sound" class="btn" title="Toggle Web Audio Sound Effects">Sound: OFF</button>
+    <button id="btn-help" class="btn btn-primary">Help &amp; Shortcuts</button>
+  </div>
+</header>
+
+<!-- ==================== MODE 1: GRAPH LAB ==================== -->
+<main id="lab-graph" class="lab-view active">
+  <div id="g-summary" class="summary-banner" style="display:none;"></div>
+
+  <div class="graph-lab-grid">
+    <!-- Left Column: Editor + SVG Canvas + Playback -->
+    <section class="card">
+      <!-- Editor Toolbar -->
+      <div class="toolbar-row">
+        <div class="toolbar-group" id="g-mode-group">
+          <button class="btn btn-active" data-tool="select" title="Drag nodes or click edge weights">Select/Drag</button>
+          <button class="btn" data-tool="add-node" title="Click canvas (or double-click in Select mode)">+ Node</button>
+          <button class="btn" data-tool="add-edge" title="Click source then target">+ Edge</button>
+          <button class="btn" data-tool="set-source" title="Click node to set Source s">Source (s)</button>
+          <button class="btn" data-tool="set-target" title="Click node to set Target t">Target (t)</button>
+          <button class="btn" data-tool="delete" title="Click node or edge to delete">Delete</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="g-dir-btn" class="btn btn-active">Directed</button>
+          <button id="g-undir-btn" class="btn">Undirected</button>
+        </div>
+
+        <label class="btn" style="cursor:pointer;">
+          <input id="g-early-exit" type="checkbox" /> Early-Exit at t
+        </label>
+        <label class="btn" style="cursor:pointer;">
+          <input id="g-show-spt" type="checkbox" checked /> Show SPT
+        </label>
+
+        <select id="g-preset">
+          <option value="clrs">Preset: CLRS Textbook (5 nodes)</option>
+          <option value="trap">Preset: Multiple-Relaxation Trap</option>
+          <option value="city">Preset: City Road Network (8 nodes)</option>
+          <option value="disconnected">Preset: Disconnected Graph (∞)</option>
+          <option value="zero">Preset: Zero-Weight Edges (w=0)</option>
+          <option value="random">Generate: Random Connected Graph</option>
+        </select>
+
+        <button id="g-json-btn" class="btn">JSON</button>
+        <button id="g-clear-btn" class="btn btn-danger">Clear</button>
+      </div>
+
+      <!-- Legend & Hint Bar -->
+      <div class="legend-bar">
+        <span id="g-hint">Drag nodes to move. Double-click empty space to add a node. Click any edge weight to edit.</span>
+        <div class="legend-items">
+          <span><i class="legend-dot" style="background:var(--unvisited)"></i>Unvisited</span>
+          <span><i class="legend-dot" style="background:var(--frontier)"></i>Frontier (PQ)</span>
+          <span><i class="legend-dot" style="background:var(--current)"></i>Current u</span>
+          <span><i class="legend-dot" style="background:var(--settled)"></i>Settled S</span>
+          <span><i class="legend-dot" style="background:var(--path)"></i>Shortest Path</span>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Canvas -->
+      <div class="canvas-wrap">
+        <svg id="g-svg" viewBox="0 0 840 520" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <marker id="arr-def" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#64748b"/></marker>
+            <marker id="arr-act" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#22c55e"/></marker>
+            <marker id="arr-rej" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#f43f5e"/></marker>
+            <marker id="arr-spt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#10b981"/></marker>
+            <marker id="arr-pth" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#8b5cf6"/></marker>
+          </defs>
+          <g id="g-edges-layer"></g>
+          <g id="g-nodes-layer"></g>
+          <g id="g-overlay-layer"></g>
+        </svg>
+      </div>
+
+      <!-- Playback Bar -->
+      <div class="playback-bar">
+        <div class="playback-controls">
+          <button id="pb-start" class="btn" title="Jump to Start (R)">|&lt;</button>
+          <button id="pb-prev" class="btn" title="Step Back (←)">&lt;</button>
+          <button id="pb-play" class="btn btn-primary" title="Play / Pause (Space)">Play</button>
+          <button id="pb-next" class="btn" title="Step Forward (→)">&gt;</button>
+          <button id="pb-end" class="btn" title="Jump to End">&gt;|</button>
+        </div>
+        <div class="scrubber-wrap">
+          <span id="pb-counter" class="mono" style="font-size:12px; color:var(--text-1); white-space:nowrap;">Step 0 / 0</span>
+          <input id="pb-scrubber" type="range" min="0" max="0" value="0" />
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2);">
+          <span>Speed:</span>
+          <select id="pb-speed">
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Synchronized Educational Inspector -->
+    <aside class="sidebar-stack">
+      <!-- Live Narrator -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Live Step Narrator</span>
+          <span id="g-nar-badge" class="badge badge-slate">Ready</span>
+        </div>
+        <div id="g-nar-text" style="padding:12px 14px; font-size:13px; color:var(--text-1); min-height:66px;">
+          Press <strong>Play</strong> or <strong>Step Forward (→)</strong> to trace Dijkstra's algorithm.
+        </div>
+      </div>
+
+      <!-- Tabbed Inspector -->
+      <div class="card">
+        <div class="sub-tabs" id="inspector-tabs">
+          <button class="sub-tab active" data-pane="pane-state">State &amp; PQ</button>
+          <button class="sub-tab" data-pane="pane-code">Code &amp; Metrics</button>
+          <button class="sub-tab" data-pane="pane-repr">Adj List / Matrix</button>
+        </div>
+
+        <!-- Pane 1: PQ Visualizer + Distance Table -->
+        <div id="pane-state" class="sub-pane active">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+            <span class="card-title">Priority Queue (Min-Heap)</span>
+            <div class="toolbar-group">
+              <button id="pq-view-tree" class="btn btn-active" style="padding:3px 7px; font-size:11px;">Heap Tree</button>
+              <button id="pq-view-list" class="btn" style="padding:3px 7px; font-size:11px;">Sorted List</button>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; font-size:11.5px; color:var(--text-2);">
+            <span>PQ Strategy:</span>
+            <div class="toolbar-group">
+              <button id="pq-mode-dk" class="btn btn-active" style="padding:3px 7px; font-size:11px;">Decrease-Key</button>
+              <button id="pq-mode-lazy" class="btn" style="padding:3px 7px; font-size:11px;">Lazy Deletion</button>
+            </div>
+          </div>
+
+          <!-- Heap SVG or List -->
+          <div id="pq-tree-wrap" style="background:var(--bg-0); border:1px solid var(--border); border-radius:var(--radius-sm); height:135px; margin-bottom:12px;">
+            <svg id="pq-svg" viewBox="0 0 360 135" style="width:100%; height:100%; display:block;"></svg>
+          </div>
+          <div id="pq-list-wrap" class="pq-list" style="display:none; background:var(--bg-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px; margin-bottom:12px;"></div>
+
+          <div class="card-title" style="margin-bottom:6px;">Distance &amp; Predecessor Table</div>
+          <div style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:var(--radius-sm);">
+            <table class="data-table">
+              <thead>
+                <tr><th>Vertex</th><th>d[v]</th><th>π[v]</th><th>Status</th></tr>
+              </thead>
+              <tbody id="g-dist-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 2: CLRS Pseudocode & Complexity -->
+        <div id="pane-code" class="sub-pane">
+          <div class="card-title" style="margin-bottom:6px;">CLRS Pseudocode</div>
+          <div id="g-pseudo" class="pseudo-box">
+            <div class="pseudo-line" data-line="1">1  for each v ∈ G.V: d[v] = ∞, π[v] = NIL</div>
+            <div class="pseudo-line" data-line="2">2  d[s] = 0;  Q.insert(s, 0)</div>
+            <div class="pseudo-line" data-line="3">3  while Q is not empty:</div>
+            <div class="pseudo-line" data-line="4">4    (u, du) = Q.extractMin()</div>
+            <div class="pseudo-line" data-line="5">5    if u ∈ S: continue  // stale entry (Lazy PQ)</div>
+            <div class="pseudo-line" data-line="6">6    S = S ∪ {u}  // settle u</div>
+            <div class="pseudo-line" data-line="7">7    for each neighbor v of u (v ∉ S):</div>
+            <div class="pseudo-line" data-line="8">8      if d[u] + w(u, v) &lt; d[v]:</div>
+            <div class="pseudo-line" data-line="9">9        d[v] = d[u] + w(u, v);  π[v] = u</div>
+            <div class="pseudo-line" data-line="10">10       Q.decreaseKey(v, d[v])  // or push</div>
+          </div>
+
+          <div class="counters-grid">
+            <div class="counter-card"><div class="counter-label">Extract-Min Pops</div><div id="cnt-extract" class="counter-val">0</div></div>
+            <div class="counter-card"><div class="counter-label">Relaxations Tested</div><div id="cnt-tested" class="counter-val">0</div></div>
+            <div class="counter-card"><div class="counter-label">Successful Relaxations</div><div id="cnt-success" class="counter-val" style="color:var(--settled);">0</div></div>
+            <div class="counter-card"><div class="counter-label">Stale Pops Skipped</div><div id="cnt-stale" class="counter-val" style="color:var(--frontier);">0</div></div>
+          </div>
+
+          <div class="card-title" style="margin:12px 0 6px;">Time Complexity Reference</div>
+          <table class="data-table" style="border:1px solid var(--border); border-radius:6px;">
+            <thead><tr><th>PQ Implementation</th><th>Time Complexity</th></tr></thead>
+            <tbody>
+              <tr><td>Binary Min-Heap</td><td class="mono" style="color:#38bdf8;">O((V + E) log V)</td></tr>
+              <tr><td>Unsorted Array</td><td class="mono">O(V²)</td></tr>
+              <tr><td>Fibonacci Heap</td><td class="mono">O(E + V log V)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pane 3: Graph Representations -->
+        <div id="pane-repr" class="sub-pane">
+          <div class="card-title" style="margin-bottom:6px;">Adjacency List</div>
+          <div id="g-adj-list" class="mono" style="background:var(--bg-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px; font-size:11.5px; max-height:170px; overflow-y:auto; margin-bottom:12px; line-height:1.6;"></div>
+
+          <div class="card-title" style="margin-bottom:6px;">Adjacency Matrix (Weights)</div>
+          <div id="g-adj-matrix" style="max-height:210px; overflow:auto; border:1px solid var(--border); border-radius:var(--radius-sm);"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ==================== MODE 2: DIY CHALLENGE ==================== -->
+<section id="lab-diy" class="lab-view">
+  <div class="card" style="margin-bottom:12px;">
+    <div class="toolbar-row" style="justify-content:space-between;">
+      <div class="hud-strip">
+        <select id="diy-diff">
+          <option value="easy">Difficulty: Easy (5 nodes)</option>
+          <option value="medium">Difficulty: Medium (7 nodes)</option>
+          <option value="current">Use Current Graph Lab Graph</option>
+        </select>
+        <button id="diy-restart" class="btn btn-primary">New / Restart</button>
+        <button id="diy-hint-btn" class="btn btn-emerald">Hint</button>
+      </div>
+      <div class="hud-strip">
+        <div class="hud-metric">Score:<strong id="diy-score">0</strong></div>
+        <div class="hud-metric">Accuracy:<strong id="diy-acc">100%</strong></div>
+        <div class="hud-metric">Streak:<strong id="diy-streak">0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diy-grid">
+    <div class="card">
+      <div class="card-header">
+        <span id="diy-phase-badge" class="badge badge-amber">PHASE 1: EXTRACT-MIN</span>
+        <button id="diy-done-relax" class="btn btn-emerald" style="display:none;">Done Relaxing Current Node ✓</button>
+      </div>
+      <div id="diy-prompt" style="padding:10px 14px; background:rgba(99,102,241,0.1); border-bottom:1px solid var(--border); font-size:13px;">
+        Click the unsettled node in the frontier with the <strong>smallest tentative distance d[v]</strong>.
+      </div>
+      <div class="canvas-wrap" style="height:430px;">
+        <svg id="diy-svg" viewBox="0 0 840 480" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <marker id="diy-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#64748b"/></marker>
+            <marker id="diy-arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#10b981"/></marker>
+          </defs>
+          <g id="diy-edges"></g>
+          <g id="diy-nodes"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="sidebar-stack">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Feedback &amp; Action</span></div>
+        <div id="diy-feedback" style="padding:12px 14px; font-size:13px; color:var(--text-1); min-height:74px;">
+          Welcome to <strong>Be the Algorithm!</strong> You are executing Dijkstra's algorithm by hand.
+        </div>
+        <!-- Inline relaxation input box -->
+        <div id="diy-relax-box" style="display:none; padding:12px 14px; border-top:1px solid var(--border); background:var(--bg-0);">
+          <div id="diy-relax-q" style="font-size:12.5px; margin-bottom:8px;"></div>
+          <div style="display:flex; gap:8px;">
+            <input id="diy-relax-input" type="number" placeholder="Enter new d[v]" style="flex:1;" />
+            <button id="diy-relax-submit" class="btn btn-primary">Confirm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Your Live Distance Table</span></div>
+        <div style="max-height:310px; overflow-y:auto;">
+          <table class="data-table">
+            <thead><tr><th>Vertex</th><th>d[v]</th><th>π[v]</th><th>Status</th></tr></thead>
+            <tbody id="diy-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODE 3: NEGATIVE-WEIGHT FAILURE LAB ==================== -->
+<section id="lab-negative" class="lab-view">
+  <div class="card">
+    <div class="toolbar-row" style="justify-content:space-between;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <select id="neg-preset">
+          <option value="classic3">1. Classic 3-Node Negative Shortcut</option>
+          <option value="diamond4">2. 4-Node Diamond Negative Trap</option>
+          <option value="cycle">3. Negative-Weight Cycle (Bellman-Ford Detection)</option>
+        </select>
+        <div style="display:flex; align-items:center; gap:6px; background:var(--bg-0); padding:4px 10px; border-radius:6px; border:1px solid var(--border); font-size:12px;">
+          <span>Negative Edge Weight:</span>
+          <input id="neg-weight-slider" type="range" min="-10" max="2" value="-4" style="width:110px;" />
+          <span id="neg-weight-val" class="mono" style="font-weight:700; color:#fb7185; min-width:26px;">-4</span>
+        </div>
+      </div>
+      <div class="playback-controls">
+        <button id="neg-prev" class="btn">&lt; Step</button>
+        <button id="neg-play" class="btn btn-primary">Play Comparison</button>
+        <button id="neg-next" class="btn">Step &gt;</button>
+        <button id="neg-reset" class="btn">Reset</button>
+      </div>
+    </div>
+    <div id="neg-verdict" style="padding:10px 14px; font-size:13px; border-top:1px solid var(--border); background:rgba(244,63,94,0.1); color:#fecdd3;"></div>
+  </div>
+
+  <div class="neg-compare-grid">
+    <!-- Dijkstra Side -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" style="color:#fb7185;">Dijkstra's Algorithm (Greedy — Fails)</span>
+        <span id="neg-dijk-step" class="badge badge-rose">Step 0</span>
+      </div>
+      <div class="canvas-wrap neg-canvas">
+        <svg id="neg-svg-dijk" viewBox="0 0 500 320" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <marker id="neg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#64748b"/></marker>
+            <marker id="neg-arr-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#f43f5e"/></marker>
+          </defs>
+          <g id="neg-dijk-edges"></g>
+          <g id="neg-dijk-nodes"></g>
+        </svg>
+      </div>
+      <div id="neg-dijk-nar" style="padding:10px 14px; font-size:12.5px; border-top:1px solid var(--border); min-height:58px;"></div>
+    </div>
+
+    <!-- Bellman-Ford Side -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" style="color:#34d399;">Bellman-Ford Algorithm (Optimal)</span>
+        <span id="neg-bf-step" class="badge badge-emerald">Pass 0</span>
+      </div>
+      <div class="canvas-wrap neg-canvas">
+        <svg id="neg-svg-bf" viewBox="0 0 500 320" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <marker id="neg-arr-bf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#64748b"/></marker>
+            <marker id="neg-arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5 z" fill="#10b981"/></marker>
+          </defs>
+          <g id="neg-bf-edges"></g>
+          <g id="neg-bf-nodes"></g>
+        </svg>
+      </div>
+      <div id="neg-bf-nar" style="padding:10px 14px; font-size:12.5px; border-top:1px solid var(--border); min-height:58px;"></div>
+    </div>
+  </div>
+
+  <!-- Comparison Table -->
+  <div class="card" style="margin-top:12px;">
+    <div class="card-header"><span class="card-title">Side-by-Side Final Distance Comparison</span></div>
+    <table class="data-table">
+      <thead><tr><th>Vertex</th><th>Dijkstra d[v]</th><th>Bellman-Ford d[v]</th><th>Difference &amp; Diagnosis</th></tr></thead>
+      <tbody id="neg-comp-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== MODE 4: WEIGHTED TERRAIN & GRID LAB ==================== -->
+<section id="lab-terrain" class="lab-view">
+  <div class="card" style="margin-bottom:12px;">
+    <div class="toolbar-row" style="justify-content:space-between;">
+      <div class="toolbar-group" id="t-brush-group">
+        <button class="btn" data-brush="start">Start</button>
+        <button class="btn" data-brush="goal">Goal</button>
+        <button class="btn btn-active" data-brush="wall">Wall (∞)</button>
+        <button class="btn" data-brush="road">Road (1)</button>
+        <button class="btn" data-brush="grass">Grass (3)</button>
+        <button class="btn" data-brush="swamp">Swamp (6)</button>
+        <button class="btn" data-brush="water">Water (10)</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+        <select id="t-preset">
+          <option value="swamp">Preset: Swamp Detour (BFS Fails!)</option>
+          <option value="river">Preset: River Crossing</option>
+          <option value="maze">Preset: Random Weighted Maze</option>
+          <option value="clear">Clear Grid</option>
+        </select>
+        <div class="toolbar-group">
+          <button id="t-4way" class="btn btn-active">4-Way</button>
+          <button id="t-8way" class="btn">8-Way</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="terrain-layout">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">24 × 14 Weighted Terrain Grid (Drag to Paint)</span>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button id="t-run-dijk" class="btn btn-emerald">Run Dijkstra</button>
+          <button id="t-run-bfs" class="btn">Run BFS</button>
+          <button id="t-run-astar" class="btn">Run A*</button>
+          <button id="t-compare-all" class="btn btn-primary">Compare All 3</button>
+        </div>
+      </div>
+      <div class="terrain-grid-wrap">
+        <div id="t-grid" class="terrain-grid"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-stack">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Algorithm Comparison Metrics</span></div>
+        <div style="padding:10px 12px; font-size:12px; color:var(--text-2); border-bottom:1px solid var(--border);">
+          Click <strong>Compare All 3</strong> to see why unweighted <strong>BFS</strong> cuts straight through expensive Swamp/Water, while <strong>Dijkstra</strong> &amp; <strong>A*</strong> find the true minimum-cost path. Click any row below to view its path.
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Algorithm</th><th>Explored</th><th>Cost</th><th>Steps</th><th>Optimal?</th></tr></thead>
+          <tbody id="t-metrics-tbody">
+            <tr><td colspan="5" style="text-align:center; color:var(--text-2); padding:16px;">Run an algorithm or Compare All 3.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Terrain Cost Legend</span></div>
+        <div style="padding:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+          <div><span class="legend-dot" style="background:#1e293b; border:1px solid #475569;"></span>Road: <strong>1</strong></div>
+          <div><span class="legend-dot" style="background:#14532d;"></span>Grass: <strong>3</strong></div>
+          <div><span class="legend-dot" style="background:#713f12;"></span>Swamp: <strong>6</strong></div>
+          <div><span class="legend-dot" style="background:#1e3a8a;"></span>Water: <strong>10</strong></div>
+          <div><span class="legend-dot" style="background:#020617; border:1px solid #475569;"></span>Wall: <strong>∞</strong></div>
+          <div><span class="legend-dot" style="background:#a855f7;"></span>Shortest Path</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Edge Weight Editor Modal -->
+<div id="modal-weight" class="modal-backdrop">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header">
+      <h3 id="mw-title">Edit Edge Weight</h3>
+      <button class="btn" onclick="closeModal('modal-weight')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-2); margin-bottom:10px;">Enter a non-negative weight <span class="mono">w(u, v) ≥ 0</span>:</p>
+    <input id="mw-input" type="number" step="1" style="width:100%; font-family:var(--font-mono); font-size:15px; padding:8px 10px; margin-bottom:12px;" />
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('modal-weight')">Cancel</button>
+      <button id="mw-save" class="btn btn-primary">Save Weight</button>
+    </div>
+  </div>
+</div>
+
+<!-- JSON Export/Import Modal -->
+<div id="modal-json" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>JSON Graph Export / Import</h3>
+      <button class="btn" onclick="closeModal('modal-json')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-2); margin-bottom:8px;">Copy this JSON to save your graph, or paste a valid graph JSON and click Import.</p>
+    <textarea id="mj-text" rows="10" class="mono" style="width:100%; margin-bottom:10px;"></textarea>
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button id="mj-copy" class="btn">Copy JSON</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="closeModal('modal-json')">Close</button>
+        <button id="mj-import" class="btn btn-primary">Import Graph</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help & Shortcuts Modal -->
+<div id="modal-help" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Help &amp; Keyboard Shortcuts</h3>
+      <button class="btn" onclick="closeModal('modal-help')">✕</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--text-1); display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <strong style="color:#fff;">Keyboard Shortcuts (Graph Lab):</strong>
+        <ul style="margin:6px 0 0 18px; line-height:1.7;">
+          <li><span class="mono" style="color:#38bdf8;">Space</span> — Play / Pause simulation</li>
+          <li><span class="mono" style="color:#38bdf8;">← / →</span> — Step Backward / Step Forward</li>
+          <li><span class="mono" style="color:#38bdf8;">R</span> — Reset simulation to Step 0</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="color:#fff;">Graph Lab Tips:</strong>
+        <ul style="margin:6px 0 0 18px; line-height:1.7;">
+          <li>Double-click empty canvas space to quickly add a node.</li>
+          <li>Click any settled node after completion to highlight its shortest path from <span class="mono">s</span>.</li>
+          <li>Toggle between <strong>Decrease-Key</strong> (textbook) and <strong>Lazy Deletion</strong> (C++/Python <span class="mono">heapq</span>) to see how stale duplicate entries are handled in real implementations.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ==================== APPLICATION SCRIPT ==================== -->
+<script>
+/* ============================================================================
+   UTILITIES: AUDIO SYNTHESIZER, TOASTS, MODALS, SVG GEOMETRY
+============================================================================ */
+let soundEnabled = false;
+let audioCtx = null;
+
+function playTone(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'extract') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now); osc.stop(now + 0.12);
+    } else if (type === 'relax') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === 'done') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.14);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.start(now); osc.stop(now + 0.16);
+    }
+  } catch (e) {}
+}
+
+document.getElementById('btn-sound').addEventListener('click', (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+  e.target.classList.toggle('btn-emerald', soundEnabled);
+  if (soundEnabled) playTone('extract');
+});
+
+function showToast(html, kind = 'info', duration = 5000) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind === 'warn' ? ' toast-warn' : kind === 'ok' ? ' toast-ok' : '');
+  el.innerHTML = html;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, duration);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.getElementById('btn-help').addEventListener('click', () => openModal('modal-help'));
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function getSVGCoords(svg, evt) {
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+  const ctm = svg.getScreenCTM();
+  return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+}
+
+function computeEdgeGeometry(u, v, isDirected, hasReverse, nodeR = 23) {
+  const dx = v.x - u.x, dy = v.y - u.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const px = -uy, py = ux;
+
+  if (hasReverse) {
+    const curve = 34;
+    const cx = (u.x + v.x) / 2 + px * curve;
+    const cy = (u.y + v.y) / 2 + py * curve;
+    const sdx = cx - u.x, sdy = cy - u.y, sl = Math.hypot(sdx, sdy) || 1;
+    const edx = cx - v.x, edy = cy - v.y, el = Math.hypot(edx, edy) || 1;
+    const sx = u.x + (sdx / sl) * nodeR, sy = u.y + (sdy / sl) * nodeR;
+    const ex = v.x + (edx / el) * (nodeR + 5), ey = v.y + (edy / el) * (nodeR + 5);
+    return {
+      d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
+      lx: 0.25 * sx + 0.5 * cx + 0.25 * ex,
+      ly: 0.25 * sy + 0.5 * cy + 0.25 * ey
+    };
+  }
+  const sx = u.x + ux * nodeR, sy = u.y + uy * nodeR;
+  const pad = isDirected ? nodeR + 5 : nodeR;
+  const ex = v.x - ux * pad, ey = v.y - uy * pad;
+  return { d: `M ${sx} ${sy} L ${ex} ${ey}`, lx: (sx + ex) / 2, ly: (sy + ey) / 2 };
+}
+
+/* ============================================================================
+   TOP LAB NAVIGATION
+============================================================================ */
+function switchLab(labId) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.lab === labId));
+  document.querySelectorAll('.lab-view').forEach(v => v.classList.toggle('active', v.id === labId));
+  gPause();
+  negPause();
+}
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchLab(tab.dataset.lab));
+});
+
+/* ============================================================================
+   MODE 1: GRAPH LAB (FULL ALGORITHM VISUALIZER & EDITOR)
+============================================================================ */
+const gState = {
+  nodes: [],
+  edges: [],
+  isDirected: true,
+  sourceId: null,
+  targetId: null,
+  earlyExit: false,
+  showSPT: true,
+  pqMode: 'decrease-key', // 'decrease-key' | 'lazy'
+  pqView: 'tree',         // 'tree' | 'list'
+  tool: 'select',
+  edgeFrom: null,
+  dragId: null,
+  dragOff: { x: 0, y: 0 },
+  inspectedPathNode: null,
+
+  steps: [],
+  stepIdx: 0,
+  playing: false,
+  timer: null,
+  speed: 1,
+  weightCb: null
+};
+
+const gSvg = document.getElementById('g-svg');
+const gEdgesLayer = document.getElementById('g-edges-layer');
+const gNodesLayer = document.getElementById('g-nodes-layer');
+const gOverlayLayer = document.getElementById('g-overlay-layer');
+
+function loadGraphPreset(name) {
+  gPause();
+  gState.edgeFrom = null;
+  gState.inspectedPathNode = null;
+
+  if (name === 'clrs') {
+    gState.isDirected = true;
+    gState.nodes = [
+      { id: 's', x: 110, y: 260 },
+      { id: 't', x: 310, y: 120 },
+      { id: 'y', x: 310, y: 400 },
+      { id: 'x', x: 640, y: 120 },
+      { id: 'z', x: 640, y: 400 }
+    ];
+    gState.edges = [
+      { id: 'e1', from: 's', to: 't', weight: 10 },
+      { id: 'e2', from: 's', to: 'y', weight: 5 },
+      { id: 'e3', from: 't', to: 'y', weight: 2 },
+      { id: 'e4', from: 'y', to: 't', weight: 3 },
+      { id: 'e5', from: 't', to: 'x', weight: 1 },
+      { id: 'e6', from: 'y', to: 'x', weight: 9 },
+      { id: 'e7', from: 'y', to: 'z', weight: 2 },
+      { id: 'e8', from: 'x', to: 'z', weight: 4 },
+      { id: 'e9', from: 'z', to: 'x', weight: 6 },
+      { id: 'e10', from: 'z', to: 's', weight: 7 }
+    ];
+    gState.sourceId = 's'; gState.targetId = 'x';
+  } else if (name === 'trap') {
+    gState.isDirected = true;
+    gState.nodes = [
+      { id: 'A', x: 95, y: 260 },
+      { id: 'B', x: 280, y: 115 },
+      { id: 'C', x: 280, y: 405 },
+      { id: 'D', x: 500, y: 260 },
+      { id: 'E', x: 730, y: 260 }
+    ];
+    gState.edges = [
+      { id: 'e1', from: 'A', to: 'E', weight: 20 },
+      { id: 'e2', from: 'A', to: 'B', weight: 1 },
+      { id: 'e3', from: 'B', to: 'E', weight: 15 },
+      { id: 'e4', from: 'B', to: 'C', weight: 2 },
+      { id: 'e5', from: 'C', to: 'D', weight: 2 },
+      { id: 'e6', from: 'D', to: 'E', weight: 2 },
+      { id: 'e7', from: 'A', to: 'D', weight: 12 }
+    ];
+    gState.sourceId = 'A'; gState.targetId = 'E';
+  } else if (name === 'city') {
+    gState.isDirected = false;
+    gState.nodes = [
+      { id: 'A', x: 95, y: 260 },
+      { id: 'B', x: 245, y: 110 },
+      { id: 'C', x: 245, y: 410 },
+      { id: 'D', x: 420, y: 260 },
+      { id: 'E', x: 420, y: 85 },
+      { id: 'F', x: 595, y: 125 },
+      { id: 'G', x: 595, y: 395 },
+      { id: 'H', x: 745, y: 260 }
+    ];
+    gState.edges = [
+      { id: 'e1', from: 'A', to: 'B', weight: 4 },
+      { id: 'e2', from: 'A', to: 'C', weight: 3 },
+      { id: 'e3', from: 'B', to: 'E', weight: 5 },
+      { id: 'e4', from: 'B', to: 'D', weight: 2 },
+      { id: 'e5', from: 'C', to: 'D', weight: 6 },
+      { id: 'e6', from: 'C', to: 'G', weight: 8 },
+      { id: 'e7', from: 'E', to: 'F', weight: 3 },
+      { id: 'e8', from: 'D', to: 'F', weight: 4 },
+      { id: 'e9', from: 'D', to: 'G', weight: 3 },
+      { id: 'e10', from: 'F', to: 'H', weight: 5 },
+      { id: 'e11', from: 'G', to: 'H', weight: 2 }
+    ];
+    gState.sourceId = 'A'; gState.targetId = 'H';
+  } else if (name === 'disconnected') {
+    gState.isDirected = true;
+    gState.nodes = [
+      { id: 'A', x: 120, y: 180 },
+      { id: 'B', x: 300, y: 110 },
+      { id: 'C', x: 300, y: 340 },
+      { id: 'D', x: 470, y: 225 },
+      { id: 'E', x: 670, y: 150 },
+      { id: 'F', x: 670, y: 360 }
+    ];
+    gState.edges = [
+      { id: 'e1', from: 'A', to: 'B', weight: 3 },
+      { id: 'e2', from: 'A', to: 'C', weight: 7 },
+      { id: 'e3', from: 'B', to: 'C', weight: 2 },
+      { id: 'e4', from: 'C', to: 'D', weight: 4 },
+      { id: 'e5', from: 'E', to: 'F', weight: 5 },
+      { id: 'e6', from: 'F', to: 'E', weight: 2 }
+    ];
+    gState.sourceId = 'A'; gState.targetId = 'F';
+  } else if (name === 'zero') {
+    gState.isDirected = true;
+    gState.nodes = [
+      { id: 'A', x: 110, y: 260 },
+      { id: 'B', x: 320, y: 130 },
+      { id: 'C', x: 320, y: 390 },
+      { id: 'D', x: 540, y: 130 },
+      { id: 'E', x: 540, y: 390 },
+      { id: 'F', x: 730, y: 260 }
+    ];
+    gState.edges = [
+      { id: 'e1', from: 'A', to: 'B', weight: 0 },
+      { id: 'e2', from: 'A', to: 'C', weight: 4 },
+      { id: 'e3', from: 'B', to: 'D', weight: 5 },
+      { id: 'e4', from: 'B', to: 'C', weight: 0 },
+      { id: 'e5', from: 'C', to: 'E', weight: 2 },
+      { id: 'e6', from: 'E', to: 'D', weight: 0 },
+      { id: 'e7', from: 'D', to: 'F', weight: 3 },
+      { id: 'e8', from: 'E', to: 'F', weight: 6 }
+    ];
+    gState.sourceId = 'A'; gState.targetId = 'F';
+  } else if (name === 'random') {
+    const n = 7;
+    gState.nodes = [];
+    for (let i = 0; i < n; i++) {
+      const ang = (2 * Math.PI * i) / n - Math.PI;
+      gState.nodes.push({
+        id: String.fromCharCode(65 + i),
+        x: Math.round(420 + 285 * Math.cos(ang) + (Math.random() - 0.5) * 40),
+        y: Math.round(260 + 175 * Math.sin(ang) + (Math.random() - 0.5) * 40)
+      });
+    }
+    gState.edges = [];
+    let eid = 1;
+    for (let i = 0; i < n - 1; i++) {
+      gState.edges.push({ id: 'e' + eid++, from: gState.nodes[i].id, to: gState.nodes[i + 1].id, weight: Math.floor(Math.random() * 9) + 1 });
+    }
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 2; j < n; j++) {
+        if (Math.random() < 0.34) {
+          const rev = gState.isDirected && Math.random() < 0.3;
+          gState.edges.push({
+            id: 'e' + eid++,
+            from: rev ? gState.nodes[j].id : gState.nodes[i].id,
+            to: rev ? gState.nodes[i].id : gState.nodes[j].id,
+            weight: Math.floor(Math.random() * 12) + 1
+          });
+        }
+      }
+    }
+    gState.sourceId = 'A'; gState.targetId = gState.nodes[n - 1].id;
+  }
+
+  syncDirectedButtons();
+  gRecompute();
+}
+
+function syncDirectedButtons() {
+  document.getElementById('g-dir-btn').classList.toggle('btn-active', gState.isDirected);
+  document.getElementById('g-undir-btn').classList.toggle('btn-active', !gState.isDirected);
+}
+
+/* ---------- DIJKSTRA STEP ENGINE (DECREASE-KEY & LAZY DELETION) ---------- */
+function gRecompute() {
+  gPause();
+  gState.steps = [];
+  gState.stepIdx = 0;
+  gState.inspectedPathNode = null;
+
+  if (!gState.nodes.length || !gState.sourceId) {
+    gRenderAll();
+    return;
+  }
+
+  const dist = {}, prev = {};
+  gState.nodes.forEach(n => { dist[n.id] = Infinity; prev[n.id] = null; });
+  const settled = new Set();
+
+  // Binary heap array of { id, dist }
+  let heap = [];
+  const heapPush = (item) => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p].dist < heap[i].dist || (heap[p].dist === heap[i].dist && heap[p].id <= heap[i].id)) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const heapPop = () => {
+    if (!heap.length) return null;
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let l = 2 * i + 1, r = 2 * i + 2, best = i;
+        if (l < heap.length && (heap[l].dist < heap[best].dist || (heap[l].dist === heap[best].dist && heap[l].id < heap[best].id))) best = l;
+        if (r < heap.length && (heap[r].dist < heap[best].dist || (heap[r].dist === heap[best].dist && heap[r].id < heap[best].id))) best = r;
+        if (best === i) break;
+        [heap[i], heap[best]] = [heap[best], heap[i]];
+        i = best;
+      }
+    }
+    return top;
+  };
+  const heapDecreaseKey = (id, newDist) => {
+    const idx = heap.findIndex(x => x.id === id);
+    if (idx === -1) { heapPush({ id, dist: newDist }); return; }
+    heap[idx].dist = newDist;
+    let i = idx;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p].dist < heap[i].dist || (heap[p].dist === heap[i].dist && heap[p].id <= heap[i].id)) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+
+  const counters = { extract: 0, tested: 0, success: 0, stale: 0 };
+
+  const snap = (opts = {}) => {
+    gState.steps.push({
+      dist: { ...dist },
+      prev: { ...prev },
+      settled: new Set(settled),
+      heap: heap.map(x => ({ ...x })),
+      current: opts.current ?? null,
+      inspecting: opts.inspecting ?? null,
+      activeEdge: opts.activeEdge ?? null,
+      edgeOutcome: opts.edgeOutcome ?? null, // 'relax' | 'reject'
+      mathPill: opts.mathPill ?? null,
+      relaxedInfo: opts.relaxedInfo ?? null, // { id, oldD, newD }
+      line: opts.line ?? 1,
+      badge: opts.badge ?? 'Step',
+      narration: opts.narration ?? '',
+      counters: { ...counters },
+      done: opts.done ?? false,
+      sound: opts.sound ?? null
+    });
+  };
+
+  dist[gState.sourceId] = 0;
+  heapPush({ id: gState.sourceId, dist: 0 });
+  snap({
+    line: 2,
+    badge: 'Initialize',
+    narration: `Initialized all <span class="mono">d[v] = ∞</span>, <span class="mono">π[v] = NIL</span>. Set <span class="mono">d[${gState.sourceId}] = 0</span> and inserted <span class="mono">(${gState.sourceId}, 0)</span> into the Min-Heap.`
+  });
+
+  while (heap.length > 0) {
+    const top = heapPop();
+    counters.extract++;
+
+    if (settled.has(top.id)) {
+      counters.stale++;
+      snap({
+        line: 5,
+        badge: 'Stale Pop',
+        narration: `<strong>Lazy Deletion:</strong> Popped stale entry <span class="mono">(${top.id}, ${top.dist})</span>. Node <strong>${top.id}</strong> is already settled with <span class="mono">d[${top.id}] = ${dist[top.id]}</span>, so we skip it.`
+      });
+      continue;
+    }
+
+    const u = top.id;
+    const du = top.dist;
+    settled.add(u);
+
+    snap({
+      current: u,
+      line: 6,
+      badge: 'Extract-Min',
+      sound: 'extract',
+      narration: `<strong>Extract-Min:</strong> Popped <strong>${u}</strong> with minimum distance <span class="mono">d[${u}] = ${du}</span> and added <strong>${u}</strong> to Settled set <span class="mono">S</span>.`
+    });
+
+    if (gState.earlyExit && gState.targetId && u === gState.targetId) {
+      snap({
+        current: u,
+        line: 6,
+        badge: 'Early-Exit!',
+        done: true,
+        sound: 'done',
+        narration: `<strong>Early-Exit Triggered!</strong> Target <strong>${u}</strong> has been settled with optimal distance <span class="mono">${du}</span>. No further exploration is needed.`
+      });
+      break;
+    }
+
+    const outgoing = gState.edges.filter(e =>
+      gState.isDirected ? e.from === u : (e.from === u || e.to === u)
+    );
+
+    for (const edge of outgoing) {
+      const v = edge.from === u ? edge.to : edge.from;
+      if (settled.has(v)) continue;
+
+      counters.tested++;
+      const alt = du + edge.weight;
+      const oldD = dist[v];
+      const oldStr = oldD === Infinity ? '∞' : oldD;
+
+      if (alt < oldD) {
+        counters.success++;
+        dist[v] = alt;
+        prev[v] = u;
+        if (gState.pqMode === 'decrease-key') heapDecreaseKey(v, alt);
+        else heapPush({ id: v, dist: alt });
+
+        snap({
+          current: u,
+          inspecting: v,
+          activeEdge: edge.id,
+          edgeOutcome: 'relax',
+          mathPill: `d[${u}](${du}) + ${edge.weight} = ${alt} < ${oldStr} → UPDATE!`,
+          relaxedInfo: { id: v, oldD, newD: alt },
+          line: 9,
+          badge: 'Relaxed!',
+          sound: 'relax',
+          narration: `<strong style="color:var(--relaxed);">Relaxed ${u}→${v}:</strong> <span class="mono">${du} + ${edge.weight} = ${alt} &lt; ${oldStr}</span>. Updated <span class="mono">d[${v}] = ${alt}</span>, <span class="mono">π[${v}] = ${u}</span>, and updated PQ (${gState.pqMode === 'lazy' ? 'pushed new copy' : 'decreaseKey'}).`
+        });
+      } else {
+        snap({
+          current: u,
+          inspecting: v,
+          activeEdge: edge.id,
+          edgeOutcome: 'reject',
+          mathPill: `d[${u}](${du}) + ${edge.weight} = ${alt} ≥ ${oldStr} (No change)`,
+          line: 8,
+          badge: 'No Change',
+          narration: `Checked edge <span class="mono">${u}→${v}</span> (w=${edge.weight}): <span class="mono">${du} + ${edge.weight} = ${alt} ≥ ${oldStr}</span>. No improvement.`
+        });
+      }
+    }
+  }
+
+  if (!gState.steps[gState.steps.length - 1]?.done) {
+    const t = gState.targetId;
+    let msg = '<strong>Complete!</strong> Priority Queue is empty. All reachable vertices are settled. Click any settled node to inspect its shortest path.';
+    if (t && dist[t] !== Infinity) {
+      const p = reconstructPath(prev, t);
+      msg = `<strong>Complete!</strong> Shortest path <span class="mono">${p.join(' → ')}</span> has total minimum cost <span class="mono">${dist[t]}</span>.`;
+    } else if (t) {
+      msg = `<strong>Complete!</strong> Target <strong>${t}</strong> is unreachable from <strong>${gState.sourceId}</strong> (<span class="mono">d[${t}] = ∞</span>).`;
+    }
+    snap({ line: 3, badge: 'Finished', done: true, sound: 'done', narration: msg });
+  }
+
+  gRenderAll();
+}
+
+function reconstructPath(prev, target) {
+  const path = [];
+  let c = target;
+  const guard = new Set();
+  while (c && !guard.has(c)) {
+    guard.add(c);
+    path.unshift(c);
+    c = prev[c];
+  }
+  return path;
+}
+
+/* ---------- GRAPH LAB RENDERING ---------- */
+function gRenderAll() {
+  const step = gState.steps[gState.stepIdx] || null;
+  gRenderSVG(step);
+  gRenderInspector(step);
+  gRenderPlayback();
+  gRenderSummary(step);
+  gRenderRepresentations();
+}
+
+function gRenderSVG(step) {
+  gEdgesLayer.innerHTML = '';
+  gNodesLayer.innerHTML = '';
+  gOverlayLayer.innerHTML = '';
+
+  const nodeMap = new Map(gState.nodes.map(n => [n.id, n]));
+
+  // SPT edges
+  const sptEdges = new Set();
+  if (step && gState.showSPT) {
+    for (const [v, u] of Object.entries(step.prev)) {
+      if (!u) continue;
+      const e = gState.edges.find(ed =>
+        gState.isDirected ? (ed.from === u && ed.to === v) : ((ed.from === u && ed.to === v) || (ed.from === v && ed.to === u))
+      );
+      if (e) sptEdges.add(e.id);
+    }
+  }
+
+  // Highlighted shortest path (to target when done, or to clicked settled node)
+  const pathNodes = new Set();
+  const pathEdges = new Set();
+  const focusTarget = gState.inspectedPathNode || (step && step.done ? gState.targetId : null);
+  if (step && focusTarget && step.dist[focusTarget] !== Infinity && step.settled.has(focusTarget)) {
+    const p = reconstructPath(step.prev, focusTarget);
+    p.forEach(id => pathNodes.add(id));
+    for (let i = 0; i < p.length - 1; i++) {
+      const u = p[i], v = p[i + 1];
+      const e = gState.edges.find(ed =>
+        gState.isDirected ? (ed.from === u && ed.to === v) : ((ed.from === u && ed.to === v) || (ed.from === v && ed.to === u))
+      );
+      if (e) pathEdges.add(e.id);
+    }
+  }
+
+  let activeEdgeGeo = null;
+
+  // Draw Edges
+  gState.edges.forEach(edge => {
+    const u = nodeMap.get(edge.from), v = nodeMap.get(edge.to);
+    if (!u || !v) return;
+    const hasRev = gState.isDirected && gState.edges.some(o => o.id !== edge.id && o.from === edge.to && o.to === edge.from);
+    const geo = computeEdgeGeometry(u, v, gState.isDirected, hasRev, 23);
+
+    const isActive = step && step.activeEdge === edge.id;
+    if (isActive) activeEdgeGeo = geo;
+    const isPath = pathEdges.has(edge.id);
+    const isSPT = sptEdges.has(edge.id);
+
+    let stroke = '#475569', sw = 2.2, marker = gState.isDirected ? 'url(#arr-def)' : '', cls = '';
+    if (isPath) {
+      stroke = '#8b5cf6'; sw = 4.5; marker = gState.isDirected ? 'url(#arr-pth)' : ''; cls = 'path-highlight';
+    } else if (isActive) {
+      stroke = step.edgeOutcome === 'relax' ? '#22c55e' : '#f43f5e';
+      sw = 3.5;
+      marker = gState.isDirected ? (step.edgeOutcome === 'relax' ? 'url(#arr-act)' : 'url(#arr-rej)') : '';
+      cls = 'edge-active';
+    } else if (isSPT) {
+      stroke = '#10b981'; sw = 3; marker = gState.isDirected ? 'url(#arr-spt)' : '';
+    }
+
+    const g = svgEl('g', { style: 'cursor:pointer;' });
+    g.appendChild(svgEl('path', { d: geo.d, fill: 'none', stroke: 'transparent', 'stroke-width': 16 }));
+    g.appendChild(svgEl('path', { d: geo.d, fill: 'none', stroke, 'stroke-width': sw, 'marker-end': marker, class: cls }));
+
+    const bw = Math.max(24, String(edge.weight).length * 8 + 12);
+    g.appendChild(svgEl('rect', {
+      x: geo.lx - bw / 2, y: geo.ly - 10, width: bw, height: 20, rx: 6,
+      fill: isPath ? '#8b5cf6' : isActive ? '#0f172a' : '#1e293b',
+      stroke: isPath ? '#c4b5fd' : isActive ? stroke : '#475569', 'stroke-width': 1.4
+    }));
+    const txt = svgEl('text', {
+      x: geo.lx, y: geo.ly + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700,
+      class: 'mono', fill: isPath ? '#fff' : isActive ? stroke : '#e2e8f0'
+    });
+    txt.textContent = edge.weight;
+    g.appendChild(txt);
+
+    g.addEventListener('click', (ev) => { ev.stopPropagation(); gHandleEdgeClick(edge); });
+    gEdgesLayer.appendChild(g);
+  });
+
+  // Draw Nodes
+  const frontierIds = new Set(step ? step.heap.map(x => x.id) : []);
+  gState.nodes.forEach(node => {
+    const isSrc = node.id === gState.sourceId;
+    const isTgt = node.id === gState.targetId;
+    const isDraft = gState.tool === 'add-edge' && gState.edgeFrom === node.id;
+
+    const isCur = step && step.current === node.id;
+    const isSet = step && step.settled.has(node.id);
+    const isFr = step && !isSet && frontierIds.has(node.id);
+    const isPth = pathNodes.has(node.id);
+
+    let fill = '#1e293b', stroke = '#64748b', tcol = '#f8fafc';
+    if (isCur) { fill = '#083344'; stroke = '#06b6d4'; tcol = '#67e8f9'; }
+    else if (isPth) { fill = '#2e1065'; stroke = '#a78bfa'; tcol = '#ede9fe'; }
+    else if (isSet) { fill = '#064e3b'; stroke = '#10b981'; tcol = '#a7f3d0'; }
+    else if (isFr) { fill = '#451a03'; stroke = '#f59e0b'; tcol = '#fde68a'; }
+
+    const g = svgEl('g', { transform: `translate(${node.x},${node.y})`, style: gState.tool === 'select' ? 'cursor:grab;' : 'cursor:pointer;' });
+
+    if (isSrc || isTgt || isDraft) {
+      g.appendChild(svgEl('circle', {
+        r: 28, fill: 'none',
+        stroke: isDraft ? '#f59e0b' : isSrc ? '#10b981' : '#8b5cf6',
+        'stroke-width': 2.5,
+        'stroke-dasharray': isDraft ? '4 3' : ''
+      }));
+    }
+
+    g.appendChild(svgEl('circle', { r: 23, fill, stroke, 'stroke-width': 2.5, class: isPth ? 'path-highlight' : '' }));
+    const lbl = svgEl('text', { y: 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: tcol });
+    lbl.textContent = node.id;
+    g.appendChild(lbl);
+
+    // Distance pill above node
+    if (step && step.dist[node.id] !== undefined) {
+      const d = step.dist[node.id] === Infinity ? '∞' : step.dist[node.id];
+      const pw = Math.max(26, String(d).length * 7 + 12);
+      const pillFill = isCur ? '#06b6d4' : isSet ? '#10b981' : isFr ? '#f59e0b' : '#334155';
+      g.appendChild(svgEl('rect', { x: -pw / 2, y: -44, width: pw, height: 17, rx: 8, fill: pillFill }));
+      const dt = svgEl('text', { y: -32, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, class: 'mono', fill: '#090e1a' });
+      dt.textContent = d;
+      g.appendChild(dt);
+    }
+
+    if (isSrc || isTgt) {
+      const tag = svgEl('text', { y: 38, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: isSrc ? '#34d399' : '#c4b5fd' });
+      tag.textContent = isSrc && isTgt ? 's / t' : isSrc ? 'SOURCE (s)' : 'TARGET (t)';
+      g.appendChild(tag);
+    }
+
+    g.addEventListener('pointerdown', (ev) => gNodePointerDown(ev, node));
+    g.addEventListener('click', (ev) => { ev.stopPropagation(); gHandleNodeClick(node); });
+    gNodesLayer.appendChild(g);
+  });
+
+  // Animated Live Math Pill near active edge
+  if (step && step.mathPill && activeEdgeGeo) {
+    const text = step.mathPill;
+    const pw = Math.min(340, text.length * 6.8 + 20);
+    const px = Math.max(pw / 2 + 8, Math.min(840 - pw / 2 - 8, activeEdgeGeo.lx));
+    const py = Math.max(24, activeEdgeGeo.ly - 28);
+    const isOk = step.edgeOutcome === 'relax';
+    gOverlayLayer.appendChild(svgEl('rect', {
+      x: px - pw / 2, y: py - 12, width: pw, height: 24, rx: 8,
+      fill: '#090e1a', stroke: isOk ? '#22c55e' : '#f43f5e', 'stroke-width': 1.5
+    }));
+    const mt = svgEl('text', {
+      x: px, y: py + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700,
+      class: 'mono', fill: isOk ? '#4ade80' : '#fda4af'
+    });
+    mt.textContent = text;
+    gOverlayLayer.appendChild(mt);
+  }
+}
+
+function gRenderInspector(step) {
+  // Narration
+  const nb = document.getElementById('g-nar-badge');
+  const nt = document.getElementById('g-nar-text');
+  if (!step) {
+    nb.textContent = 'Ready'; nb.className = 'badge badge-slate';
+    nt.innerHTML = 'Add nodes or pick a preset, then press <strong>Play</strong>.';
+  } else {
+    nb.textContent = step.badge;
+    const map = { 'Initialize': 'badge-violet', 'Extract-Min': 'badge-cyan', 'Relaxed!': 'badge-emerald', 'No Change': 'badge-slate', 'Stale Pop': 'badge-amber', 'Finished': 'badge-violet', 'Early-Exit!': 'badge-emerald' };
+    nb.className = 'badge ' + (map[step.badge] || 'badge-slate');
+    nt.innerHTML = step.narration;
+  }
+
+  // PQ Visualizer (Heap Tree vs Sorted List)
+  const heap = step ? step.heap : [];
+  const settled = step ? step.settled : new Set();
+
+  if (gState.pqView === 'tree') {
+    document.getElementById('pq-tree-wrap').style.display = 'block';
+    document.getElementById('pq-list-wrap').style.display = 'none';
+    const pqSvg = document.getElementById('pq-svg');
+    pqSvg.innerHTML = '';
+    if (!heap.length) {
+      const t = svgEl('text', { x: 180, y: 72, 'text-anchor': 'middle', 'font-size': 12, fill: '#64748b' });
+      t.textContent = 'Min-Heap is empty';
+      pqSvg.appendChild(t);
+    } else {
+      const maxShow = Math.min(heap.length, 15);
+      const pos = [];
+      for (let i = 0; i < maxShow; i++) {
+        const level = Math.floor(Math.log2(i + 1));
+        const idxInLevel = i - (Math.pow(2, level) - 1);
+        const slots = Math.pow(2, level);
+        const x = (360 / (slots + 1)) * (idxInLevel + 1);
+        const y = 24 + level * 34;
+        pos.push({ x, y });
+      }
+      for (let i = 1; i < maxShow; i++) {
+        const p = (i - 1) >> 1;
+        pqSvg.appendChild(svgEl('line', { x1: pos[p].x, y1: pos[p].y, x2: pos[i].x, y2: pos[i].y, stroke: '#334155', 'stroke-width': 1.5 }));
+      }
+      for (let i = 0; i < maxShow; i++) {
+        const item = heap[i];
+        const isStale = settled.has(item.id) || (step && item.dist > step.dist[item.id]);
+        const g = svgEl('g', { transform: `translate(${pos[i].x},${pos[i].y})`, opacity: isStale ? 0.45 : 1 });
+        g.appendChild(svgEl('rect', {
+          x: -22, y: -11, width: 44, height: 22, rx: 6,
+          fill: i === 0 ? '#451a03' : '#1e293b',
+          stroke: i === 0 ? '#f59e0b' : '#475569',
+          'stroke-dasharray': isStale ? '3 2' : ''
+        }));
+        const tx = svgEl('text', { y: 4, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, class: 'mono', fill: i === 0 ? '#fde68a' : '#e2e8f0' });
+        tx.textContent = `${item.id}:${item.dist}`;
+        g.appendChild(tx);
+        pqSvg.appendChild(g);
+      }
+    }
+  } else {
+    document.getElementById('pq-tree-wrap').style.display = 'none';
+    const lw = document.getElementById('pq-list-wrap');
+    lw.style.display = 'flex';
+    lw.innerHTML = '';
+    if (!heap.length) {
+      lw.innerHTML = '<span style="font-size:12px; color:var(--text-2);">Queue is empty.</span>';
+    } else {
+      const sorted = [...heap].sort((a, b) => a.dist - b.dist || a.id.localeCompare(b.id));
+      sorted.forEach((item, idx) => {
+        const isStale = settled.has(item.id) || (step && item.dist > step.dist[item.id]);
+        const d = document.createElement('div');
+        d.className = 'pq-pill' + (idx === 0 ? ' min' : '') + (isStale ? ' stale' : '');
+        d.textContent = `(${item.id}, ${item.dist})`;
+        lw.appendChild(d);
+      });
+    }
+  }
+
+  // Distance Table
+  const tbody = document.getElementById('g-dist-tbody');
+  tbody.innerHTML = '';
+  const frontierSet = new Set(heap.map(x => x.id));
+  [...gState.nodes].sort((a, b) => a.id.localeCompare(b.id)).forEach(n => {
+    const d = step ? step.dist[n.id] : Infinity;
+    const p = step ? step.prev[n.id] : null;
+    const isCur = step && step.current === n.id;
+    const isSet = step && step.settled.has(n.id);
+    const isFr = step && !isSet && frontierSet.has(n.id);
+    const rel = step && step.relaxedInfo && step.relaxedInfo.id === n.id ? step.relaxedInfo : null;
+
+    const tr = document.createElement('tr');
+    if (rel) tr.className = 'row-flash';
+    else if (isCur) tr.className = 'row-current';
+
+    let dHtml = d === Infinity ? '<span style="color:var(--text-2);">∞</span>' : `<span class="mono" style="font-weight:700;">${d}</span>`;
+    if (rel) {
+      const oldS = rel.oldD === Infinity ? '∞' : rel.oldD;
+      dHtml = `<span class="mono" style="color:var(--text-2); text-decoration:line-through;">${oldS}</span> → <span class="mono" style="color:var(--relaxed); font-weight:700;">${rel.newD}</span>`;
+    }
+
+    let st = '<span class="badge badge-slate">Unvisited</span>';
+    if (isCur) st = '<span class="badge badge-cyan">Current</span>';
+    else if (isSet) st = '<span class="badge badge-emerald">Settled</span>';
+    else if (isFr) st = '<span class="badge badge-amber">Frontier</span>';
+
+    tr.innerHTML = `<td class="mono" style="font-weight:700;">${n.id}</td><td>${dHtml}</td><td class="mono">${p ?? '—'}</td><td>${st}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Pseudocode & Counters
+  document.querySelectorAll('#g-pseudo .pseudo-line').forEach(el => {
+    el.classList.toggle('active', step && Number(el.dataset.line) === step.line);
+  });
+  const c = step ? step.counters : { extract: 0, tested: 0, success: 0, stale: 0 };
+  document.getElementById('cnt-extract').textContent = c.extract;
+  document.getElementById('cnt-tested').textContent = c.tested;
+  document.getElementById('cnt-success').textContent = c.success;
+  document.getElementById('cnt-stale').textContent = c.stale;
+}
+
+function gRenderRepresentations() {
+  const sorted = [...gState.nodes].sort((a, b) => a.id.localeCompare(b.id));
+  const listEl = document.getElementById('g-adj-list');
+  listEl.innerHTML = sorted.map(n => {
+    const nbrs = gState.edges
+      .filter(e => gState.isDirected ? e.from === n.id : (e.from === n.id || e.to === n.id))
+      .map(e => `${e.from === n.id ? e.to : e.from}(${e.weight})`);
+    return `<div><strong style="color:#38bdf8;">${n.id}</strong>: [${nbrs.join(', ')}]</div>`;
+  }).join('') || '<span style="color:var(--text-2);">Empty graph</span>';
+
+  const matEl = document.getElementById('g-adj-matrix');
+  if (!sorted.length) { matEl.innerHTML = ''; return; }
+  let html = '<table class="data-table"><thead><tr><th></th>' + sorted.map(n => `<th class="mono">${n.id}</th>`).join('') + '</tr></thead><tbody>';
+  sorted.forEach(r => {
+    html += `<tr><td class="mono" style="font-weight:700; color:#38bdf8;">${r.id}</td>`;
+    sorted.forEach(c => {
+      if (r.id === c.id) { html += '<td class="mono" style="color:var(--text-2);">0</td>'; return; }
+      const e = gState.edges.find(ed => gState.isDirected ? (ed.from === r.id && ed.to === c.id) : ((ed.from === r.id && ed.to === c.id) || (ed.from === c.id && ed.to === r.id)));
+      html += `<td class="mono" style="color:${e ? '#f8fafc' : '#475569'};">${e ? e.weight : '∞'}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  matEl.innerHTML = html;
+}
+
+function gRenderPlayback() {
+  const total = Math.max(0, gState.steps.length - 1);
+  document.getElementById('pb-counter').textContent = `Step ${gState.stepIdx} / ${total}`;
+  const sc = document.getElementById('pb-scrubber');
+  sc.max = total; sc.value = gState.stepIdx;
+  document.getElementById('pb-prev').disabled = gState.stepIdx <= 0;
+  document.getElementById('pb-start').disabled = gState.stepIdx <= 0;
+  document.getElementById('pb-next').disabled = gState.stepIdx >= total;
+  document.getElementById('pb-end').disabled = gState.stepIdx >= total;
+  document.getElementById('pb-play').textContent = gState.playing ? 'Pause' : (gState.stepIdx >= total && total > 0 ? 'Replay' : 'Play');
+}
+
+function gRenderSummary(step) {
+  const ban = document.getElementById('g-summary');
+  const focus = gState.inspectedPathNode || (step && step.done ? gState.targetId : null);
+  if (!step || (!step.done && !gState.inspectedPathNode)) { ban.style.display = 'none'; return; }
+  ban.style.display = 'flex';
+  if (focus && step.dist[focus] !== Infinity && step.settled.has(focus)) {
+    const p = reconstructPath(step.prev, focus);
+    ban.style.background = 'rgba(139, 92, 246, 0.14)';
+    ban.style.borderColor = '#8b5cf6';
+    ban.innerHTML = `<div><span class="badge badge-violet" style="margin-right:8px;">SHORTEST PATH</span><strong class="mono">${p.join(' → ')}</strong></div><div>Total Cost: <strong class="mono" style="color:#c4b5fd; font-size:15px;">${step.dist[focus]}</strong></div>`;
+  } else if (focus) {
+    ban.style.background = 'rgba(245, 158, 11, 0.12)';
+    ban.style.borderColor = '#f59e0b';
+    ban.innerHTML = `<div><span class="badge badge-amber" style="margin-right:8px;">UNREACHABLE</span>No path from <strong>${gState.sourceId}</strong> to <strong>${focus}</strong> (distance = ∞).</div>`;
+  } else {
+    ban.style.background = 'rgba(16, 185, 129, 0.12)';
+    ban.style.borderColor = '#10b981';
+    ban.innerHTML = `<div><span class="badge badge-emerald" style="margin-right:8px;">COMPLETE</span>Shortest-Path Tree built from <strong>${gState.sourceId}</strong>. Click any settled node to highlight its path.</div>`;
+  }
+}
+
+/* ---------- GRAPH LAB INTERACTIONS ---------- */
+function gSetTool(tool) {
+  gState.tool = tool;
+  gState.edgeFrom = null;
+  document.querySelectorAll('#g-mode-group .btn').forEach(b => b.classList.toggle('btn-active', b.dataset.tool === tool));
+  const hints = {
+    'select': 'Drag nodes to move. Double-click empty space to add a node. Click any edge weight to edit.',
+    'add-node': 'Click anywhere on the canvas to add a new vertex.',
+    'add-edge': 'Click a source node, then click a target node to connect them.',
+    'set-source': 'Click any node to set it as Source (s).',
+    'set-target': 'Click any node to set it as Target (t).',
+    'delete': 'Click any node or edge to remove it.'
+  };
+  document.getElementById('g-hint').textContent = hints[tool];
+  gRenderSVG(gState.steps[gState.stepIdx] || null);
+}
+document.querySelectorAll('#g-mode-group .btn').forEach(b => b.addEventListener('click', () => gSetTool(b.dataset.tool)));
+
+function nextNodeLabel() {
+  const used = new Set(gState.nodes.map(n => n.id));
+  for (let i = 0; i < 26; i++) {
+    const c = String.fromCharCode(65 + i);
+    if (!used.has(c)) return c;
+  }
+  let k = 1; while (used.has('N' + k)) k++;
+  return 'N' + k;
+}
+
+function addNodeAt(pt) {
+  const id = nextNodeLabel();
+  gState.nodes.push({ id, x: Math.round(Math.max(35, Math.min(805, pt.x))), y: Math.round(Math.max(35, Math.min(485, pt.y))) });
+  if (!gState.sourceId) gState.sourceId = id;
+  gRecompute();
+}
+
+gSvg.addEventListener('click', (ev) => {
+  if (gState.tool === 'add-node') addNodeAt(getSVGCoords(gSvg, ev));
+});
+gSvg.addEventListener('dblclick', (ev) => {
+  if (gState.tool === 'select' && ev.target === gSvg) addNodeAt(getSVGCoords(gSvg, ev));
+});
+
+function gNodePointerDown(ev, node) {
+  if (gState.tool !== 'select') return;
+  ev.stopPropagation();
+  const pt = getSVGCoords(gSvg, ev);
+  gState.dragId = node.id;
+  gState.dragOff = { x: node.x - pt.x, y: node.y - pt.y };
+  gSvg.setPointerCapture(ev.pointerId);
+}
+gSvg.addEventListener('pointermove', (ev) => {
+  if (!gState.dragId) return;
+  const pt = getSVGCoords(gSvg, ev);
+  const n = gState.nodes.find(x => x.id === gState.dragId);
+  if (n) {
+    n.x = Math.round(Math.max(32, Math.min(808, pt.x + gState.dragOff.x)));
+    n.y = Math.round(Math.max(32, Math.min(488, pt.y + gState.dragOff.y)));
+    gRenderSVG(gState.steps[gState.stepIdx] || null);
+  }
+});
+gSvg.addEventListener('pointerup', () => { gState.dragId = null; });
+
+function gHandleNodeClick(node) {
+  const step = gState.steps[gState.stepIdx];
+  if (gState.tool === 'select' && step && step.settled.has(node.id)) {
+    gState.inspectedPathNode = (gState.inspectedPathNode === node.id) ? null : node.id;
+    gRenderSVG(step); gRenderSummary(step);
+    return;
+  }
+  if (gState.tool === 'set-source') { gState.sourceId = node.id; gRecompute(); }
+  else if (gState.tool === 'set-target') { gState.targetId = node.id; gRecompute(); }
+  else if (gState.tool === 'delete') {
+    gState.nodes = gState.nodes.filter(n => n.id !== node.id);
+    gState.edges = gState.edges.filter(e => e.from !== node.id && e.to !== node.id);
+    if (gState.sourceId === node.id) gState.sourceId = gState.nodes[0]?.id || null;
+    if (gState.targetId === node.id) gState.targetId = null;
+    gRecompute();
+  } else if (gState.tool === 'add-edge') {
+    if (!gState.edgeFrom) {
+      gState.edgeFrom = node.id;
+      document.getElementById('g-hint').textContent = `Source "${node.id}" selected. Click a target node.`;
+      gRenderSVG(step);
+    } else if (gState.edgeFrom === node.id) {
+      gState.edgeFrom = null; gSetTool('add-edge');
+    } else {
+      const u = gState.edgeFrom, v = node.id;
+      gState.edgeFrom = null;
+      const ex = gState.edges.find(e => gState.isDirected ? (e.from === u && e.to === v) : ((e.from === u && e.to === v) || (e.from === v && e.to === u)));
+      openWeightEditor(`Edge ${u} ${gState.isDirected ? '→' : '—'} ${v}`, ex ? ex.weight : 4, (w) => {
+        if (ex) ex.weight = w;
+        else gState.edges.push({ id: 'e' + Date.now(), from: u, to: v, weight: w });
+        gRecompute();
+      });
+    }
+  }
+}
+
+function gHandleEdgeClick(edge) {
+  if (gState.tool === 'delete') {
+    gState.edges = gState.edges.filter(e => e.id !== edge.id);
+    gRecompute();
+  } else {
+    openWeightEditor(`Edit Edge ${edge.from} ${gState.isDirected ? '→' : '—'} ${edge.to}`, edge.weight, (w) => {
+      edge.weight = w;
+      gRecompute();
+    });
+  }
+}
+
+function openWeightEditor(title, val, cb) {
+  document.getElementById('mw-title').textContent = title;
+  const inp = document.getElementById('mw-input');
+  inp.value = val;
+  gState.weightCb = cb;
+  openModal('modal-weight');
+  setTimeout(() => inp.focus(), 40);
+}
+
+function submitWeightEditor() {
+  const val = Number(document.getElementById('mw-input').value);
+  if (Number.isNaN(val)) return;
+  if (val < 0) {
+    playTone('error');
+    closeModal('modal-weight');
+    showToast(`<strong>Negative Weight (${val}) Rejected!</strong><br>Dijkstra's greedy assumption requires <span class="mono">w(u,v) ≥ 0</span>. Once a vertex is settled, its distance cannot be reduced later.<br><button class="btn btn-primary" style="margin-top:6px;" onclick="switchLab('lab-negative')">Open Negative-Weight Failure Lab →</button>`, 'warn', 7000);
+    return;
+  }
+  const cb = gState.weightCb;
+  closeModal('modal-weight');
+  if (cb) cb(val);
+}
+document.getElementById('mw-save').addEventListener('click', submitWeightEditor);
+document.getElementById('mw-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitWeightEditor(); });
+
+/* ---------- PLAYBACK & TOOLBAR WIRING ---------- */
+function gStepTo(idx) {
+  const max = Math.max(0, gState.steps.length - 1);
+  gState.stepIdx = Math.max(0, Math.min(max, idx));
+  const st = gState.steps[gState.stepIdx];
+  if (st && st.sound) playTone(st.sound);
+  gRenderAll();
+}
+function gPlay() {
+  if (gState.steps.length <= 1) return;
+  if (gState.stepIdx >= gState.steps.length - 1) gState.stepIdx = 0;
+  gState.playing = true;
+  gRenderPlayback();
+  gTick();
+}
+function gTick() {
+  clearTimeout(gState.timer);
+  if (!gState.playing) return;
+  gState.timer = setTimeout(() => {
+    if (gState.stepIdx < gState.steps.length - 1) { gStepTo(gState.stepIdx + 1); gTick(); }
+    else gPause();
+  }, Math.round(900 / gState.speed));
+}
+function gPause() {
+  gState.playing = false;
+  clearTimeout(gState.timer);
+  gRenderPlayback();
+}
+
+document.getElementById('pb-play').addEventListener('click', () => gState.playing ? gPause() : gPlay());
+document.getElementById('pb-prev').addEventListener('click', () => { gPause(); gStepTo(gState.stepIdx - 1); });
+document.getElementById('pb-next').addEventListener('click', () => { gPause(); gStepTo(gState.stepIdx + 1); });
+document.getElementById('pb-start').addEventListener('click', () => { gPause(); gStepTo(0); });
+document.getElementById('pb-end').addEventListener('click', () => { gPause(); gStepTo(gState.steps.length - 1); });
+document.getElementById('pb-scrubber').addEventListener('input', e => { gPause(); gStepTo(Number(e.target.value)); });
+document.getElementById('pb-speed').addEventListener('change', e => { gState.speed = Number(e.target.value); });
+
+document.getElementById('g-dir-btn').addEventListener('click', () => { if (!gState.isDirected) { gState.isDirected = true; syncDirectedButtons(); gRecompute(); } });
+document.getElementById('g-undir-btn').addEventListener('click', () => { if (gState.isDirected) { gState.isDirected = false; syncDirectedButtons(); gRecompute(); } });
+document.getElementById('g-early-exit').addEventListener('change', e => { gState.earlyExit = e.target.checked; gRecompute(); });
+document.getElementById('g-show-spt').addEventListener('change', e => { gState.showSPT = e.target.checked; gRenderSVG(gState.steps[gState.stepIdx]); });
+document.getElementById('g-preset').addEventListener('change', e => loadGraphPreset(e.target.value));
+document.getElementById('g-clear-btn').addEventListener('click', () => { gState.nodes = []; gState.edges = []; gState.sourceId = null; gState.targetId = null; gRecompute(); });
+
+// Sub-tabs & PQ toggles
+document.querySelectorAll('#inspector-tabs .sub-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('#inspector-tabs .sub-tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.sub-pane').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.pane).classList.add('active');
+  });
+});
+document.getElementById('pq-view-tree').addEventListener('click', () => { gState.pqView = 'tree'; document.getElementById('pq-view-tree').classList.add('btn-active'); document.getElementById('pq-view-list').classList.remove('btn-active'); gRenderInspector(gState.steps[gState.stepIdx]); });
+document.getElementById('pq-view-list').addEventListener('click', () => { gState.pqView = 'list'; document.getElementById('pq-view-list').classList.add('btn-active'); document.getElementById('pq-view-tree').classList.remove('btn-active'); gRenderInspector(gState.steps[gState.stepIdx]); });
+document.getElementById('pq-mode-dk').addEventListener('click', () => { gState.pqMode = 'decrease-key'; document.getElementById('pq-mode-dk').classList.add('btn-active'); document.getElementById('pq-mode-lazy').classList.remove('btn-active'); gRecompute(); });
+document.getElementById('pq-mode-lazy').addEventListener('click', () => { gState.pqMode = 'lazy'; document.getElementById('pq-mode-lazy').classList.add('btn-active'); document.getElementById('pq-mode-dk').classList.remove('btn-active'); gRecompute(); });
+
+// JSON Import / Export
+document.getElementById('g-json-btn').addEventListener('click', () => {
+  document.getElementById('mj-text').value = JSON.stringify({
+    isDirected: gState.isDirected, sourceId: gState.sourceId, targetId: gState.targetId,
+    nodes: gState.nodes, edges: gState.edges
+  }, null, 2);
+  openModal('modal-json');
+});
+document.getElementById('mj-copy').addEventListener('click', () => {
+  const ta = document.getElementById('mj-text');
+  ta.select();
+  document.execCommand('copy');
+  showToast('Graph JSON copied to clipboard!', 'ok', 2500);
+});
+document.getElementById('mj-import').addEventListener('click', () => {
+  try {
+    const data = JSON.parse(document.getElementById('mj-text').value);
+    if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error('Invalid format');
+    if (data.edges.some(e => e.weight < 0)) throw new Error('Negative weights are not allowed in Graph Lab');
+    gState.nodes = data.nodes; gState.edges = data.edges;
+    gState.isDirected = data.isDirected ?? true;
+    gState.sourceId = data.sourceId || gState.nodes[0]?.id || null;
+    gState.targetId = data.targetId || null;
+    syncDirectedButtons();
+    closeModal('modal-json');
+    gRecompute();
+    showToast('Graph imported successfully!', 'ok', 2500);
+  } catch (err) {
+    showToast('Import failed: ' + err.message, 'warn');
+  }
+});
+
+// Keyboard Shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  if (!document.getElementById('lab-graph').classList.contains('active')) return;
+  if (e.code === 'Space') { e.preventDefault(); gState.playing ? gPause() : gPlay(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); gPause(); gStepTo(gState.stepIdx + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); gPause(); gStepTo(gState.stepIdx - 1); }
+  else if (e.key === 'r' || e.key === 'R') { gPause(); gStepTo(0); }
+});
+
+/* ============================================================================
+   MODE 2: HANDS-ON DIY CHALLENGE ("BE THE ALGORITHM")
+============================================================================ */
+const diy = {
+  nodes: [], edges: [], isDirected: true, sourceId: 'A',
+  dist: {}, prev: {}, settled: new Set(),
+  phase: 'EXTRACT', // 'EXTRACT' | 'RELAX' | 'DONE'
+  currentU: null,
+  pendingRelax: null, // { v, expected }
+  score: 0, attempts: 0, correct: 0, streak: 0
+};
+
+function diyInit() {
+  const mode = document.getElementById('diy-diff').value;
+  if (mode === 'current' && gState.nodes.length >= 2 && gState.sourceId) {
+    diy.nodes = gState.nodes.map(n => ({ ...n }));
+    diy.edges = gState.edges.map(e => ({ ...e }));
+    diy.isDirected = gState.isDirected;
+    diy.sourceId = gState.sourceId;
+  } else if (mode === 'easy') {
+    diy.isDirected = true; diy.sourceId = 'A';
+    diy.nodes = [
+      { id: 'A', x: 110, y: 240 }, { id: 'B', x: 320, y: 110 },
+      { id: 'C', x: 320, y: 370 }, { id: 'D', x: 560, y: 110 }, { id: 'E', x: 710, y: 240 }
+    ];
+    diy.edges = [
+      { id: 'd1', from: 'A', to: 'B', weight: 4 }, { id: 'd2', from: 'A', to: 'C', weight: 2 },
+      { id: 'd3', from: 'C', to: 'B', weight: 1 }, { id: 'd4', from: 'B', to: 'D', weight: 5 },
+      { id: 'd5', from: 'C', to: 'E', weight: 10 }, { id: 'd6', from: 'D', to: 'E', weight: 2 }
+    ];
+  } else {
+    diy.isDirected = true; diy.sourceId = 'A';
+    diy.nodes = [
+      { id: 'A', x: 90, y: 240 }, { id: 'B', x: 260, y: 100 }, { id: 'C', x: 260, y: 380 },
+      { id: 'D', x: 450, y: 240 }, { id: 'E', x: 610, y: 100 }, { id: 'F', x: 610, y: 380 }, { id: 'G', x: 755, y: 240 }
+    ];
+    diy.edges = [
+      { id: 'd1', from: 'A', to: 'B', weight: 5 }, { id: 'd2', from: 'A', to: 'C', weight: 2 },
+      { id: 'd3', from: 'C', to: 'D', weight: 3 }, { id: 'd4', from: 'C', to: 'F', weight: 8 },
+      { id: 'd5', from: 'B', to: 'E', weight: 4 }, { id: 'd6', from: 'D', to: 'B', weight: 1 },
+      { id: 'd7', from: 'D', to: 'E', weight: 6 }, { id: 'd8', from: 'D', to: 'F', weight: 2 },
+      { id: 'd9', from: 'E', to: 'G', weight: 3 }, { id: 'd10', from: 'F', to: 'G', weight: 5 }
+    ];
+  }
+
+  diy.dist = {}; diy.prev = {}; diy.settled = new Set();
+  diy.nodes.forEach(n => { diy.dist[n.id] = Infinity; diy.prev[n.id] = null; });
+  diy.dist[diy.sourceId] = 0;
+  diy.phase = 'EXTRACT';
+  diy.currentU = null;
+  diy.pendingRelax = null;
+  diy.score = 0; diy.attempts = 0; diy.correct = 0; diy.streak = 0;
+
+  document.getElementById('diy-relax-box').style.display = 'none';
+  document.getElementById('diy-feedback').innerHTML = `Started at source <strong>${diy.sourceId}</strong> (<span class="mono">d[${diy.sourceId}] = 0</span>). Click the minimum-distance unsettled node to extract it!`;
+  diyRender();
+}
+
+function diyGetImprovableNeighbors(u) {
+  const out = diy.edges.filter(e => diy.isDirected ? e.from === u : (e.from === u || e.to === u));
+  const res = [];
+  out.forEach(e => {
+    const v = e.from === u ? e.to : e.from;
+    if (!diy.settled.has(v) && diy.dist[u] + e.weight < diy.dist[v]) {
+      res.push({ v, weight: e.weight, newDist: diy.dist[u] + e.weight });
+    }
+  });
+  return res;
+}
+
+function diyRecord(ok, msg) {
+  diy.attempts++;
+  if (ok) {
+    diy.correct++; diy.streak++; diy.score += 10 + diy.streak * 2;
+    playTone('relax');
+    document.getElementById('diy-feedback').innerHTML = `<span style="color:var(--settled); font-weight:700;">✓ Correct!</span> ${msg}`;
+  } else {
+    diy.streak = 0; diy.score = Math.max(0, diy.score - 5);
+    playTone('error');
+    document.getElementById('diy-feedback').innerHTML = `<span style="color:var(--rejected); font-weight:700;">✗ Not quite.</span> ${msg}`;
+  }
+}
+
+function diyHandleNodeClick(node) {
+  if (diy.phase === 'DONE') return;
+
+  if (diy.phase === 'EXTRACT') {
+    const unsettled = diy.nodes.filter(n => !diy.settled.has(n.id) && diy.dist[n.id] < Infinity);
+    const minVal = Math.min(...unsettled.map(n => diy.dist[n.id]));
+    if (diy.settled.has(node.id)) {
+      diyRecord(false, `Node <strong>${node.id}</strong> is already settled!`);
+    } else if (diy.dist[node.id] === minVal) {
+      diy.settled.add(node.id);
+      diy.currentU = node.id;
+      diy.phase = 'RELAX';
+      diyRecord(true, `Extracted <strong>${node.id}</strong> with minimum distance <span class="mono">${minVal}</span>. Now relax any improvable outgoing neighbors!`);
+    } else {
+      const best = unsettled.find(n => diy.dist[n.id] === minVal);
+      const clickedD = diy.dist[node.id] === Infinity ? '∞' : diy.dist[node.id];
+      diyRecord(false, `Node <strong>${node.id}</strong> has <span class="mono">d[${node.id}] = ${clickedD}</span>, but <strong>${best.id}</strong> has a smaller distance <span class="mono">${minVal}</span>.`);
+    }
+    diyRender();
+  } else if (diy.phase === 'RELAX') {
+    const imp = diyGetImprovableNeighbors(diy.currentU);
+    const match = imp.find(x => x.v === node.id);
+    if (!match) {
+      diyRecord(false, `Node <strong>${node.id}</strong> cannot be improved from <strong>${diy.currentU}</strong> right now. Click an improvable neighbor or click <em>Done Relaxing</em>.`);
+      diyRender();
+      return;
+    }
+    diy.pendingRelax = match;
+    const rb = document.getElementById('diy-relax-box');
+    rb.style.display = 'block';
+    document.getElementById('diy-relax-q').innerHTML = `Relaxing <strong>${diy.currentU} → ${match.v}</strong> (w=${match.weight}). What is <span class="mono">d[${diy.currentU}](${diy.dist[diy.currentU]}) + ${match.weight}</span>?`;
+    const inp = document.getElementById('diy-relax-input');
+    inp.value = '';
+    inp.focus();
+  }
+}
+
+function diySubmitRelax() {
+  if (!diy.pendingRelax) return;
+  const val = Number(document.getElementById('diy-relax-input').value);
+  const { v, newDist } = diy.pendingRelax;
+  if (val === newDist) {
+    diy.dist[v] = newDist;
+    diy.prev[v] = diy.currentU;
+    diy.pendingRelax = null;
+    document.getElementById('diy-relax-box').style.display = 'none';
+    diyRecord(true, `Updated <span class="mono">d[${v}] = ${newDist}</span> and <span class="mono">π[${v}] = ${diy.currentU}</span>.`);
+  } else {
+    diyRecord(false, `Expected <span class="mono">${diy.dist[diy.currentU]} + ${diy.pendingRelax.weight} = ${newDist}</span>, not ${val}. Try again!`);
+  }
+  diyRender();
+}
+
+document.getElementById('diy-relax-submit').addEventListener('click', diySubmitRelax);
+document.getElementById('diy-relax-input').addEventListener('keydown', e => { if (e.key === 'Enter') diySubmitRelax(); });
+
+document.getElementById('diy-done-relax').addEventListener('click', () => {
+  if (diy.phase !== 'RELAX') return;
+  const imp = diyGetImprovableNeighbors(diy.currentU);
+  if (imp.length > 0) {
+    diyRecord(false, `You missed an improvable neighbor! Check edge <span class="mono">${diy.currentU} → ${imp[0].v}</span>.`);
+    diyRender();
+    return;
+  }
+  diy.pendingRelax = null;
+  document.getElementById('diy-relax-box').style.display = 'none';
+  const remaining = diy.nodes.filter(n => !diy.settled.has(n.id) && diy.dist[n.id] < Infinity);
+  if (remaining.length === 0) {
+    diy.phase = 'DONE';
+    diy.currentU = null;
+    playTone('done');
+    document.getElementById('diy-feedback').innerHTML = `<strong style="color:var(--settled);">Challenge Complete!</strong> You executed Dijkstra's algorithm with <strong>${Math.round((diy.correct / Math.max(1, diy.attempts)) * 100)}%</strong> accuracy!`;
+  } else {
+    diy.phase = 'EXTRACT';
+    diy.currentU = null;
+    diyRecord(true, 'All relaxations for that vertex are complete. Now extract the next minimum-distance node!');
+  }
+  diyRender();
+});
+
+document.getElementById('diy-hint-btn').addEventListener('click', () => {
+  if (diy.phase === 'EXTRACT') {
+    const un = diy.nodes.filter(n => !diy.settled.has(n.id) && diy.dist[n.id] < Infinity);
+    if (!un.length) return;
+    const min = Math.min(...un.map(n => diy.dist[n.id]));
+    const best = un.find(n => diy.dist[n.id] === min);
+    showToast(`Hint: Look for the unsettled node with d[v] = ${min} (Node <strong>${best.id}</strong>).`, 'info', 3500);
+  } else if (diy.phase === 'RELAX') {
+    const imp = diyGetImprovableNeighbors(diy.currentU);
+    if (imp.length) showToast(`Hint: Check neighbor <strong>${imp[0].v}</strong> from <strong>${diy.currentU}</strong>.`, 'info', 3500);
+    else showToast('Hint: No more neighbors can be improved. Click "Done Relaxing Current Node ✓".', 'ok', 3500);
+  }
+});
+
+function diyRender() {
+  document.getElementById('diy-score').textContent = diy.score;
+  document.getElementById('diy-acc').textContent = diy.attempts ? Math.round((diy.correct / diy.attempts) * 100) + '%' : '100%';
+  document.getElementById('diy-streak').textContent = diy.streak;
+
+  const pb = document.getElementById('diy-phase-badge');
+  const pr = document.getElementById('diy-prompt');
+  const doneBtn = document.getElementById('diy-done-relax');
+  if (diy.phase === 'EXTRACT') {
+    pb.textContent = 'PHASE 1: EXTRACT-MIN'; pb.className = 'badge badge-amber';
+    pr.innerHTML = 'Click the unsettled node with the <strong>smallest finite distance d[v]</strong>.';
+    doneBtn.style.display = 'none';
+  } else if (diy.phase === 'RELAX') {
+    pb.textContent = `PHASE 2: RELAX NEIGHBORS OF ${diy.currentU}`; pb.className = 'badge badge-cyan';
+    pr.innerHTML = `Click each outgoing neighbor of <strong>${diy.currentU}</strong> whose distance improves, then click <strong>Done Relaxing</strong>.`;
+    doneBtn.style.display = 'inline-flex';
+  } else {
+    pb.textContent = 'COMPLETED!'; pb.className = 'badge badge-emerald';
+    pr.innerHTML = 'All reachable vertices have been settled!';
+    doneBtn.style.display = 'none';
+  }
+
+  const eLayer = document.getElementById('diy-edges');
+  const nLayer = document.getElementById('diy-nodes');
+  eLayer.innerHTML = ''; nLayer.innerHTML = '';
+  const nMap = new Map(diy.nodes.map(n => [n.id, n]));
+
+  diy.edges.forEach(e => {
+    const u = nMap.get(e.from), v = nMap.get(e.to);
+    if (!u || !v) return;
+    const hasRev = diy.isDirected && diy.edges.some(o => o.id !== e.id && o.from === e.to && o.to === e.from);
+    const geo = computeEdgeGeometry(u, v, diy.isDirected, hasRev, 23);
+    const isSpt = diy.prev[e.to] === e.from || (!diy.isDirected && diy.prev[e.from] === e.to);
+    eLayer.appendChild(svgEl('path', {
+      d: geo.d, fill: 'none', stroke: isSpt ? '#10b981' : '#475569', 'stroke-width': isSpt ? 3 : 2.2,
+      'marker-end': diy.isDirected ? (isSpt ? 'url(#diy-arr-ok)' : 'url(#diy-arr)') : ''
+    }));
+    eLayer.appendChild(svgEl('rect', { x: geo.lx - 12, y: geo.ly - 10, width: 24, height: 20, rx: 6, fill: '#1e293b', stroke: '#475569' }));
+    const t = svgEl('text', { x: geo.lx, y: geo.ly + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, class: 'mono', fill: '#e2e8f0' });
+    t.textContent = e.weight;
+    eLayer.appendChild(t);
+  });
+
+  diy.nodes.forEach(n => {
+    const isCur = diy.currentU === n.id;
+    const isSet = diy.settled.has(n.id);
+    const isFr = !isSet && diy.dist[n.id] < Infinity;
+    const fill = isCur ? '#083344' : isSet ? '#064e3b' : isFr ? '#451a03' : '#1e293b';
+    const stroke = isCur ? '#06b6d4' : isSet ? '#10b981' : isFr ? '#f59e0b' : '#64748b';
+    const g = svgEl('g', { transform: `translate(${n.x},${n.y})`, style: 'cursor:pointer;' });
+    g.appendChild(svgEl('circle', { r: 23, fill, stroke, 'stroke-width': 2.5 }));
+    const l = svgEl('text', { y: 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#f8fafc' });
+    l.textContent = n.id;
+    g.appendChild(l);
+
+    const d = diy.dist[n.id] === Infinity ? '∞' : diy.dist[n.id];
+    g.appendChild(svgEl('rect', { x: -16, y: -44, width: 32, height: 17, rx: 8, fill: isCur ? '#06b6d4' : isSet ? '#10b981' : isFr ? '#f59e0b' : '#334155' }));
+    const dt = svgEl('text', { y: -32, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, class: 'mono', fill: '#090e1a' });
+    dt.textContent = d;
+    g.appendChild(dt);
+
+    g.addEventListener('click', () => diyHandleNodeClick(n));
+    nLayer.appendChild(g);
+  });
+
+  const tb = document.getElementById('diy-tbody');
+  tb.innerHTML = '';
+  [...diy.nodes].sort((a, b) => a.id.localeCompare(b.id)).forEach(n => {
+    const d = diy.dist[n.id] === Infinity ? '∞' : diy.dist[n.id];
+    const st = diy.currentU === n.id ? '<span class="badge badge-cyan">Current</span>' : diy.settled.has(n.id) ? '<span class="badge badge-emerald">Settled</span>' : diy.dist[n.id] < Infinity ? '<span class="badge badge-amber">Frontier</span>' : '<span class="badge badge-slate">Unvisited</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono" style="font-weight:700;">${n.id}</td><td class="mono">${d}</td><td class="mono">${diy.prev[n.id] ?? '—'}</td><td>${st}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+document.getElementById('diy-restart').addEventListener('click', diyInit);
+document.getElementById('diy-diff').addEventListener('change', diyInit);
+
+/* ============================================================================
+   MODE 3: NEGATIVE-WEIGHT FAILURE LAB (DIJKSTRA VS BELLMAN-FORD)
+============================================================================ */
+const neg = {
+  nodes: [], edges: [], negEdgeId: 'neg', sourceId: 'A',
+  dijkSteps: [], bfSteps: [], idx: 0, playing: false, timer: null, hasNegCycle: false
+};
+
+function negLoadPreset() {
+  negPause();
+  const p = document.getElementById('neg-preset').value;
+  const w = Number(document.getElementById('neg-weight-slider').value);
+  document.getElementById('neg-weight-val').textContent = w;
+
+  if (p === 'classic3') {
+    neg.nodes = [{ id: 'A', x: 85, y: 160 }, { id: 'B', x: 390, y: 80 }, { id: 'C', x: 390, y: 240 }];
+    neg.edges = [
+      { id: 'e1', from: 'A', to: 'B', weight: 2 },
+      { id: 'e2', from: 'A', to: 'C', weight: 5 },
+      { id: 'neg', from: 'C', to: 'B', weight: w }
+    ];
+  } else if (p === 'diamond4') {
+    neg.nodes = [{ id: 'A', x: 65, y: 160 }, { id: 'B', x: 240, y: 75 }, { id: 'C', x: 240, y: 245 }, { id: 'D', x: 430, y: 160 }];
+    neg.edges = [
+      { id: 'e1', from: 'A', to: 'B', weight: 3 },
+      { id: 'e2', from: 'A', to: 'C', weight: 6 },
+      { id: 'e3', from: 'B', to: 'D', weight: 2 },
+      { id: 'neg', from: 'C', to: 'B', weight: w }
+    ];
+  } else {
+    neg.nodes = [{ id: 'A', x: 75, y: 160 }, { id: 'B', x: 255, y: 90 }, { id: 'C', x: 420, y: 220 }];
+    neg.edges = [
+      { id: 'e1', from: 'A', to: 'B', weight: 2 },
+      { id: 'neg', from: 'B', to: 'C', weight: w },
+      { id: 'e3', from: 'C', to: 'B', weight: 1 }
+    ];
+  }
+  negCompute();
+}
+
+function negCompute() {
+  // 1. Run Dijkstra (standard settled set — refuses to re-open settled nodes)
+  neg.dijkSteps = [];
+  const dD = {}, dP = {}, dS = new Set();
+  neg.nodes.forEach(n => { dD[n.id] = Infinity; dP[n.id] = null; });
+  dD[neg.sourceId] = 0;
+  neg.dijkSteps.push({ dist: { ...dD }, settled: new Set(), cur: null, nar: `Initialized <span class="mono">d[${neg.sourceId}] = 0</span>.` });
+
+  while (true) {
+    let u = null, best = Infinity;
+    neg.nodes.forEach(n => { if (!dS.has(n.id) && dD[n.id] < best) { best = dD[n.id]; u = n.id; } });
+    if (!u) break;
+    dS.add(u);
+    let note = `Settled <strong>${u}</strong> (<span class="mono">d[${u}] = ${dD[u]}</span>). `;
+    neg.edges.filter(e => e.from === u).forEach(e => {
+      if (dS.has(e.to)) {
+        if (dD[u] + e.weight < dD[e.to]) {
+          note += `<span style="color:#fb7185;">Ignored negative edge ${u}→${e.to} (${dD[u]}+(${e.weight})=${dD[u]+e.weight} &lt; ${dD[e.to]}) because <strong>${e.to}</strong> is already settled!</span> `;
+        }
+      } else if (dD[u] + e.weight < dD[e.to]) {
+        dD[e.to] = dD[u] + e.weight; dP[e.to] = u;
+        note += `Relaxed ${e.to} to <span class="mono">${dD[e.to]}</span>. `;
+      }
+    });
+    neg.dijkSteps.push({ dist: { ...dD }, settled: new Set(dS), cur: u, nar: note });
+  }
+
+  // 2. Run Bellman-Ford (|V|-1 passes + cycle check)
+  neg.bfSteps = [];
+  const bD = {}, bP = {};
+  neg.nodes.forEach(n => { bD[n.id] = Infinity; bP[n.id] = null; });
+  bD[neg.sourceId] = 0;
+  neg.bfSteps.push({ dist: { ...bD }, activeEdge: null, nar: `Initialized <span class="mono">d[${neg.sourceId}] = 0</span>.` });
+
+  for (let pass = 1; pass <= neg.nodes.length - 1; pass++) {
+    let changed = [];
+    neg.edges.forEach(e => {
+      if (bD[e.from] !== Infinity && bD[e.from] + e.weight < bD[e.to]) {
+        bD[e.to] = bD[e.from] + e.weight; bP[e.to] = e.from;
+        changed.push(`${e.from}→${e.to} (d[${e.to}]=${bD[e.to]})`);
+      }
+    });
+    neg.bfSteps.push({
+      dist: { ...bD },
+      nar: changed.length ? `<strong>Pass ${pass}:</strong> Relaxed ${changed.join(', ')}.` : `<strong>Pass ${pass}:</strong> No further improvements.`
+    });
+  }
+
+  neg.hasNegCycle = false;
+  neg.edges.forEach(e => {
+    if (bD[e.from] !== Infinity && bD[e.from] + e.weight < bD[e.to]) neg.hasNegCycle = true;
+  });
+
+  neg.idx = Math.max(neg.dijkSteps.length, neg.bfSteps.length) - 1;
+  negRender();
+}
+
+function negRender() {
+  const maxIdx = Math.max(neg.dijkSteps.length, neg.bfSteps.length) - 1;
+  const ds = neg.dijkSteps[Math.min(neg.idx, neg.dijkSteps.length - 1)];
+  const bs = neg.bfSteps[Math.min(neg.idx, neg.bfSteps.length - 1)];
+
+  document.getElementById('neg-dijk-step').textContent = `Step ${Math.min(neg.idx, neg.dijkSteps.length - 1)}`;
+  document.getElementById('neg-bf-step').textContent = `Pass ${Math.min(neg.idx, neg.bfSteps.length - 1)}`;
+  document.getElementById('neg-dijk-nar').innerHTML = ds.nar;
+  document.getElementById('neg-bf-nar').innerHTML = neg.hasNegCycle && neg.idx === maxIdx
+    ? `<strong style="color:#fb7185;">Negative-Weight Cycle Detected!</strong> Shortest paths are undefined (−∞).`
+    : bs.nar;
+
+  const drawMini = (eId, nId, st, isDijk) => {
+    const el = document.getElementById(eId), nl = document.getElementById(nId);
+    el.innerHTML = ''; nl.innerHTML = '';
+    const map = new Map(neg.nodes.map(n => [n.id, n]));
+    neg.edges.forEach(e => {
+      const u = map.get(e.from), v = map.get(e.to);
+      const hasRev = neg.edges.some(o => o.id !== e.id && o.from === e.to && o.to === e.from);
+      const geo = computeEdgeGeometry(u, v, true, hasRev, 21);
+      const isNeg = e.weight < 0;
+      el.appendChild(svgEl('path', {
+        d: geo.d, fill: 'none', stroke: isNeg ? '#f43f5e' : '#64748b', 'stroke-width': isNeg ? 3 : 2,
+        'marker-end': isDijk ? (isNeg ? 'url(#neg-arr-bad)' : 'url(#neg-arr)') : (isNeg ? 'url(#neg-arr-ok)' : 'url(#neg-arr-bf)')
+      }));
+      el.appendChild(svgEl('rect', { x: geo.lx - 13, y: geo.ly - 10, width: 26, height: 20, rx: 5, fill: isNeg ? '#4c0519' : '#1e293b', stroke: isNeg ? '#f43f5e' : '#475569' }));
+      const t = svgEl('text', { x: geo.lx, y: geo.ly + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, class: 'mono', fill: isNeg ? '#fda4af' : '#e2e8f0' });
+      t.textContent = e.weight;
+      el.appendChild(t);
+    });
+    neg.nodes.forEach(n => {
+      const wrong = isDijk && !neg.hasNegCycle && st.dist[n.id] > bs.dist[n.id];
+      const g = svgEl('g', { transform: `translate(${n.x},${n.y})` });
+      g.appendChild(svgEl('circle', {
+        r: 21, fill: wrong ? '#4c0519' : '#1e293b',
+        stroke: wrong ? '#f43f5e' : (isDijk && st.settled.has(n.id) ? '#10b981' : '#38bdf8'), 'stroke-width': 2.5
+      }));
+      const l = svgEl('text', { y: 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#fff' });
+      l.textContent = n.id; g.appendChild(l);
+
+      const d = st.dist[n.id] === Infinity ? '∞' : st.dist[n.id];
+      g.appendChild(svgEl('rect', { x: -16, y: -40, width: 32, height: 16, rx: 7, fill: wrong ? '#f43f5e' : '#334155' }));
+      const dt = svgEl('text', { y: -29, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, class: 'mono', fill: '#fff' });
+      dt.textContent = d; g.appendChild(dt);
+      nl.appendChild(g);
+    });
+  };
+
+  drawMini('neg-dijk-edges', 'neg-dijk-nodes', ds, true);
+  drawMini('neg-bf-edges', 'neg-bf-nodes', bs, false);
+
+  // Verdict & Comparison Table
+  const finalD = neg.dijkSteps[neg.dijkSteps.length - 1].dist;
+  const finalB = neg.bfSteps[neg.bfSteps.length - 1].dist;
+  const mismatches = neg.nodes.filter(n => finalD[n.id] !== finalB[n.id]);
+  const vd = document.getElementById('neg-verdict');
+
+  if (neg.hasNegCycle) {
+    vd.style.background = 'rgba(244,63,94,0.14)'; vd.style.color = '#fecdd3';
+    vd.innerHTML = '<strong>Negative-Weight Cycle!</strong> Traversing the cycle reduces cost infinitely (−∞). Bellman-Ford detects this in pass |V|, whereas Dijkstra silently outputs wrong finite numbers.';
+  } else if (mismatches.length > 0) {
+    vd.style.background = 'rgba(244,63,94,0.14)'; vd.style.color = '#fecdd3';
+    vd.innerHTML = `<strong>Dijkstra FAILS!</strong> Dijkstra returned suboptimal distance for <strong>${mismatches.map(x => x.id).join(', ')}</strong> because it permanently settled the node before discovering the negative-weight shortcut.`;
+  } else {
+    vd.style.background = 'rgba(16,185,129,0.14)'; vd.style.color = '#a7f3d0';
+    vd.innerHTML = '<strong>Currently Matching:</strong> At this weight value, Dijkstra happens to produce the same distances. Drag the slider more negative to see the exact threshold where Dijkstra breaks!';
+  }
+
+  const tb = document.getElementById('neg-comp-tbody');
+  tb.innerHTML = '';
+  neg.nodes.forEach(n => {
+    const diff = finalD[n.id] - finalB[n.id];
+    const diag = neg.hasNegCycle ? '<span class="badge badge-rose">Cycle (−∞)</span>'
+      : diff > 0 ? `<span class="badge badge-rose">Dijkstra off by +${diff}</span>`
+      : '<span class="badge badge-emerald">Optimal Match</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono" style="font-weight:700;">${n.id}</td><td class="mono">${finalD[n.id]}</td><td class="mono">${neg.hasNegCycle ? '−∞' : finalB[n.id]}</td><td>${diag}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function negPause() { neg.playing = false; clearTimeout(neg.timer); document.getElementById('neg-play').textContent = 'Play Comparison'; }
+document.getElementById('neg-preset').addEventListener('change', negLoadPreset);
+document.getElementById('neg-weight-slider').addEventListener('input', negLoadPreset);
+document.getElementById('neg-prev').addEventListener('click', () => { negPause(); neg.idx = Math.max(0, neg.idx - 1); negRender(); });
+document.getElementById('neg-next').addEventListener('click', () => { negPause(); neg.idx = Math.min(Math.max(neg.dijkSteps.length, neg.bfSteps.length) - 1, neg.idx + 1); negRender(); });
+document.getElementById('neg-reset').addEventListener('click', () => { negPause(); neg.idx = 0; negRender(); });
+document.getElementById('neg-play').addEventListener('click', () => {
+  if (neg.playing) { negPause(); return; }
+  neg.idx = 0; neg.playing = true; document.getElementById('neg-play').textContent = 'Pause';
+  const step = () => {
+    if (!neg.playing) return;
+    negRender();
+    const max = Math.max(neg.dijkSteps.length, neg.bfSteps.length) - 1;
+    if (neg.idx < max) { neg.idx++; neg.timer = setTimeout(step, 950); }
+    else negPause();
+  };
+  step();
+});
+
+/* ============================================================================
+   MODE 4: WEIGHTED TERRAIN & GRID LAB (DIJKSTRA VS BFS VS A*)
+============================================================================ */
+const T_ROWS = 14, T_COLS = 24;
+const T_COSTS = { road: 1, grass: 3, swamp: 6, water: 10, wall: Infinity };
+const tState = {
+  grid: [],
+  start: { r: 7, c: 2 },
+  goal: { r: 7, c: 21 },
+  brush: 'wall',
+  painting: false,
+  eightWay: false,
+  results: {}
+};
+
+function tInitGrid(preset = 'swamp') {
+  tState.grid = Array.from({ length: T_ROWS }, () => Array(T_COLS).fill('road'));
+  tState.start = { r: 7, c: 2 };
+  tState.goal = { r: 7, c: 21 };
+
+  if (preset === 'swamp') {
+    // Big swamp in the middle so BFS goes straight through it (expensive), while Dijkstra/A* go around on road
+    for (let r = 3; r <= 10; r++) {
+      for (let c = 7; c <= 16; c++) tState.grid[r][c] = 'swamp';
+    }
+    for (let r = 5; r <= 8; r++) {
+      for (let c = 9; c <= 14; c++) tState.grid[r][c] = 'water';
+    }
+  } else if (preset === 'river') {
+    for (let r = 0; r < T_ROWS; r++) {
+      tState.grid[r][11] = 'water';
+      tState.grid[r][12] = 'water';
+      tState.grid[r][10] = 'grass';
+      tState.grid[r][13] = 'grass';
+    }
+    // Bridge at top
+    tState.grid[2][11] = 'road'; tState.grid[2][12] = 'road';
+  } else if (preset === 'maze') {
+    const types = ['road', 'road', 'grass', 'swamp', 'wall'];
+    for (let r = 0; r < T_ROWS; r++) {
+      for (let c = 0; c < T_COLS; c++) {
+        if ((r === tState.start.r && c === tState.start.c) || (r === tState.goal.r && c === tState.goal.c)) continue;
+        tState.grid[r][c] = types[Math.floor(Math.random() * types.length)];
+      }
+    }
+  }
+  tRenderGrid();
+}
+
+function tRenderGrid(visitedSet = null, pathSet = null) {
+  const el = document.getElementById('t-grid');
+  el.innerHTML = '';
+  for (let r = 0; r < T_ROWS; r++) {
+    for (let c = 0; c < T_COLS; c++) {
+      const cell = document.createElement('div');
+      const key = `${r},${c}`;
+      let cls = 't-cell t-' + tState.grid[r][c];
+      if (r === tState.start.r && c === tState.start.c) { cls += ' t-start'; cell.textContent = 'S'; }
+      else if (r === tState.goal.r && c === tState.goal.c) { cls += ' t-goal'; cell.textContent = 'G'; }
+      if (visitedSet && visitedSet.has(key)) cls += ' t-visited';
+      if (pathSet && pathSet.has(key)) cls += ' t-path';
+      cell.className = cls;
+
+      cell.addEventListener('pointerdown', (e) => { e.preventDefault(); tState.painting = true; tPaint(r, c); });
+      cell.addEventListener('pointerenter', () => { if (tState.painting) tPaint(r, c); });
+      el.appendChild(cell);
+    }
+  }
+}
+window.addEventListener('pointerup', () => { tState.painting = false; });
+
+function tPaint(r, c) {
+  if (tState.brush === 'start') { tState.start = { r, c }; tState.grid[r][c] = 'road'; }
+  else if (tState.brush === 'goal') { tState.goal = { r, c }; tState.grid[r][c] = 'road'; }
+  else if (!(r === tState.start.r && c === tState.start.c) && !(r === tState.goal.r && c === tState.goal.c)) {
+    tState.grid[r][c] = tState.brush;
+  }
+  tRenderGrid();
+}
+
+function tSolve(algo) {
+  const dirs = tState.eightWay
+    ? [[0,1,1],[1,0,1],[0,-1,1],[-1,0,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]]
+    : [[0,1,1],[1,0,1],[0,-1,1],[-1,0,1]];
+
+  const sKey = `${tState.start.r},${tState.start.c}`;
+  const gKey = `${tState.goal.r},${tState.goal.c}`;
+  const dist = { [sKey]: 0 };
+  const prev = {};
+  const visited = new Set();
+
+  const h = (r, c) => tState.eightWay
+    ? Math.hypot(r - tState.goal.r, c - tState.goal.c)
+    : Math.abs(r - tState.goal.r) + Math.abs(c - tState.goal.c);
+
+  const pq = [{ r: tState.start.r, c: tState.start.c, f: 0, g: 0 }];
+
+  while (pq.length) {
+    let cur;
+    if (algo === 'bfs') {
+      cur = pq.shift();
+    } else {
+      let bi = 0;
+      for (let i = 1; i < pq.length; i++) if (pq[i].f < pq[bi].f) bi = i;
+      cur = pq.splice(bi, 1)[0];
+    }
+    const ck = `${cur.r},${cur.c}`;
+    if (visited.has(ck)) continue;
+    visited.add(ck);
+    if (ck === gKey) break;
+
+    for (const [dr, dc, mult] of dirs) {
+      const nr = cur.r + dr, nc = cur.c + dc;
+      if (nr < 0 || nr >= T_ROWS || nc < 0 || nc >= T_COLS) continue;
+      const cellCost = T_COSTS[tState.grid[nr][nc]];
+      if (cellCost === Infinity) continue;
+      const nk = `${nr},${nc}`;
+      if (algo === 'bfs') {
+        if (!visited.has(nk) && dist[nk] === undefined) {
+          dist[nk] = dist[ck] + cellCost * mult;
+          prev[nk] = ck;
+          pq.push({ r: nr, c: nc, f: 0, g: dist[nk] });
+        }
+      } else {
+        const ng = dist[ck] + cellCost * mult;
+        if (dist[nk] === undefined || ng < dist[nk]) {
+          dist[nk] = ng;
+          prev[nk] = ck;
+          const f = algo === 'astar' ? ng + h(nr, nc) : ng;
+          pq.push({ r: nr, c: nc, f, g: ng });
+        }
+      }
+    }
+  }
+
+  const path = new Set();
+  let steps = 0;
+  if (visited.has(gKey)) {
+    let c = gKey;
+    while (c) { path.add(c); c = prev[c]; steps++; }
+    steps = Math.max(0, steps - 1);
+  }
+  const cost = dist[gKey] !== undefined ? Number(dist[gKey].toFixed(1)) : Infinity;
+  return { algo, visited, path, explored: visited.size, cost, steps };
+}
+
+function tRenderMetrics(list) {
+  const bestCost = Math.min(...list.map(x => x.cost));
+  const tb = document.getElementById('t-metrics-tbody');
+  tb.innerHTML = '';
+  const names = { dijkstra: 'Dijkstra', bfs: 'BFS (Unweighted)', astar: 'A* Search' };
+  list.forEach(res => {
+    const opt = res.cost === bestCost && res.cost !== Infinity;
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.innerHTML = `
+      <td style="font-weight:700;">${names[res.algo]}</td>
+      <td class="mono">${res.explored}</td>
+      <td class="mono" style="font-weight:700; color:${opt ? '#34d399' : '#fb7185'};">${res.cost === Infinity ? '∞' : res.cost}</td>
+      <td class="mono">${res.steps}</td>
+      <td>${res.cost === Infinity ? '<span class="badge badge-slate">No Path</span>' : opt ? '<span class="badge badge-emerald">Yes</span>' : '<span class="badge badge-rose">Suboptimal</span>'}</td>
+    `;
+    tr.addEventListener('click', () => tRenderGrid(res.visited, res.path));
+    tb.appendChild(tr);
+  });
+}
+
+document.querySelectorAll('#t-brush-group .btn').forEach(b => {
+  b.addEventListener('click', () => {
+    tState.brush = b.dataset.brush;
+    document.querySelectorAll('#t-brush-group .btn').forEach(x => x.classList.toggle('btn-active', x === b));
+  });
+});
+document.getElementById('t-preset').addEventListener('change', e => tInitGrid(e.target.value));
+document.getElementById('t-4way').addEventListener('click', () => { tState.eightWay = false; document.getElementById('t-4way').classList.add('btn-active'); document.getElementById('t-8way').classList.remove('btn-active'); });
+document.getElementById('t-8way').addEventListener('click', () => { tState.eightWay = true; document.getElementById('t-8way').classList.add('btn-active'); document.getElementById('t-4way').classList.remove('btn-active'); });
+
+document.getElementById('t-run-dijk').addEventListener('click', () => { const r = tSolve('dijkstra'); tRenderGrid(r.visited, r.path); tRenderMetrics([r]); playTone('done'); });
+document.getElementById('t-run-bfs').addEventListener('click', () => { const r = tSolve('bfs'); tRenderGrid(r.visited, r.path); tRenderMetrics([r]); playTone('done'); });
+document.getElementById('t-run-astar').addEventListener('click', () => { const r = tSolve('astar'); tRenderGrid(r.visited, r.path); tRenderMetrics([r]); playTone('done'); });
+document.getElementById('t-compare-all').addEventListener('click', () => {
+  const rD = tSolve('dijkstra'), rB = tSolve('bfs'), rA = tSolve('astar');
+  tRenderGrid(rD.visited, rD.path);
+  tRenderMetrics([rD, rB, rA]);
+  playTone('done');
+});
+
+/* ============================================================================
+   BOOT ALL LABS
+============================================================================ */
+loadGraphPreset('clrs');
+diyInit();
+negLoadPreset();
+tInitGrid('swamp');
+</script>
+</body>
+</html>

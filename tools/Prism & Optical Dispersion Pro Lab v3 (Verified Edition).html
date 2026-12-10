@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism & Optical Dispersion Pro Lab v3 (Verified Edition)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg-app: #060a13;
+      --bg-panel: #0c1322;
+      --bg-card: #131d33;
+      --bg-canvas: #04070e;
+      --border: #1e2d4a;
+      --border-hi: #344d78;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --r-sm: 6px;
+      --r-md: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+
+    .app-shell { display: flex; flex-direction: column; width: 100vw; height: 100vh; overflow: hidden; }
+
+    /* TOPBAR */
+    .topbar {
+      height: 50px; min-height: 50px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; gap: 8px; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .brand-title { font-weight: 700; font-size: 13px; letter-spacing: -0.01em; }
+    .brand-tag { font-size: 9px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; }
+
+    .mode-bar {
+      display: flex; align-items: center; gap: 3px;
+      background: var(--bg-app); padding: 3px; border-radius: var(--r-md);
+      border: 1px solid var(--border); overflow-x: auto; max-width: 100%;
+    }
+    .mode-btn {
+      background: transparent; color: var(--text-sub); border: none;
+      padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s;
+    }
+    .mode-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+    .mode-btn.active { background: var(--accent); color: #04101e; box-shadow: 0 2px 8px rgba(56,189,248,0.3); }
+
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      background: var(--bg-card); color: var(--text-sub); border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: var(--r-sm); font-size: 11px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .icon-btn:hover { color: var(--text-main); border-color: var(--border-hi); }
+    .icon-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* WORKSPACE */
+    .workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      width: 270px; min-width: 248px;
+      background: var(--bg-panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow-y: auto;
+      padding: 9px; gap: 8px; transition: width 0.18s ease, padding 0.18s ease;
+    }
+    .sidebar.collapsed { width: 0; min-width: 0; padding: 0; border-right: none; overflow: hidden; }
+
+    /* CENTER COLUMN (BENCH + TELEMETRY BAR) */
+    .center-col { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+    .canvas-wrap {
+      flex: 1; position: relative; background: var(--bg-canvas);
+      min-width: 240px; min-height: 220px; overflow: hidden;
+    }
+    #benchCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    /* LIVE TELEMETRY BAR (BOTTOM OF CENTER) */
+    .telemetry-bar {
+      background: var(--bg-panel); border-top: 1px solid var(--border);
+      padding: 6px 8px; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+      gap: 5px; flex-shrink: 0;
+    }
+    .tele-cell {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 4px 6px;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .tele-lbl { font-size: 9px; color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+    .tele-val { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+
+    /* RIGHT ANALYTICS PANEL */
+    .right-panel {
+      width: 332px; min-width: 290px;
+      background: var(--bg-panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0;
+      transition: width 0.18s ease;
+    }
+    .right-panel.collapsed { width: 0; min-width: 0; border-left: none; overflow: hidden; }
+
+    .panel-tabs {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 36px; min-height: 36px; padding: 0 8px;
+      border-bottom: 1px solid var(--border); background: rgba(6,10,19,0.6);
+    }
+    .tabs { display: flex; gap: 2px; height: 100%; }
+    .tab-btn {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--text-sub); padding: 0 10px; font-size: 11px; font-weight: 600;
+      cursor: pointer; height: 100%; transition: color 0.14s;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+    .pane { display: none; flex-direction: column; gap: 8px; }
+    .pane.active { display: flex; }
+
+    /* CARDS & CONTROLS */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 8px 9px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .card-hd {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-sub);
+    }
+    .row { display: flex; flex-direction: column; gap: 3px; }
+    .lbl { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-sub); }
+    .val { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--accent); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+      background: #1e2d4a; border-radius: 3px; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px;
+      border-radius: 50%; background: var(--accent); border: 2px solid #0c1322;
+      box-shadow: 0 0 6px rgba(56,189,248,0.45); cursor: pointer;
+    }
+    select {
+      width: 100%; background: var(--bg-app); color: var(--text-main);
+      border: 1px solid var(--border-hi); border-radius: var(--r-sm);
+      padding: 5px 7px; font-size: 11px; outline: none; cursor: pointer;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 3px; }
+    .pill {
+      flex: 1; min-width: 44px; background: var(--bg-app); color: var(--text-sub);
+      border: 1px solid var(--border); border-radius: 5px; padding: 4px 5px;
+      font-size: 10.5px; font-weight: 600; cursor: pointer; text-align: center;
+      transition: all 0.12s;
+    }
+    .pill:hover { border-color: var(--border-hi); color: var(--text-main); }
+    .pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    .btn {
+      width: 100%; background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; border: none; border-radius: var(--r-sm);
+      padding: 6px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: opacity 0.14s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+    .btn.sec { background: var(--bg-app); border: 1px solid var(--border-hi); color: var(--text-main); }
+    .btn.grn { background: linear-gradient(135deg, #059669, #10b981); }
+
+    .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .chk { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-sub); cursor: pointer; }
+    .chk input { accent-color: var(--accent); cursor: pointer; }
+
+    /* HUD OVERLAYS */
+    .hud-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 8px;
+    }
+    .hud-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge {
+      padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.03em; backdrop-filter: blur(8px);
+      display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent;
+    }
+    .badge-info { background: rgba(12,19,34,0.85); border-color: var(--border-hi); color: var(--text-sub); }
+    .badge-tir  { background: rgba(239,68,68,0.22); border-color: var(--red); color: #fca5a5; }
+    .badge-min  { background: rgba(16,185,129,0.22); border-color: var(--green); color: #6ee7b7; }
+    .badge-brew { background: rgba(167,139,250,0.22); border-color: var(--purple); color: #ddd6fe; }
+    .badge-inv  { background: rgba(245,158,11,0.22); border-color: var(--amber); color: #fde68a; }
+
+    .hint-pill {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(12, 19, 34, 0.88); border: 1px solid var(--accent);
+      color: var(--text-main); padding: 4px 12px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 600; pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45); transition: opacity 0.6s ease;
+      white-space: nowrap;
+    }
+    .hint-pill.faded { opacity: 0.22; }
+
+    /* SPECTROMETER EYEPIECE & VERNIER */
+    .spec-overlay {
+      position: absolute; top: 44px; right: 10px; width: 266px;
+      background: rgba(12, 19, 34, 0.95); border: 1px solid var(--border-hi);
+      border-radius: var(--r-md); padding: 9px; display: none;
+      flex-direction: column; gap: 7px; backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    }
+    .spec-overlay.visible { display: flex; }
+    .eye-row { display: flex; align-items: center; gap: 9px; }
+    .eye-wrap { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent); background: #02040a; flex-shrink: 0; }
+    #eyepieceCanvas { width: 100%; height: 100%; display: block; }
+    .vernier-wrap { background: #070b15; border: 1px solid var(--border); border-radius: 6px; padding: 5px; height: 64px; }
+    #vernierCanvas { width: 100%; height: 100%; display: block; }
+
+    /* GRAPHS & TABLES */
+    .graph-box {
+      background: var(--bg-app); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 6px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .graph-wrap { width: 100%; height: 142px; position: relative; }
+    .graph-wrap.tall { height: 220px; }
+    .graph-wrap.strip { height: 66px; }
+    .graph-canvas { width: 100%; height: 100%; display: block; }
+
+    .table-wrap { max-height: 250px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg-app); }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5px; font-family: var(--font-mono); }
+    th, td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-card); color: var(--text-sub); font-family: var(--font-sans); font-weight: 600; position: sticky; top: 0; }
+
+    .c-acc { color: var(--accent); }
+    .c-grn { color: var(--green); }
+    .c-amb { color: var(--amber); }
+    .c-pur { color: var(--purple); }
+    .c-red { color: var(--red); }
+
+    /* CHALLENGES */
+    .chal-card {
+      background: var(--bg-app); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 7px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .chal-card.done { border-color: var(--green); background: rgba(16,185,129,0.08); }
+    .chal-hd { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 11px; }
+    .chal-desc { font-size: 10.5px; color: var(--text-sub); line-height: 1.35; }
+    .st-pill { font-size: 9px; padding: 2px 6px; border-radius: 99px; font-weight: 700; }
+    .st-pill.todo { background: var(--border); color: var(--text-sub); }
+    .st-pill.done { background: var(--green); color: #022c22; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 18px; right: 18px;
+      background: var(--bg-card); border: 1px solid var(--accent);
+      color: var(--text-main); padding: 8px 14px; border-radius: var(--r-md);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.55); font-size: 11.5px; font-weight: 600;
+      z-index: 100; opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .brand-tag { display: none; }
+      .sidebar { width: 248px; min-width: 224px; }
+      .right-panel { width: 292px; min-width: 260px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="icon-btn" id="btnToggleLeft" title="Toggle Left Controls">☰</button>
+      <div class="brand-logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 3 22 20 2 20"></polygon>
+          <line x1="2" y1="12" x2="9" y2="12"></line>
+          <line x1="15" y1="12" x2="22" y2="15"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Prism &amp; Dispersion Pro Lab <span style="color:var(--accent)">v3 Verified</span></div>
+        <div class="brand-tag">Sellmeier • Fresnel • Resolving Power • Spectrometer</div>
+      </div>
+    </div>
+
+    <nav class="mode-bar" id="modeBar">
+      <button class="mode-btn active" data-mode="explorer">1. Explorer</button>
+      <button class="mode-btn" data-mode="mindeviation">2. Min Dev (δ–i)</button>
+      <button class="mode-btn" data-mode="doublet">3. Doublet &amp; Newton</button>
+      <button class="mode-btn" data-mode="spectrometer">4. Spectrometer</button>
+      <button class="mode-btn" data-mode="abbe">5. Abbe Map</button>
+      <button class="mode-btn" data-mode="challenges">6. Challenges (<span id="topScore">0/7</span>)</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnProbe" title="Toggle Draggable Ray Inspector Probe">🔎 Probe</button>
+      <button class="icon-btn" id="btnProtractor" title="Toggle 360° Protractor">📐 Protractor</button>
+      <button class="icon-btn active" id="btnAudio" title="Toggle Web Audio">🔊</button>
+      <button class="icon-btn" id="btnReset" title="Reset Bench">↺</button>
+      <button class="icon-btn active" id="btnToggleRight" title="Toggle Analytics Panel">📊</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Light Source & Beam -->
+      <div class="card">
+        <div class="card-hd"><span>Light Source &amp; Beam</span></div>
+        <div class="pills" id="sourcePills">
+          <button class="pill active" data-src="white">White</button>
+          <button class="pill" data-src="laser">Laser</button>
+          <button class="pill" data-src="lamp">Lamps</button>
+          <button class="pill" data-src="solar">Solar</button>
+        </div>
+
+        <div id="laserBox" style="display:none; flex-direction:column; gap:5px;">
+          <div class="row">
+            <div class="lbl"><span>Wavelength (λ)</span><span class="val" id="valLambda">589.3 nm</span></div>
+            <input type="range" id="slLambda" min="380" max="750" step="0.1" value="589.3" />
+          </div>
+          <div class="pills" id="fraunPills">
+            <button class="pill" data-wl="656.3">C 656</button>
+            <button class="pill active" data-wl="589.3">D 589</button>
+            <button class="pill" data-wl="486.1">F 486</button>
+            <button class="pill" data-wl="435.8">g 436</button>
+          </div>
+        </div>
+
+        <div id="lampBox" style="display:none;">
+          <select id="selLamp">
+            <option value="mercury">Mercury (Hg: 405, 436, 546, 577, 579 nm)</option>
+            <option value="hydrogen">Hydrogen Balmer (410, 434, 486, 656 nm)</option>
+            <option value="sodium">Sodium D-Doublet (589.0 &amp; 589.6 nm)</option>
+            <option value="helium">Helium (447, 471, 502, 588, 668 nm)</option>
+            <option value="neon">Neon (540, 585, 614, 640, 703 nm)</option>
+            <option value="unknown">Unknown Atomic Lamp (Challenge 7)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="lbl"><span>Illuminated Base Width (b)</span><span class="val" id="valBaseW">18.0 mm</span></div>
+          <input type="range" id="slBaseW" min="2" max="45" step="0.5" value="18.0" />
+        </div>
+
+        <div class="pills" id="visPills">
+          <button class="pill active" data-vis="ray">Ray</button>
+          <button class="pill" data-vis="beam">Beam</button>
+          <button class="pill" data-vis="wave">Wavefront</button>
+        </div>
+        <button class="btn sec" id="btnWavePlay" style="display:none;">⏸ Pause Wavefronts</button>
+
+        <div class="pills" id="polPills">
+          <button class="pill active" data-pol="unpol">Unpol</button>
+          <button class="pill" data-pol="s">s-Pol</button>
+          <button class="pill" data-pol="p">p-Pol</button>
+        </div>
+      </div>
+
+      <!-- Prism Geometry & Material -->
+      <div class="card" id="cardPrism">
+        <div class="card-hd"><span>Prism &amp; Ambient Medium</span></div>
+        <div class="row">
+          <div class="lbl"><span>Geometry</span></div>
+          <select id="selGeom">
+            <option value="dispersing">Standard Dispersing Prism</option>
+            <option value="porro">45°–90°–45° Porro TIR Prism</option>
+            <option value="dove">Dove Prism (Beam Inversion)</option>
+            <option value="hollow">Hollow / Liquid-Filled Prism</option>
+          </select>
+        </div>
+
+        <div class="row" id="apexRow">
+          <div class="lbl"><span>Apex Angle (A)</span><span class="val" id="valApex">60.0°</span></div>
+          <input type="range" id="slApex" min="15" max="90" step="0.5" value="60" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Prism Rotation</span><span class="val" id="valPrismRot">0.0°</span></div>
+          <input type="range" id="slPrismRot" min="-180" max="180" step="0.5" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Emitter Aim Angle</span><span class="val" id="valEmitAng">-18.0°</span></div>
+          <input type="range" id="slEmitAng" min="-75" max="75" step="0.2" value="-18" />
+        </div>
+
+        <div class="row">
+          <div class="lbl"><span>Prism Material</span></div>
+          <select id="selMat">
+            <option value="nbk7">Schott N-BK7 Crown (nd=1.5168, Vd=64.2)</option>
+            <option value="nsf11">Schott N-SF11 Flint (nd=1.7847, Vd=25.8)</option>
+            <option value="silica">Fused Silica (nd=1.4585, Vd=67.8)</option>
+            <option value="diamond">Diamond (nd=2.4168, Vd=55.3)</option>
+            <option value="water">Water 20°C (nd=1.3330, Vd=55.8)</option>
+            <option value="cs2">Carbon Disulfide CS₂ (nd=1.6276)</option>
+            <option value="custom">Custom Cauchy (A + B/λ²)</option>
+            <option value="mystery">Mystery Glass (Challenge 6)</option>
+          </select>
+        </div>
+
+        <div id="cauchyBox" style="display:none; flex-direction:column; gap:5px;">
+          <div class="row">
+            <div class="lbl"><span>Cauchy A</span><span class="val" id="valCA">1.500</span></div>
+            <input type="range" id="slCA" min="1.20" max="2.40" step="0.005" value="1.500" />
+          </div>
+          <div class="row">
+            <div class="lbl"><span>Cauchy B (μm²)</span><span class="val" id="valCB">0.010</span></div>
+            <input type="range" id="slCB" min="0.000" max="0.060" step="0.001" value="0.010" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="lbl"><span>Ambient Medium (n₀)</span><span class="val" id="valEnv">1.0003</span></div>
+          <select id="selEnv">
+            <option value="air">Air (n₀ = 1.00029)</option>
+            <option value="water">Water (n₀ = 1.33300)</option>
+            <option value="oil">Immersion Oil (n₀ = 1.51500)</option>
+          </select>
+        </div>
+
+        <button class="btn grn" id="btnSnapMinDev" style="display:none;">✦ Snap to Min Deviation (δ_min)</button>
+      </div>
+
+      <!-- Mode 3: Doublet & Newton Recombination -->
+      <div class="card" id="cardDoublet" style="display:none;">
+        <div class="card-hd"><span>Doublet &amp; Newton Lab</span></div>
+        <div class="pills" id="dualSubPills">
+          <button class="pill active" data-dual="achro">Achromatic</button>
+          <button class="pill" data-dual="direct">Direct-Vis</button>
+          <button class="pill" data-dual="newton">Newton Recomb</button>
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Prism 1 Apex (A₁)</span><span class="val" id="valA1">22.0°</span></div>
+          <input type="range" id="slA1" min="8" max="65" step="0.2" value="22.0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Prism 2 Apex (A₂)</span><span class="val" id="valA2">11.5°</span></div>
+          <input type="range" id="slA2" min="2" max="65" step="0.1" value="11.5" />
+        </div>
+        <button class="btn" id="btnAutoDual">Auto-Tune &amp; Align Prism 2</button>
+      </div>
+
+      <!-- Mode 4: Spectrometer Controls -->
+      <div class="card" id="cardSpec" style="display:none;">
+        <div class="card-hd"><span>Spectrometer Turntable</span></div>
+        <div class="row">
+          <div class="lbl"><span>Prism Table Angle</span><span class="val" id="valTable">0.0°</span></div>
+          <input type="range" id="slTable" min="-90" max="90" step="0.1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Telescope Coarse</span><span class="val" id="valTele">38.60°</span></div>
+          <input type="range" id="slTele" min="-140" max="140" step="0.2" value="38.6" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Fine Tangent Screw (±2°)</span><span class="val" id="valTeleFine">0.00°</span></div>
+          <input type="range" id="slTeleFine" min="-2" max="2" step="0.01" value="0" />
+        </div>
+        <button class="btn sec" id="btnSnapTele">Snap Telescope to Main Ray</button>
+        <button class="btn grn" id="btnVernierLog">Lock Vernier &amp; Log Point</button>
+      </div>
+
+      <!-- Mode 6: 7 Auto-Graded Lab Challenges -->
+      <div class="card" id="cardChallenges" style="display:none;">
+        <div class="card-hd"><span>7 Auto-Graded Challenges</span><span id="chalScore" style="color:var(--green)">0/7</span></div>
+
+        <div class="chal-card" id="chal0">
+          <div class="chal-hd"><span>1. Find Min Deviation (δ_min)</span><span class="st-pill todo" id="st0">TODO</span></div>
+          <div class="chal-desc">Hit δ_min within ±0.4° on a 60° N-BK7 prism with 589.3 nm laser.</div>
+          <button class="btn sec" onclick="loadChallenge(0)">Setup Task 1</button>
+        </div>
+
+        <div class="chal-card" id="chal1">
+          <div class="chal-hd"><span>2. Total Internal Reflection</span><span class="st-pill todo" id="st1">TODO</span></div>
+          <div class="chal-desc">Induce TIR inside the prism (decrease incidence or use Porro prism).</div>
+          <button class="btn sec" onclick="loadChallenge(1)">Setup Task 2</button>
+        </div>
+
+        <div class="chal-card" id="chal2">
+          <div class="chal-hd"><span>3. Hit Brewster's Angle (θ_B)</span><span class="st-pill todo" id="st2">TODO</span></div>
+          <div class="chal-desc">Use p-Pol laser on N-BK7 and tune incidence until R_p &lt; 0.2%.</div>
+          <button class="btn sec" onclick="loadChallenge(2)">Setup Task 3</button>
+        </div>
+
+        <div class="chal-card" id="chal3">
+          <div class="chal-hd"><span>4. Resolve Na D-Doublet</span><span class="st-pill todo" id="st3">TODO</span></div>
+          <div class="chal-desc">Select Sodium lamp. Increase Base Width b &amp;/or flint glass until R ≥ 982.</div>
+          <button class="btn sec" onclick="loadChallenge(3)">Setup Task 4</button>
+        </div>
+
+        <div class="chal-card" id="chal4">
+          <div class="chal-hd"><span>5. Achromatic / Direct-Vision</span><span class="st-pill todo" id="st4">TODO</span></div>
+          <div class="chal-desc">In Doublet mode, achieve |δ_F−δ_C| &lt; 0.08° or |δ_d| &lt; 0.3°.</div>
+          <button class="btn sec" onclick="loadChallenge(4)">Setup Task 5</button>
+        </div>
+
+        <div class="chal-card" id="chal5">
+          <div class="chal-hd"><span>6. Identify Mystery Glass</span><span class="st-pill todo" id="st5">TODO</span></div>
+          <div class="chal-desc">Measure n_d &amp; V_d of Mystery Glass and pick the matching material:</div>
+          <div style="display:flex; gap:4px;">
+            <select id="selGuessGlass">
+              <option value="">-- Glass --</option>
+              <option value="nbk7">N-BK7 Crown</option>
+              <option value="nsf11">N-SF11 Flint</option>
+              <option value="silica">Fused Silica</option>
+              <option value="diamond">Diamond</option>
+              <option value="cs2">CS₂ Liquid</option>
+            </select>
+            <button class="btn" style="width:auto;" id="btnCheckGlass">Verify</button>
+          </div>
+          <button class="btn sec" onclick="loadChallenge(5)">Setup Task 6</button>
+        </div>
+
+        <div class="chal-card" id="chal6">
+          <div class="chal-hd"><span>7. Identify Unknown Lamp</span><span class="st-pill todo" id="st6">TODO</span></div>
+          <div class="chal-desc">Inspect the Unknown Lamp's emission lines on the Spectrometer:</div>
+          <div style="display:flex; gap:4px;">
+            <select id="selGuessLamp">
+              <option value="">-- Element --</option>
+              <option value="mercury">Mercury (Hg)</option>
+              <option value="hydrogen">Hydrogen (H)</option>
+              <option value="sodium">Sodium (Na)</option>
+              <option value="helium">Helium (He)</option>
+              <option value="neon">Neon (Ne)</option>
+            </select>
+            <button class="btn" style="width:auto;" id="btnCheckLamp">Verify</button>
+          </div>
+          <button class="btn sec" onclick="loadChallenge(6)">Setup Task 7</button>
+        </div>
+      </div>
+
+      <!-- Visual Overlays -->
+      <div class="card">
+        <div class="card-hd"><span>Optical Overlays</span></div>
+        <div class="chk-grid">
+          <label class="chk"><input type="checkbox" id="chkNorm" checked /> Normals</label>
+          <label class="chk"><input type="checkbox" id="chkArcs" checked /> Angle Labels</label>
+          <label class="chk"><input type="checkbox" id="chkFres" checked /> Fresnel Refl</label>
+          <label class="chk"><input type="checkbox" id="chkScr" checked /> Proj. Screen</label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER COLUMN: OPTICAL BENCH + LIVE TELEMETRY BAR -->
+    <div class="center-col">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="benchCanvas"></canvas>
+
+        <div class="hud-top">
+          <div class="hud-badges">
+            <span class="badge badge-info" id="badgeMode">1. Prism Explorer</span>
+            <span class="badge badge-tir"  id="badgeTIR"  style="display:none;">⚡ TOTAL INTERNAL REFLECTION</span>
+            <span class="badge badge-min"  id="badgeMin"  style="display:none;">✦ MIN DEVIATION (δ ≈ δ_min)</span>
+            <span class="badge badge-brew" id="badgeBrew" style="display:none;">✦ BREWSTER'S ANGLE (R_p ≈ 0%)</span>
+            <span class="badge badge-inv"  id="badgeInv"  style="display:none;">⇄ INVERTED BENDING (n_prism &lt; n₀)</span>
+          </div>
+        </div>
+
+        <!-- Spectrometer Eyepiece & 1' Vernier Overlay -->
+        <div class="spec-overlay" id="specOverlay">
+          <div class="card-hd"><span>Eyepiece &amp; 1' Vernier Scale</span></div>
+          <div class="eye-row">
+            <div class="eye-wrap"><canvas id="eyepieceCanvas"></canvas></div>
+            <div style="display:flex; flex-direction:column; gap:3px; font-size:10.5px;">
+              <div style="color:var(--text-dim)">Telescope Angle</div>
+              <div class="val" id="specDegTxt" style="font-size:13px;">38° 36'</div>
+              <div id="specSlitTxt" style="color:var(--green); font-weight:700;">Slit: Centered</div>
+              <div id="specNaRes" style="color:var(--amber); font-weight:600; font-size:10px;">Na D: Unresolved</div>
+            </div>
+          </div>
+          <div class="vernier-wrap"><canvas id="vernierCanvas"></canvas></div>
+        </div>
+
+        <div class="hint-pill" id="hintPill">
+          ✨ Drag Laser Body/Aim • Drag Prism, Rotation, or Apex Handle • Drag Screen, Probe, or Protractor
+        </div>
+      </div>
+
+      <!-- COMPACT LIVE TELEMETRY BAR -->
+      <div class="telemetry-bar">
+        <div class="tele-cell"><span class="tele-lbl">Incidence i₁</span><span class="tele-val c-acc" id="ro-i1">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Emergence e</span><span class="tele-val c-acc" id="ro-e">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Deviation δ</span><span class="tele-val c-grn" id="ro-d">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Min Dev δ_m</span><span class="tele-val" id="ro-dm">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Index n(λ)</span><span class="tele-val" id="ro-n">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Calc n(δ_m)</span><span class="tele-val c-grn" id="ro-ncalc">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Abbe V_d</span><span class="tele-val" id="ro-vd">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Critical θ_c</span><span class="tele-val c-amb" id="ro-tc">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Brewster θ_B</span><span class="tele-val c-pur" id="ro-tb">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">R_s / R_p</span><span class="tele-val" id="ro-fr">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Disp δ_F−δ_C</span><span class="tele-val" id="ro-fc">—</span></div>
+        <div class="tele-cell"><span class="tele-lbl">Resolving R</span><span class="tele-val c-amb" id="ro-R">—</span></div>
+      </div>
+    </div>
+
+    <!-- RIGHT ANALYTICS PANEL -->
+    <aside class="right-panel" id="rightPanel">
+      <div class="panel-tabs">
+        <div class="tabs" id="rightTabs">
+          <button class="tab-btn active" data-tab="graphs">Graphs</button>
+          <button class="tab-btn" data-tab="abbe">Abbe Map</button>
+          <button class="tab-btn" data-tab="data">Data &amp; OLS (<span id="logCnt">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <!-- TAB 1: GRAPHS -->
+        <div class="pane active" id="pane-graphs">
+          <div class="graph-box">
+            <div class="lbl"><span>Deviation δ (°) vs Incidence i₁ (°)</span><span class="val" id="gDeltaMinLbl">δ_m = —</span></div>
+            <div class="graph-wrap"><canvas id="gDeltaI" class="graph-canvas"></canvas></div>
+          </div>
+          <div class="graph-box">
+            <div class="lbl"><span>Dispersion Curve n(λ) vs λ (nm)</span><span class="val" id="gDispLbl">n_d = —</span></div>
+            <div class="graph-wrap"><canvas id="gDisp" class="graph-canvas"></canvas></div>
+          </div>
+          <div class="graph-box">
+            <div class="lbl"><span>Projection Screen Spectrum Strip</span></div>
+            <div class="graph-wrap strip"><canvas id="gSpectrum" class="graph-canvas"></canvas></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: INTERACTIVE ABBE MAP -->
+        <div class="pane" id="pane-abbe">
+          <div class="graph-box">
+            <div class="lbl"><span>Interactive Abbe Map (Click any glass!)</span></div>
+            <div class="graph-wrap tall"><canvas id="gAbbe" class="graph-canvas" style="cursor:pointer;"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span>Active Material Properties</span><span class="val" id="abbeMatName">N-BK7</span></div>
+            <div class="lbl"><span>n_d (587.6 nm)</span><span class="val" id="abbeNd">1.5168</span></div>
+            <div class="lbl"><span>Abbe Number V_d</span><span class="val" id="abbeVd">64.17</span></div>
+            <div class="lbl"><span>|dn/dλ| at 589.3 nm</span><span class="val" id="abbeDndl">0.050 μm⁻¹</span></div>
+            <div class="lbl"><span>Na D-Doublet Status (R ≥ 982)</span><span id="abbeNaStatus" style="font-weight:700; color:var(--amber);">Unresolved</span></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DATA LOG & CAUCHY OLS -->
+        <div class="pane" id="pane-data">
+          <div style="display:flex; gap:5px;">
+            <button class="btn" id="btnLog">+ Log Point</button>
+            <button class="btn sec" id="btnCSV">⬇ Export CSV</button>
+            <button class="btn sec" style="width:auto;" id="btnClearLog">Clear</button>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span>Cauchy OLS Fit (n = A + B/λ²)</span></div>
+            <div id="olsResult" style="font-family:var(--font-mono); font-size:11px; color:var(--accent); line-height:1.45;">
+              Log ≥ 2 distinct wavelengths to compute A, B &amp; R².
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Mat</th><th>λ(nm)</th><th>i₁°</th><th>e°</th><th>δ°</th><th>n(λ)</th></tr>
+              </thead>
+              <tbody id="logBody">
+                <tr><td colspan="7" style="text-align:center; color:var(--text-dim); padding:14px;">No readings logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   1. NUMERICALLY STABLE OPTICAL CONSTANTS & SELLMEIER / CAUCHY ENGINE
+   ========================================================================= */
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const C_LIGHT = 2.99792458e8; // m/s
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const safeAsin = (x) => Math.asin(clamp(x, -1, 1));
+const safeAcos = (x) => Math.acos(clamp(x, -1, 1));
+
+const MATERIALS = {
+  nbk7:    { name: "N-BK7 Crown",   type: "sellmeier", B: [1.03961212, 0.231792344, 1.01046945], C: [0.00600069867, 0.0200179144, 103.560653], tint: "rgba(125,211,252,0.14)", edge: "rgba(186,230,253,0.78)" },
+  nsf11:   { name: "N-SF11 Flint",  type: "sellmeier", B: [1.73759695, 0.313747346, 1.89878101], C: [0.013188707, 0.0623068142, 155.23629],    tint: "rgba(196,181,253,0.18)", edge: "rgba(221,214,254,0.82)" },
+  silica:  { name: "Fused Silica",  type: "sellmeier", B: [0.6961663, 0.4079426, 0.8974794],     C: [0.00467914826, 0.0135120631, 97.9340025], tint: "rgba(226,232,240,0.11)", edge: "rgba(241,245,249,0.68)" },
+  diamond: { name: "Diamond",       type: "sellmeier", B: [0.3306, 4.3356, 0],                   C: [0.030625, 0.011236, 1],                   tint: "rgba(224,242,254,0.22)", edge: "rgba(255,255,255,0.92)" },
+  water:   { name: "Water 20°C",    type: "cauchy",    A: 1.3242, B: 0.00304,                    tint: "rgba(56,189,248,0.13)", edge: "rgba(125,211,252,0.68)" },
+  cs2:     { name: "CS₂ Liquid",    type: "cauchy",    A: 1.5808, B: 0.01616,                    tint: "rgba(253,224,71,0.13)", edge: "rgba(254,240,138,0.72)" },
+  custom:  { name: "Custom Cauchy", type: "cauchy",    A: 1.500,  B: 0.010,                      tint: "rgba(52,211,153,0.14)", edge: "rgba(110,231,183,0.75)" }
+};
+
+const ENV_MEDIA = { air: 1.000293, water: 1.3330, oil: 1.5150 };
+const MYSTERY_POOL = ["nbk7", "nsf11", "silica", "diamond", "cs2"];
+let mysteryGlassKey = MYSTERY_POOL[Math.floor(Math.random() * MYSTERY_POOL.length)];
+
+const LAMPS = {
+  mercury:  [{ wl: 404.7, i: 0.6 }, { wl: 435.8, i: 0.9 }, { wl: 546.1, i: 1.0 }, { wl: 577.0, i: 0.85 }, { wl: 579.1, i: 0.85 }],
+  hydrogen: [{ wl: 410.2, i: 0.45 }, { wl: 434.0, i: 0.7 }, { wl: 486.1, i: 0.9 }, { wl: 656.3, i: 1.0 }],
+  sodium:   [{ wl: 589.0, i: 1.0 }, { wl: 589.6, i: 0.92 }],
+  helium:   [{ wl: 447.1, i: 0.85 }, { wl: 471.3, i: 0.65 }, { wl: 501.6, i: 0.75 }, { wl: 587.6, i: 1.0 }, { wl: 667.8, i: 0.8 }],
+  neon:     [{ wl: 540.1, i: 0.6 }, { wl: 585.2, i: 1.0 }, { wl: 614.3, i: 0.9 }, { wl: 640.2, i: 1.0 }, { wl: 703.2, i: 0.75 }]
+};
+const LAMP_POOL = ["mercury", "hydrogen", "sodium", "helium", "neon"];
+let unknownLampKey = LAMP_POOL[Math.floor(Math.random() * LAMP_POOL.length)];
+
+function getN(matKey, wlNm) {
+  const key = matKey === "mystery" ? mysteryGlassKey : matKey;
+  const m = MATERIALS[key] || MATERIALS.nbk7;
+  const l = Math.max(0.25, wlNm / 1000);
+  const l2 = l * l;
+  if (m.type === "sellmeier") {
+    let n2 = 1;
+    for (let i = 0; i < 3; i++) {
+      if (m.B[i] !== 0) {
+        const denom = l2 - m.C[i];
+        if (Math.abs(denom) > 1e-9) n2 += (m.B[i] * l2) / denom;
+      }
+    }
+    return Math.sqrt(Math.max(1.0001, n2));
+  }
+  const A = key === "custom" ? state.cauchyA : m.A;
+  const B = key === "custom" ? state.cauchyB : m.B;
+  return Math.max(1.0001, A + B / l2);
+}
+
+function getDnDlambda(matKey, wlNm) {
+  const d = 1.0; // 1 nm = 0.001 um
+  return Math.abs((getN(matKey, wlNm + d) - getN(matKey, wlNm - d)) / (2 * d / 1000));
+}
+
+function getAbbe(matKey) {
+  const nd = getN(matKey, 587.56), nF = getN(matKey, 486.13), nC = getN(matKey, 656.27);
+  return Math.abs(nF - nC) < 1e-6 ? 999 : (nd - 1) / (nF - nC);
+}
+
+function wlToRGB(wl) {
+  let r = 0, g = 0, b = 0;
+  if (wl >= 380 && wl < 440) { r = -(wl - 440) / 60; b = 1; }
+  else if (wl >= 440 && wl < 490) { g = (wl - 440) / 50; b = 1; }
+  else if (wl >= 490 && wl < 510) { g = 1; b = -(wl - 510) / 20; }
+  else if (wl >= 510 && wl < 580) { r = (wl - 510) / 70; g = 1; }
+  else if (wl >= 580 && wl < 645) { r = 1; g = -(wl - 645) / 65; }
+  else if (wl >= 645 && wl <= 750) { r = 1; }
+  let f = 1;
+  if (wl < 420) f = 0.3 + 0.7 * (wl - 380) / 40;
+  else if (wl > 700) f = 0.3 + 0.7 * (750 - wl) / 50;
+  const R = Math.round(255 * Math.pow(clamp(r * f, 0, 1), 0.8));
+  const G = Math.round(255 * Math.pow(clamp(g * f, 0, 1), 0.8));
+  const B = Math.round(255 * Math.pow(clamp(b * f, 0, 1), 0.8));
+  return { r: R, g: G, b: B, css: `rgb(${R},${G},${B})` };
+}
+
+/* =========================================================================
+   2. STATE & TELEMETRY
+   ========================================================================= */
+const state = {
+  mode: "explorer",
+  dualSub: "achro",       // achro | direct | newton
+  sourceType: "white",    // white | laser | lamp | solar
+  lambda: 589.3,
+  lamp: "mercury",
+  baseWidthMm: 18.0,
+  visMode: "ray",         // ray | beam | wave
+  wavePlaying: true,
+  polMode: "unpol",       // unpol | s | p
+
+  geom: "dispersing",     // dispersing | porro | dove | hollow
+  material: "nbk7",
+  cauchyA: 1.500,
+  cauchyB: 0.010,
+  envKey: "air",
+  nEnv: 1.000293,
+
+  // Bench objects (CSS pixels relative to center)
+  emitterX: -245,
+  emitterY: 54,
+  emitterAngleDeg: -18.0,
+
+  prismX: -12,
+  prismY: 10,
+  prismRotDeg: 0.0,
+  apexDeg: 60.0,
+  prismSize: 175,
+
+  prism2X: 88,
+  prism2Y: -8,
+  prism2RotDeg: 0.0,
+  doubletA1: 22.0,
+  doubletA2: 11.5,
+
+  screenX: 255,
+  screenY: 32,
+  screenAngleDeg: 90,
+  screenLen: 210,
+
+  tableAngleDeg: 0.0,
+  telescopeCoarseDeg: 38.6,
+  telescopeFineDeg: 0.0,
+
+  showProtractor: false,
+  protX: -85,
+  protY: -70,
+  protRotDeg: 0,
+
+  showProbe: false,
+  probeX: 55,
+  probeY: -40,
+
+  showNormals: true,
+  showArcs: true,
+  showFresnel: true,
+  showScreen: true,
+
+  audioEnabled: true,
+  activeTab: "graphs",
+  dataLog: [],
+  challengesDone: [false, false, false, false, false, false, false],
+  wasMin: false,
+  interacted: false,
+  wavePhase: 0
+};
+
+let metrics = {
+  i1: NaN, r1: NaN, r2: NaN, e: NaN, delta: NaN, deltaMin: NaN, nCalc: NaN,
+  n: 1.5168, vd: 64.17, tc: 41.25, tb: 56.6, rs: 0, rp: 0, dispFC: NaN,
+  R: 900, dndl: 0.05, isTIR: false, isMin: false, isBrewster: false,
+  emergentAngleDeg: 0
+};
+
+let allTracedRays = []; // stored each frame for Ray Inspector Probe
+let abbeHitNodes = [];  // stored for clickable Abbe Glass Map
+
+/* =========================================================================
+   3. SYNTHESIZED WEB AUDIO FEEDBACK (SAFE TRY/CATCH)
+   ========================================================================= */
+let audioCtx = null;
+function ensureAudio() {
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  } catch (_) {}
+}
+function playClick() {
+  if (!state.audioEnabled) return;
+  try {
+    ensureAudio(); if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(980, audioCtx.currentTime);
+    g.gain.setValueAtTime(0.015, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.02);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.024);
+  } catch (_) {}
+}
+function playChime() {
+  if (!state.audioEnabled) return;
+  try {
+    ensureAudio(); if (!audioCtx) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const t = audioCtx.currentTime + idx * 0.055;
+      o.type = "triangle"; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.04, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch (_) {}
+}
+
+/* =========================================================================
+   4. EXACT 2D GEOMETRY & NUMERICALLY STABLE RAY TRACER
+   ========================================================================= */
+const vAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+const vMul = (a, s) => ({ x: a.x * s, y: a.y * s });
+const vDot = (a, b) => a.x * b.x + a.y * b.y;
+const vCross = (a, b) => a.x * b.y - a.y * b.x;
+const vNorm = (a) => { const l = Math.hypot(a.x, a.y); return l > 1e-9 ? { x: a.x / l, y: a.y / l } : { x: 1, y: 0 }; };
+const vRot = (v, r) => ({ x: v.x * Math.cos(r) - v.y * Math.sin(r), y: v.x * Math.sin(r) + v.y * Math.cos(r) });
+
+function intersectRaySeg(O, D, A, B) {
+  const E = vSub(B, A);
+  const den = vCross(D, E);
+  if (Math.abs(den) < 1e-9) return null;
+  const AO = vSub(A, O);
+  const t = vCross(AO, E) / den;
+  const u = vCross(AO, D) / den;
+  if (t > 1e-4 && u >= -1e-6 && u <= 1 + 1e-6) {
+    const pt = { x: O.x + t * D.x, y: O.y + t * D.y };
+    let N = vNorm({ x: -E.y, y: E.x });
+    if (vDot(D, N) > 0) N = { x: -N.x, y: -N.y };
+    return { t, u, pt, N };
+  }
+  return null;
+}
+
+function distPtToSeg(P, A, B) {
+  const AB = vSub(B, A);
+  const len2 = vDot(AB, AB);
+  if (len2 < 1e-9) return Math.hypot(P.x - A.x, P.y - A.y);
+  const t = clamp(vDot(vSub(P, A), AB) / len2, 0, 1);
+  return Math.hypot(P.x - (A.x + t * AB.x), P.y - (A.y + t * AB.y));
+}
+
+function buildTrianglePoly(cx, cy, apexDeg, size, rotRad, inverted = false) {
+  const halfA = (clamp(apexDeg, 5, 160) * DEG) / 2;
+  const h = size * Math.cos(halfA);
+  const hb = size * Math.sin(halfA);
+  let pts = [{ x: 0, y: -2 * h / 3 }, { x: hb, y: h / 3 }, { x: -hb, y: h / 3 }];
+  if (inverted) pts = pts.map(p => ({ x: p.x, y: -p.y }));
+  return pts.map(p => { const r = vRot(p, rotRad); return { x: cx + r.x, y: cy + r.y }; });
+}
+
+function buildDovePoly(cx, cy, size, rotRad) {
+  const wTop = size * 0.46, wBot = size * 0.88, h = size * 0.36;
+  const pts = [{ x: -wTop, y: -h / 2 }, { x: wTop, y: -h / 2 }, { x: wBot, y: h / 2 }, { x: -wBot, y: h / 2 }];
+  return pts.map(p => { const r = vRot(p, rotRad); return { x: cx + r.x, y: cy + r.y }; });
+}
+
+function getActivePrisms() {
+  if (state.mode === "doublet") {
+    const m2 = state.dualSub === "newton" ? "nbk7" : "nsf11";
+    return [
+      { id: 1, matKey: "nbk7", poly: buildTrianglePoly(state.prismX - 42, state.prismY + 8, state.doubletA1, 160, state.prismRotDeg * DEG, false) },
+      { id: 2, matKey: m2,     poly: buildTrianglePoly(state.prism2X, state.prism2Y, state.doubletA2, 160, state.prism2RotDeg * DEG, true) }
+    ];
+  }
+  const rot = (state.mode === "spectrometer" ? state.tableAngleDeg : state.prismRotDeg) * DEG;
+  let poly;
+  if (state.geom === "porro") poly = buildTrianglePoly(state.prismX, state.prismY, 90, state.prismSize * 0.9, rot, false);
+  else if (state.geom === "dove") poly = buildDovePoly(state.prismX, state.prismY, state.prismSize, rot);
+  else poly = buildTrianglePoly(state.prismX, state.prismY, state.apexDeg, state.prismSize, rot, false);
+  return [{ id: 1, matKey: state.material, poly }];
+}
+
+function traceRay(origin, dir, wlNm, prisms, nEnv) {
+  let O = { ...origin };
+  let D = vNorm(dir);
+  let insideId = null;
+  const segments = [], fresnels = [], normals = [];
+  let hadTIR = false, bounces = 0, entry = null, exit = null;
+
+  for (let step = 0; step < 12; step++) {
+    let best = null, hitP = null;
+    for (const p of prisms) {
+      const pts = p.poly;
+      for (let i = 0; i < pts.length; i++) {
+        const hit = intersectRaySeg(O, D, pts[i], pts[(i + 1) % pts.length]);
+        if (hit && (!best || hit.t < best.t)) { best = hit; hitP = p; }
+      }
+    }
+    const curN = insideId ? getN((prisms.find(x => x.id === insideId) || prisms[0]).matKey, wlNm) : nEnv;
+    if (!best) {
+      segments.push({ p1: O, p2: vAdd(O, vMul(D, 1400)), inside: insideId !== null, dir: D, n: curN, wl: wlNm, rs: 0, rp: 0, iDeg: NaN, rDeg: NaN, tir: false });
+      break;
+    }
+
+    const entering = insideId === null;
+    const nPrism = getN(hitP.matKey, wlNm);
+    const n1 = entering ? nEnv : nPrism;
+    const n2 = entering ? nPrism : nEnv;
+    const cos1 = clamp(-vDot(D, best.N), 0, 1);
+    const theta1 = safeAcos(cos1);
+    const eta = n1 / n2;
+    const sin2Sq = eta * eta * (1 - cos1 * cos1);
+    const Rdir = vNorm(vAdd(D, vMul(best.N, 2 * cos1)));
+
+    normals.push({ pt: best.pt, N: best.N, entering, theta1 });
+
+    if (sin2Sq > 1 - 1e-9) {
+      hadTIR = true;
+      bounces++;
+      segments.push({ p1: O, p2: best.pt, inside: insideId !== null, dir: D, n: curN, wl: wlNm, rs: 1, rp: 1, iDeg: theta1 * RAD, rDeg: NaN, tir: true });
+      O = vAdd(best.pt, vMul(Rdir, 1e-4));
+      D = Rdir;
+      if (bounces >= 6) {
+        segments.push({ p1: O, p2: vAdd(O, vMul(D, 800)), inside: true, dir: D, n: nPrism, wl: wlNm, rs: 1, rp: 1, iDeg: theta1 * RAD, rDeg: NaN, tir: true });
+        break;
+      }
+    } else {
+      const cos2 = Math.sqrt(Math.max(0, 1 - sin2Sq));
+      const theta2 = safeAcos(cos2);
+      const rsDen = n1 * cos1 + n2 * cos2;
+      const rpDen = n1 * cos2 + n2 * cos1;
+      const rs = Math.abs(rsDen) > 1e-9 ? Math.pow((n1 * cos1 - n2 * cos2) / rsDen, 2) : 1;
+      const rp = Math.abs(rpDen) > 1e-9 ? Math.pow((n1 * cos2 - n2 * cos1) / rpDen, 2) : 1;
+      const refl = state.polMode === "s" ? rs : (state.polMode === "p" ? rp : 0.5 * (rs + rp));
+
+      segments.push({ p1: O, p2: best.pt, inside: insideId !== null, dir: D, n: curN, wl: wlNm, rs, rp, iDeg: theta1 * RAD, rDeg: theta2 * RAD, tir: false });
+      if (refl > 0.001) fresnels.push({ p1: best.pt, p2: vAdd(best.pt, vMul(Rdir, 130)), intensity: refl });
+
+      if (entering && !entry) entry = { pt: best.pt, N: best.N, i1: theta1 * RAD, r1: theta2 * RAD, rs, rp, inDir: D };
+      else if (!entering) exit = { pt: best.pt, N: best.N, r2: theta1 * RAD, e: theta2 * RAD, outDir: null };
+
+      const T = vNorm(vAdd(vMul(D, eta), vMul(best.N, eta * cos1 - cos2)));
+      if (!entering && exit) exit.outDir = T;
+      insideId = entering ? hitP.id : null;
+      O = vAdd(best.pt, vMul(T, 1e-4));
+      D = T;
+    }
+  }
+
+  const d0 = vNorm(dir);
+  const dF = segments[segments.length - 1]?.dir || d0;
+  const signedDelta = Math.atan2(vCross(d0, dF), vDot(d0, dF)) * RAD;
+  return { segments, fresnels, normals, hadTIR, entry, exit, deltaDeg: Math.abs(signedDelta), signedDelta, finalDir: dF, wl: wlNm };
+}
+
+/* =========================================================================
+   5. AUTO-SOLVERS (SNAP TO MIN DEVIATION, DOUBLET & NEWTON AUTO-TUNE)
+   ========================================================================= */
+function snapToMinDev() {
+  const refWl = state.sourceType === "laser" ? state.lambda : 587.56;
+  const n = getN(state.material, refWl) / state.nEnv;
+  const sinI = n * Math.sin((state.apexDeg * DEG) / 2);
+  if (sinI >= 0.999) return showToast("TIR occurs for all angles at this Apex/Material.");
+  const iOptDeg = safeAsin(sinI) * RAD;
+  state.prismRotDeg = 0;
+  const leftOutNormalDeg = -180 + (90 - state.apexDeg / 2);
+  const targetDirDeg = (leftOutNormalDeg + 180) - iOptDeg;
+  state.emitterAngleDeg = clamp(Number(targetDirDeg.toFixed(2)), -75, 75);
+  // Align emitter Y so ray hits middle of left prism face
+  const poly = getActivePrisms()[0].poly;
+  const midLeft = { x: (poly[0].x + poly[2].x) / 2, y: (poly[0].y + poly[2].y) / 2 };
+  const dir = { x: Math.cos(state.emitterAngleDeg * DEG), y: Math.sin(state.emitterAngleDeg * DEG) };
+  const dist = 210;
+  state.emitterX = clamp(midLeft.x - dir.x * dist, -cw / 2 + 40, state.prismX - 95);
+  state.emitterY = clamp(midLeft.y - dir.y * dist, -ch / 2 + 30, ch / 2 - 30);
+  syncUI();
+  playChime();
+  showToast(`Snapped to Min Deviation: i₁ = ${iOptDeg.toFixed(2)}°`);
+}
+
+function autoTuneDual() {
+  if (state.dualSub === "newton") {
+    state.doubletA1 = 60; state.doubletA2 = 60;
+    state.prismRotDeg = 0; state.prism2RotDeg = 0;
+    state.prism2X = state.prismX + 118; state.prism2Y = state.prismY + 12;
+    syncUI(); playChime();
+    return showToast("Newton's Dual-Prism aligned for White-Light Recombination!");
+  }
+  const evalA2 = (a2) => {
+    const prev = state.doubletA2;
+    state.doubletA2 = a2;
+    const prisms = getActivePrisms();
+    const dir = { x: Math.cos(state.emitterAngleDeg * DEG), y: Math.sin(state.emitterAngleDeg * DEG) };
+    const orig = { x: state.emitterX, y: state.emitterY };
+    const rF = traceRay(orig, dir, 486.13, prisms, state.nEnv);
+    const rC = traceRay(orig, dir, 656.27, prisms, state.nEnv);
+    const rD = traceRay(orig, dir, 587.56, prisms, state.nEnv);
+    state.doubletA2 = prev;
+    return state.dualSub === "achro" ? (rF.signedDelta - rC.signedDelta) : rD.signedDelta;
+  };
+  let lo = 2, hi = 45, fLo = evalA2(lo);
+  for (let i = 0; i < 30; i++) {
+    const mid = 0.5 * (lo + hi), fMid = evalA2(mid);
+    if (Math.sign(fMid) === Math.sign(fLo)) { lo = mid; fLo = fMid; } else hi = mid;
+  }
+  state.doubletA2 = Number((0.5 * (lo + hi)).toFixed(2));
+  state.prism2RotDeg = 0;
+  syncUI(); playChime();
+  showToast(state.dualSub === "achro" ? `Achromatic Doublet locked! A₂ = ${state.doubletA2}°` : `Direct-Vision locked! A₂ = ${state.doubletA2}°`);
+}
+
+/* =========================================================================
+   6. HiDPI CANVAS MANAGER & RESIZEOBSERVER
+   ========================================================================= */
+const benchCanvas = document.getElementById("benchCanvas");
+const ctx = benchCanvas.getContext("2d");
+let cw = 800, ch = 500, dpr = 1;
+
+function syncCanvasSize(canvasEl) {
+  if (!canvasEl) return { w: 0, h: 0, dpr: 1 };
+  const rect = canvasEl.getBoundingClientRect();
+  const w = Math.floor(rect.width), h = Math.floor(rect.height);
+  if (w < 2 || h < 2) return { w: 0, h: 0, dpr: 1 };
+  const curDpr = window.devicePixelRatio || 1;
+  const tw = Math.floor(w * curDpr), th = Math.floor(h * curDpr);
+  if (canvasEl.width !== tw || canvasEl.height !== th) {
+    canvasEl.width = tw;
+    canvasEl.height = th;
+  }
+  return { w, h, dpr: curDpr };
+}
+
+function resizeAll() {
+  const b = syncCanvasSize(benchCanvas);
+  if (b.w >= 2 && b.h >= 2) { cw = b.w; ch = b.h; dpr = b.dpr; }
+  ["eyepieceCanvas", "vernierCanvas", "gDeltaI", "gDisp", "gSpectrum", "gAbbe"].forEach(id => {
+    syncCanvasSize(document.getElementById(id));
+  });
+}
+
+if (typeof ResizeObserver !== "undefined") {
+  const ro = new ResizeObserver(() => resizeAll());
+  ro.observe(document.getElementById("canvasWrap"));
+  ro.observe(document.getElementById("rightPanel"));
+}
+window.addEventListener("resize", resizeAll);
+
+const w2s = (wx, wy) => ({ x: cw / 2 + wx, y: ch / 2 + wy });
+const s2w = (sx, sy) => ({ x: sx - cw / 2, y: sy - ch / 2 });
+const getTeleAngle = () => state.telescopeCoarseDeg + state.telescopeFineDeg;
+
+/* =========================================================================
+   7. BULLETPROOF POINTER EVENTS (22px+ HIT RADII & SAFE CLAMPING)
+   ========================================================================= */
+function getHandlePositions(prisms) {
+  const emitDir = { x: Math.cos(state.emitterAngleDeg * DEG), y: Math.sin(state.emitterAngleDeg * DEG) };
+  const aimHandle = vAdd({ x: state.emitterX, y: state.emitterY }, vMul(emitDir, 60));
+  const p0 = prisms[0].poly;
+  const apexHandle = p0[0];
+  const rot1 = (state.mode === "spectrometer" ? state.tableAngleDeg : state.prismRotDeg) * DEG;
+  const rotHandle = vAdd({ x: state.prismX, y: state.prismY }, vRot({ x: 0, y: 88 }, rot1));
+  const rot2Handle = prisms[1] ? vAdd({ x: state.prism2X, y: state.prism2Y }, vRot({ x: 0, y: -82 }, state.prism2RotDeg * DEG)) : null;
+
+  const sAng = state.screenAngleDeg * DEG;
+  const scrTiltHandle = {
+    x: state.screenX - Math.cos(sAng) * (state.screenLen / 2),
+    y: state.screenY - Math.sin(sAng) * (state.screenLen / 2)
+  };
+  const tAng = getTeleAngle() * DEG;
+  const teleHandle = { x: state.prismX + Math.cos(tAng) * 184, y: state.prismY + Math.sin(tAng) * 184 };
+  const protRotHandle = { x: state.protX + Math.cos(state.protRotDeg * DEG) * 95, y: state.protY + Math.sin(state.protRotDeg * DEG) * 95 };
+  return { aimHandle, apexHandle, rotHandle, rot2Handle, scrTiltHandle, teleHandle, protRotHandle };
+}
+
+let hoveredHandle = null, dragMode = null, dragOffset = { x: 0, y: 0 };
+
+function hitTest(wpt) {
+  const prisms = getActivePrisms();
+  const h = getHandlePositions(prisms);
+
+  if (state.showProbe && Math.hypot(wpt.x - state.probeX, wpt.y - state.probeY) < 24) return "probe";
+  if (state.showProtractor) {
+    if (Math.hypot(wpt.x - h.protRotHandle.x, wpt.y - h.protRotHandle.y) < 22) return "protRot";
+    if (Math.hypot(wpt.x - state.protX, wpt.y - state.protY) < 94) return "protractor";
+  }
+  if (Math.hypot(wpt.x - h.aimHandle.x, wpt.y - h.aimHandle.y) < 22) return "emitterAim";
+  if (Math.hypot(wpt.x - state.emitterX, wpt.y - state.emitterY) < 30) return "emitterBody";
+
+  if (state.mode === "doublet" && h.rot2Handle) {
+    if (Math.hypot(wpt.x - h.rot2Handle.x, wpt.y - h.rot2Handle.y) < 22) return "prism2Rot";
+    if (Math.hypot(wpt.x - state.prism2X, wpt.y - state.prism2Y) < 74) return "prism2Body";
+  }
+  if (state.mode !== "doublet" && (state.geom === "dispersing" || state.geom === "hollow")) {
+    if (Math.hypot(wpt.x - h.apexHandle.x, wpt.y - h.apexHandle.y) < 22) return "prismApex";
+  }
+  if (Math.hypot(wpt.x - h.rotHandle.x, wpt.y - h.rotHandle.y) < 22) return "prismRot";
+
+  if (state.mode === "spectrometer" && Math.hypot(wpt.x - h.teleHandle.x, wpt.y - h.teleHandle.y) < 38) return "telescope";
+  if (state.showScreen && state.mode !== "spectrometer") {
+    if (Math.hypot(wpt.x - h.scrTiltHandle.x, wpt.y - h.scrTiltHandle.y) < 22) return "screenTilt";
+    if (Math.hypot(wpt.x - state.screenX, wpt.y - state.screenY) < 88) return "screenBody";
+  }
+  if (Math.hypot(wpt.x - state.prismX, wpt.y - state.prismY) < 82) return "prismBody";
+  return null;
+}
+
+benchCanvas.addEventListener("pointerdown", (e) => {
+  const rect = benchCanvas.getBoundingClientRect();
+  const wpt = s2w(e.clientX - rect.left, e.clientY - rect.top);
+  const hit = hitTest(wpt);
+  if (!hit) return;
+
+  dragMode = hit;
+  try { benchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+  if (!state.interacted) { state.interacted = true; document.getElementById("hintPill").classList.add("faded"); }
+
+  if (hit === "emitterBody") dragOffset = { x: wpt.x - state.emitterX, y: wpt.y - state.emitterY };
+  else if (hit === "prismBody") dragOffset = { x: wpt.x - state.prismX, y: wpt.y - state.prismY };
+  else if (hit === "prism2Body") dragOffset = { x: wpt.x - state.prism2X, y: wpt.y - state.prism2Y };
+  else if (hit === "screenBody") dragOffset = { x: wpt.x - state.screenX, y: wpt.y - state.screenY };
+  else if (hit === "protractor") dragOffset = { x: wpt.x - state.protX, y: wpt.y - state.protY };
+  else if (hit === "probe") dragOffset = { x: wpt.x - state.probeX, y: wpt.y - state.probeY };
+});
+
+benchCanvas.addEventListener("pointermove", (e) => {
+  const rect = benchCanvas.getBoundingClientRect();
+  const wpt = s2w(e.clientX - rect.left, e.clientY - rect.top);
+
+  if (!dragMode) {
+    hoveredHandle = hitTest(wpt);
+    benchCanvas.style.cursor = hoveredHandle ? "grab" : "crosshair";
+    return;
+  }
+  benchCanvas.style.cursor = "grabbing";
+  const mx = Math.max(60, cw / 2 - 28), my = Math.max(60, ch / 2 - 28);
+
+  if (dragMode === "emitterBody") {
+    state.emitterX = clamp(wpt.x - dragOffset.x, -mx, Math.min(mx, state.prismX - 85));
+    state.emitterY = clamp(wpt.y - dragOffset.y, -my, my);
+  } else if (dragMode === "emitterAim") {
+    state.emitterAngleDeg = clamp(Number((Math.atan2(wpt.y - state.emitterY, wpt.x - state.emitterX) * RAD).toFixed(1)), -75, 75);
+    syncUI();
+  } else if (dragMode === "prismBody") {
+    state.prismX = clamp(wpt.x - dragOffset.x, -mx * 0.75, mx * 0.75);
+    state.prismY = clamp(wpt.y - dragOffset.y, -my * 0.75, my * 0.75);
+  } else if (dragMode === "prism2Body") {
+    state.prism2X = clamp(wpt.x - dragOffset.x, -mx * 0.75, mx * 0.85);
+    state.prism2Y = clamp(wpt.y - dragOffset.y, -my * 0.75, my * 0.75);
+  } else if (dragMode === "prismRot") {
+    const ang = Number((Math.atan2(wpt.y - state.prismY, wpt.x - state.prismX) * RAD - 90).toFixed(1));
+    if (state.mode === "spectrometer") state.tableAngleDeg = clamp(ang, -90, 90);
+    else state.prismRotDeg = clamp(ang, -180, 180);
+    syncUI();
+  } else if (dragMode === "prism2Rot") {
+    state.prism2RotDeg = clamp(Number((Math.atan2(wpt.y - state.prism2Y, wpt.x - state.prism2X) * RAD + 90).toFixed(1)), -180, 180);
+  } else if (dragMode === "prismApex") {
+    const dist = Math.hypot(wpt.x - state.prismX, wpt.y - state.prismY);
+    const ratio = clamp(dist / (state.prismSize * 0.66), 0.52, 0.99);
+    state.apexDeg = clamp(Number((2 * safeAcos(ratio) * RAD * 1.35).toFixed(1)), 15, 90);
+    syncUI();
+  } else if (dragMode === "screenBody") {
+    state.screenX = clamp(wpt.x - dragOffset.x, state.prismX + 70, mx);
+    state.screenY = clamp(wpt.y - dragOffset.y, -my, my);
+  } else if (dragMode === "screenTilt") {
+    state.screenAngleDeg = Number((Math.atan2(state.screenY - wpt.y, state.screenX - wpt.x) * RAD).toFixed(1));
+  } else if (dragMode === "telescope") {
+    state.telescopeCoarseDeg = clamp(Number((Math.atan2(wpt.y - state.prismY, wpt.x - state.prismX) * RAD).toFixed(1)), -140, 140);
+    state.telescopeFineDeg = 0;
+    syncUI();
+  } else if (dragMode === "protractor") {
+    state.protX = clamp(wpt.x - dragOffset.x, -mx, mx);
+    state.protY = clamp(wpt.y - dragOffset.y, -my, my);
+  } else if (dragMode === "protRot") {
+    state.protRotDeg = Number((Math.atan2(wpt.y - state.protY, wpt.x - state.protX) * RAD).toFixed(1));
+  } else if (dragMode === "probe") {
+    state.probeX = clamp(wpt.x - dragOffset.x, -mx, mx);
+    state.probeY = clamp(wpt.y - dragOffset.y, -my, my);
+  }
+});
+
+function endDrag(e) {
+  if (dragMode) {
+    dragMode = null; benchCanvas.style.cursor = "crosshair";
+    try { benchCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+}
+benchCanvas.addEventListener("pointerup", endDrag);
+benchCanvas.addEventListener("pointercancel", endDrag);
+
+// Interactive Clickable Abbe Glass Map
+document.getElementById("gAbbe").addEventListener("pointerdown", (e) => {
+  const c = e.currentTarget;
+  const rect = c.getBoundingClientRect();
+  const px = e.clientX - rect.left, py = e.clientY - rect.top;
+  for (const node of abbeHitNodes) {
+    if (Math.hypot(px - node.x, py - node.y) < 16) {
+      state.material = node.key;
+      syncUI();
+      playClick();
+      showToast(`Switched Prism Material to ${MATERIALS[node.key].name}`);
+      return;
+    }
+  }
+});
+
+/* =========================================================================
+   8. BENCH RENDERER
+   ========================================================================= */
+function getActiveWls() {
+  if (state.sourceType === "laser") return [{ wl: state.lambda, i: 1.0 }];
+  if (state.sourceType === "lamp") {
+    const k = state.lamp === "unknown" ? unknownLampKey : state.lamp;
+    return LAMPS[k] || LAMPS.mercury;
+  }
+  const arr = [];
+  for (let wl = 390; wl <= 714; wl += 14) {
+    // Solar Fraunhofer C(656), D(589), F(486), G(431), H/K(396)
+    const isAbs = state.sourceType === "solar" && [396, 431, 486, 589, 656].some(f => Math.abs(wl - f) < 7.5);
+    arr.push({ wl, i: isAbs ? 0.03 : 0.72, dark: isAbs });
+  }
+  return arr;
+}
+
+function drawHandle(wpt, color, hot, label) {
+  const p = w2s(wpt.x, wpt.y);
+  ctx.save();
+  if (hot) {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+    ctx.fillStyle = color.replace("1)", "0.24)"); ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(p.x, p.y, hot ? 6.5 : 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#080d18"; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.stroke();
+  if (hot && label) {
+    ctx.fillStyle = "#f8fafc"; ctx.font = "700 10px monospace"; ctx.textAlign = "center";
+    ctx.fillText(label, p.x, p.y - 16);
+  }
+  ctx.restore();
+}
+
+function renderBench() {
+  if (cw < 2 || ch < 2) return;
+  if (state.wavePlaying) state.wavePhase = (state.wavePhase + 1.35) % 1000;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+
+  if (state.envKey !== "air") {
+    ctx.fillStyle = state.envKey === "water" ? "rgba(14,165,233,0.07)" : "rgba(234,179,8,0.07)";
+    ctx.fillRect(0, 0, cw, ch);
+  }
+
+  // Optical Grid
+  ctx.fillStyle = "rgba(148,163,184,0.12)";
+  const sp = 28, ox = (cw / 2) % sp, oy = (ch / 2) % sp;
+  for (let x = ox; x < cw; x += sp) for (let y = oy; y < ch; y += sp) ctx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
+
+  const prisms = getActivePrisms();
+  const handles = getHandlePositions(prisms);
+
+  // Spectrometer Turntable
+  if (state.mode === "spectrometer") {
+    const c = w2s(state.prismX, state.prismY), R = 168;
+    ctx.save();
+    ctx.strokeStyle = "rgba(148,163,184,0.32)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.stroke();
+    for (let d = 0; d < 360; d += 5) {
+      const r = d * DEG, r1 = d % 30 === 0 ? R - 11 : R - 5;
+      ctx.beginPath(); ctx.moveTo(c.x + Math.cos(r) * r1, c.y + Math.sin(r) * r1); ctx.lineTo(c.x + Math.cos(r) * R, c.y + Math.sin(r) * R);
+      ctx.strokeStyle = d % 30 === 0 ? "rgba(226,232,240,0.55)" : "rgba(148,163,184,0.22)"; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.translate(c.x, c.y); ctx.rotate(getTeleAngle() * DEG);
+    ctx.fillStyle = "#131d33"; ctx.strokeStyle = (hoveredHandle === "telescope" || dragMode === "telescope") ? "#7dd3fc" : "#38bdf8"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(138, -13, 92, 26, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#38bdf8"; ctx.font = "700 10px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("TELESCOPE", 184, 3.5);
+    ctx.restore();
+  }
+
+  // Draw Prisms
+  prisms.forEach((p, idx) => {
+    const m = MATERIALS[p.matKey === "mystery" ? "silica" : p.matKey] || MATERIALS.nbk7;
+    const pts = p.poly.map(pt => w2s(pt.x, pt.y));
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+    ctx.closePath();
+    ctx.fillStyle = m.tint; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = m.edge; ctx.stroke();
+    const cx = pts.reduce((a, b) => a + b.x, 0) / pts.length;
+    const cy = pts.reduce((a, b) => a + b.y, 0) / pts.length;
+    ctx.fillStyle = "rgba(226,232,240,0.65)"; ctx.font = "600 10.5px sans-serif"; ctx.textAlign = "center";
+    const lbl = state.mode === "doublet" ? (idx === 0 ? `P1 (${state.doubletA1}°)` : `P2 (${state.doubletA2}°)`)
+      : (state.material === "mystery" ? "Mystery Glass" : m.name);
+    ctx.fillText(lbl, cx, cy + 10);
+    ctx.restore();
+  });
+
+  // Projection Screen segment
+  const sAng = state.screenAngleDeg * DEG, sHalf = state.screenLen / 2;
+  const scrA = { x: state.screenX - Math.cos(sAng) * sHalf, y: state.screenY - Math.sin(sAng) * sHalf };
+  const scrB = { x: state.screenX + Math.cos(sAng) * sHalf, y: state.screenY + Math.sin(sAng) * sHalf };
+
+  // Trace Rays
+  const emitOrig = { x: state.emitterX, y: state.emitterY };
+  const emitDir = { x: Math.cos(state.emitterAngleDeg * DEG), y: Math.sin(state.emitterAngleDeg * DEG) };
+  const perpDir = { x: -emitDir.y, y: emitDir.x };
+  const wls = getActiveWls();
+  const halfBeam = clamp(state.baseWidthMm * 0.38, 2, 18);
+  const offsets = state.visMode === "beam" ? [-halfBeam, -halfBeam / 2, 0, halfBeam / 2, halfBeam] : [0];
+  const screenHits = [];
+  allTracedRays = [];
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const item of wls) {
+    const rgb = wlToRGB(item.wl);
+    const baseAlpha = (state.sourceType === "white" || state.sourceType === "solar") ? (state.visMode === "beam" ? 0.14 : 0.34) : 0.92;
+    const alpha = item.dark ? 0.02 : baseAlpha * item.i;
+
+    for (const off of offsets) {
+      const O = vAdd(emitOrig, vMul(perpDir, off));
+      const res = traceRay(O, emitDir, item.wl, prisms, state.nEnv);
+      if (off === 0) allTracedRays.push(res);
+
+      const last = res.segments[res.segments.length - 1];
+      if (last && state.showScreen && state.mode !== "spectrometer") {
+        const hit = intersectRaySeg(last.p1, last.dir, scrA, scrB);
+        if (hit) { last.p2 = hit.pt; screenHits.push({ wl: item.wl, pt: hit.pt, i: item.i, dark: item.dark }); }
+      }
+
+      ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha})`;
+      ctx.lineWidth = state.visMode === "beam" ? 3.0 : 2.3;
+      ctx.beginPath();
+      res.segments.forEach((seg, i) => {
+        const p1 = w2s(seg.p1.x, seg.p1.y), p2 = w2s(seg.p2.x, seg.p2.y);
+        if (i === 0) ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      });
+      ctx.stroke();
+
+      // Huygens Wavefronts (λ/n compression inside glass)
+      if (state.visMode === "wave" && off === 0 && !item.dark) {
+        ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},0.68)`; ctx.lineWidth = 1.4;
+        let phaseAcc = -state.wavePhase;
+        for (const seg of res.segments) {
+          const len = Math.hypot(seg.p2.x - seg.p1.x, seg.p2.y - seg.p1.y);
+          const waveSpacing = 22 / (seg.n || 1);
+          const perp = { x: -seg.dir.y, y: seg.dir.x };
+          for (let d = ((phaseAcc % waveSpacing) + waveSpacing) % waveSpacing; d < len; d += waveSpacing) {
+            const cPt = vAdd(seg.p1, vMul(seg.dir, d));
+            const a = w2s(cPt.x - perp.x * 11, cPt.y - perp.y * 11);
+            const b = w2s(cPt.x + perp.x * 11, cPt.y + perp.y * 11);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          phaseAcc += len * (seg.n || 1);
+        }
+      }
+
+      // Fresnel Reflections
+      if (state.showFresnel && off === 0 && !item.dark) {
+        for (const fr of res.fresnels) {
+          const f1 = w2s(fr.p1.x, fr.p1.y), f2 = w2s(fr.p2.x, fr.p2.y);
+          ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${clamp(fr.intensity * 2.6, 0.04, 0.65)})`;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(f2.x, f2.y); ctx.stroke();
+        }
+      }
+    }
+  }
+  ctx.restore();
+
+  // Reference ray for normals, arcs & telemetry
+  const refWl = state.sourceType === "laser" ? state.lambda : 587.56;
+  const refRes = traceRay(emitOrig, emitDir, refWl, prisms, state.nEnv);
+
+  if (state.showNormals && refRes.normals.length > 0) {
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(148,163,184,0.55)"; ctx.lineWidth = 1.2;
+    refRes.normals.slice(0, 2).forEach(n => {
+      const p1 = w2s(n.pt.x - n.N.x * 48, n.pt.y - n.N.y * 48), p2 = w2s(n.pt.x + n.N.x * 48, n.pt.y + n.N.y * 48);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  if (state.showArcs && refRes.entry) {
+    ctx.save(); ctx.fillStyle = "#38bdf8"; ctx.font = "600 10.5px monospace";
+    const p1 = w2s(refRes.entry.pt.x - 36, refRes.entry.pt.y - 12);
+    ctx.fillText(`i₁=${refRes.entry.i1.toFixed(1)}°`, p1.x, p1.y);
+    if (refRes.exit && !refRes.hadTIR) {
+      const p2 = w2s(refRes.exit.pt.x + 12, refRes.exit.pt.y - 12);
+      ctx.fillText(`e=${refRes.exit.e.toFixed(1)}°`, p2.x, p2.y);
+    }
+    ctx.restore();
+  }
+
+  // Projection Screen
+  if (state.showScreen && state.mode !== "spectrometer") {
+    const a = w2s(scrA.x, scrA.y), b = w2s(scrB.x, scrB.y);
+    ctx.save();
+    ctx.strokeStyle = "#344d78"; ctx.lineWidth = 10; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = "#080d18"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.globalCompositeOperation = "lighter";
+    for (const hit of screenHits) {
+      if (hit.dark) continue;
+      const spPt = w2s(hit.pt.x, hit.pt.y), rgb = wlToRGB(hit.wl);
+      ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${hit.i * 0.92})`;
+      ctx.beginPath(); ctx.arc(spPt.x, spPt.y, 4.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    drawHandle(handles.scrTiltHandle, "rgba(148,163,184,1)", hoveredHandle === "screenTilt" || dragMode === "screenTilt", "Tilt Screen");
+  }
+
+  // Emitter
+  const ep = w2s(state.emitterX, state.emitterY);
+  ctx.save();
+  ctx.translate(ep.x, ep.y); ctx.rotate(state.emitterAngleDeg * DEG);
+  ctx.fillStyle = "#131d33"; ctx.strokeStyle = (hoveredHandle === "emitterBody" || dragMode === "emitterBody") ? "#7dd3fc" : "#38bdf8"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-34, -12, 38, 24, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#38bdf8"; ctx.fillRect(4, -5, 6, 10);
+  ctx.fillStyle = state.sourceType === "laser" ? wlToRGB(state.lambda).css : "#f8fafc";
+  ctx.beginPath(); ctx.arc(-16, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Interactive Handles
+  drawHandle(handles.aimHandle, "rgba(56,189,248,1)", hoveredHandle === "emitterAim" || dragMode === "emitterAim", `Aim ${state.emitterAngleDeg.toFixed(1)}°`);
+  drawHandle(handles.rotHandle, "rgba(167,139,250,1)", hoveredHandle === "prismRot" || dragMode === "prismRot", `Rot ${state.prismRotDeg.toFixed(1)}°`);
+  if (state.mode !== "doublet" && (state.geom === "dispersing" || state.geom === "hollow")) {
+    drawHandle(handles.apexHandle, "rgba(245,158,11,1)", hoveredHandle === "prismApex" || dragMode === "prismApex", `Apex ${state.apexDeg.toFixed(1)}°`);
+  }
+  if (state.mode === "doublet" && handles.rot2Handle) {
+    drawHandle(handles.rot2Handle, "rgba(16,185,129,1)", hoveredHandle === "prism2Rot" || dragMode === "prism2Rot", "P2 Rot");
+  }
+
+  // Virtual 360° Protractor
+  if (state.showProtractor) {
+    const c = w2s(state.protX, state.protY), R = 95;
+    ctx.save();
+    ctx.translate(c.x, c.y); ctx.rotate(state.protRotDeg * DEG);
+    ctx.fillStyle = "rgba(12,19,34,0.58)"; ctx.strokeStyle = "rgba(56,189,248,0.75)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    for (let d = 0; d < 360; d += 10) {
+      const r = d * DEG, inn = d % 30 === 0 ? R - 14 : R - 7;
+      ctx.beginPath(); ctx.moveTo(Math.cos(r) * inn, Math.sin(r) * inn); ctx.lineTo(Math.cos(r) * R, Math.sin(r) * R);
+      ctx.strokeStyle = d % 30 === 0 ? "rgba(241,245,249,0.8)" : "rgba(148,163,184,0.45)"; ctx.stroke();
+      if (d % 30 === 0) {
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "600 9px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(d + "°", Math.cos(r) * (R - 23), Math.sin(r) * (R - 23));
+      }
+    }
+    ctx.strokeStyle = "rgba(56,189,248,0.6)";
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.moveTo(0, -12); ctx.lineTo(0, 12); ctx.stroke();
+    ctx.restore();
+    drawHandle(handles.protRotHandle, "rgba(56,189,248,1)", hoveredHandle === "protRot" || dragMode === "protRot", "0° Ref");
+  }
+
+  // Draggable Ray Inspector Probe (inspects closest ray segment)
+  if (state.showProbe) {
+    const pp = w2s(state.probeX, state.probeY);
+    let bestSeg = null, bestRay = null, bestDist = 36;
+    for (const r of allTracedRays) {
+      for (const s of r.segments) {
+        const d = distPtToSeg({ x: state.probeX, y: state.probeY }, s.p1, s.p2);
+        if (d < bestDist) { bestDist = d; bestSeg = s; bestRay = r; }
+      }
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.arc(pp.x, pp.y, 13, 0, Math.PI * 2);
+    ctx.fillStyle = bestSeg ? "rgba(16,185,129,0.22)" : "rgba(148,163,184,0.12)"; ctx.fill();
+    ctx.strokeStyle = bestSeg ? "#10b981" : "#94a3b8"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pp.x - 16, pp.y); ctx.lineTo(pp.x + 16, pp.y); ctx.moveTo(pp.x, pp.y - 16); ctx.lineTo(pp.x, pp.y + 16); ctx.stroke();
+
+    const bx = clamp(pp.x + 16, 8, cw - 178), by = clamp(pp.y - 54, 8, ch - 86);
+    ctx.fillStyle = "rgba(12,19,34,0.94)"; ctx.strokeStyle = bestSeg ? "#10b981" : "#344d78"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(bx, by, 170, 78, 6); ctx.fill(); ctx.stroke();
+    ctx.font = "600 9.8px monospace";
+    if (bestSeg) {
+      const vMs = (C_LIGHT / bestSeg.n / 1e8).toFixed(3);
+      ctx.fillStyle = wlToRGB(bestSeg.wl).css;
+      ctx.fillText(`λ=${bestSeg.wl.toFixed(1)}nm  n=${bestSeg.n.toFixed(4)}`, bx + 7, by + 15);
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillText(`v=c/n=${vMs}e8 m/s`, bx + 7, by + 30);
+      ctx.fillText(`i=${isNaN(bestSeg.iDeg) ? "—" : bestSeg.iDeg.toFixed(1) + "°"} r=${isNaN(bestSeg.rDeg) ? "—" : bestSeg.rDeg.toFixed(1) + "°"} δ=${bestRay.deltaDeg.toFixed(1)}°`, bx + 7, by + 45);
+      ctx.fillStyle = bestSeg.tir ? "#fca5a5" : "#38bdf8";
+      ctx.fillText(bestSeg.tir ? "STATUS: TIR (100% Refl)" : `Rs=${(bestSeg.rs * 100).toFixed(1)}% Rp=${(bestSeg.rp * 100).toFixed(2)}%`, bx + 7, by + 62);
+    } else {
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("Drag crosshair onto", bx + 10, by + 32);
+      ctx.fillText("any ray to inspect", bx + 10, by + 48);
+    }
+    ctx.restore();
+  }
+
+  updateTelemetry(refRes, prisms, emitOrig, emitDir);
+  if (state.mode === "spectrometer") renderSpectrometer(refRes);
+  if (state.activeTab === "graphs") { renderDeltaIGraph(); renderDispGraph(); renderSpectrumStrip(); }
+  else if (state.activeTab === "abbe") renderAbbeMap();
+}
+
+/* =========================================================================
+   9. TELEMETRY, SPECTROMETER (RAYLEIGH CONVOLUTION) & ANALYTICAL GRAPHS
+   ========================================================================= */
+function updateTelemetry(refRes, prisms, orig, dir) {
+  const refWl = state.sourceType === "laser" ? state.lambda : 587.56;
+  const n = getN(state.material, refWl);
+  const vd = getAbbe(state.material);
+  const dndl = getDnDlambda(state.material, 589.3);
+  const R = state.baseWidthMm * 1000 * dndl;
+
+  const tc = n > state.nEnv ? safeAsin(state.nEnv / n) * RAD : 90;
+  const tb = Math.atan(n / state.nEnv) * RAD;
+  const sinArg = (n / state.nEnv) * Math.sin((state.apexDeg * DEG) / 2);
+  const deltaMin = sinArg <= 1 ? (2 * safeAsin(sinArg) * RAD - state.apexDeg) : NaN;
+  const nCalc = !isNaN(deltaMin) ? (Math.sin(((state.apexDeg + deltaMin) * DEG) / 2) / Math.sin((state.apexDeg * DEG) / 2)) * state.nEnv : NaN;
+
+  const rF = traceRay(orig, dir, 486.13, prisms, state.nEnv);
+  const rC = traceRay(orig, dir, 656.27, prisms, state.nEnv);
+  const dispFC = (!rF.hadTIR && !rC.hadTIR && rF.entry && rC.entry) ? Math.abs(rF.signedDelta - rC.signedDelta) : NaN;
+
+  const i1 = refRes.entry ? refRes.entry.i1 : NaN;
+  const r1 = refRes.entry ? refRes.entry.r1 : NaN;
+  const r2 = refRes.exit ? refRes.exit.r2 : NaN;
+  const e  = refRes.exit ? refRes.exit.e : NaN;
+  const delta = (refRes.entry && !refRes.hadTIR) ? refRes.deltaDeg : NaN;
+  const rs = refRes.entry ? refRes.entry.rs * 100 : NaN;
+  const rp = refRes.entry ? refRes.entry.rp * 100 : NaN;
+
+  const isMin = state.mode !== "doublet" && !refRes.hadTIR && !isNaN(delta) && !isNaN(deltaMin) && Math.abs(delta - deltaMin) < 0.4;
+  const isBrewster = !isNaN(rp) && rp < 0.2;
+  const isInverted = n < state.nEnv - 0.005;
+
+  metrics = {
+    i1, r1, r2, e, delta, deltaMin, nCalc, n, vd, tc, tb, rs, rp, dispFC, R, dndl,
+    isTIR: refRes.hadTIR, isMin, isBrewster,
+    emergentAngleDeg: Math.atan2(refRes.finalDir.y, refRes.finalDir.x) * RAD
+  };
+
+  if (isMin && !state.wasMin) playChime();
+  state.wasMin = isMin;
+
+  document.getElementById("badgeTIR").style.display = refRes.hadTIR ? "inline-flex" : "none";
+  document.getElementById("badgeMin").style.display = isMin ? "inline-flex" : "none";
+  document.getElementById("badgeBrew").style.display = (isBrewster && state.polMode === "p") ? "inline-flex" : "none";
+  document.getElementById("badgeInv").style.display = isInverted ? "inline-flex" : "none";
+
+  const fmt = (v, s = "°", d = 2) => isNaN(v) ? "—" : v.toFixed(d) + s;
+  document.getElementById("ro-i1").textContent = fmt(i1);
+  document.getElementById("ro-e").textContent = refRes.hadTIR ? "TIR" : fmt(e);
+  document.getElementById("ro-d").textContent = refRes.hadTIR ? "TIR" : fmt(delta);
+  document.getElementById("ro-dm").textContent = fmt(deltaMin);
+  document.getElementById("ro-n").textContent = n.toFixed(4);
+  document.getElementById("ro-ncalc").textContent = isNaN(nCalc) ? "—" : nCalc.toFixed(4);
+  document.getElementById("ro-vd").textContent = vd.toFixed(2);
+  document.getElementById("ro-tc").textContent = fmt(tc);
+  document.getElementById("ro-tb").textContent = fmt(tb);
+  document.getElementById("ro-fr").textContent = isNaN(rs) ? "—" : `${rs.toFixed(1)}/${rp.toFixed(2)}%`;
+  document.getElementById("ro-fc").textContent = fmt(dispFC);
+  document.getElementById("ro-R").textContent = Math.round(R);
+  document.getElementById("ro-R").style.color = R >= 982 ? "var(--green)" : "var(--amber)";
+
+  document.getElementById("gDeltaMinLbl").textContent = `δ_m = ${fmt(deltaMin)}`;
+  document.getElementById("gDispLbl").textContent = `n_d = ${getN(state.material, 587.56).toFixed(4)}`;
+
+  // Abbe panel properties
+  document.getElementById("abbeMatName").textContent = state.material === "mystery" ? "Mystery Glass" : MATERIALS[state.material].name;
+  document.getElementById("abbeNd").textContent = getN(state.material, 587.56).toFixed(4);
+  document.getElementById("abbeVd").textContent = vd.toFixed(2);
+  document.getElementById("abbeDndl").textContent = `${dndl.toFixed(4)} μm⁻¹`;
+  const naEl = document.getElementById("abbeNaStatus");
+  naEl.textContent = R >= 982 ? `RESOLVED ✓ (R=${Math.round(R)})` : `Unresolved (R=${Math.round(R)})`;
+  naEl.style.color = R >= 982 ? "var(--green)" : "var(--amber)";
+
+  checkChallenges();
+}
+
+function renderSpectrometer(refRes) {
+  const ec = document.getElementById("eyepieceCanvas");
+  const eSize = syncCanvasSize(ec);
+  if (eSize.w >= 2 && eSize.h >= 2) {
+    const g = ec.getContext("2d");
+    g.setTransform(eSize.dpr, 0, 0, eSize.dpr, 0, 0);
+    const w = eSize.w, h = eSize.h;
+    g.fillStyle = "#02040a"; g.fillRect(0, 0, w, h);
+
+    const teleAng = getTeleAngle();
+    const diff = metrics.emergentAngleDeg - teleAng;
+    const naResolved = metrics.R >= 982;
+
+    if (!refRes.hadTIR && Math.abs(diff) < 7) {
+      const cx = w / 2 + diff * 12;
+      if (state.sourceType === "lamp" && (state.lamp === "sodium" || (state.lamp === "unknown" && unknownLampKey === "sodium"))) {
+        // Rayleigh diffraction convolution: blur scales inversely with Resolving Power R
+        const sigma = clamp(982 / Math.max(120, metrics.R) * 3.8, 1.2, 11);
+        g.save();
+        g.fillStyle = "#facc15";
+        g.shadowColor = "#facc15";
+        g.shadowBlur = sigma * 1.8;
+        const sep = 4.5;
+        g.fillRect(cx - sep - sigma * 0.35, 14, Math.max(2, sigma * 0.7), h - 28);
+        g.fillRect(cx + sep - sigma * 0.35, 14, Math.max(2, sigma * 0.7), h - 28);
+        g.restore();
+      } else if (state.sourceType === "solar") {
+        const grad = g.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, "#ef4444"); grad.addColorStop(0.5, "#facc15"); grad.addColorStop(1, "#38bdf8");
+        g.fillStyle = grad; g.fillRect(6, 16, w - 12, h - 32);
+        g.fillStyle = "#02040a"; g.fillRect(cx - 1.5, 16, 3, h - 32);
+      } else {
+        const col = state.sourceType === "laser" ? wlToRGB(state.lambda).css : "#38bdf8";
+        g.save(); g.shadowColor = col; g.shadowBlur = 8; g.fillStyle = col;
+        g.fillRect(cx - 2, 14, 4, h - 28); g.restore();
+      }
+    }
+    g.strokeStyle = "rgba(241,245,249,0.5)"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+
+    const absD = Math.abs(teleAng), d = Math.floor(absD), m = Math.round((absD - d) * 60);
+    document.getElementById("specDegTxt").textContent = `${teleAng < 0 ? "-" : ""}${d}° ${String(m).padStart(2, "0")}'`;
+    const centered = Math.abs(diff) < 0.25;
+    document.getElementById("specSlitTxt").textContent = centered ? "Slit: Centered ✓" : "Slit: Off-axis";
+    document.getElementById("specSlitTxt").style.color = centered ? "var(--green)" : "var(--amber)";
+    document.getElementById("specNaRes").textContent = naResolved ? "Na D: Resolved ✓" : "Na D: Unresolved";
+    document.getElementById("specNaRes").style.color = naResolved ? "var(--green)" : "var(--amber)";
+  }
+
+  // 1-Arcminute Vernier Scale
+  const vc = document.getElementById("vernierCanvas");
+  const vSize = syncCanvasSize(vc);
+  if (vSize.w >= 2 && vSize.h >= 2) {
+    const g = vc.getContext("2d");
+    g.setTransform(vSize.dpr, 0, 0, vSize.dpr, 0, 0);
+    const vw = vSize.w, vh = vSize.h, midX = vw / 2, pxDeg = 32, teleAng = getTeleAngle();
+    g.fillStyle = "#070b15"; g.fillRect(0, 0, vw, vh);
+    g.strokeStyle = "#cbd5e1"; g.fillStyle = "#cbd5e1"; g.font = "600 9px monospace"; g.textAlign = "center";
+    for (let deg = Math.floor(teleAng - 4); deg <= Math.ceil(teleAng + 4); deg += 0.5) {
+      const x = midX + (deg - teleAng) * pxDeg, isInt = Math.abs(deg - Math.round(deg)) < 1e-4;
+      g.beginPath(); g.moveTo(x, 26); g.lineTo(x, isInt ? 12 : 18); g.lineWidth = isInt ? 1.5 : 1; g.stroke();
+      if (isInt) g.fillText(deg + "°", x, 9);
+    }
+    g.strokeStyle = "#38bdf8"; g.fillStyle = "#38bdf8";
+    for (let i = 0; i <= 30; i += 5) {
+      const x = midX + (i * (29 / 60) * pxDeg) / 2;
+      g.beginPath(); g.moveTo(x, 29); g.lineTo(x, i % 10 === 0 ? 42 : 36); g.lineWidth = 1.2; g.stroke();
+      if (i % 10 === 0) g.fillText(i + "'", x, 51);
+    }
+    g.strokeStyle = "#ef4444"; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(midX, 24); g.lineTo(midX, 44); g.stroke();
+  }
+}
+
+function renderDeltaIGraph() {
+  const c = document.getElementById("gDeltaI");
+  const s = syncCanvasSize(c);
+  if (s.w < 2 || s.h < 2) return;
+  const g = c.getContext("2d");
+  g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  g.clearRect(0, 0, s.w, s.h);
+
+  const pad = { l: 32, r: 10, t: 10, b: 18 }, pw = s.w - pad.l - pad.r, ph = s.h - pad.t - pad.b;
+  g.strokeStyle = "#344d78"; g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(pad.l + pw, pad.t + ph); g.stroke();
+
+  const n = metrics.n / state.nEnv, A = state.apexDeg * DEG, pts = [];
+  let minD = 999, maxD = 0;
+  for (let i = 1; i <= 89; i++) {
+    const sr1 = Math.sin(i * DEG) / n; if (Math.abs(sr1) >= 1) continue;
+    const r2 = A - safeAsin(sr1), si2 = n * Math.sin(r2); if (Math.abs(si2) >= 1) continue;
+    const d = (i * DEG + safeAsin(si2) - A) * RAD;
+    if (d >= 0 && d < 120) { pts.push({ i, d }); if (d < minD) minD = d; if (d > maxD) maxD = d; }
+  }
+  if (pts.length > 2) {
+    const yMin = Math.max(0, Math.floor(minD - 5)), yMax = Math.ceil(maxD + 5);
+    const mx = i => pad.l + (i / 90) * pw, my = d => pad.t + ph - ((d - yMin) / (yMax - yMin || 1)) * ph;
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    pts.forEach((p, idx) => idx ? g.lineTo(mx(p.i), my(p.d)) : g.moveTo(mx(p.i), my(p.d))); g.stroke();
+    if (!isNaN(metrics.deltaMin)) {
+      const ym = my(metrics.deltaMin);
+      g.setLineDash([3, 3]); g.strokeStyle = "#10b981";
+      g.beginPath(); g.moveTo(pad.l, ym); g.lineTo(pad.l + pw, ym); g.stroke(); g.setLineDash([]);
+    }
+    if (!isNaN(metrics.i1) && !isNaN(metrics.delta)) {
+      g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(mx(metrics.i1), my(metrics.delta), 4.2, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = "#64748b"; g.font = "9px monospace";
+    g.fillText("0°", pad.l, pad.t + ph + 12); g.fillText("90°", pad.l + pw - 16, pad.t + ph + 12);
+    g.fillText(yMax + "°", 2, pad.t + 8); g.fillText(yMin + "°", 2, pad.t + ph);
+  }
+}
+
+function renderDispGraph() {
+  const c = document.getElementById("gDisp");
+  const s = syncCanvasSize(c);
+  if (s.w < 2 || s.h < 2) return;
+  const g = c.getContext("2d");
+  g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  g.clearRect(0, 0, s.w, s.h);
+
+  const pad = { l: 38, r: 10, t: 10, b: 18 }, pw = s.w - pad.l - pad.r, ph = s.h - pad.t - pad.b;
+  g.strokeStyle = "#344d78"; g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(pad.l + pw, pad.t + ph); g.stroke();
+
+  const nMin = getN(state.material, 750) - 0.005, nMax = getN(state.material, 380) + 0.005;
+  const mx = wl => pad.l + ((wl - 380) / 370) * pw, my = nv => pad.t + ph - ((nv - nMin) / (nMax - nMin || 0.01)) * ph;
+  g.strokeStyle = "#a78bfa"; g.lineWidth = 2; g.beginPath();
+  for (let wl = 380; wl <= 750; wl += 5) {
+    const x = mx(wl), y = my(getN(state.material, wl));
+    if (wl === 380) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+  g.fillStyle = "#64748b"; g.font = "9px monospace";
+  g.fillText("380nm", pad.l, pad.t + ph + 12); g.fillText("750nm", pad.l + pw - 28, pad.t + ph + 12);
+  g.fillText(nMax.toFixed(3), 2, pad.t + 8); g.fillText(nMin.toFixed(3), 2, pad.t + ph);
+}
+
+function renderSpectrumStrip() {
+  const c = document.getElementById("gSpectrum");
+  const s = syncCanvasSize(c);
+  if (s.w < 2 || s.h < 2) return;
+  const g = c.getContext("2d");
+  g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  g.fillStyle = "#04070e"; g.fillRect(0, 0, s.w, s.h);
+
+  const padX = 14, sw = s.w - padX * 2, sh = s.h - 18;
+  g.save(); g.globalCompositeOperation = "lighter";
+  getActiveWls().forEach(item => {
+    if (item.dark) return;
+    const x = padX + ((item.wl - 380) / 370) * sw, rgb = wlToRGB(item.wl);
+    const bw = (state.sourceType === "white" || state.sourceType === "solar") ? (sw / 22) : 4;
+    g.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${item.i})`;
+    g.fillRect(x - bw / 2, 4, bw, sh - 4);
+  });
+  g.restore();
+  g.fillStyle = "#64748b"; g.font = "9px monospace"; g.textAlign = "center";
+  [400, 500, 600, 700].forEach(wl => g.fillText(wl + "nm", padX + ((wl - 380) / 370) * sw, s.h - 4));
+}
+
+function renderAbbeMap() {
+  const c = document.getElementById("gAbbe");
+  const s = syncCanvasSize(c);
+  if (s.w < 2 || s.h < 2) return;
+  const g = c.getContext("2d");
+  g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  g.clearRect(0, 0, s.w, s.h);
+
+  const pad = { l: 36, r: 16, t: 14, b: 22 }, pw = s.w - pad.l - pad.r, ph = s.h - pad.t - pad.b;
+  g.strokeStyle = "#344d78"; g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(pad.l + pw, pad.t + ph); g.stroke();
+
+  const mx = vd => pad.l + ((75 - clamp(vd, 15, 75)) / 60) * pw;
+  const my = nd => pad.t + ph - ((clamp(nd, 1.3, 2.5) - 1.3) / 1.2) * ph;
+
+  // Crown / Flint boundary at Vd = 50
+  const x50 = mx(50);
+  g.setLineDash([3, 3]); g.strokeStyle = "rgba(148,163,184,0.35)";
+  g.beginPath(); g.moveTo(x50, pad.t); g.lineTo(x50, pad.t + ph); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "rgba(148,163,184,0.5)"; g.font = "600 9px sans-serif";
+  g.fillText("CROWN", pad.l + 6, pad.t + 12); g.fillText("FLINT", x50 + 6, pad.t + 12);
+
+  abbeHitNodes = [];
+  ["nbk7", "nsf11", "silica", "diamond", "water", "cs2"].forEach(k => {
+    const nd = getN(k, 587.56), vd = getAbbe(k);
+    const x = mx(vd), y = my(nd);
+    abbeHitNodes.push({ key: k, x, y });
+    const active = state.material === k;
+    g.fillStyle = active ? "#38bdf8" : "#94a3b8";
+    g.beginPath(); g.arc(x, y, active ? 6 : 4, 0, Math.PI * 2); g.fill();
+    if (active) {
+      g.strokeStyle = "rgba(56,189,248,0.4)"; g.lineWidth = 4; g.stroke();
+    }
+    g.fillStyle = active ? "#f8fafc" : "#cbd5e1";
+    g.font = active ? "700 10px monospace" : "9.5px monospace";
+    g.fillText(k.toUpperCase(), x + 8, y + 3);
+  });
+  g.fillStyle = "#64748b"; g.font = "9px monospace";
+  g.fillText("Vd=75", pad.l, pad.t + ph + 13); g.fillText("Vd=15", pad.l + pw - 26, pad.t + ph + 13);
+  g.fillText("2.5", 6, pad.t + 8); g.fillText("1.3", 6, pad.t + ph);
+}
+
+/* =========================================================================
+   10. 7 AUTO-GRADED LAB CHALLENGES & OLS CAUCHY REGRESSION (A, B, R²)
+   ========================================================================= */
+window.loadChallenge = function (idx) {
+  if (idx === 0) {
+    setMode("mindeviation"); state.geom = "dispersing"; state.material = "nbk7"; state.apexDeg = 60;
+    state.sourceType = "laser"; state.lambda = 589.3; state.emitterAngleDeg = -30; state.prismRotDeg = 0;
+    state.envKey = "air"; state.nEnv = ENV_MEDIA.air;
+    showToast("Task 1: Tune incidence until δ is within ±0.4° of δ_min.");
+  } else if (idx === 1) {
+    setMode("explorer"); state.geom = "dispersing"; state.material = "nbk7"; state.apexDeg = 60;
+    state.sourceType = "laser"; state.emitterAngleDeg = -18;
+    showToast("Task 2: Induce Total Internal Reflection inside the prism.");
+  } else if (idx === 2) {
+    setMode("explorer"); state.geom = "dispersing"; state.material = "nbk7"; state.apexDeg = 60;
+    state.sourceType = "laser"; state.polMode = "p"; state.emitterAngleDeg = -10;
+    showToast("Task 3: Tune laser incidence until p-Pol reflection R_p < 0.2%.");
+  } else if (idx === 3) {
+    setMode("spectrometer"); state.sourceType = "lamp"; state.lamp = "sodium"; state.material = "nbk7"; state.baseWidthMm = 8;
+    showToast("Task 4: Increase Base Width b &/or switch to Flint glass until R ≥ 982.");
+  } else if (idx === 4) {
+    setMode("doublet"); state.dualSub = "achro"; state.sourceType = "white"; state.doubletA1 = 22; state.doubletA2 = 5;
+    showToast("Task 5: Tune Doublet for |δ_F−δ_C| < 0.08° or |δ_d| < 0.3°.");
+  } else if (idx === 5) {
+    mysteryGlassKey = MYSTERY_POOL[Math.floor(Math.random() * MYSTERY_POOL.length)];
+    setMode("explorer"); state.geom = "dispersing"; state.material = "mystery"; state.apexDeg = 60; state.sourceType = "white";
+    showToast("Task 6: Measure n_d & V_d of Mystery Glass and verify in Challenges.");
+  } else if (idx === 6) {
+    unknownLampKey = LAMP_POOL[Math.floor(Math.random() * LAMP_POOL.length)];
+    setMode("spectrometer"); state.sourceType = "lamp"; state.lamp = "unknown";
+    showToast("Task 7: Inspect the Unknown Lamp's lines and verify the element.");
+  }
+  syncUI();
+};
+
+function completeChallenge(idx, msg) {
+  if (state.challengesDone[idx]) return;
+  state.challengesDone[idx] = true;
+  document.getElementById(`chal${idx}`).classList.add("done");
+  const st = document.getElementById(`st${idx}`);
+  st.textContent = "DONE ✓"; st.className = "st-pill done";
+  const cnt = state.challengesDone.filter(Boolean).length;
+  document.getElementById("chalScore").textContent = `${cnt}/7`;
+  document.getElementById("topScore").textContent = `${cnt}/7`;
+  playChime();
+  showToast(`Challenge ${idx + 1} Passed! ${msg}`);
+}
+
+function checkChallenges() {
+  if (!state.challengesDone[0] && state.material === "nbk7" && Math.abs(state.apexDeg - 60) < 1 && state.sourceType === "laser" && metrics.isMin)
+    completeChallenge(0, "Minimum Deviation verified!");
+  if (!state.challengesDone[1] && metrics.isTIR)
+    completeChallenge(1, "Total Internal Reflection achieved!");
+  if (!state.challengesDone[2] && state.polMode === "p" && metrics.isBrewster)
+    completeChallenge(2, `Brewster's Angle (${metrics.tb.toFixed(1)}°) hit!`);
+  if (!state.challengesDone[3] && state.sourceType === "lamp" && state.lamp === "sodium" && metrics.R >= 982)
+    completeChallenge(3, `Na D-Doublet resolved (R=${Math.round(metrics.R)})!`);
+  if (!state.challengesDone[4] && state.mode === "doublet" && !metrics.isTIR &&
+    ((!isNaN(metrics.dispFC) && metrics.dispFC < 0.08) || (!isNaN(metrics.delta) && metrics.delta < 0.3)))
+    completeChallenge(4, "Doublet tuned!");
+}
+
+function computeCauchyOLS() {
+  const pts = state.dataLog.map(r => ({ x: 1 / Math.pow(r.wl / 1000, 2), y: r.n }));
+  if (pts.length < 2) {
+    document.getElementById("olsResult").textContent = "Log ≥ 2 distinct wavelengths to compute A, B & R².";
+    return;
+  }
+  const n = pts.length;
+  let sx = 0, sy = 0, sxy = 0, sxx = 0;
+  pts.forEach(p => { sx += p.x; sy += p.y; sxy += p.x * p.y; sxx += p.x * p.x; });
+  const den = n * sxx - sx * sx;
+  if (Math.abs(den) < 1e-9) {
+    document.getElementById("olsResult").textContent = "Need ≥ 2 distinct wavelengths for regression.";
+    return;
+  }
+  const B = (n * sxy - sx * sy) / den;
+  const A = (sy - B * sx) / n;
+  const yMean = sy / n;
+  let ssTot = 0, ssRes = 0;
+  pts.forEach(p => {
+    ssTot += Math.pow(p.y - yMean, 2);
+    ssRes += Math.pow(p.y - (A + B * p.x), 2);
+  });
+  const r2 = ssTot > 1e-12 ? Math.max(0, 1 - ssRes / ssTot) : 1.0;
+  document.getElementById("olsResult").textContent = `A = ${A.toFixed(4)} | B = ${B.toFixed(5)} μm² | R² = ${r2.toFixed(5)} (N=${n})`;
+}
+
+/* =========================================================================
+   11. UI WIRING & DATA LOGGER
+   ========================================================================= */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3100);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  const titles = {
+    explorer: "1. Prism Explorer", mindeviation: "2. Min Deviation (δ–i) Lab",
+    doublet: "3. Doublet & Newton Recombination", spectrometer: "4. Spectrometer Bench",
+    abbe: "5. Abbe Map & Dispersion", challenges: "6. Lab Challenges"
+  };
+  document.getElementById("badgeMode").textContent = titles[mode];
+  document.getElementById("cardPrism").style.display = mode === "doublet" ? "none" : "flex";
+  document.getElementById("cardDoublet").style.display = mode === "doublet" ? "flex" : "none";
+  document.getElementById("cardSpec").style.display = mode === "spectrometer" ? "flex" : "none";
+  document.getElementById("cardChallenges").style.display = mode === "challenges" ? "flex" : "none";
+  document.getElementById("specOverlay").classList.toggle("visible", mode === "spectrometer");
+  document.getElementById("btnSnapMinDev").style.display = mode === "mindeviation" ? "block" : "none";
+
+  if (mode === "mindeviation") switchTab("graphs");
+  else if (mode === "abbe") switchTab("abbe");
+  requestAnimationFrame(resizeAll);
+}
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === `pane-${tab}`));
+  requestAnimationFrame(resizeAll);
+}
+
+function logCurrentReading() {
+  const wl = state.sourceType === "laser" ? state.lambda : 587.56;
+  const row = {
+    id: state.dataLog.length + 1,
+    mat: state.material === "mystery" ? "Mystery" : MATERIALS[state.material].name.split(" ")[0],
+    wl,
+    i1: isNaN(metrics.i1) ? "—" : metrics.i1.toFixed(1),
+    e: metrics.isTIR ? "TIR" : (isNaN(metrics.e) ? "—" : metrics.e.toFixed(1)),
+    delta: metrics.isTIR ? "TIR" : (isNaN(metrics.delta) ? "—" : metrics.delta.toFixed(1)),
+    n: metrics.n
+  };
+  state.dataLog.push(row);
+  document.getElementById("logCnt").textContent = state.dataLog.length;
+  const tb = document.getElementById("logBody");
+  if (state.dataLog.length === 1) tb.innerHTML = "";
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${row.id}</td><td>${row.mat}</td><td>${row.wl.toFixed(1)}</td><td>${row.i1}</td><td>${row.e}</td><td>${row.delta}</td><td>${row.n.toFixed(4)}</td>`;
+  tb.appendChild(tr);
+  computeCauchyOLS();
+  playClick();
+  showToast(`Logged #${row.id} (λ=${row.wl.toFixed(1)} nm, n=${row.n.toFixed(4)})`);
+}
+
+function syncUI() {
+  document.getElementById("slLambda").value = state.lambda;
+  document.getElementById("valLambda").textContent = state.lambda.toFixed(1) + " nm";
+  document.getElementById("slBaseW").value = state.baseWidthMm;
+  document.getElementById("valBaseW").textContent = state.baseWidthMm.toFixed(1) + " mm";
+
+  document.getElementById("selGeom").value = state.geom;
+  document.getElementById("apexRow").style.display = (state.geom === "dispersing" || state.geom === "hollow") ? "flex" : "none";
+  document.getElementById("slApex").value = state.apexDeg;
+  document.getElementById("valApex").textContent = state.apexDeg.toFixed(1) + "°";
+  document.getElementById("slPrismRot").value = state.prismRotDeg;
+  document.getElementById("valPrismRot").textContent = state.prismRotDeg.toFixed(1) + "°";
+  document.getElementById("slEmitAng").value = state.emitterAngleDeg;
+  document.getElementById("valEmitAng").textContent = state.emitterAngleDeg.toFixed(1) + "°";
+
+  document.getElementById("selMat").value = state.material;
+  document.getElementById("cauchyBox").style.display = state.material === "custom" ? "flex" : "none";
+  document.getElementById("selEnv").value = state.envKey;
+  document.getElementById("valEnv").textContent = state.nEnv.toFixed(4);
+
+  document.getElementById("slA1").value = state.doubletA1;
+  document.getElementById("valA1").textContent = state.doubletA1.toFixed(1) + "°";
+  document.getElementById("slA2").value = state.doubletA2;
+  document.getElementById("valA2").textContent = state.doubletA2.toFixed(1) + "°";
+
+  document.getElementById("slTable").value = state.tableAngleDeg;
+  document.getElementById("valTable").textContent = state.tableAngleDeg.toFixed(1) + "°";
+  document.getElementById("slTele").value = state.telescopeCoarseDeg;
+  document.getElementById("valTele").textContent = getTeleAngle().toFixed(2) + "°";
+  document.getElementById("slTeleFine").value = state.telescopeFineDeg;
+  document.getElementById("valTeleFine").textContent = state.telescopeFineDeg.toFixed(2) + "°";
+
+  document.querySelectorAll("#sourcePills .pill").forEach(b => b.classList.toggle("active", b.dataset.src === state.sourceType));
+  document.getElementById("laserBox").style.display = state.sourceType === "laser" ? "flex" : "none";
+  document.getElementById("lampBox").style.display = state.sourceType === "lamp" ? "block" : "none";
+  document.querySelectorAll("#visPills .pill").forEach(b => b.classList.toggle("active", b.dataset.vis === state.visMode));
+  document.getElementById("btnWavePlay").style.display = state.visMode === "wave" ? "block" : "none";
+  document.querySelectorAll("#polPills .pill").forEach(b => b.classList.toggle("active", b.dataset.pol === state.polMode));
+  document.querySelectorAll("#dualSubPills .pill").forEach(b => b.classList.toggle("active", b.dataset.dual === state.dualSub));
+}
+
+// Bindings
+document.getElementById("btnToggleLeft").addEventListener("click", () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeAll, 200); });
+document.getElementById("btnToggleRight").addEventListener("click", (e) => { document.getElementById("rightPanel").classList.toggle("collapsed"); e.currentTarget.classList.toggle("active"); setTimeout(resizeAll, 200); });
+document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => { setMode(b.dataset.mode); playClick(); }));
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => { switchTab(b.dataset.tab); playClick(); }));
+document.querySelectorAll("#sourcePills .pill").forEach(b => b.addEventListener("click", () => { state.sourceType = b.dataset.src; syncUI(); playClick(); }));
+document.querySelectorAll("#visPills .pill").forEach(b => b.addEventListener("click", () => { state.visMode = b.dataset.vis; syncUI(); playClick(); }));
+document.querySelectorAll("#polPills .pill").forEach(b => b.addEventListener("click", () => { state.polMode = b.dataset.pol; syncUI(); playClick(); }));
+document.querySelectorAll("#dualSubPills .pill").forEach(b => b.addEventListener("click", () => { state.dualSub = b.dataset.dual; syncUI(); playClick(); }));
+document.querySelectorAll("#fraunPills .pill").forEach(b => b.addEventListener("click", () => {
+  state.lambda = parseFloat(b.dataset.wl);
+  document.querySelectorAll("#fraunPills .pill").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); syncUI(); playClick();
+}));
+
+document.getElementById("btnWavePlay").addEventListener("click", (e) => {
+  state.wavePlaying = !state.wavePlaying;
+  e.currentTarget.textContent = state.wavePlaying ? "⏸ Pause Wavefronts" : "▶ Play Wavefronts";
+});
+document.getElementById("slLambda").addEventListener("input", e => { state.lambda = parseFloat(e.target.value); syncUI(); });
+document.getElementById("selLamp").addEventListener("change", e => { state.lamp = e.target.value; });
+document.getElementById("slBaseW").addEventListener("input", e => { state.baseWidthMm = parseFloat(e.target.value); syncUI(); });
+document.getElementById("selGeom").addEventListener("change", e => { state.geom = e.target.value; if (state.geom === "hollow") state.material = "water"; syncUI(); playClick(); });
+document.getElementById("slApex").addEventListener("input", e => { state.apexDeg = parseFloat(e.target.value); syncUI(); });
+document.getElementById("slPrismRot").addEventListener("input", e => { state.prismRotDeg = parseFloat(e.target.value); syncUI(); });
+document.getElementById("slEmitAng").addEventListener("input", e => { state.emitterAngleDeg = parseFloat(e.target.value); syncUI(); });
+document.getElementById("selMat").addEventListener("change", e => { state.material = e.target.value; syncUI(); });
+document.getElementById("slCA").addEventListener("input", e => { state.cauchyA = parseFloat(e.target.value); document.getElementById("valCA").textContent = state.cauchyA.toFixed(3); });
+document.getElementById("slCB").addEventListener("input", e => { state.cauchyB = parseFloat(e.target.value); document.getElementById("valCB").textContent = state.cauchyB.toFixed(3); });
+document.getElementById("selEnv").addEventListener("change", e => { state.envKey = e.target.value; state.nEnv = ENV_MEDIA[state.envKey]; syncUI(); });
+
+document.getElementById("btnSnapMinDev").addEventListener("click", snapToMinDev);
+document.getElementById("slA1").addEventListener("input", e => { state.doubletA1 = parseFloat(e.target.value); syncUI(); });
+document.getElementById("slA2").addEventListener("input", e => { state.doubletA2 = parseFloat(e.target.value); syncUI(); });
+document.getElementById("btnAutoDual").addEventListener("click", autoTuneDual);
+
+document.getElementById("slTable").addEventListener("input", e => { state.tableAngleDeg = parseFloat(e.target.value); syncUI(); });
+document.getElementById("slTele").addEventListener("input", e => { state.telescopeCoarseDeg = parseFloat(e.target.value); syncUI(); });
+document.getElementById("slTeleFine").addEventListener("input", e => { state.telescopeFineDeg = parseFloat(e.target.value); syncUI(); });
+document.getElementById("btnSnapTele").addEventListener("click", () => { state.telescopeCoarseDeg = Number(metrics.emergentAngleDeg.toFixed(2)); state.telescopeFineDeg = 0; syncUI(); playClick(); });
+document.getElementById("btnVernierLog").addEventListener("click", logCurrentReading);
+
+document.getElementById("btnCheckGlass").addEventListener("click", () => {
+  const g = document.getElementById("selGuessGlass").value;
+  if (!g) return showToast("Select a glass first.");
+  if (g === mysteryGlassKey) completeChallenge(5, `Identified ${MATERIALS[mysteryGlassKey].name}!`);
+  else showToast("Not quite — compare n_d & V_d in the telemetry bar.");
+});
+document.getElementById("btnCheckLamp").addEventListener("click", () => {
+  const g = document.getElementById("selGuessLamp").value;
+  if (!g) return showToast("Select an element first.");
+  if (g === unknownLampKey) completeChallenge(6, `Identified ${unknownLampKey.toUpperCase()} lamp!`);
+  else showToast("Not quite — inspect the spectral lines in the Spectrum Strip.");
+});
+
+document.getElementById("chkNorm").addEventListener("change", e => state.showNormals = e.target.checked);
+document.getElementById("chkArcs").addEventListener("change", e => state.showArcs = e.target.checked);
+document.getElementById("chkFres").addEventListener("change", e => state.showFresnel = e.target.checked);
+document.getElementById("chkScr").addEventListener("change", e => state.showScreen = e.target.checked);
+
+document.getElementById("btnProbe").addEventListener("click", e => { state.showProbe = !state.showProbe; e.currentTarget.classList.toggle("active", state.showProbe); playClick(); });
+document.getElementById("btnProtractor").addEventListener("click", e => { state.showProtractor = !state.showProtractor; e.currentTarget.classList.toggle("active", state.showProtractor); playClick(); });
+document.getElementById("btnAudio").addEventListener("click", e => { state.audioEnabled = !state.audioEnabled; e.currentTarget.classList.toggle("active", state.audioEnabled); e.currentTarget.textContent = state.audioEnabled ? "🔊" : "🔇"; });
+document.getElementById("btnReset").addEventListener("click", () => {
+  state.emitterX = -245; state.emitterY = 54; state.emitterAngleDeg = -18;
+  state.prismX = -12; state.prismY = 10; state.prismRotDeg = 0; state.apexDeg = 60;
+  state.screenX = 255; state.screenY = 32; state.screenAngleDeg = 90;
+  state.geom = "dispersing"; state.material = "nbk7"; state.envKey = "air"; state.nEnv = ENV_MEDIA.air;
+  syncUI(); playClick(); showToast("Optical bench reset.");
+});
+
+document.getElementById("btnLog").addEventListener("click", logCurrentReading);
+document.getElementById("btnClearLog").addEventListener("click", () => {
+  state.dataLog = []; document.getElementById("logCnt").textContent = "0";
+  document.getElementById("logBody").innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-dim); padding:14px;">Log cleared.</td></tr>`;
+  computeCauchyOLS();
+});
+document.getElementById("btnCSV").addEventListener("click", () => {
+  if (!state.dataLog.length) return showToast("Log at least one point first.");
+  const lines = ["ID,Material,Wavelength_nm,i1_Deg,e_Deg,Deviation_Deg,Refractive_Index"];
+  state.dataLog.forEach(r => lines.push([r.id, r.mat, r.wl.toFixed(1), r.i1, r.e, r.delta, r.n.toFixed(4)].join(",")));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "prism_lab_v3_verified_data.csv"; a.click();
+  URL.revokeObjectURL(a.href); showToast("CSV exported!");
+});
+
+/* =========================================================================
+   12. MAIN ANIMATION LOOP
+   ========================================================================= */
+function loop() {
+  renderBench();
+  requestAnimationFrame(loop);
+}
+window.onload = () => { resizeAll(); syncUI(); loop(); };
+</script>
+</body>
+</html>

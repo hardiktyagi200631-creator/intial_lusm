@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ElectroLab — Electric Potential, Equipotential Surfaces & Electric Dipole Simulator</title>
+<style>
+  /* ==========================================================================
+     1. THEME TOKENS & SCIENTIFIC PRECISION PALETTE (DARK & LIGHT LAB THEMES)
+     ========================================================================== */
+  :root, [data-theme="dark"] {
+    --bg-app: #070b14;
+    --bg-panel: #0d1424;
+    --bg-card: #131d33;
+    --bg-elevated: #1b2844;
+    --bg-input: #090f1d;
+    --border-subtle: #1e2d4a;
+    --border-strong: #2e436b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --accent-cyan: #38bdf8;
+    --accent-blue: #3b82f6;
+    --accent-red: #f43f5e;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-violet: #a78bfa;
+
+    --canvas-bg: #060a12;
+    --grid-line: rgba(148, 163, 184, 0.11);
+    --axis-line: rgba(148, 163, 184, 0.34);
+    --hud-bg: rgba(13, 20, 36, 0.88);
+    --shadow-panel: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  [data-theme="light"] {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-elevated: #e2e8f0;
+    --bg-input: #ffffff;
+    --border-subtle: #cbd5e1;
+    --border-strong: #94a3b8;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --accent-cyan: #0284c7;
+    --accent-blue: #2563eb;
+    --accent-red: #e11d48;
+    --accent-amber: #d97706;
+    --accent-emerald: #059669;
+    --accent-violet: #7c3aed;
+
+    --canvas-bg: #f8fafc;
+    --grid-line: rgba(15, 23, 42, 0.08);
+    --axis-line: rgba(15, 23, 42, 0.28);
+    --hud-bg: rgba(255, 255, 255, 0.90);
+    --shadow-panel: 0 6px 22px rgba(15, 23, 42, 0.12);
+  }
+
+  :root {
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --header-h: 56px;
+    --sidebar-w: 310px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* ==========================================================================
+     2. SHELL ARCHITECTURE: HEADER + LEFT SIDEBAR + STAGE + BOTTOM DRAWER
+     ========================================================================== */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Top Header Bar */
+  .top-bar {
+    height: var(--header-h);
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 35;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 17px;
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(14, 165, 233, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title-wrap {
+    min-width: 0;
+  }
+
+  .brand-title-wrap h1 {
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-title-wrap p {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Segmented Controls */
+  .segmented {
+    display: inline-flex;
+    background: var(--bg-input);
+    padding: 3px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    gap: 3px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .seg-btn.active {
+    background: var(--bg-elevated);
+    color: var(--accent-cyan);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Main Body (Left Sidebar + Right Content Column) */
+  .main-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Left Controls Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+    z-index: 25;
+    transition: transform 0.24s ease;
+  }
+
+  .sidebar-scroll {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  /* Right Stage + Bottom Drawer Column */
+  .stage-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+  }
+
+  .canvas-stage {
+    flex: 1;
+    position: relative;
+    background: var(--canvas-bg);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    min-height: 220px;
+  }
+
+  #simCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+
+  /* Floating Stage Telemetry Overlays */
+  .stage-top-hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 12;
+    flex-wrap: wrap;
+  }
+
+  .hud-card {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-panel);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hud-card strong {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .stage-bottom-hud {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  .legend-bar-box {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    min-width: 210px;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .legend-gradient {
+    height: 9px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #2563eb 0%, #38bdf8 25%, #94a3b8 50%, #f97316 75%, #e11d48 100%);
+    border: 1px solid rgba(128, 128, 128, 0.25);
+  }
+
+  .legend-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+
+  .status-banner {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 6px 12px;
+    font-size: 11.5px;
+    color: var(--text-primary);
+    max-width: 460px;
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* ==========================================================================
+     3. COLLAPSIBLE BOTTOM ANALYSIS & LAB DRAWER
+     ========================================================================== */
+  .bottom-drawer {
+    height: 255px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    z-index: 20;
+    transition: height 0.22s ease;
+  }
+
+  .bottom-drawer.collapsed {
+    height: 36px;
+    overflow: hidden;
+  }
+
+  .drawer-header {
+    height: 36px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    flex-shrink: 0;
+  }
+
+  .drawer-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .drawer-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .drawer-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .drawer-tab.active {
+    background: var(--bg-elevated);
+    color: var(--accent-cyan);
+  }
+
+  .drawer-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 14px;
+    min-height: 0;
+  }
+
+  /* ==========================================================================
+     4. UI CONTROLS: CARDS, BUTTONS, SLIDERS, SWITCHES, TELEMETRY
+     ========================================================================== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+  }
+
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+
+  .btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  .btn-primary {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+  }
+
+  .btn-pos {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.55);
+    color: var(--accent-red);
+  }
+
+  .btn-neg {
+    background: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.55);
+    color: var(--accent-blue);
+  }
+
+  .btn-emerald {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: var(--accent-emerald);
+  }
+
+  .btn-active {
+    background: var(--accent-cyan) !important;
+    border-color: var(--accent-cyan) !important;
+    color: #ffffff !important;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .mono-val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent-cyan);
+    font-size: 11.5px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    border: 2px solid var(--bg-panel);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  select {
+    width: 100%;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+
+  .switch {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .switch-track {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    transition: 0.18s;
+  }
+
+  .switch-track::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    left: 2px;
+    bottom: 2px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    transition: 0.18s;
+  }
+
+  .switch input:checked + .switch-track {
+    background: rgba(56, 189, 248, 0.25);
+    border-color: var(--accent-cyan);
+  }
+
+  .switch input:checked + .switch-track::before {
+    transform: translateX(16px);
+    background: var(--accent-cyan);
+  }
+
+  /* Telemetry Box */
+  .telemetry-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    gap: 8px;
+  }
+
+  .kv-row span:first-child {
+    color: var(--text-secondary);
+  }
+
+  .kv-row span:last-child {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  /* Bottom Drawer Layout Grids */
+  .graphs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 270px;
+    gap: 12px;
+    height: 100%;
+  }
+
+  .plot-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+  }
+
+  .plot-canvas {
+    width: 100%;
+    flex: 1;
+    min-height: 115px;
+    display: block;
+    border-radius: 5px;
+  }
+
+  /* Challenges Grid */
+  .challenges-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .chal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .chal-card.done {
+    border-color: var(--accent-emerald);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  .chal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .chal-title {
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .badge-wait {
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--text-secondary);
+  }
+
+  .badge-pass {
+    background: rgba(16, 185, 129, 0.22);
+    color: var(--accent-emerald);
+  }
+
+  .chal-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .chal-live {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--accent-amber);
+    background: var(--bg-input);
+    padding: 4px 7px;
+    border-radius: 4px;
+  }
+
+  .chal-card.done .chal-live {
+    color: var(--accent-emerald);
+  }
+
+  /* Equations Reference Grid */
+  .eq-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .eq-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .eq-card h4 {
+    font-size: 11.5px;
+    color: var(--accent-cyan);
+  }
+
+  .eq-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--bg-input);
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  .eq-card p {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .mobile-btn {
+    display: none;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  @media (max-width: 1150px) {
+    .brand-title-wrap p { display: none; }
+    .graphs-grid { grid-template-columns: 1fr 1fr; }
+    .challenges-grid { grid-template-columns: repeat(2, 1fr); }
+    .eq-ref-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 820px) {
+    .mobile-btn { display: inline-flex; }
+    .brand-title-wrap { display: none; }
+    .seg-btn { padding: 5px 8px; font-size: 11px; }
+    .sidebar {
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+      box-shadow: var(--shadow-panel);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .graphs-grid, .challenges-grid, .eq-ref-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- ======================================================================
+       TOP HEADER BAR
+       ====================================================================== -->
+  <header class="top-bar">
+    <div class="brand">
+      <button id="btnMobileMenu" class="btn btn-sm mobile-btn" title="Toggle Controls">☰</button>
+      <div class="brand-logo">Φ</div>
+      <div class="brand-title-wrap">
+        <h1>ElectroLab</h1>
+        <p>Electric Potential, Equipotential Surfaces & Electric Dipole</p>
+      </div>
+    </div>
+
+    <!-- Mode Switcher Tabs -->
+    <div class="segmented" role="tablist">
+      <button class="seg-btn active" data-mode="sandbox">1. Equipotential Sandbox</button>
+      <button class="seg-btn" data-mode="dipole">2. Electric Dipole Lab</button>
+      <button class="seg-btn" data-mode="external">3. Dipole in External Field</button>
+    </div>
+
+    <!-- 2D vs 3D View Toggle (Modes 1 & 2) -->
+    <div id="viewToggleWrap" class="segmented">
+      <button id="btnView2D" class="seg-btn active">2D Field & Contours</button>
+      <button id="btnView3D" class="seg-btn">3D Potential Surface</button>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="header-right">
+      <button id="btnTheme" class="btn btn-sm" title="Switch Light/Dark Lab Theme">☀ Light</button>
+      <button id="btnExportPNG" class="btn btn-sm" title="Export Canvas Snapshot as PNG">📷 PNG</button>
+      <button id="btnToggleDrawer" class="btn btn-primary btn-sm">▾ Drawer</button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN WORKSPACE
+       ====================================================================== -->
+  <div class="main-body">
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-scroll">
+
+        <!-- ================================================================
+             MODE 1 CONTROLS: EQUIPOTENTIAL SANDBOX
+             ================================================================ -->
+        <div id="panel-sandbox" class="mode-section" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card">
+            <div class="card-head">
+              <span>Presets & Configuration</span>
+              <span id="chargeCountLabel" class="mono-val">2 charges</span>
+            </div>
+            <select id="presetSelect">
+              <option value="single">Single Point Charge (+2 nC)</option>
+              <option value="dipole" selected>Electric Dipole (+2 nC, −2 nC)</option>
+              <option value="equal_pos">Equal Positive Charges (+2 nC, +2 nC)</option>
+              <option value="asymmetric">Asymmetric Dipole (+3 nC, −1 nC — Apollonius V=0)</option>
+              <option value="quadrupole">Linear Quadrupole (+2 nC, −4 nC, +2 nC)</option>
+              <option value="plates">Parallel Capacitor Plates</option>
+            </select>
+            <div class="grid-4">
+              <button class="btn btn-pos btn-sm quick-add" data-q="1">+1 nC</button>
+              <button class="btn btn-neg btn-sm quick-add" data-q="-1">−1 nC</button>
+              <button class="btn btn-pos btn-sm quick-add" data-q="2">+2 nC</button>
+              <button class="btn btn-neg btn-sm quick-add" data-q="-2">−2 nC</button>
+            </div>
+            <div class="grid-2">
+              <button id="btnClearAll" class="btn btn-sm">Clear All</button>
+              <button id="btnClearCustomIso" class="btn btn-sm">Clear Pinned V</button>
+            </div>
+          </div>
+
+          <!-- Selected Charge Inspector -->
+          <div id="selectedInspector" class="card">
+            <div class="card-head">
+              <span>Selected Charge Inspector</span>
+              <button id="btnDeleteSelected" class="btn btn-pos btn-sm" style="padding:2px 7px;">Delete</button>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Charge Magnitude q</span>
+                <span id="valSelQ" class="mono-val">+2.0 nC</span>
+              </div>
+              <input id="sliderSelQ" type="range" min="-10" max="10" step="0.5" value="2">
+            </div>
+            <div class="telemetry-box">
+              <div class="kv-row"><span>Position (x, y):</span><span id="valSelPos">(+1.00, 0.00) m</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             MODE 2 CONTROLS: ELECTRIC DIPOLE LAB
+             ================================================================ -->
+        <div id="panel-dipole" class="mode-section hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card">
+            <div class="card-head"><span>Dipole Parameters</span></div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Charge Magnitude q</span><span id="valDipQ" class="mono-val">2.0 nC</span></div>
+              <input id="sliderDipQ" type="range" min="0.5" max="10" step="0.5" value="2.0">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Separation 2a</span><span id="valDip2a" class="mono-val">1.00 m</span></div>
+              <input id="sliderDip2a" type="range" min="0.20" max="2.00" step="0.05" value="1.00">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Orientation θ_p</span><span id="valDipAng" class="mono-val">0°</span></div>
+              <input id="sliderDipAng" type="range" min="0" max="360" step="1" value="0">
+            </div>
+            <div class="telemetry-box">
+              <div class="kv-row"><span>Dipole Moment |p|:</span><span id="valDipMomSI" class="mono-val">2.00 nC·m</span></div>
+              <div class="kv-row"><span>In Debye (1 D = 3.336×10⁻³⁰ C·m):</span><span id="valDipMomD" class="mono-val">5.99×10²⁰ D</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span>Dipole Geometry & Polar Breakdown</span></div>
+            <label class="toggle-row">
+              <span>Axial & Equatorial Reference Axes</span>
+              <span class="switch"><input id="chkDipAxes" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span>Polar (r, θ) Vector Breakdown (E_r, E_θ)</span>
+              <span class="switch"><input id="chkPolarBreakdown" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+            <div class="telemetry-box">
+              <div class="kv-row"><span>Probe (r, θ):</span><span id="valDipRTheta">1.80 m, 0.0°</span></div>
+              <div class="kv-row"><span>tan(α) vs 0.5·tan(θ):</span><span id="valDipTanLaw">0.00 vs 0.00</span></div>
+              <div class="kv-row"><span>V_exact vs V_approx:</span><span id="valDipVComp">0.0 vs 0.0 V</span></div>
+              <div class="kv-row"><span>|E|_exact vs |E|_approx:</span><span id="valDipEComp">0.0 vs 0.0 N/C</span></div>
+              <div class="kv-row"><span>Far-Field Error (r/2a = <span id="valDipR2a">1.8</span>):</span><span id="valDipErr" style="color:var(--accent-amber);">0.0%</span></div>
+            </div>
+            <button id="btnCompareAxEq" class="btn btn-primary btn-sm">Compare Axial vs. Equatorial at r</button>
+            <div id="axEqResult" class="telemetry-box hidden">
+              <div class="kv-row"><span>E_axial(r):</span><span id="valEAx">0.00 N/C</span></div>
+              <div class="kv-row"><span>E_equatorial(r):</span><span id="valEEq">0.00 N/C</span></div>
+              <div class="kv-row"><span>Ratio E_axial / E_equatorial:</span><span id="valERatio" style="color:var(--accent-emerald);">2.00</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             MODE 3 CONTROLS: DIPOLE IN EXTERNAL FIELD
+             ================================================================ -->
+        <div id="panel-external" class="mode-section hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card">
+            <div class="card-head"><span>External Electric Field</span></div>
+            <div class="segmented" style="width:100%;">
+              <button id="btnFieldUniform" class="seg-btn active" style="flex:1;">Uniform E₀</button>
+              <button id="btnFieldGradient" class="seg-btn" style="flex:1;">Gradient E(x)</button>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Field Strength E₀</span><span id="valExtE0" class="mono-val">60 N/C</span></div>
+              <input id="sliderExtE0" type="range" min="10" max="200" step="5" value="60">
+            </div>
+            <div id="gradControlWrap" class="slider-group hidden">
+              <div class="slider-label"><span>Field Gradient dE/dx</span><span id="valExtGrad" class="mono-val">40 N/(C·m)</span></div>
+              <input id="sliderExtGrad" type="range" min="0" max="100" step="5" value="40">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Dipole Moment p</span><span id="valExtP" class="mono-val">4.0 nC·m</span></div>
+              <input id="sliderExtP" type="range" min="1.0" max="12.0" step="0.5" value="4.0">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Rotational Inertia I</span><span id="valExtI" class="mono-val">1.0 kg·m²</span></div>
+              <input id="sliderExtI" type="range" min="0.4" max="3.0" step="0.2" value="1.0">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Damping γ</span><span id="valExtGamma" class="mono-val">0.30</span></div>
+              <input id="sliderExtGamma" type="range" min="0" max="1.5" step="0.05" value="0.30">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span>Dynamics & Equilibrium Presets</span></div>
+            <div class="grid-3">
+              <button id="btnExtPlay" class="btn btn-primary btn-sm">▶ Play</button>
+              <button id="btnExtPause" class="btn btn-sm">❚❚ Pause</button>
+              <button id="btnExtResetPos" class="btn btn-sm">↺ Center</button>
+            </div>
+            <div class="grid-3">
+              <button class="btn btn-sm ext-ang-btn" data-deg="0">0° Stable</button>
+              <button class="btn btn-sm ext-ang-btn" data-deg="90">90° Max τ</button>
+              <button class="btn btn-sm ext-ang-btn" data-deg="179.5">179.5° Flip</button>
+            </div>
+            <div class="telemetry-box">
+              <div class="kv-row"><span>Angle θ:</span><span id="valExtTheta">60.0°</span></div>
+              <div class="kv-row"><span>Torque τ = −pE sinθ:</span><span id="valExtTau">0.00 nN·m</span></div>
+              <div class="kv-row"><span>Net Force F_net:</span><span id="valExtFnet">0.00 nN</span></div>
+              <div class="kv-row"><span>Potential Energy U:</span><span id="valExtU">0.00 nJ</span></div>
+            </div>
+          </div>
+
+          <!-- Work Done Rotating a Dipole Calculator -->
+          <div class="card">
+            <div class="card-head"><span>Work Done Rotating Dipole</span></div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Initial Angle θ₁</span><span id="valRotT1" class="mono-val">0°</span></div>
+              <input id="sliderRotT1" type="range" min="-180" max="180" step="5" value="0">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Final Angle θ₂</span><span id="valRotT2" class="mono-val">180°</span></div>
+              <input id="sliderRotT2" type="range" min="-180" max="180" step="5" value="180">
+            </div>
+            <div class="telemetry-box">
+              <div class="kv-row"><span>W = pE₀(cosθ₁ − cosθ₂):</span><span id="valRotWork" class="mono-val">480.0 nJ</span></div>
+              <div class="kv-row"><span>U(0°) / U(90°) / U(180°):</span><span id="valRotRefU">-240 / 0 / +240</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             SHARED DIELECTRIC, VISUALIZATION & INSTRUMENTS (MODES 1 & 2)
+             ================================================================ -->
+        <div id="shared-controls" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card">
+            <div class="card-head"><span>Dielectric Medium (ε_r)</span><span id="valEpsR" class="mono-val">1.00</span></div>
+            <select id="mediumPreset">
+              <option value="1.0" selected>Vacuum (ε_r = 1.0)</option>
+              <option value="1.0006">Air (ε_r = 1.0006)</option>
+              <option value="3.5">Paper (ε_r = 3.5)</option>
+              <option value="5.0">Glass (ε_r = 5.0)</option>
+              <option value="80.0">Water (ε_r = 80.0)</option>
+            </select>
+            <input id="sliderEpsR" type="range" min="1" max="80" step="0.5" value="1">
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span>Field & Potential Layers</span></div>
+            <label class="toggle-row">
+              <span>Diverging Potential Heatmap</span>
+              <span class="switch"><input id="chkHeatmap" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span>Equipotential Contours</span>
+              <span class="switch"><input id="chkContours" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+            <div class="slider-label" style="padding-left:4px;">
+              <span>Step Interval ΔV</span>
+              <div class="grid-4" style="width:155px;">
+                <button class="btn btn-sm step-btn" data-step="2">2V</button>
+                <button class="btn btn-sm step-btn active btn-active" data-step="5">5V</button>
+                <button class="btn btn-sm step-btn" data-step="10">10V</button>
+                <button class="btn btn-sm step-btn" data-step="20">20V</button>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <span>RK2 Electric Field Streamlines</span>
+              <span class="switch"><input id="chkStreamlines" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span>Normalized E-Vector Grid</span>
+              <span class="switch"><input id="chkVectors" type="checkbox"><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span>1D Cross-Section Line (P₁→P₂)</span>
+              <span class="switch"><input id="chkSlice" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+          </div>
+
+          <!-- 3D View Controls (Visible in 3D Mode) -->
+          <div id="card3DControls" class="card hidden">
+            <div class="card-head"><span>3D Topography Camera</span></div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Elevation Pitch</span><span id="val3DPitch" class="mono-val">36°</span></div>
+              <input id="slider3DPitch" type="range" min="10" max="80" step="1" value="36">
+            </div>
+            <label class="toggle-row">
+              <span>Auto-Orbit Camera</span>
+              <span class="switch"><input id="chk3DOrbit" type="checkbox"><span class="switch-track"></span></span>
+            </label>
+          </div>
+
+          <!-- Interactive Instruments -->
+          <div class="card">
+            <div class="card-head"><span>Interactive Instruments</span></div>
+            <label class="toggle-row">
+              <span>Potential & Field Probe</span>
+              <span class="switch"><input id="chkProbe" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span>Test Charge q₀ (Work & Motion)</span>
+              <span class="switch"><input id="chkTestCharge" type="checkbox"><span class="switch-track"></span></span>
+            </label>
+            <div id="testChargePanel" class="hidden" style="display:flex; flex-direction:column; gap:7px; padding-top:4px; border-top:1px solid var(--border-subtle);">
+              <div class="slider-group">
+                <div class="slider-label"><span>Test Charge q₀</span><span id="valTestQ0" class="mono-val">+1.0 nC</span></div>
+                <input id="sliderTestQ0" type="range" min="-5" max="5" step="0.5" value="1.0">
+              </div>
+              <div class="grid-3">
+                <button id="btnSetAnchorA" class="btn btn-sm">Set Point A</button>
+                <button id="btnReleaseQ0" class="btn btn-emerald btn-sm">Release q₀</button>
+                <button id="btnLaunchTangent" class="btn btn-primary btn-sm">Orbit</button>
+              </div>
+              <div class="telemetry-box">
+                <div class="kv-row"><span>V_A → V_B (ΔV):</span><span id="valWorkDV">0.0 → 0.0 V</span></div>
+                <div class="kv-row"><span>Work W_AB = q₀ΔV:</span><span id="valWorkW">0.00 nJ</span></div>
+                <div class="kv-row"><span>K + U = E_tot:</span><span id="valEnergyKU">0.0 + 0.0 = 0.0 nJ</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- RIGHT STAGE + BOTTOM DRAWER -->
+    <div class="stage-column">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- Top Floating Telemetry -->
+        <div class="stage-top-hud">
+          <div class="hud-card" id="probeHud">
+            <span>Probe: <strong id="hudProbeXY">(1.80, 0.00) m</strong></span>
+            <span>V = <strong id="hudProbeV" style="color:var(--accent-cyan);">0.00 V</strong></span>
+            <span>|E| = <strong id="hudProbeE" style="color:var(--accent-amber);">0.00 N/C</strong></span>
+            <span id="hudProbeComp">(E_x: 0.0, E_y: 0.0, ∠0°)</span>
+          </div>
+          <div class="hud-card">
+            <span>Cursor: <strong id="hudCursor">(0.00, 0.00) m</strong></span>
+            <span>V = <strong id="hudCursorV">0.00 V</strong></span>
+          </div>
+        </div>
+
+        <!-- Bottom Floating Legend & Hint -->
+        <div class="stage-bottom-hud">
+          <div class="legend-bar-box" id="legendBox">
+            <div class="legend-gradient"></div>
+            <div class="legend-ticks">
+              <span id="tickMin">-50 V</span>
+              <span>0 V (dashed)</span>
+              <span id="tickMax">+50 V</span>
+            </div>
+          </div>
+          <div class="status-banner" id="hintBanner">
+            Drag charges, Probe, or Slice endpoints P₁/P₂. <strong>Shift+Click</strong> anywhere to pin a custom equipotential isoline.
+          </div>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE BOTTOM ANALYSIS & LAB DRAWER -->
+      <section id="bottomDrawer" class="bottom-drawer">
+        <div class="drawer-header">
+          <div class="drawer-tabs">
+            <button class="drawer-tab active" data-dtab="graphs">📈 Live Graphs & Curves</button>
+            <button class="drawer-tab" data-dtab="challenges">🎯 Guided Lab Challenges <span id="chalBadgeCount" class="mono-val">0/6</span></button>
+            <button class="drawer-tab" data-dtab="equations">📘 Physics Equations & Reference Guide</button>
+          </div>
+          <button id="btnCollapseDrawer" class="btn btn-sm" style="padding:2px 8px;">Collapse ▾</button>
+        </div>
+
+        <div class="drawer-content">
+          <!-- TAB 1: LIVE GRAPHS & CURVES -->
+          <div id="dtab-graphs" class="graphs-grid">
+            <!-- Modes 1 & 2 Graphs -->
+            <div id="plotWrapV" class="plot-box">
+              <div class="card-head">
+                <span>Potential Profile V(s) along P₁ → P₂</span>
+                <button id="btnDownloadCSV" class="btn btn-sm" style="padding:2px 7px;">⬇ Download CSV</button>
+              </div>
+              <canvas id="plotVCanvas" class="plot-canvas"></canvas>
+            </div>
+            <div id="plotWrapE" class="plot-box">
+              <div class="card-head">
+                <span>Tangential Field E_∥(s) = −dV/ds</span>
+                <span id="sliceLenLabel" class="mono-val">L = 6.00 m</span>
+              </div>
+              <canvas id="plotECanvas" class="plot-canvas"></canvas>
+            </div>
+
+            <!-- Mode 3 Graph (Spans 2 columns when active) -->
+            <div id="plotWrapExt" class="plot-box hidden" style="grid-column: span 2;">
+              <div class="card-head">
+                <span>Dipole Potential Energy U(θ) = −pE₀cosθ & Torque τ(θ) = −pE₀sinθ</span>
+                <span class="mono-val" style="color:var(--accent-emerald);">● Live Angle θ(t)</span>
+              </div>
+              <canvas id="plotExtCanvas" class="plot-canvas"></canvas>
+            </div>
+
+            <!-- Summary Readout Column -->
+            <div class="plot-box" style="justify-content:space-between;">
+              <div class="card-head"><span>Real-Time Telemetry Summary</span></div>
+              <div id="summaryTelemetry" class="telemetry-box" style="flex:1; justify-content:center; gap:5px;">
+                <div class="kv-row"><span>Medium ε_r:</span><span id="sumEps">1.00</span></div>
+                <div class="kv-row"><span>Probe V:</span><span id="sumV">0.00 V</span></div>
+                <div class="kv-row"><span>Probe |E|:</span><span id="sumE">0.00 N/C</span></div>
+                <div class="kv-row"><span>Field Angle:</span><span id="sumAng">0.0°</span></div>
+                <div class="kv-row"><span>Pinned Isolines:</span><span id="sumIso">0</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: GUIDED LAB CHALLENGES (6 SELF-CHECKING MISSIONS) -->
+          <div id="dtab-challenges" class="challenges-grid hidden">
+            <div class="chal-card" id="chalCard1">
+              <div>
+                <div class="chal-top">
+                  <span class="chal-title">1. Apollonius Zero-Potential Surface</span>
+                  <span class="badge badge-wait" id="chalBadge1">Pending</span>
+                </div>
+                <p class="chal-desc">Load "Asymmetric Dipole" (+3 nC, −1 nC) and place the Probe on a V ≈ 0 V point off the axis (|y| &gt; 0.4 m, |V| &lt; 0.25 V).</p>
+              </div>
+              <div class="chal-live" id="chalLive1">Select Asymmetric Dipole preset</div>
+            </div>
+
+            <div class="chal-card" id="chalCard2">
+              <div>
+                <div class="chal-top">
+                  <span class="chal-title">2. Electrostatic Null Point</span>
+                  <span class="badge badge-wait" id="chalBadge2">Pending</span>
+                </div>
+                <p class="chal-desc">Load "Equal Positive Charges" (+2 nC, +2 nC) and place the Probe at the saddle equilibrium point where |E| &lt; 0.20 N/C.</p>
+              </div>
+              <div class="chal-live" id="chalLive2">Select Equal Positive preset</div>
+            </div>
+
+            <div class="chal-card" id="chalCard3">
+              <div>
+                <div class="chal-top">
+                  <span class="chal-title">3. Axial vs. Equatorial 2:1 Law</span>
+                  <span class="badge badge-wait" id="chalBadge3">Pending</span>
+                </div>
+                <p class="chal-desc">In Mode 2 (Dipole Lab) with Probe distance r ≥ 1.4 m, verify E_axial / E_equatorial ≈ 2.0 (within 8%).</p>
+              </div>
+              <div class="chal-live" id="chalLive3">Switch to Mode 2 & set r ≥ 1.4 m</div>
+            </div>
+
+            <div class="chal-card" id="chalCard4">
+              <div>
+                <div class="chal-top">
+                  <span class="chal-title">4. General Dipole Angle Law</span>
+                  <span class="badge badge-wait" id="chalBadge4">Pending</span>
+                </div>
+                <p class="chal-desc">In Mode 2, place Probe at θ ≈ 60° (±4°) with r ≥ 1.3 m and verify tan(α) ≈ 0.5 · tan(θ).</p>
+              </div>
+              <div class="chal-live" id="chalLive4">Switch to Mode 2 & place Probe at θ ≈ 60°</div>
+            </div>
+
+            <div class="chal-card" id="chalCard5">
+              <div>
+                <div class="chal-top">
+                  <span class="chal-title">5. Dipole Rotation Work</span>
+                  <span class="badge badge-wait" id="chalBadge5">Pending</span>
+                </div>
+                <p class="chal-desc">In Mode 3 (Uniform Field), set rotation calculator θ₁ = 0° to θ₂ = 180° (or flip dipole to 180°) verifying W = 2pE₀.</p>
+              </div>
+              <div class="chal-live" id="chalLive5">Switch to Mode 3 (Uniform Field)</div>
+            </div>
+
+            <div class="chal-card" id="chalCard6">
+              <div>
+                <div class="chal-top">
+                  <span class="chal-title">6. Non-Uniform Field Net Force</span>
+                  <span class="badge badge-wait" id="chalBadge6">Pending</span>
+                </div>
+                <p class="chal-desc">In Mode 3, switch to "Gradient E(x)" with dE/dx &gt; 0 and observe a nonzero net translational force |F_net| &gt; 0.</p>
+              </div>
+              <div class="chal-live" id="chalLive6">Switch to Mode 3 → Gradient E(x)</div>
+            </div>
+          </div>
+
+          <!-- TAB 3: PHYSICS EQUATIONS & REFERENCE GUIDE -->
+          <div id="dtab-equations" class="eq-ref-grid hidden">
+            <div class="eq-card">
+              <h4>1. Superposition of V & E</h4>
+              <code>V = Σ (k·qᵢ)/(ε_r·rᵢ),  E = −∇V</code>
+              <p>Potential V is a scalar sum; E points perpendicular to equipotential surfaces toward decreasing V.</p>
+            </div>
+            <div class="eq-card">
+              <h4>2. Work & Energy Conservation</h4>
+              <code>W_AB = q₀(V_B − V_A) = −ΔU</code>
+              <p>Electrostatic work is path-independent; moving along an equipotential (ΔV = 0) requires zero work.</p>
+            </div>
+            <div class="eq-card">
+              <h4>3. Far-Field Dipole Potential & Field</h4>
+              <code>V ≈ (k·p·cosθ)/r²,  |E| ≈ (k·p/r³)√(1+3cos²θ)</code>
+              <p>Valid for r ≫ 2a where p = q(2a). On axis (θ=0°), E_axial = 2kp/r³; on equator (θ=90°), E_eq = kp/r³.</p>
+            </div>
+            <div class="eq-card">
+              <h4>4. Polar Components & External Field</h4>
+              <code>E_r = 2kp cosθ/r³, E_θ = kp sinθ/r³; τ = p×E</code>
+              <p>tan(α) = E_θ/E_r = ½ tan(θ). In uniform E, F_net = 0 & U = −p·E; in gradient E(x), F_x = p cosθ (dE/dx).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     1. CODATA CONSTANTS & MASTER APPLICATION STATE
+     ========================================================================== */
+  const K_COULOMB = 8.9875517923e9; // N·m²/C²
+  const NANO = 1e-9;                // 1 nC = 10^-9 C
+  const DEBYE_CONV = 3.33564e-30;   // 1 D = 3.33564e-30 C·m
+  const R_SOFT = 0.06;              // 0.06 m core softening radius
+
+  const state = {
+    theme: 'dark',
+    mode: 'sandbox',       // 'sandbox' | 'dipole' | 'external'
+    view3D: false,
+    epsilonR: 1.0,
+
+    // World coordinates in meters
+    worldHalfW: 4.5,
+    worldHalfH: 3.0,
+
+    // Mode 1: Sandbox point charges { id, x, y, q } (q in nC)
+    charges: [],
+    selectedChargeId: null,
+    nextChargeId: 1,
+
+    // Mode 2: Electric Dipole Lab
+    dipole: {
+      q: 2.0,              // nC
+      sep: 1.00,           // 2a in meters
+      angleDeg: 0,
+      showAxes: true,
+      showPolar: true
+    },
+
+    // Mode 3: Dipole in External Field
+    ext: {
+      fieldType: 'uniform', // 'uniform' | 'gradient'
+      E0: 60,               // N/C
+      gradE: 40,            // N/(C·m)
+      p: 4.0,               // nC·m
+      inertia: 1.0,         // kg·m² (scaled)
+      gamma: 0.30,          // damping
+      x: 0.0,               // center of mass x (m)
+      vx: 0.0,
+      theta: Math.PI / 3,   // angle in rad
+      omega: 0.0,
+      playing: true,
+      dragging: false,
+      rotT1: 0,
+      rotT2: 180
+    },
+
+    // Visualization Layers
+    vis: {
+      heatmap: true,
+      contours: true,
+      contourStep: 5,       // Volts (2, 5, 10, 20)
+      streamlines: true,
+      vectors: false,
+      slice: true,
+      pinnedContours: []    // Custom Shift+Click voltages
+    },
+
+    // Interactive Instruments
+    probe: {
+      enabled: true,
+      x: 1.80,
+      y: 0.00
+    },
+    testCharge: {
+      enabled: false,
+      q0: 1.0,              // nC
+      x: -0.8,
+      y: 1.1,
+      vx: 0,
+      vy: 0,
+      dynamic: false,
+      anchorA: { x: -0.8, y: 1.1 },
+      trail: []
+    },
+    slice: {
+      p1: { x: -3.0, y: 0.0 },
+      p2: { x: 3.0, y: 0.0 }
+    },
+
+    // 3D Camera
+    cam3D: {
+      yaw: -0.65,
+      pitchDeg: 36,
+      zoom: 1.0,
+      autoOrbit: false,
+      dragging: false,
+      lastX: 0,
+      lastY: 0
+    },
+
+    // Pointer Dragging
+    drag: {
+      type: null,           // 'charge' | 'probe' | 'testCharge' | 'sliceP1' | 'sliceP2' | 'extDipole'
+      id: null
+    },
+
+    // Guided Lab Challenges
+    challenges: {
+      c1: false, c2: false, c3: false, c4: false, c5: false, c6: false
+    },
+
+    fieldDirty: true
+  };
+
+  /* ==========================================================================
+     2. DOM & CANVAS REFERENCES
+     ========================================================================== */
+  const simCanvas = document.getElementById('simCanvas');
+  const ctx = simCanvas.getContext('2d');
+  const canvasStage = document.getElementById('canvasStage');
+
+  const plotVCanvas = document.getElementById('plotVCanvas');
+  const plotVCtx = plotVCanvas.getContext('2d');
+  const plotECanvas = document.getElementById('plotECanvas');
+  const plotECtx = plotECanvas.getContext('2d');
+  const plotExtCanvas = document.getElementById('plotExtCanvas');
+  const plotExtCtx = plotExtCanvas.getContext('2d');
+
+  // Offscreen Heatmap Buffer
+  const GRID_W = 132;
+  const GRID_H = 92;
+  const heatCanvas = document.createElement('canvas');
+  heatCanvas.width = GRID_W;
+  heatCanvas.height = GRID_H;
+  const heatCtx = heatCanvas.getContext('2d');
+  const fieldGridV = new Float32Array(GRID_W * GRID_H);
+
+  let canvasW = 800, canvasH = 520, dpr = 1;
+
+  /* ==========================================================================
+     3. ELECTROSTATICS PHYSICS KERNEL
+     ========================================================================== */
+  function kEff() {
+    // Returns k_e * 10^-9 / eps_r in [V·m / nC]
+    return (K_COULOMB * NANO) / state.epsilonR;
+  }
+
+  function getActiveCharges() {
+    if (state.mode === 'dipole') {
+      const a = state.dipole.sep * 0.5;
+      const rad = (state.dipole.angleDeg * Math.PI) / 180;
+      const dx = a * Math.cos(rad);
+      const dy = a * Math.sin(rad);
+      return [
+        { id: 'dip_pos', x: dx, y: dy, q: state.dipole.q },
+        { id: 'dip_neg', x: -dx, y: -dy, q: -state.dipole.q }
+      ];
+    }
+    return state.charges;
+  }
+
+  function computeV(x, y, charges = getActiveCharges()) {
+    const k = kEff();
+    let V = 0;
+    for (let i = 0; i < charges.length; i++) {
+      const c = charges[i];
+      const dx = x - c.x;
+      const dy = y - c.y;
+      const r = Math.sqrt(dx * dx + dy * dy + R_SOFT * R_SOFT);
+      V += (k * c.q) / r;
+    }
+    return V;
+  }
+
+  function computeE(x, y, charges = getActiveCharges()) {
+    const k = kEff();
+    let Ex = 0, Ey = 0;
+    for (let i = 0; i < charges.length; i++) {
+      const c = charges[i];
+      const dx = x - c.x;
+      const dy = y - c.y;
+      const r2 = dx * dx + dy * dy + R_SOFT * R_SOFT;
+      const r3 = r2 * Math.sqrt(r2);
+      const fac = (k * c.q) / r3;
+      Ex += fac * dx;
+      Ey += fac * dy;
+    }
+    return { Ex, Ey, mag: Math.hypot(Ex, Ey) };
+  }
+
+  function computeDipoleFarField(x, y) {
+    const r2 = x * x + y * y;
+    const r = Math.sqrt(r2);
+    if (r < 1e-5) return { V: 0, Er: 0, Etheta: 0, Emag: 0, theta: 0, r: 0 };
+
+    const pRad = (state.dipole.angleDeg * Math.PI) / 180;
+    const posAngle = Math.atan2(y, x);
+    let theta = posAngle - pRad;
+    while (theta > Math.PI) theta -= 2 * Math.PI;
+    while (theta < -Math.PI) theta += 2 * Math.PI;
+
+    const p_nCm = state.dipole.q * state.dipole.sep;
+    const kp = kEff() * p_nCm;
+    const r3 = r2 * r;
+
+    const V = (kp * Math.cos(theta)) / r2;
+    const Er = (2 * kp * Math.cos(theta)) / r3;
+    const Etheta = (kp * Math.sin(theta)) / r3;
+    const Emag = (kp / r3) * Math.sqrt(1 + 3 * Math.cos(theta) * Math.cos(theta));
+
+    return { V, Er, Etheta, Emag, theta, r, posAngle };
+  }
+
+  /* ==========================================================================
+     4. COORDINATE TRANSFORMS & PRESETS
+     ========================================================================== */
+  function updateWorldBounds() {
+    const aspect = canvasW / Math.max(1, canvasH);
+    state.worldHalfH = 3.0;
+    state.worldHalfW = state.worldHalfH * aspect;
+  }
+
+  function worldToScreen(wx, wy) {
+    return {
+      x: ((wx + state.worldHalfW) / (2 * state.worldHalfW)) * canvasW,
+      y: ((state.worldHalfH - wy) / (2 * state.worldHalfH)) * canvasH
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx / canvasW) * (2 * state.worldHalfW) - state.worldHalfW,
+      y: state.worldHalfH - (sy / canvasH) * (2 * state.worldHalfH)
+    };
+  }
+
+  function loadPreset(name) {
+    state.charges = [];
+    state.nextChargeId = 1;
+    state.vis.pinnedContours = [];
+
+    const add = (x, y, q) => state.charges.push({ id: state.nextChargeId++, x, y, q });
+
+    if (name === 'single') {
+      add(0, 0, 2);
+    } else if (name === 'dipole') {
+      add(1.0, 0, 2);
+      add(-1.0, 0, -2);
+    } else if (name === 'equal_pos') {
+      add(-1.2, 0, 2);
+      add(1.2, 0, 2);
+    } else if (name === 'asymmetric') {
+      add(-1.0, 0, 3);
+      add(1.0, 0, -1);
+    } else if (name === 'quadrupole') {
+      add(-1.5, 0, 2);
+      add(0, 0, -4);
+      add(1.5, 0, 2);
+    } else if (name === 'plates') {
+      const n = 7;
+      for (let i = 0; i < n; i++) {
+        const y = -1.8 + (3.6 * i) / (n - 1);
+        add(-1.4, y, 1.5);
+        add(1.4, y, -1.5);
+      }
+    }
+
+    state.selectedChargeId = state.charges.length ? state.charges[0].id : null;
+    updateSelectedInspectorUI();
+    state.fieldDirty = true;
+  }
+
+  /* ==========================================================================
+     5. HEATMAP & MARCHING SQUARES EQUIPOTENTIAL CONTOURS
+     ========================================================================== */
+  function rebuildFieldGrid() {
+    const charges = getActiveCharges();
+    const img = heatCtx.createImageData(GRID_W, GRID_H);
+    const data = img.data;
+    const isLight = state.theme === 'light';
+    const vScale = 50 / Math.max(1, state.epsilonR > 10 ? 10 : 1);
+
+    for (let j = 0; j < GRID_H; j++) {
+      const wy = state.worldHalfH - (j / (GRID_H - 1)) * (2 * state.worldHalfH);
+      for (let i = 0; i < GRID_W; i++) {
+        const wx = -state.worldHalfW + (i / (GRID_W - 1)) * (2 * state.worldHalfW);
+        const V = computeV(wx, wy, charges);
+        fieldGridV[j * GRID_W + i] = V;
+
+        const t = Math.tanh(V / vScale);
+        let r, g, b;
+        if (isLight) {
+          // Light Theme: Cool Blue (-V) -> Crisp White (0) -> Warm Crimson (+V)
+          if (t >= 0) {
+            r = 248 - t * 18;
+            g = 250 - t * 185;
+            b = 252 - t * 185;
+          } else {
+            const a = -t;
+            r = 248 - a * 195;
+            g = 250 - a * 115;
+            b = 252 - a * 12;
+          }
+        } else {
+          // Dark Theme: Cool Blue (-V) -> Dark Slate (0) -> Warm Crimson/Amber (+V)
+          if (t >= 0) {
+            r = 10 + t * 230;
+            g = 16 + Math.sin(t * Math.PI) * 75 + t * 30;
+            b = 32 * (1 - t) + 45 * t;
+          } else {
+            const a = -t;
+            r = 10 * (1 - a) + 25 * a;
+            g = 16 + Math.sin(a * Math.PI) * 95 + a * 85;
+            b = 32 + a * 212;
+          }
+        }
+
+        const idx = (j * GRID_W + i) * 4;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = 225;
+      }
+    }
+    heatCtx.putImageData(img, 0, 0);
+    state.fieldDirty = false;
+
+    document.getElementById('tickMin').textContent = `-${Math.round(vScale)} V`;
+    document.getElementById('tickMax').textContent = `+${Math.round(vScale)} V`;
+  }
+
+  function traceContourLevel(level, color, lineWidth, dashed, showLabel) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    if (dashed) ctx.setLineDash([6, 5]);
+
+    const cw = canvasW / (GRID_W - 1);
+    const ch = canvasH / (GRID_H - 1);
+    let labelPt = null;
+    let count = 0;
+
+    ctx.beginPath();
+    for (let j = 0; j < GRID_H - 1; j++) {
+      for (let i = 0; i < GRID_W - 1; i++) {
+        const v0 = fieldGridV[j * GRID_W + i];
+        const v1 = fieldGridV[j * GRID_W + (i + 1)];
+        const v2 = fieldGridV[(j + 1) * GRID_W + (i + 1)];
+        const v3 = fieldGridV[(j + 1) * GRID_W + i];
+
+        let mask = 0;
+        if (v0 >= level) mask |= 8;
+        if (v1 >= level) mask |= 4;
+        if (v2 >= level) mask |= 2;
+        if (v3 >= level) mask |= 1;
+        if (mask === 0 || mask === 15) continue;
+
+        const interp = (a, b) => Math.abs(b - a) < 1e-9 ? 0.5 : Math.max(0, Math.min(1, (level - a) / (b - a)));
+        const x = i * cw, y = j * ch;
+
+        const top = { x: x + interp(v0, v1) * cw, y };
+        const right = { x: x + cw, y: y + interp(v1, v2) * ch };
+        const bottom = { x: x + interp(v3, v2) * cw, y: y + ch };
+        const left = { x, y: y + interp(v0, v3) * ch };
+
+        const seg = (p1, p2) => {
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          count++;
+          if (!labelPt && count === 16 && p1.x > 65 && p1.x < canvasW - 65 && p1.y > 48 && p1.y < canvasH - 48) {
+            labelPt = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
+          }
+        };
+
+        switch (mask) {
+          case 1: case 14: seg(left, bottom); break;
+          case 2: case 13: seg(bottom, right); break;
+          case 3: case 12: seg(left, right); break;
+          case 4: case 11: seg(top, right); break;
+          case 5: seg(left, top); seg(bottom, right); break;
+          case 6: case 9:  seg(top, bottom); break;
+          case 7: case 8:  seg(left, top); break;
+          case 10: seg(left, bottom); seg(top, right); break;
+        }
+      }
+    }
+    ctx.stroke();
+
+    if (showLabel && labelPt) {
+      ctx.setLineDash([]);
+      const txt = level === 0 ? '0 V' : `${level > 0 ? '+' : ''}${Math.abs(level) >= 10 ? Math.round(level) : level.toFixed(1)} V`;
+      ctx.font = '700 10px ui-monospace, monospace';
+      const w = ctx.measureText(txt).width;
+      ctx.fillStyle = state.theme === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(7,11,20,0.85)';
+      ctx.fillRect(labelPt.x - w / 2 - 4, labelPt.y - 7, w + 8, 14);
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, labelPt.x, labelPt.y);
+    }
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     6. RK2 ELECTRIC FIELD STREAMLINES & VECTOR GRID
+     ========================================================================== */
+  function drawRK2Streamlines() {
+    const charges = getActiveCharges();
+    if (!charges.length) return;
+
+    const isLight = state.theme === 'light';
+    ctx.save();
+    ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.52)' : 'rgba(226, 232, 240, 0.55)';
+    ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.80)' : 'rgba(226, 232, 240, 0.82)';
+    ctx.lineWidth = 1.3;
+
+    const ds = 0.07;
+    const maxSteps = 150;
+
+    charges.forEach(c => {
+      if (Math.abs(c.q) < 0.01) return;
+      const dir = c.q > 0 ? 1 : -1;
+      const count = Math.max(8, Math.min(16, Math.round(Math.abs(c.q) * 3)));
+
+      for (let k = 0; k < count; k++) {
+        const ang = (2 * Math.PI * k) / count + 0.12;
+        let x = c.x + 0.14 * Math.cos(ang);
+        let y = c.y + 0.14 * Math.sin(ang);
+
+        ctx.beginPath();
+        const p0 = worldToScreen(x, y);
+        ctx.moveTo(p0.x, p0.y);
+
+        let arrowPt = null, arrowAng = 0;
+
+        for (let s = 0; s < maxSteps; s++) {
+          const e1 = computeE(x, y, charges);
+          if (e1.mag < 1e-4) break;
+          const vx1 = (e1.Ex / e1.mag) * dir;
+          const vy1 = (e1.Ey / e1.mag) * dir;
+
+          const e2 = computeE(x + 0.5 * ds * vx1, y + 0.5 * ds * vy1, charges);
+          if (e2.mag < 1e-4) break;
+          const vx2 = (e2.Ex / e2.mag) * dir;
+          const vy2 = (e2.Ey / e2.mag) * dir;
+
+          x += ds * vx2;
+          y += ds * vy2;
+          const ps = worldToScreen(x, y);
+          ctx.lineTo(ps.x, ps.y);
+
+          if (s === 20) {
+            arrowPt = ps;
+            arrowAng = Math.atan2(-e2.Ey, e2.Ex);
+          }
+
+          if (Math.abs(x) > state.worldHalfW * 1.15 || Math.abs(y) > state.worldHalfH * 1.15) break;
+          let hit = false;
+          for (let j = 0; j < charges.length; j++) {
+            if (charges[j].id !== c.id && Math.hypot(x - charges[j].x, y - charges[j].y) < 0.13) {
+              hit = true;
+              break;
+            }
+          }
+          if (hit) break;
+        }
+        ctx.stroke();
+        if (arrowPt) drawArrowHead(ctx, arrowPt.x, arrowPt.y, arrowAng, 6);
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawVectorGrid() {
+    const charges = getActiveCharges();
+    if (!charges.length) return;
+
+    const cols = 18, rows = 12;
+    ctx.save();
+    for (let j = 0; j < rows; j++) {
+      const wy = state.worldHalfH * (1 - (2 * j + 1) / rows);
+      for (let i = 0; i < cols; i++) {
+        const wx = state.worldHalfW * (-1 + (2 * i + 1) / cols);
+        const e = computeE(wx, wy, charges);
+        if (e.mag < 0.02) continue;
+
+        const p = worldToScreen(wx, wy);
+        const ang = Math.atan2(-e.Ey, e.Ex);
+        const intensity = Math.min(1, Math.log10(1 + e.mag) / 2.2);
+        const col = state.theme === 'light'
+          ? `rgba(2, 132, 199, ${0.25 + 0.7 * intensity})`
+          : `rgba(56, 189, 248, ${0.25 + 0.7 * intensity})`;
+
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 1.4;
+        const len = 15;
+        const x1 = p.x - Math.cos(ang) * len * 0.45;
+        const y1 = p.y - Math.sin(ang) * len * 0.45;
+        const x2 = p.x + Math.cos(ang) * len * 0.55;
+        const y2 = p.y + Math.sin(ang) * len * 0.55;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        drawArrowHead(ctx, x2, y2, ang, 4.5);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawArrowHead(c, x, y, ang, size) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x - size * Math.cos(ang - 0.45), y - size * Math.sin(ang - 0.45));
+    c.lineTo(x - size * Math.cos(ang + 0.45), y - size * Math.sin(ang + 0.45));
+    c.closePath();
+    c.fill();
+  }
+
+  /* ==========================================================================
+     7. 3D POTENTIAL TOPOGRAPHY VIEW (WITH CONTOURS & PROBE MARKER)
+     ========================================================================== */
+  function render3DTopography() {
+    ctx.fillStyle = state.theme === 'light' ? '#e2e8f0' : '#060a12';
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    if (state.cam3D.autoOrbit && !state.cam3D.dragging) {
+      state.cam3D.yaw += 0.005;
+    }
+
+    const charges = getActiveCharges();
+    const nx = 46, ny = 34;
+    const vClamp = 65 / Math.max(1, state.epsilonR > 10 ? 10 : 1);
+    const zScale = 1.95;
+
+    const yaw = state.cam3D.yaw;
+    const pitch = (state.cam3D.pitchDeg * Math.PI) / 180;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const fov = Math.min(canvasW, canvasH) * 0.85 * state.cam3D.zoom;
+    const camDist = 10.5;
+
+    function project(wx, wy, wz) {
+      const rx = wx * cy - wy * sy;
+      const ry = wx * sy + wy * cy;
+      const py = ry * cp - wz * sp;
+      const pz = ry * sp + wz * cp;
+      const depth = camDist - py;
+      const s = fov / Math.max(1.5, depth);
+      return { x: canvasW * 0.5 + rx * s, y: canvasH * 0.54 - pz * s, depth };
+    }
+
+    const pts = [];
+    for (let j = 0; j <= ny; j++) {
+      const row = [];
+      const wy = -state.worldHalfH + (j / ny) * (2 * state.worldHalfH);
+      for (let i = 0; i <= nx; i++) {
+        const wx = -state.worldHalfW + (i / nx) * (2 * state.worldHalfW);
+        const V = computeV(wx, wy, charges);
+        const normV = Math.tanh(V / vClamp);
+        const wz = normV * zScale;
+        const p = project(wx, wy, wz);
+        row.push({ x: p.x, y: p.y, depth: p.depth, normV, V });
+      }
+      pts.push(row);
+    }
+
+    const quads = [];
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        const a = pts[j][i], b = pts[j][i + 1], c = pts[j + 1][i + 1], d = pts[j + 1][i];
+        quads.push({
+          a, b, c, d,
+          depth: (a.depth + b.depth + c.depth + d.depth) * 0.25,
+          normV: (a.normV + b.normV + c.normV + d.normV) * 0.25,
+          V: (a.V + b.V + c.V + d.V) * 0.25
+        });
+      }
+    }
+    quads.sort((q1, q2) => q2.depth - q1.depth);
+
+    const step = state.vis.contourStep / Math.max(1, state.epsilonR > 10 ? 10 : 1);
+
+    for (let k = 0; k < quads.length; k++) {
+      const q = quads[k];
+      const t = q.normV;
+      let r, g, b;
+      if (t >= 0) {
+        r = Math.round(35 + t * 210);
+        g = Math.round(45 + Math.sin(t * Math.PI) * 80 + t * 20);
+        b = Math.round(70 * (1 - t) + 45 * t);
+      } else {
+        const a = -t;
+        r = Math.round(35 * (1 - a) + 25 * a);
+        g = Math.round(45 + Math.sin(a * Math.PI) * 95 + a * 90);
+        b = Math.round(70 + a * 180);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(q.a.x, q.a.y);
+      ctx.lineTo(q.b.x, q.b.y);
+      ctx.lineTo(q.c.x, q.c.y);
+      ctx.lineTo(q.d.x, q.d.y);
+      ctx.closePath();
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+
+      // Projected glowing equipotential contour bands directly onto 3D surface
+      if (state.vis.contours) {
+        const vMin = Math.min(q.a.V, q.b.V, q.c.V, q.d.V);
+        const vMax = Math.max(q.a.V, q.b.V, q.c.V, q.d.V);
+        const lvl = Math.ceil(vMin / step) * step;
+        if (lvl <= vMax && Math.abs(lvl) <= step * 8) {
+          ctx.strokeStyle = lvl === 0 ? '#10b981' : 'rgba(255,255,255,0.65)';
+          ctx.lineWidth = lvl === 0 ? 2.0 : 1.1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Live 3D Probe Marker & Downhill Slope (-∇V) Arrow
+    if (state.probe.enabled) {
+      const px = state.probe.x, py = state.probe.y;
+      const Vp = computeV(px, py, charges);
+      const Ep = computeE(px, py, charges);
+      const wz = Math.tanh(Vp / vClamp) * zScale;
+      const p3 = project(px, py, wz);
+
+      // Downhill slope direction (-∇V = E)
+      if (Ep.mag > 0.1) {
+        const ex = px + (Ep.Ex / Ep.mag) * 0.55;
+        const ey = py + (Ep.Ey / Ep.mag) * 0.55;
+        const V2 = computeV(ex, ey, charges);
+        const wz2 = Math.tanh(V2 / vClamp) * zScale;
+        const p3End = project(ex, ey, wz2);
+
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.fillStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(p3.x, p3.y);
+        ctx.lineTo(p3End.x, p3End.y);
+        ctx.stroke();
+        drawArrowHead(ctx, p3End.x, p3End.y, Math.atan2(p3End.y - p3.y, p3End.x - p3.x), 7);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p3.x, p3.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* ==========================================================================
+     8. MODE 3: DIPOLE IN UNIFORM & NON-UNIFORM GRADIENT EXTERNAL FIELD
+     ========================================================================== */
+  function stepExternalFieldPhysics(dt) {
+    if (state.mode !== 'external' || !state.ext.playing || state.ext.dragging) return;
+
+    const p = state.ext.p;           // nC·m
+    const E0 = state.ext.E0;         // N/C
+    const grad = state.ext.fieldType === 'gradient' ? state.ext.gradE : 0;
+    const th = state.ext.theta;
+
+    // Torque: tau = -p * E(x) * sin(theta)
+    const Ex_cm = Math.max(5, E0 + grad * state.ext.x);
+    const tau = -p * Ex_cm * Math.sin(th) * 0.025;
+    const alpha = (tau / state.ext.inertia) - state.ext.gamma * state.ext.omega;
+
+    state.ext.omega += alpha * dt;
+    state.ext.theta += state.ext.omega * dt;
+
+    while (state.ext.theta > Math.PI) state.ext.theta -= 2 * Math.PI;
+    while (state.ext.theta < -Math.PI) state.ext.theta += 2 * Math.PI;
+
+    // Net Translational Force in Non-Uniform Gradient Field: F_x = p cos(theta) (dE/dx)
+    if (state.ext.fieldType === 'gradient' && grad > 0) {
+      const Fx = p * Math.cos(th) * grad * 0.0025;
+      state.ext.vx = (state.ext.vx + Fx * dt) * 0.985;
+      state.ext.x += state.ext.vx * dt;
+
+      // Soft bounce at stage walls
+      const maxX = state.worldHalfW - 0.9;
+      if (state.ext.x > maxX) { state.ext.x = maxX; state.ext.vx *= -0.5; }
+      if (state.ext.x < -maxX) { state.ext.x = -maxX; state.ext.vx *= -0.5; }
+    } else {
+      state.ext.x *= 0.9;
+      state.ext.vx = 0;
+    }
+  }
+
+  function renderExternalFieldStage() {
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--canvas-bg').trim();
+    ctx.fillRect(0, 0, canvasW, canvasH);
+    drawGridAndAxes();
+
+    const isGrad = state.ext.fieldType === 'gradient';
+    const E0 = state.ext.E0;
+    const grad = isGrad ? state.ext.gradE : 0;
+
+    // 1. Draw External Field Lines (Parallel for Uniform, Converging for Gradient E(x))
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.34)';
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+    ctx.lineWidth = 1.6;
+
+    const numLines = 9;
+    for (let i = 0; i < numLines; i++) {
+      const normY = -1 + (2 * i) / (numLines - 1); // -1 to +1
+      const yLeft = canvasH * (0.5 + normY * 0.42);
+      const converge = isGrad ? (1 - 0.42 * (grad / 100)) : 1.0;
+      const yRight = canvasH * (0.5 + normY * 0.42 * converge);
+
+      ctx.beginPath();
+      ctx.moveTo(0, yLeft);
+      ctx.lineTo(canvasW, yRight);
+      ctx.stroke();
+
+      const ang = Math.atan2(yRight - yLeft, canvasW);
+      for (let f = 0.18; f <= 0.85; f += 0.22) {
+        drawArrowHead(ctx, canvasW * f, yLeft + (yRight - yLeft) * f, ang, 7);
+      }
+    }
+    ctx.restore();
+
+    // 2. Dipole Center of Mass & Charge Positions
+    const sep = 1.5; // visual separation 2a = 1.5 m
+    const a = sep * 0.5;
+    const q = state.ext.p / sep; // nC
+    const th = state.ext.theta;
+
+    const cmW = { x: state.ext.x, y: 0 };
+    const posW = { x: cmW.x + a * Math.cos(th), y: a * Math.sin(th) };
+    const negW = { x: cmW.x - a * Math.cos(th), y: -a * Math.sin(th) };
+
+    const pCM = worldToScreen(cmW.x, cmW.y);
+    const pPos = worldToScreen(posW.x, posW.y);
+    const pNeg = worldToScreen(negW.x, negW.y);
+
+    // Shaded Rotation Work Sweep Arc (theta1 -> theta2)
+    const t1 = (state.ext.rotT1 * Math.PI) / 180;
+    const t2 = (state.ext.rotT2 * Math.PI) / 180;
+    if (Math.abs(t2 - t1) > 0.02) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pCM.x, pCM.y);
+      ctx.arc(pCM.x, pCM.y, 78, -t1, -t2, t2 > t1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Rigid Dipole Rod
+    ctx.save();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pNeg.x, pNeg.y);
+    ctx.lineTo(pPos.x, pPos.y);
+    ctx.stroke();
+
+    // Dipole moment p arrow
+    ctx.strokeStyle = '#fbbf24';
+    ctx.fillStyle = '#fbbf24';
+    ctx.lineWidth = 2.6;
+    const tipX = pCM.x + (pPos.x - pCM.x) * 0.72;
+    const tipY = pCM.y + (pPos.y - pCM.y) * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(pCM.x, pCM.y);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+    drawArrowHead(ctx, tipX, tipY, Math.atan2(tipY - pCM.y, tipX - pCM.x), 8);
+    ctx.restore();
+
+    // 3. Local Forces F+ = +q E(x+) and F- = -q E(x-)
+    const E_pos = Math.max(5, E0 + grad * posW.x);
+    const E_neg = Math.max(5, E0 + grad * negW.x);
+    const lenPos = 24 + q * E_pos * 0.16;
+    const lenNeg = 24 + q * E_neg * 0.16;
+
+    drawVectorArrow(pPos.x, pPos.y, pPos.x + lenPos, pPos.y, '#f43f5e', `F₊ (${(q * E_pos).toFixed(0)} nN)`);
+    drawVectorArrow(pNeg.x, pNeg.y, pNeg.x - lenNeg, pNeg.y, '#3b82f6', `F₋ (${(q * E_neg).toFixed(0)} nN)`);
+
+    // Net Translational Force F_net at Center of Mass
+    const Fnet = q * (E_pos - E_neg);
+    if (Math.abs(Fnet) > 0.5) {
+      const fLen = Math.sign(Fnet) * Math.min(90, 18 + Math.abs(Fnet) * 0.5);
+      drawVectorArrow(pCM.x, pCM.y - 26, pCM.x + fLen, pCM.y - 26, '#10b981', `F_net = ${Fnet.toFixed(1)} nN`);
+    }
+
+    // Torque Curved Arc
+    const tauSign = -Math.sin(th);
+    if (Math.abs(tauSign) > 0.05) {
+      ctx.save();
+      ctx.strokeStyle = '#a78bfa';
+      ctx.fillStyle = '#a78bfa';
+      ctx.lineWidth = 2.4;
+      const rArc = 42;
+      const startA = -th;
+      const sweep = tauSign > 0 ? -0.85 : 0.85;
+      ctx.beginPath();
+      ctx.arc(pCM.x, pCM.y, rArc, startA, startA + sweep, sweep < 0);
+      ctx.stroke();
+      const endA = startA + sweep;
+      drawArrowHead(ctx, pCM.x + rArc * Math.cos(endA), pCM.y + rArc * Math.sin(endA), endA + (sweep < 0 ? -Math.PI / 2 : Math.PI / 2), 7);
+      ctx.restore();
+    }
+
+    drawChargeBall(pPos.x, pPos.y, q, false);
+    drawChargeBall(pNeg.x, pNeg.y, -q, false);
+  }
+
+  function drawVectorArrow(x1, y1, x2, y2, color, text) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    drawArrowHead(ctx, x2, y2, Math.atan2(y2 - y1, x2 - x1), 8);
+    ctx.font = '700 11px ui-monospace, monospace';
+    ctx.fillText(text, Math.min(x1, x2), y1 - 8);
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     9. MODE 1 & 2 RENDERER + DIPOLE POLAR VECTOR BREAKDOWN + TEST CHARGE
+     ========================================================================== */
+  function drawGridAndAxes() {
+    const styles = getComputedStyle(document.body);
+    ctx.save();
+    ctx.strokeStyle = styles.getPropertyValue('--grid-line').trim();
+    ctx.lineWidth = 1;
+
+    for (let x = -Math.ceil(state.worldHalfW); x <= Math.ceil(state.worldHalfW); x += 0.5) {
+      const p = worldToScreen(x, 0);
+      ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, canvasH); ctx.stroke();
+    }
+    for (let y = -Math.ceil(state.worldHalfH); y <= Math.ceil(state.worldHalfH); y += 0.5) {
+      const p = worldToScreen(0, y);
+      ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(canvasW, p.y); ctx.stroke();
+    }
+
+    const o = worldToScreen(0, 0);
+    ctx.strokeStyle = styles.getPropertyValue('--axis-line').trim();
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, o.y); ctx.lineTo(canvasW, o.y);
+    ctx.moveTo(o.x, 0); ctx.lineTo(o.x, canvasH);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawChargeBall(sx, sy, q, selected) {
+    const r = 13 + Math.min(6, Math.abs(q) * 0.5);
+    ctx.save();
+    if (selected) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const g = ctx.createRadialGradient(sx - r * 0.3, sy - r * 0.3, r * 0.15, sx, sy, r);
+    if (q >= 0) {
+      g.addColorStop(0, '#fda4af');
+      g.addColorStop(0.55, '#f43f5e');
+      g.addColorStop(1, '#9f1239');
+    } else {
+      g.addColorStop(0, '#93c5fd');
+      g.addColorStop(0.55, '#3b82f6');
+      g.addColorStop(1, '#1e3a8a');
+    }
+
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(q >= 0 ? '+' : '−', sx, sy - 0.5);
+
+    ctx.font = '700 10px ui-monospace, monospace';
+    ctx.fillStyle = state.theme === 'light' ? '#0f172a' : '#f1f5f9';
+    ctx.fillText(`${q > 0 ? '+' : ''}${q.toFixed(1)} nC`, sx, sy + r + 11);
+    ctx.restore();
+  }
+
+  function drawDipoleModeGeometry() {
+    if (state.mode !== 'dipole') return;
+    const rad = (state.dipole.angleDeg * Math.PI) / 180;
+    const a = state.dipole.sep * 0.5;
+    const o = worldToScreen(0, 0);
+    const pPos = worldToScreen(a * Math.cos(rad), a * Math.sin(rad));
+    const pNeg = worldToScreen(-a * Math.cos(rad), -a * Math.sin(rad));
+
+    ctx.save();
+    // 1. Axial & Equatorial Reference Axes
+    if (state.dipole.showAxes) {
+      const span = 12;
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+      ctx.lineWidth = 1.5;
+      const a1 = worldToScreen(-span * Math.cos(rad), -span * Math.sin(rad));
+      const a2 = worldToScreen(span * Math.cos(rad), span * Math.sin(rad));
+      ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+
+      const eqRad = rad + Math.PI / 2;
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.72)';
+      const e1 = worldToScreen(-span * Math.cos(eqRad), -span * Math.sin(eqRad));
+      const e2 = worldToScreen(span * Math.cos(eqRad), span * Math.sin(eqRad));
+      ctx.beginPath(); ctx.moveTo(e1.x, e1.y); ctx.lineTo(e2.x, e2.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 2. Dipole Moment Arrow p (-q -> +q)
+    ctx.strokeStyle = '#fbbf24';
+    ctx.fillStyle = '#fbbf24';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pNeg.x, pNeg.y);
+    ctx.lineTo(pPos.x, pPos.y);
+    ctx.stroke();
+    drawArrowHead(ctx, (o.x + pPos.x) * 0.5, (o.y + pPos.y) * 0.5, Math.atan2(pPos.y - pNeg.y, pPos.x - pNeg.x), 8);
+
+    // 3. General Point (r, theta) Polar Vector Breakdown (Er, Etheta, alpha)
+    if (state.dipole.showPolar && state.probe.enabled) {
+      const pp = worldToScreen(state.probe.x, state.probe.y);
+      const ff = computeDipoleFarField(state.probe.x, state.probe.y);
+      if (ff.r > 0.15) {
+        // Dashed radius line r
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y);
+        ctx.lineTo(pp.x, pp.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Unit vectors in screen space (note canvas Y inversion)
+        const rHatX = Math.cos(ff.posAngle);
+        const rHatY = -Math.sin(ff.posAngle);
+        const thHatX = -Math.sin(ff.posAngle);
+        const thHatY = -Math.cos(ff.posAngle);
+
+        const scale = 38 / Math.max(0.5, ff.Emag);
+        const erLen = Math.max(-75, Math.min(75, ff.Er * scale));
+        const ethLen = Math.max(-75, Math.min(75, ff.Etheta * scale));
+
+        // Radial component E_r
+        if (Math.abs(erLen) > 4) {
+          const rx = pp.x + rHatX * erLen;
+          const ry = pp.y + rHatY * erLen;
+          ctx.strokeStyle = '#f43f5e';
+          ctx.fillStyle = '#f43f5e';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(pp.x, pp.y); ctx.lineTo(rx, ry); ctx.stroke();
+          drawArrowHead(ctx, rx, ry, Math.atan2(ry - pp.y, rx - pp.x), 6);
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillText('E_r', rx + 5, ry);
+        }
+
+        // Transverse component E_theta
+        if (Math.abs(ethLen) > 4) {
+          const tx = pp.x + thHatX * ethLen;
+          const ty = pp.y + thHatY * ethLen;
+          ctx.strokeStyle = '#a78bfa';
+          ctx.fillStyle = '#a78bfa';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(pp.x, pp.y); ctx.lineTo(tx, ty); ctx.stroke();
+          drawArrowHead(ctx, tx, ty, Math.atan2(ty - pp.y, tx - pp.x), 6);
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillText('E_θ', tx + 5, ty);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function stepTestChargeDynamics(dt) {
+    const tc = state.testCharge;
+    if (!tc.enabled || !tc.dynamic || state.mode === 'external') return;
+
+    // Velocity Verlet integration with F = q0 * E (effective mass m = 0.05)
+    const mass = 0.05;
+    const charges = getActiveCharges();
+    const e1 = computeE(tc.x, tc.y, charges);
+    const ax1 = (tc.q0 * e1.Ex) / mass;
+    const ay1 = (tc.q0 * e1.Ey) / mass;
+
+    tc.x += tc.vx * dt + 0.5 * ax1 * dt * dt;
+    tc.y += tc.vy * dt + 0.5 * ay1 * dt * dt;
+
+    const e2 = computeE(tc.x, tc.y, charges);
+    const ax2 = (tc.q0 * e2.Ex) / mass;
+    const ay2 = (tc.q0 * e2.Ey) / mass;
+
+    tc.vx += 0.5 * (ax1 + ax2) * dt;
+    tc.vy += 0.5 * (ay1 + ay2) * dt;
+
+    tc.trail.push({ x: tc.x, y: tc.y });
+    if (tc.trail.length > 260) tc.trail.shift();
+
+    // Stop if out of bounds or absorbed by a charge
+    if (Math.abs(tc.x) > state.worldHalfW || Math.abs(tc.y) > state.worldHalfH) {
+      tc.dynamic = false;
+    }
+    for (let i = 0; i < charges.length; i++) {
+      if (Math.hypot(tc.x - charges[i].x, tc.y - charges[i].y) < 0.16) {
+        tc.dynamic = false;
+      }
+    }
+  }
+
+  function drawInstrumentsOverlay() {
+    const charges = getActiveCharges();
+
+    // 1. 1D Cross-Section Slice (P1 -> P2)
+    if (state.vis.slice) {
+      const p1 = worldToScreen(state.slice.p1.x, state.slice.p1.y);
+      const p2 = worldToScreen(state.slice.p2.x, state.slice.p2.y);
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      [ { pt: p1, lbl: 'P₁' }, { pt: p2, lbl: 'P₂' } ].forEach(item => {
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(item.pt.x, item.pt.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.lbl, item.pt.x, item.pt.y);
+      });
+      ctx.restore();
+    }
+
+    // 2. Test Charge q0
+    if (state.testCharge.enabled) {
+      const tc = state.testCharge;
+      const pA = worldToScreen(tc.anchorA.x, tc.anchorA.y);
+      const pB = worldToScreen(tc.x, tc.y);
+
+      ctx.save();
+      if (tc.trail.length > 1) {
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const t0 = worldToScreen(tc.trail[0].x, tc.trail[0].y);
+        ctx.moveTo(t0.x, t0.y);
+        for (let i = 1; i < tc.trail.length; i++) {
+          const ti = worldToScreen(tc.trail[i].x, tc.trail[i].y);
+          ctx.lineTo(ti.x, ti.y);
+        }
+        ctx.stroke();
+      }
+
+      // Anchor A
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(pA.x, pA.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.fillText('A', pA.x + 8, pA.y - 6);
+
+      // Test Charge Sphere
+      ctx.fillStyle = '#10b981';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pB.x, pB.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('q₀', pB.x, pB.y);
+      ctx.restore();
+    }
+
+    // 3. Potential & Field Probe
+    if (state.probe.enabled) {
+      const p = worldToScreen(state.probe.x, state.probe.y);
+      const E = computeE(state.probe.x, state.probe.y, charges);
+
+      ctx.save();
+      if (E.mag > 0.08) {
+        const ang = Math.atan2(-E.Ey, E.Ex);
+        const len = Math.min(56, 18 + Math.log10(1 + E.mag) * 16);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.fillStyle = '#fbbf24';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + Math.cos(ang) * len, p.y + Math.sin(ang) * len);
+        ctx.stroke();
+        drawArrowHead(ctx, p.x + Math.cos(ang) * len, p.y + Math.sin(ang) * len, ang, 7);
+      }
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(p.x - 15, p.y); ctx.lineTo(p.x + 15, p.y);
+      ctx.moveTo(p.x, p.y - 15); ctx.lineTo(p.x, p.y + 15);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function render2DStage() {
+    if (state.fieldDirty) rebuildFieldGrid();
+
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--canvas-bg').trim();
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    if (state.vis.heatmap) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(heatCanvas, 0, 0, canvasW, canvasH);
+      ctx.restore();
+    }
+
+    drawGridAndAxes();
+
+    if (state.vis.contours) {
+      const step = state.vis.contourStep / Math.max(1, state.epsilonR > 10 ? 10 : 1);
+      const maxLvl = step * 9;
+      const posCol = state.theme === 'light' ? 'rgba(225, 29, 72, 0.72)' : 'rgba(253, 164, 175, 0.75)';
+      const negCol = state.theme === 'light' ? 'rgba(37, 99, 235, 0.72)' : 'rgba(147, 197, 253, 0.75)';
+      for (let lvl = -maxLvl; lvl <= maxLvl; lvl += step) {
+        if (Math.abs(lvl) < 1e-5) continue;
+        traceContourLevel(lvl, lvl > 0 ? posCol : negCol, 1.25, false, true);
+      }
+      // Distinct dashed V = 0 V equipotential
+      traceContourLevel(0, '#10b981', 2.2, true, true);
+    }
+
+    // Custom pinned equipotential isolines (Shift+Click)
+    state.vis.pinnedContours.forEach(lvl => {
+      traceContourLevel(lvl, '#f59e0b', 2.3, false, true);
+    });
+
+    if (state.vis.vectors) drawVectorGrid();
+    if (state.vis.streamlines) drawRK2Streamlines();
+
+    drawDipoleModeGeometry();
+
+    const charges = getActiveCharges();
+    charges.forEach(c => {
+      const p = worldToScreen(c.x, c.y);
+      drawChargeBall(p.x, p.y, c.q, state.mode === 'sandbox' && c.id === state.selectedChargeId);
+    });
+
+    drawInstrumentsOverlay();
+  }
+
+  /* ==========================================================================
+     10. TELEMETRY, GRAPHS & CHALLENGES EVALUATION
+     ========================================================================== */
+  let lastSampledProfile = [];
+
+  function updateTelemetryAndGraphs() {
+    if (state.mode === 'external') {
+      const p = state.ext.p;
+      const E0 = state.ext.E0;
+      const grad = state.ext.fieldType === 'gradient' ? state.ext.gradE : 0;
+      const Ex_cm = Math.max(5, E0 + grad * state.ext.x);
+      const th = state.ext.theta;
+
+      const tau = -p * Ex_cm * Math.sin(th);
+      const Fnet = p * Math.cos(th) * grad;
+      const U = -p * Ex_cm * Math.cos(th);
+
+      document.getElementById('valExtTheta').textContent = `${((th * 180) / Math.PI).toFixed(1)}°`;
+      document.getElementById('valExtTau').textContent = `${tau.toFixed(1)} nN·m`;
+      document.getElementById('valExtFnet').textContent = `${Fnet.toFixed(1)} nN`;
+      document.getElementById('valExtU').textContent = `${U.toFixed(1)} nJ`;
+
+      // Rotation Work Calculator
+      const t1 = (state.ext.rotT1 * Math.PI) / 180;
+      const t2 = (state.ext.rotT2 * Math.PI) / 180;
+      const Wrot = p * E0 * (Math.cos(t1) - Math.cos(t2));
+      document.getElementById('valRotWork').textContent = `${Wrot.toFixed(1)} nJ`;
+      document.getElementById('valRotRefU').textContent = `${(-p * E0).toFixed(0)} / 0 / +${(p * E0).toFixed(0)} nJ`;
+
+      renderExternalPlot(th, p * E0);
+      evaluateChallenges({ Fnet, Wrot, pE: p * E0 });
+      return;
+    }
+
+    const charges = getActiveCharges();
+    const px = state.probe.x, py = state.probe.y;
+    const V = computeV(px, py, charges);
+    const E = computeE(px, py, charges);
+    const eAng = (Math.atan2(E.Ey, E.Ex) * 180) / Math.PI;
+
+    document.getElementById('hudProbeXY').textContent = `(${px.toFixed(2)}, ${py.toFixed(2)}) m`;
+    document.getElementById('hudProbeV').textContent = `${V.toFixed(2)} V`;
+    document.getElementById('hudProbeE').textContent = `${E.mag.toFixed(2)} N/C`;
+    document.getElementById('hudProbeComp').textContent = `(E_x: ${E.Ex.toFixed(1)}, E_y: ${E.Ey.toFixed(1)}, ∠${eAng.toFixed(0)}°)`;
+
+    document.getElementById('sumEps').textContent = state.epsilonR.toFixed(2);
+    document.getElementById('sumV').textContent = `${V.toFixed(2)} V`;
+    document.getElementById('sumE').textContent = `${E.mag.toFixed(2)} N/C`;
+    document.getElementById('sumAng').textContent = `${eAng.toFixed(1)}°`;
+    document.getElementById('sumIso').textContent = state.vis.pinnedContours.length;
+
+    // Test Charge Telemetry
+    if (state.testCharge.enabled) {
+      const tc = state.testCharge;
+      const VA = computeV(tc.anchorA.x, tc.anchorA.y, charges);
+      const VB = computeV(tc.x, tc.y, charges);
+      const Wab = tc.q0 * (VB - VA);
+      const K = 0.5 * 0.05 * (tc.vx * tc.vx + tc.vy * tc.vy);
+      const U = tc.q0 * VB;
+      document.getElementById('valWorkDV').textContent = `${VA.toFixed(1)} → ${VB.toFixed(1)} V`;
+      document.getElementById('valWorkW').textContent = `${Wab.toFixed(2)} nJ`;
+      document.getElementById('valEnergyKU').textContent = `${K.toFixed(1)} + ${U.toFixed(1)} = ${(K + U).toFixed(1)} nJ`;
+    }
+
+    // Dipole Mode Telemetry
+    let dipMetrics = null;
+    if (state.mode === 'dipole') {
+      const ff = computeDipoleFarField(px, py);
+      const thetaDeg = (ff.theta * 180) / Math.PI;
+      const tanTheta = Math.tan(ff.theta);
+      const tanAlpha = Math.abs(ff.Er) > 1e-5 ? ff.Etheta / ff.Er : 0;
+      const errPct = Math.abs(V) > 0.05 ? (Math.abs(V - ff.V) / Math.abs(V)) * 100 : 0;
+
+      document.getElementById('valDipRTheta').textContent = `${ff.r.toFixed(2)} m, ${thetaDeg.toFixed(1)}°`;
+      document.getElementById('valDipTanLaw').textContent = `${tanAlpha.toFixed(2)} vs ${(0.5 * tanTheta).toFixed(2)}`;
+      document.getElementById('valDipVComp').textContent = `${V.toFixed(1)} vs ${ff.V.toFixed(1)} V`;
+      document.getElementById('valDipEComp').textContent = `${E.mag.toFixed(1)} vs ${ff.Emag.toFixed(1)} N/C`;
+      document.getElementById('valDipR2a').textContent = (ff.r / state.dipole.sep).toFixed(2);
+      document.getElementById('valDipErr').textContent = `${errPct.toFixed(1)}%`;
+
+      // Axial vs Equatorial ratio at distance r
+      const rad = (state.dipole.angleDeg * Math.PI) / 180;
+      const rTest = Math.max(state.dipole.sep * 0.65, ff.r);
+      const eAx = computeE(rTest * Math.cos(rad), rTest * Math.sin(rad), charges).mag;
+      const eEq = computeE(-rTest * Math.sin(rad), rTest * Math.cos(rad), charges).mag;
+      const ratio = eEq > 1e-6 ? eAx / eEq : 0;
+
+      document.getElementById('valEAx').textContent = `${eAx.toFixed(2)} N/C`;
+      document.getElementById('valEEq').textContent = `${eEq.toFixed(2)} N/C`;
+      document.getElementById('valERatio').textContent = ratio.toFixed(2);
+
+      dipMetrics = { r: ff.r, thetaDeg, tanAlpha, tanTheta, ratio };
+    }
+
+    renderSliceProfiles(charges);
+    evaluateChallenges({ V, Emag: E.mag, px, py, dipMetrics });
+  }
+
+  function renderSliceProfiles(charges) {
+    const { p1, p2 } = state.slice;
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const L = Math.hypot(dx, dy);
+    document.getElementById('sliceLenLabel').textContent = `L = ${L.toFixed(2)} m`;
+    const ux = L > 1e-5 ? dx / L : 1;
+    const uy = L > 1e-5 ? dy / L : 0;
+
+    const N = 120;
+    const vs = [], es = [];
+    lastSampledProfile = [];
+    const cap = 80 / Math.max(1, state.epsilonR > 10 ? 10 : 1);
+
+    for (let i = 0; i < N; i++) {
+      const f = i / (N - 1);
+      const x = p1.x + dx * f;
+      const y = p1.y + dy * f;
+      const V = computeV(x, y, charges);
+      const E = computeE(x, y, charges);
+      const Epar = E.Ex * ux + E.Ey * uy;
+      vs.push(Math.max(-cap, Math.min(cap, V)));
+      es.push(Math.max(-cap, Math.min(cap, Epar)));
+      lastSampledProfile.push({ s: f * L, x, y, V, Epar, Emag: E.mag });
+    }
+
+    drawMiniChart(plotVCanvas, plotVCtx, vs, cap, '#38bdf8', 'V');
+    drawMiniChart(plotECanvas, plotECtx, es, cap, '#a78bfa', 'N/C');
+  }
+
+  function drawMiniChart(cvs, c, arr, maxAbs, color, unit) {
+    const w = cvs.clientWidth || 260;
+    const h = cvs.clientHeight || 125;
+    if (cvs.width !== w * dpr || cvs.height !== h * dpr) {
+      cvs.width = w * dpr;
+      cvs.height = h * dpr;
+    }
+    c.save();
+    c.scale(dpr, dpr);
+    c.fillStyle = state.theme === 'light' ? '#ffffff' : '#090f1d';
+    c.fillRect(0, 0, w, h);
+
+    const midY = h * 0.5;
+    c.strokeStyle = 'rgba(148,163,184,0.25)';
+    c.beginPath(); c.moveTo(0, midY); c.lineTo(w, midY); c.stroke();
+
+    c.strokeStyle = color;
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let i = 0; i < arr.length; i++) {
+      const x = (i / (arr.length - 1)) * w;
+      const y = midY - (arr[i] / maxAbs) * (h * 0.42);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+
+    c.fillStyle = '#94a3b8';
+    c.font = '600 10px ui-monospace, monospace';
+    c.fillText(`+${Math.round(maxAbs)} ${unit}`, 6, 12);
+    c.fillText(`-${Math.round(maxAbs)}`, 6, h - 5);
+    c.restore();
+  }
+
+  function renderExternalPlot(curTheta, pE) {
+    const cvs = plotExtCanvas;
+    const c = plotExtCtx;
+    const w = cvs.clientWidth || 500;
+    const h = cvs.clientHeight || 130;
+    if (cvs.width !== w * dpr || cvs.height !== h * dpr) {
+      cvs.width = w * dpr;
+      cvs.height = h * dpr;
+    }
+    c.save();
+    c.scale(dpr, dpr);
+    c.fillStyle = state.theme === 'light' ? '#ffffff' : '#090f1d';
+    c.fillRect(0, 0, w, h);
+
+    const midY = h * 0.5;
+    c.strokeStyle = 'rgba(148,163,184,0.25)';
+    c.beginPath();
+    c.moveTo(0, midY); c.lineTo(w, midY);
+    c.moveTo(w * 0.5, 0); c.lineTo(w * 0.5, h);
+    c.stroke();
+
+    // U(theta) = -pE cos(theta)
+    c.strokeStyle = '#38bdf8';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const th = -Math.PI + (i / 120) * 2 * Math.PI;
+      const x = (i / 120) * w;
+      const y = midY - (-Math.cos(th)) * (h * 0.4);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+
+    // tau(theta) = -pE sin(theta)
+    c.strokeStyle = '#f59e0b';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const th = -Math.PI + (i / 120) * 2 * Math.PI;
+      const x = (i / 120) * w;
+      const y = midY - (-Math.sin(th)) * (h * 0.4);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+
+    // Live Marker
+    const cx = ((curTheta + Math.PI) / (2 * Math.PI)) * w;
+    const uy = midY - (-Math.cos(curTheta)) * (h * 0.4);
+    const ty = midY - (-Math.sin(curTheta)) * (h * 0.4);
+
+    c.fillStyle = '#38bdf8';
+    c.beginPath(); c.arc(cx, uy, 5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#f59e0b';
+    c.beginPath(); c.arc(cx, ty, 5, 0, Math.PI * 2); c.fill();
+
+    c.fillStyle = '#94a3b8';
+    c.font = '600 10px ui-monospace, monospace';
+    c.fillText('-180°', 6, h - 5);
+    c.fillText('0° (U = -pE)', w * 0.5 - 32, h - 5);
+    c.fillText('+180°', w - 38, h - 5);
+    c.restore();
+  }
+
+  function evaluateChallenges(d) {
+    const ch = state.challenges;
+    const preset = document.getElementById('presetSelect').value;
+
+    // 1. Apollonius Zero-Potential Surface
+    if (!ch.c1 && state.mode === 'sandbox' && preset === 'asymmetric') {
+      document.getElementById('chalLive1').textContent = `|V| = ${Math.abs(d.V).toFixed(2)} V, |y| = ${Math.abs(d.py).toFixed(2)} m`;
+      if (Math.abs(d.V) < 0.25 && Math.abs(d.py) > 0.4) {
+        passChallenge(1, `Verified! V = ${d.V.toFixed(2)} V on Apollonius circle`);
+      }
+    }
+
+    // 2. Electrostatic Null Point
+    if (!ch.c2 && state.mode === 'sandbox' && preset === 'equal_pos') {
+      document.getElementById('chalLive2').textContent = `|E| = ${d.Emag.toFixed(2)} N/C (need < 0.20)`;
+      if (d.Emag < 0.20) {
+        passChallenge(2, `Verified! Saddle null point |E| = ${d.Emag.toFixed(3)} N/C`);
+      }
+    }
+
+    // 3. Axial vs Equatorial 2:1 Law
+    if (!ch.c3 && state.mode === 'dipole' && d.dipMetrics) {
+      const { r, ratio } = d.dipMetrics;
+      document.getElementById('chalLive3').textContent = `r = ${r.toFixed(2)} m, Ratio = ${ratio.toFixed(2)}`;
+      if (r >= 1.4 && Math.abs(ratio - 2.0) <= 0.16) {
+        passChallenge(3, `Verified! E_axial / E_eq = ${ratio.toFixed(2)} ≈ 2.0`);
+      }
+    }
+
+    // 4. General Dipole Angle Law
+    if (!ch.c4 && state.mode === 'dipole' && d.dipMetrics) {
+      const { r, thetaDeg, tanAlpha, tanTheta } = d.dipMetrics;
+      document.getElementById('chalLive4').textContent = `θ = ${Math.abs(thetaDeg).toFixed(1)}°, tan(α)=${tanAlpha.toFixed(2)} vs 0.5tan(θ)=${(0.5 * tanTheta).toFixed(2)}`;
+      if (r >= 1.3 && Math.abs(Math.abs(thetaDeg) - 60) < 4 && Math.abs(tanAlpha - 0.5 * tanTheta) < 0.12) {
+        passChallenge(4, `Verified! tan(α) ≈ 0.5·tan(60°)`);
+      }
+    }
+
+    // 5. Dipole Rotation Work
+    if (!ch.c5 && state.mode === 'external' && d.Wrot !== undefined) {
+      document.getElementById('chalLive5').textContent = `W = ${d.Wrot.toFixed(1)} nJ (2pE₀ = ${(2 * d.pE).toFixed(1)} nJ)`;
+      if (Math.abs(d.Wrot - 2 * d.pE) < 1.0) {
+        passChallenge(5, `Verified! W(0°→180°) = 2pE₀ = ${d.Wrot.toFixed(1)} nJ`);
+      }
+    }
+
+    // 6. Non-Uniform Field Net Force
+    if (!ch.c6 && state.mode === 'external' && d.Fnet !== undefined) {
+      if (state.ext.fieldType === 'gradient' && Math.abs(d.Fnet) > 2.0) {
+        passChallenge(6, `Verified! Non-uniform F_net = ${d.Fnet.toFixed(1)} nN`);
+      }
+    }
+
+    const total = Object.values(ch).filter(Boolean).length;
+    document.getElementById('chalBadgeCount').textContent = `${total}/6`;
+  }
+
+  function passChallenge(num, text) {
+    state.challenges[`c${num}`] = true;
+    document.getElementById(`chalCard${num}`).classList.add('done');
+    const badge = document.getElementById(`chalBadge${num}`);
+    badge.className = 'badge badge-pass';
+    badge.textContent = 'Passed';
+    document.getElementById(`chalLive${num}`).textContent = text;
+  }
+
+  /* ==========================================================================
+     11. POINTER INTERACTIONS (DRAGGING, SHIFT+CLICK PINNING, 3D ORBIT)
+     ========================================================================== */
+  function getPointerPos(e) {
+    const rect = simCanvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  simCanvas.addEventListener('pointerdown', e => {
+    simCanvas.setPointerCapture(e.pointerId);
+    const pos = getPointerPos(e);
+    const w = screenToWorld(pos.x, pos.y);
+
+    if (state.view3D && state.mode !== 'external') {
+      state.cam3D.dragging = true;
+      state.cam3D.lastX = pos.x;
+      state.cam3D.lastY = pos.y;
+      return;
+    }
+
+    if (state.mode === 'external') {
+      state.ext.dragging = true;
+      state.ext.omega = 0;
+      state.ext.theta = Math.atan2(w.y, w.x - state.ext.x);
+      return;
+    }
+
+    // Shift+Click: Pin custom equipotential isoline
+    if (e.shiftKey) {
+      const Vpin = computeV(w.x, w.y);
+      state.vis.pinnedContours.push(Vpin);
+      if (state.vis.pinnedContours.length > 8) state.vis.pinnedContours.shift();
+      return;
+    }
+
+    // Hit-test Probe
+    if (state.probe.enabled) {
+      const pp = worldToScreen(state.probe.x, state.probe.y);
+      if (Math.hypot(pos.x - pp.x, pos.y - pp.y) < 20) {
+        state.drag.type = 'probe';
+        return;
+      }
+    }
+
+    // Hit-test Test Charge
+    if (state.testCharge.enabled) {
+      const tp = worldToScreen(state.testCharge.x, state.testCharge.y);
+      if (Math.hypot(pos.x - tp.x, pos.y - tp.y) < 20) {
+        state.testCharge.dynamic = false;
+        state.drag.type = 'testCharge';
+        return;
+      }
+    }
+
+    // Hit-test Cross-Section Slice Endpoints P1 / P2
+    if (state.vis.slice) {
+      const s1 = worldToScreen(state.slice.p1.x, state.slice.p1.y);
+      const s2 = worldToScreen(state.slice.p2.x, state.slice.p2.y);
+      if (Math.hypot(pos.x - s1.x, pos.y - s1.y) < 18) { state.drag.type = 'sliceP1'; return; }
+      if (Math.hypot(pos.x - s2.x, pos.y - s2.y) < 18) { state.drag.type = 'sliceP2'; return; }
+    }
+
+    // Hit-test Sandbox Charges
+    if (state.mode === 'sandbox') {
+      for (let i = state.charges.length - 1; i >= 0; i--) {
+        const c = state.charges[i];
+        const cp = worldToScreen(c.x, c.y);
+        if (Math.hypot(pos.x - cp.x, pos.y - cp.y) < 22) {
+          state.selectedChargeId = c.id;
+          state.drag.type = 'charge';
+          state.drag.id = c.id;
+          updateSelectedInspectorUI();
+          return;
+        }
+      }
+    }
+  });
+
+  simCanvas.addEventListener('pointermove', e => {
+    const pos = getPointerPos(e);
+    const w = screenToWorld(pos.x, pos.y);
+
+    document.getElementById('hudCursor').textContent = `(${w.x.toFixed(2)}, ${w.y.toFixed(2)}) m`;
+    document.getElementById('hudCursorV').textContent = state.mode === 'external' ? 'External E' : `${computeV(w.x, w.y).toFixed(2)} V`;
+
+    if (state.cam3D.dragging) {
+      state.cam3D.yaw += (pos.x - state.cam3D.lastX) * 0.008;
+      state.cam3D.pitchDeg = Math.max(10, Math.min(80, state.cam3D.pitchDeg + (pos.y - state.cam3D.lastY) * 0.25));
+      document.getElementById('slider3DPitch').value = Math.round(state.cam3D.pitchDeg);
+      document.getElementById('val3DPitch').textContent = `${Math.round(state.cam3D.pitchDeg)}°`;
+      state.cam3D.lastX = pos.x;
+      state.cam3D.lastY = pos.y;
+      return;
+    }
+
+    if (state.ext.dragging) {
+      state.ext.theta = Math.atan2(w.y, w.x - state.ext.x);
+      return;
+    }
+
+    const clampX = x => Math.max(-state.worldHalfW + 0.15, Math.min(state.worldHalfW - 0.15, x));
+    const clampY = y => Math.max(-state.worldHalfH + 0.15, Math.min(state.worldHalfH - 0.15, y));
+
+    if (state.drag.type === 'probe') {
+      state.probe.x = clampX(w.x);
+      state.probe.y = clampY(w.y);
+    } else if (state.drag.type === 'testCharge') {
+      state.testCharge.x = clampX(w.x);
+      state.testCharge.y = clampY(w.y);
+      state.testCharge.trail.push({ x: state.testCharge.x, y: state.testCharge.y });
+      if (state.testCharge.trail.length > 260) state.testCharge.trail.shift();
+    } else if (state.drag.type === 'sliceP1') {
+      state.slice.p1.x = clampX(w.x);
+      state.slice.p1.y = clampY(w.y);
+    } else if (state.drag.type === 'sliceP2') {
+      state.slice.p2.x = clampX(w.x);
+      state.slice.p2.y = clampY(w.y);
+    } else if (state.drag.type === 'charge') {
+      const c = state.charges.find(ch => ch.id === state.drag.id);
+      if (c) {
+        c.x = clampX(w.x);
+        c.y = clampY(w.y);
+        state.fieldDirty = true;
+        updateSelectedInspectorUI();
+      }
+    }
+  });
+
+  simCanvas.addEventListener('pointerup', () => {
+    state.drag.type = null;
+    state.drag.id = null;
+    state.cam3D.dragging = false;
+    state.ext.dragging = false;
+  });
+
+  simCanvas.addEventListener('wheel', e => {
+    if (state.view3D && state.mode !== 'external') {
+      e.preventDefault();
+      state.cam3D.zoom = Math.max(0.55, Math.min(1.9, state.cam3D.zoom - e.deltaY * 0.001));
+    }
+  }, { passive: false });
+
+  /* ==========================================================================
+     12. UI EVENT LISTENERS & EXPORTS (PNG & CSV)
+     ========================================================================== */
+  function updateSelectedInspectorUI() {
+    const c = state.charges.find(ch => ch.id === state.selectedChargeId);
+    const box = document.getElementById('selectedInspector');
+    document.getElementById('chargeCountLabel').textContent = `${state.charges.length} charge${state.charges.length === 1 ? '' : 's'}`;
+    if (c) {
+      box.classList.remove('hidden');
+      document.getElementById('sliderSelQ').value = c.q;
+      document.getElementById('valSelQ').textContent = `${c.q > 0 ? '+' : ''}${c.q.toFixed(1)} nC`;
+      document.getElementById('valSelPos').textContent = `(${c.x >= 0 ? '+' : ''}${c.x.toFixed(2)}, ${c.y >= 0 ? '+' : ''}${c.y.toFixed(2)}) m`;
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function setMode(newMode) {
+    state.mode = newMode;
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === newMode));
+
+    document.getElementById('panel-sandbox').classList.toggle('hidden', newMode !== 'sandbox');
+    document.getElementById('panel-dipole').classList.toggle('hidden', newMode !== 'dipole');
+    document.getElementById('panel-external').classList.toggle('hidden', newMode !== 'external');
+    document.getElementById('shared-controls').classList.toggle('hidden', newMode === 'external');
+
+    document.getElementById('viewToggleWrap').classList.toggle('hidden', newMode === 'external');
+    document.getElementById('legendBox').classList.toggle('hidden', newMode === 'external');
+    document.getElementById('probeHud').classList.toggle('hidden', newMode === 'external');
+
+    document.getElementById('plotWrapV').classList.toggle('hidden', newMode === 'external');
+    document.getElementById('plotWrapE').classList.toggle('hidden', newMode === 'external');
+    document.getElementById('plotWrapExt').classList.toggle('hidden', newMode !== 'external');
+
+    const hint = document.getElementById('hintBanner');
+    if (newMode === 'sandbox') {
+      hint.innerHTML = 'Drag charges, Probe, or Slice endpoints P₁/P₂. <strong>Shift+Click</strong> anywhere to pin a custom equipotential isoline.';
+    } else if (newMode === 'dipole') {
+      hint.innerHTML = 'Move Probe around the dipole to inspect polar components (E_r, E_θ) and verify tan(α) = 0.5·tan(θ).';
+    } else {
+      hint.innerHTML = 'Drag the dipole to any angle and release. Switch to <strong>Gradient E(x)</strong> to see translational acceleration!';
+    }
+    state.fieldDirty = true;
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // 2D vs 3D View Toggle
+  document.getElementById('btnView2D').addEventListener('click', () => {
+    state.view3D = false;
+    document.getElementById('btnView2D').classList.add('active');
+    document.getElementById('btnView3D').classList.remove('active');
+    document.getElementById('card3DControls').classList.add('hidden');
+  });
+  document.getElementById('btnView3D').addEventListener('click', () => {
+    state.view3D = true;
+    document.getElementById('btnView3D').classList.add('active');
+    document.getElementById('btnView2D').classList.remove('active');
+    document.getElementById('card3DControls').classList.remove('hidden');
+  });
+
+  // Theme Toggle
+  document.getElementById('btnTheme').addEventListener('click', function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    this.textContent = state.theme === 'dark' ? '☀ Light' : '🌙 Dark';
+    state.fieldDirty = true;
+  });
+
+  // Export PNG Snapshot
+  document.getElementById('btnExportPNG').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = `ElectroLab_${state.mode}_${Date.now()}.png`;
+    link.href = simCanvas.toDataURL('image/png');
+    link.click();
+  });
+
+  // Download CSV Profile
+  document.getElementById('btnDownloadCSV').addEventListener('click', () => {
+    if (!lastSampledProfile.length) return;
+    const rows = ['s_m,x_m,y_m,V_volts,E_parallel_N_per_C,E_mag_N_per_C'];
+    lastSampledProfile.forEach(p => {
+      rows.push(`${p.s.toFixed(4)},${p.x.toFixed(4)},${p.y.toFixed(4)},${p.V.toFixed(4)},${p.Epar.toFixed(4)},${p.Emag.toFixed(4)}`);
+    });
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+    const link = document.createElement('a');
+    link.download = `ElectroLab_Profile_${Date.now()}.csv`;
+    link.href = URL.createObjectURL(blob);
+    link.click();
+  });
+
+  // Bottom Drawer Collapse & Tabs
+  const toggleDrawer = () => {
+    const d = document.getElementById('bottomDrawer');
+    d.classList.toggle('collapsed');
+    document.getElementById('btnCollapseDrawer').textContent = d.classList.contains('collapsed') ? 'Expand ▴' : 'Collapse ▾';
+    setTimeout(resizeAllCanvases, 240);
+  };
+  document.getElementById('btnToggleDrawer').addEventListener('click', toggleDrawer);
+  document.getElementById('btnCollapseDrawer').addEventListener('click', toggleDrawer);
+
+  document.querySelectorAll('.drawer-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.getElementById('bottomDrawer').classList.remove('collapsed');
+      document.querySelectorAll('.drawer-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.dtab;
+      ['graphs', 'challenges', 'equations'].forEach(id => {
+        document.getElementById(`dtab-${id}`).classList.toggle('hidden', id !== target);
+      });
+    });
+  });
+
+  document.getElementById('btnMobileMenu').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Mode 1 Controls
+  document.getElementById('presetSelect').addEventListener('change', e => loadPreset(e.target.value));
+  document.querySelectorAll('.quick-add').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = parseFloat(btn.dataset.q);
+      const c = { id: state.nextChargeId++, x: (Math.random() - 0.5) * 2.5, y: (Math.random() - 0.5) * 1.8, q };
+      state.charges.push(c);
+      state.selectedChargeId = c.id;
+      updateSelectedInspectorUI();
+      state.fieldDirty = true;
+    });
+  });
+  document.getElementById('btnClearAll').addEventListener('click', () => {
+    state.charges = [];
+    state.selectedChargeId = null;
+    updateSelectedInspectorUI();
+    state.fieldDirty = true;
+  });
+  document.getElementById('btnClearCustomIso').addEventListener('click', () => { state.vis.pinnedContours = []; });
+  document.getElementById('btnDeleteSelected').addEventListener('click', () => {
+    state.charges = state.charges.filter(c => c.id !== state.selectedChargeId);
+    state.selectedChargeId = state.charges.length ? state.charges[0].id : null;
+    updateSelectedInspectorUI();
+    state.fieldDirty = true;
+  });
+  document.getElementById('sliderSelQ').addEventListener('input', e => {
+    const c = state.charges.find(ch => ch.id === state.selectedChargeId);
+    if (c) {
+      c.q = parseFloat(e.target.value);
+      updateSelectedInspectorUI();
+      state.fieldDirty = true;
+    }
+  });
+
+  // Mode 2 Controls
+  function syncDipoleUI() {
+    const p_nCm = state.dipole.q * state.dipole.sep;
+    const p_D = (p_nCm * NANO) / DEBYE_CONV;
+    document.getElementById('valDipMomSI').textContent = `${p_nCm.toFixed(2)} nC·m`;
+    document.getElementById('valDipMomD').textContent = `${p_D.toExponential(2)} D`;
+    state.fieldDirty = true;
+  }
+  document.getElementById('sliderDipQ').addEventListener('input', e => {
+    state.dipole.q = parseFloat(e.target.value);
+    document.getElementById('valDipQ').textContent = `${state.dipole.q.toFixed(1)} nC`;
+    syncDipoleUI();
+  });
+  document.getElementById('sliderDip2a').addEventListener('input', e => {
+    state.dipole.sep = parseFloat(e.target.value);
+    document.getElementById('valDip2a').textContent = `${state.dipole.sep.toFixed(2)} m`;
+    syncDipoleUI();
+  });
+  document.getElementById('sliderDipAng').addEventListener('input', e => {
+    state.dipole.angleDeg = parseFloat(e.target.value);
+    document.getElementById('valDipAng').textContent = `${state.dipole.angleDeg}°`;
+    syncDipoleUI();
+  });
+  document.getElementById('chkDipAxes').addEventListener('change', e => { state.dipole.showAxes = e.target.checked; });
+  document.getElementById('chkPolarBreakdown').addEventListener('change', e => { state.dipole.showPolar = e.target.checked; });
+  document.getElementById('btnCompareAxEq').addEventListener('click', () => {
+    document.getElementById('axEqResult').classList.toggle('hidden');
+  });
+
+  // Mode 3 Controls
+  document.getElementById('btnFieldUniform').addEventListener('click', () => {
+    state.ext.fieldType = 'uniform';
+    document.getElementById('btnFieldUniform').classList.add('active');
+    document.getElementById('btnFieldGradient').classList.remove('active');
+    document.getElementById('gradControlWrap').classList.add('hidden');
+  });
+  document.getElementById('btnFieldGradient').addEventListener('click', () => {
+    state.ext.fieldType = 'gradient';
+    document.getElementById('btnFieldGradient').classList.add('active');
+    document.getElementById('btnFieldUniform').classList.remove('active');
+    document.getElementById('gradControlWrap').classList.remove('hidden');
+  });
+  document.getElementById('sliderExtE0').addEventListener('input', e => {
+    state.ext.E0 = parseFloat(e.target.value);
+    document.getElementById('valExtE0').textContent = `${state.ext.E0} N/C`;
+  });
+  document.getElementById('sliderExtGrad').addEventListener('input', e => {
+    state.ext.gradE = parseFloat(e.target.value);
+    document.getElementById('valExtGrad').textContent = `${state.ext.gradE} N/(C·m)`;
+  });
+  document.getElementById('sliderExtP').addEventListener('input', e => {
+    state.ext.p = parseFloat(e.target.value);
+    document.getElementById('valExtP').textContent = `${state.ext.p.toFixed(1)} nC·m`;
+  });
+  document.getElementById('sliderExtI').addEventListener('input', e => {
+    state.ext.inertia = parseFloat(e.target.value);
+    document.getElementById('valExtI').textContent = `${state.ext.inertia.toFixed(1)} kg·m²`;
+  });
+  document.getElementById('sliderExtGamma').addEventListener('input', e => {
+    state.ext.gamma = parseFloat(e.target.value);
+    document.getElementById('valExtGamma').textContent = state.ext.gamma.toFixed(2);
+  });
+  document.getElementById('btnExtPlay').addEventListener('click', () => { state.ext.playing = true; });
+  document.getElementById('btnExtPause').addEventListener('click', () => { state.ext.playing = false; });
+  document.getElementById('btnExtResetPos').addEventListener('click', () => {
+    state.ext.x = 0; state.ext.vx = 0; state.ext.omega = 0;
+  });
+  document.querySelectorAll('.ext-ang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.ext.theta = (parseFloat(btn.dataset.deg) * Math.PI) / 180;
+      state.ext.omega = 0;
+    });
+  });
+  document.getElementById('sliderRotT1').addEventListener('input', e => {
+    state.ext.rotT1 = parseFloat(e.target.value);
+    document.getElementById('valRotT1').textContent = `${state.ext.rotT1}°`;
+  });
+  document.getElementById('sliderRotT2').addEventListener('input', e => {
+    state.ext.rotT2 = parseFloat(e.target.value);
+    document.getElementById('valRotT2').textContent = `${state.ext.rotT2}°`;
+  });
+
+  // Dielectric & Visualizations
+  document.getElementById('mediumPreset').addEventListener('change', e => {
+    state.epsilonR = parseFloat(e.target.value);
+    document.getElementById('sliderEpsR').value = state.epsilonR;
+    document.getElementById('valEpsR').textContent = state.epsilonR.toFixed(2);
+    state.fieldDirty = true;
+  });
+  document.getElementById('sliderEpsR').addEventListener('input', e => {
+    state.epsilonR = parseFloat(e.target.value);
+    document.getElementById('valEpsR').textContent = state.epsilonR.toFixed(2);
+    state.fieldDirty = true;
+  });
+  document.getElementById('chkHeatmap').addEventListener('change', e => { state.vis.heatmap = e.target.checked; });
+  document.getElementById('chkContours').addEventListener('change', e => { state.vis.contours = e.target.checked; });
+  document.querySelectorAll('.step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active', 'btn-active'));
+      btn.classList.add('active', 'btn-active');
+      state.vis.contourStep = parseFloat(btn.dataset.step);
+    });
+  });
+  document.getElementById('chkStreamlines').addEventListener('change', e => { state.vis.streamlines = e.target.checked; });
+  document.getElementById('chkVectors').addEventListener('change', e => { state.vis.vectors = e.target.checked; });
+  document.getElementById('chkSlice').addEventListener('change', e => { state.vis.slice = e.target.checked; });
+
+  // 3D Camera Controls
+  document.getElementById('slider3DPitch').addEventListener('input', e => {
+    state.cam3D.pitchDeg = parseFloat(e.target.value);
+    document.getElementById('val3DPitch').textContent = `${state.cam3D.pitchDeg}°`;
+  });
+  document.getElementById('chk3DOrbit').addEventListener('change', e => { state.cam3D.autoOrbit = e.target.checked; });
+
+  // Instruments
+  document.getElementById('chkProbe').addEventListener('change', e => { state.probe.enabled = e.target.checked; });
+  document.getElementById('chkTestCharge').addEventListener('change', e => {
+    state.testCharge.enabled = e.target.checked;
+    document.getElementById('testChargePanel').classList.toggle('hidden', !e.target.checked);
+    if (e.target.checked) {
+      state.testCharge.anchorA = { x: state.testCharge.x, y: state.testCharge.y };
+      state.testCharge.trail = [{ x: state.testCharge.x, y: state.testCharge.y }];
+      state.testCharge.dynamic = false;
+    }
+  });
+  document.getElementById('sliderTestQ0').addEventListener('input', e => {
+    state.testCharge.q0 = parseFloat(e.target.value);
+    document.getElementById('valTestQ0').textContent = `${state.testCharge.q0 > 0 ? '+' : ''}${state.testCharge.q0.toFixed(1)} nC`;
+  });
+  document.getElementById('btnSetAnchorA').addEventListener('click', () => {
+    state.testCharge.anchorA = { x: state.testCharge.x, y: state.testCharge.y };
+    state.testCharge.trail = [{ x: state.testCharge.x, y: state.testCharge.y }];
+    state.testCharge.dynamic = false;
+  });
+  document.getElementById('btnReleaseQ0').addEventListener('click', () => {
+    state.testCharge.vx = 0;
+    state.testCharge.vy = 0;
+    state.testCharge.dynamic = true;
+  });
+  document.getElementById('btnLaunchTangent').addEventListener('click', () => {
+    const E = computeE(state.testCharge.x, state.testCharge.y);
+    const mag = Math.max(1, E.mag);
+    const speed = Math.sqrt(Math.abs(state.testCharge.q0) * mag * 0.8);
+    state.testCharge.vx = (-E.Ey / mag) * speed;
+    state.testCharge.vy = (E.Ex / mag) * speed;
+    state.testCharge.dynamic = true;
+  });
+
+  /* ==========================================================================
+     13. RESIZE & MAIN 60FPS SIMULATION LOOP
+     ========================================================================== */
+  function resizeAllCanvases() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvasW = canvasStage.clientWidth;
+    canvasH = canvasStage.clientHeight;
+    simCanvas.width = Math.max(1, Math.floor(canvasW * dpr));
+    simCanvas.height = Math.max(1, Math.floor(canvasH * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateWorldBounds();
+    state.fieldDirty = true;
+  }
+
+  window.addEventListener('resize', resizeAllCanvases);
+
+  let prevTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.04, (now - prevTime) / 1000);
+    prevTime = now;
+
+    if (state.mode === 'external') {
+      stepExternalFieldPhysics(dt);
+      renderExternalFieldStage();
+    } else {
+      stepTestChargeDynamics(dt);
+      if (state.view3D) {
+        render3DTopography();
+      } else {
+        render2DStage();
+      }
+    }
+
+    updateTelemetryAndGraphs();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    loadPreset('dipole');
+    syncDipoleUI();
+    resizeAllCanvases();
+    setMode('sandbox');
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>

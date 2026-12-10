@@ -1,0 +1,658 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SimulationCard from '../components/SimulationCard.astro';
+import {
+  getFeaturedSimulations,
+  getSubjectSummaries,
+  getAvailableSimulations,
+} from '../lib/simulations';
+
+const featuredSimulations = getFeaturedSimulations().slice(0, 6);
+const subjectSummaries = getSubjectSummaries();
+const totalSimulations = getAvailableSimulations().length;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Let Us Simulation',
+  url: 'https://letussimulation.com',
+  description:
+    'Interactive virtual laboratory for exploring physics, computer science, engineering, biology, mathematics, and earth science through hands-on simulations.',
+};
+---
+
+<BaseLayout
+  title="Let Us Simulation — Interactive STEM Virtual Laboratory"
+  description="Explore physics, computer science, engineering, biology, and mathematics through 34 interactive browser-based laboratories with live telemetry and quantitative instruments."
+  canonicalPath="/"
+  structuredData={structuredData}
+>
+  <!-- HERO -->
+  <section class="hero tech-grid-bg">
+    <div class="container-wide hero-grid">
+      <div class="hero-content">
+        <span class="eyebrow">Virtual Laboratory · {totalSimulations} Interactive Modules</span>
+        <h1 class="hero-title">
+          Real-time simulations built for quantitative STEM exploration.
+        </h1>
+        <p class="hero-lead">
+          Let Us Simulation brings together physics benches, metrology instruments, circuit analyzers, algorithm visualizers, and physiological models—running natively in your browser with zero installation.
+        </p>
+
+        <div class="hero-actions">
+          <a href="/simulations/" class="btn btn-primary">
+            Explore All {totalSimulations} Labs
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+          <a href="/about/" class="btn btn-secondary">Platform Architecture</a>
+        </div>
+
+        <dl class="hero-stats">
+          <div class="stat-item">
+            <dt>Active Laboratories</dt>
+            <dd>{totalSimulations} Modules</dd>
+          </div>
+          <div class="stat-item">
+            <dt>Disciplines</dt>
+            <dd>{subjectSummaries.length} STEM Fields</dd>
+          </div>
+          <div class="stat-item">
+            <dt>Runtime</dt>
+            <dd>Client-Side HTML5</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-visual card">
+        <div class="visual-header">
+          <span class="visual-caption">INSTRUMENT BENCH · LIVE PREVIEW</span>
+          <span class="visual-status">
+            <span class="live-dot" aria-hidden="true"></span>
+            Interactive
+          </span>
+        </div>
+        <svg viewBox="0 0 520 330" fill="none" class="hero-svg" aria-hidden="true">
+          <rect width="520" height="330" fill="#090D16" />
+          <g stroke="#161F30" stroke-width="1">
+            <line x1="0" y1="55" x2="520" y2="55" />
+            <line x1="0" y1="110" x2="520" y2="110" />
+            <line x1="0" y1="165" x2="520" y2="165" />
+            <line x1="0" y1="220" x2="520" y2="220" />
+            <line x1="0" y1="275" x2="520" y2="275" />
+            <line x1="65" y1="0" x2="65" y2="330" />
+            <line x1="130" y1="0" x2="130" y2="330" />
+            <line x1="195" y1="0" x2="195" y2="330" />
+            <line x1="260" y1="0" x2="260" y2="330" />
+            <line x1="325" y1="0" x2="325" y2="330" />
+            <line x1="390" y1="0" x2="390" y2="330" />
+            <line x1="455" y1="0" x2="455" y2="330" />
+          </g>
+
+          <path d="M 110 250 A 150 150 0 0 1 410 250" stroke="#38BDF8" stroke-width="1.8" fill="rgba(56,189,248,0.05)" />
+          <line x1="90" y1="250" x2="430" y2="250" stroke="#475569" stroke-width="1.8" />
+          <line id="hero-ray" x1="260" y1="250" x2="366" y2="100" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
+          <path id="hero-arc" d="M 320 250 A 60 60 0 0 0 294 201" stroke="#F59E0B" stroke-width="2" fill="rgba(245,158,11,0.16)" />
+          <circle cx="260" cy="250" r="4.5" fill="#38BDF8" />
+
+          <path id="hero-wave-primary" d="M 40 120 C 95 30, 150 30, 205 120 C 260 210, 315 210, 370 120 C 425 30, 465 60, 490 105" stroke="#22D3EE" stroke-width="2.4" fill="none" />
+          <path id="hero-wave-secondary" d="M 40 120 C 85 65, 130 65, 175 120 C 220 175, 265 175, 310 120 C 355 65, 400 65, 445 120 C 465 145, 480 135, 490 120" stroke="#A78BFA" stroke-width="1.6" stroke-dasharray="5 5" fill="none" opacity="0.8" />
+
+          <rect x="20" y="18" width="146" height="42" rx="6" fill="#0F172A" stroke="#1E293B" />
+          <text x="30" y="34" fill="#94A3B8" font-family="ui-monospace,monospace" font-size="9.5">THETA ANGLE</text>
+          <text id="hero-angle-text" x="30" y="51" fill="#F59E0B" font-family="ui-monospace,monospace" font-size="13" font-weight="700">55.0° (3300')</text>
+
+          <rect x="354" y="18" width="146" height="42" rx="6" fill="#0F172A" stroke="#1E293B" />
+          <text x="364" y="34" fill="#94A3B8" font-family="ui-monospace,monospace" font-size="9.5">HARMONIC PHASE</text>
+          <text id="hero-phase-text" x="364" y="51" fill="#22D3EE" font-family="ui-monospace,monospace" font-size="13" font-weight="700">ωt = 0.00 rad</text>
+        </svg>
+
+        <div class="visual-controls" aria-label="Interactive bench preview controls">
+          <label class="vc-field">
+            <span>Angle θ: <strong id="hero-angle-ctrl-val">55.0°</strong></span>
+            <input type="range" id="hero-angle-slider" min="15" max="165" step="0.5" value="55" />
+          </label>
+          <label class="vc-field">
+            <span>Freq f: <strong id="hero-freq-ctrl-val">2.2 Hz</strong></span>
+            <input type="range" id="hero-freq-slider" min="0.8" max="4.5" step="0.1" value="2.2" />
+          </label>
+          <button type="button" id="hero-play-btn" class="btn btn-secondary btn-sm">Pause</button>
+        </div>
+
+        <div class="visual-footer">
+          {featuredSimulations.slice(0, 2).map((sim) => (
+            <a href={`/simulations/${sim.slug}/`} class="visual-quick-link">
+              <span>{sim.subject}</span>
+              <strong>{sim.name.split('—')[0].split('&')[0].trim()} →</strong>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCIPLINES -->
+  <section class="section section-bordered">
+    <div class="container-wide">
+      <div class="section-row-header">
+        <div class="section-header" style="margin-bottom: 0;">
+          <span class="eyebrow">Disciplines</span>
+          <h2 class="section-title">Browse by subject</h2>
+          <p class="section-subtitle">
+            Filter the simulation library directly by academic discipline.
+          </p>
+        </div>
+        <a href="/simulations/" class="btn btn-secondary btn-sm">Open Full Directory</a>
+      </div>
+
+      <div class="subject-grid">
+        {subjectSummaries.map((item) => (
+          <a href={`/simulations/?subject=${encodeURIComponent(item.subject)}`} class="subject-card card">
+            <div class="subject-top">
+              <span class="subject-count">{item.count} {item.count === 1 ? 'lab' : 'labs'}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </div>
+            <h3 class="subject-name">{item.subject}</h3>
+            <p class="subject-cats">{item.categories.join(' · ')}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED SIMULATIONS -->
+  <section class="section">
+    <div class="container-wide">
+      <div class="section-row-header">
+        <div class="section-header" style="margin-bottom: 0;">
+          <span class="eyebrow">Featured Laboratories</span>
+          <h2 class="section-title">Selected interactive benches</h2>
+          <p class="section-subtitle">
+            Each simulation runs in an isolated HTML5 workspace with fullscreen, expand, and link-sharing controls.
+          </p>
+        </div>
+        <a href="/simulations/" class="btn btn-primary btn-sm">View All ({totalSimulations})</a>
+      </div>
+
+      <div class="sim-grid">
+        {featuredSimulations.map((sim) => (
+          <SimulationCard simulation={sim} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNICAL ARCHITECTURE -->
+  <section class="section section-tinted">
+    <div class="container-wide">
+      <div class="spec-grid">
+        <div class="spec-intro">
+          <span class="eyebrow">Engineering Standards</span>
+          <h2 class="section-title">Built for accuracy, speed, and zero setup</h2>
+          <p class="section-subtitle">
+            Designed as a serious virtual instrument platform rather than a collection of static diagrams.
+          </p>
+        </div>
+
+        <div class="spec-list">
+          <div class="spec-row">
+            <span class="spec-num">01</span>
+            <div>
+              <h3>Isolated Execution Sandboxes</h3>
+              <p>Every simulation runs in its own sandboxed iframe container, preserving original precision calculations, canvas rendering, and internal state without style collisions.</p>
+            </div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-num">02</span>
+            <div>
+              <h3>Quantitative Lab Instrumentation</h3>
+              <p>Work with realistic Vernier scales, 4× magnifying loupes, analog galvanometers, digital multimeters, stopwatches, and CSV telemetry exports.</p>
+            </div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-num">03</span>
+            <div>
+              <h3>Data-Driven Registry</h3>
+              <p>All {totalSimulations} laboratories, categories, formulas, and learning objectives are generated from a single centralized registry for clean expansion.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: 3.25rem 3.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      padding-block: 4.5rem 5rem;
+    }
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 3.5rem;
+    }
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 3.8vw, 3.05rem);
+    font-weight: 800;
+    line-height: 1.09;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-lead {
+    font-size: 1.03rem;
+    max-width: 56ch;
+    color: var(--text-secondary);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0.75rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .stat-item dt {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .stat-item dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .hero-visual {
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .visual-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.9rem;
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .visual-caption {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .visual-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--success);
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--success);
+  }
+
+  .hero-svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .visual-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .vc-field {
+    flex: 1;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .vc-field strong {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  .vc-field input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .visual-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-subtle);
+  }
+
+  .visual-quick-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.8rem;
+    border-right: 1px solid var(--border-subtle);
+    transition: background-color 0.14s ease;
+  }
+
+  .visual-quick-link:last-child {
+    border-right: none;
+  }
+
+  .visual-quick-link:hover {
+    background-color: var(--bg-surface);
+  }
+
+  .visual-quick-link span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .visual-quick-link strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .section-bordered {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .section-row-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .subject-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  @media (min-width: 640px) {
+    .subject-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .subject-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .subject-card {
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .subject-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .subject-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-muted);
+  }
+
+  .subject-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .subject-card:hover .subject-top svg {
+    color: var(--accent);
+  }
+
+  .subject-name {
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+
+  .subject-cats {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  @media (min-width: 768px) {
+    .sim-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .sim-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .section-tinted {
+    background-color: var(--bg-subtle);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .spec-grid {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 4rem;
+    }
+  }
+
+  .spec-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .spec-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .spec-num {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    padding-top: 0.15rem;
+  }
+
+  .spec-row h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .spec-row p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+</style>
+
+<script>
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const wavePrimary = document.getElementById('hero-wave-primary');
+  const waveSecondary = document.getElementById('hero-wave-secondary');
+  const ray = document.getElementById('hero-ray');
+  const arc = document.getElementById('hero-arc');
+  const angleText = document.getElementById('hero-angle-text');
+  const phaseText = document.getElementById('hero-phase-text');
+  const angleSlider = document.getElementById('hero-angle-slider') as HTMLInputElement | null;
+  const freqSlider = document.getElementById('hero-freq-slider') as HTMLInputElement | null;
+  const angleCtrlVal = document.getElementById('hero-angle-ctrl-val');
+  const freqCtrlVal = document.getElementById('hero-freq-ctrl-val');
+  const playBtn = document.getElementById('hero-play-btn');
+
+  if (wavePrimary && waveSecondary && ray && arc && angleText && phaseText) {
+    let phase = 0;
+    let lastTs = 0;
+    let playing = !prefersReduced;
+    let manualAngle = false;
+
+    if (playBtn) playBtn.textContent = playing ? 'Pause' : 'Play';
+
+    function buildWave(p: number, amp: number, freq: number): string {
+      let d = '';
+      for (let x = 40; x <= 490; x += 10) {
+        const norm = (x - 40) / 450;
+        const y = 120 - Math.sin(norm * Math.PI * 2 * freq + p) * amp * Math.exp(-norm * 0.45);
+        d += x === 40 ? `M ${x} ${y.toFixed(1)}` : ` L ${x} ${y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function renderAngle(deg: number) {
+      const rad = (deg * Math.PI) / 180;
+      const rx = 260 + Math.cos(rad) * 180;
+      const ry = 250 - Math.sin(rad) * 180;
+      ray?.setAttribute('x2', rx.toFixed(1));
+      ray?.setAttribute('y2', ry.toFixed(1));
+      const ax = 260 + Math.cos(rad) * 60;
+      const ay = 250 - Math.sin(rad) * 60;
+      arc?.setAttribute('d', `M 320 250 A 60 60 0 0 0 ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+      if (angleText) angleText.textContent = `${deg.toFixed(1)}° (${Math.round(deg * 60)}')`;
+      if (angleCtrlVal) angleCtrlVal.textContent = `${deg.toFixed(1)}°`;
+    }
+
+    angleSlider?.addEventListener('input', () => {
+      manualAngle = true;
+      renderAngle(Number(angleSlider.value));
+    });
+
+    freqSlider?.addEventListener('input', () => {
+      const f = Number(freqSlider.value);
+      if (freqCtrlVal) freqCtrlVal.textContent = `${f.toFixed(1)} Hz`;
+      wavePrimary.setAttribute('d', buildWave(phase, 52, f));
+      waveSecondary.setAttribute('d', buildWave(phase + 1.1, 32, f * 1.35));
+    });
+
+    playBtn?.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      if (playing) {
+        manualAngle = false;
+        lastTs = 0;
+        requestAnimationFrame(tick);
+      }
+    });
+
+    function tick(ts: number) {
+      if (!playing) return;
+      if (!lastTs) lastTs = ts;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+
+      const f = Number(freqSlider?.value ?? 2.2);
+      phase += dt * 2.1 * (f / 2.2);
+
+      wavePrimary?.setAttribute('d', buildWave(phase, 52, f));
+      waveSecondary?.setAttribute('d', buildWave(phase + 1.1, 32, f * 1.35));
+
+      if (!manualAngle) {
+        const deg = 55 + Math.sin(phase * 0.35) * 18;
+        if (angleSlider) angleSlider.value = deg.toFixed(1);
+        renderAngle(deg);
+      }
+
+      if (phaseText) phaseText.textContent = `ωt = ${(phase % (Math.PI * 2)).toFixed(2)} rad`;
+      requestAnimationFrame(tick);
+    }
+
+    if (playing) requestAnimationFrame(tick);
+  }
+</script>

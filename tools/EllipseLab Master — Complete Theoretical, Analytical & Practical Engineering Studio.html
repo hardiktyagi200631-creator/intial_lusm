@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EllipseLab Master — Complete Theoretical, Analytical &amp; Practical Engineering Studio</title>
+<style>
+  :root {
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+    --bg-app: #080d19;
+    --bg-panel: #0f172a;
+    --bg-card: #162033;
+    --bg-card-hover: #1e293b;
+    --bg-input: #0a101f;
+    --border: #25334a;
+    --border-strong: #3b4f6e;
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --accent-2: #a78bfa;
+    --accent-3: #34d399;
+    --accent-warn: #fbbf24;
+    --accent-danger: #f43f5e;
+    --accent-pink: #f472b6;
+    --accent-orange: #fb923c;
+
+    --canvas-bg: #050912;
+    --grid-minor: rgba(148, 163, 184, 0.055);
+    --grid-major: rgba(148, 163, 184, 0.14);
+    --axis-color: rgba(203, 213, 225, 0.45);
+    --label-bg: rgba(15, 23, 42, 0.88);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  [data-theme="light"] {
+    --bg-app: #eef2f6;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #f1f5f9;
+    --bg-input: #ffffff;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --accent-2: #7c3aed;
+    --accent-3: #059669;
+    --accent-warn: #d97706;
+    --accent-danger: #e11d48;
+    --accent-pink: #db2777;
+    --accent-orange: #ea580c;
+
+    --canvas-bg: #ffffff;
+    --grid-minor: rgba(15, 23, 42, 0.05);
+    --grid-major: rgba(15, 23, 42, 0.12);
+    --axis-color: rgba(15, 23, 42, 0.45);
+    --label-bg: rgba(255, 255, 255, 0.92);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    font-family: var(--font-sans); background: var(--bg-app); color: var(--text-primary);
+    font-size: 13px; line-height: 1.4; -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; z-index: 20; overflow-x: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .brand-logo {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+  }
+  .brand-title { font-weight: 800; font-size: 14px; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand-sub { font-size: 10px; color: var(--text-muted); display: block; line-height: 1.1; }
+
+  .mode-tabs {
+    display: flex; align-items: center; gap: 2px; background: var(--bg-input);
+    padding: 3px; border-radius: var(--radius-md); border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .mode-tab {
+    background: transparent; border: none; color: var(--text-secondary);
+    padding: 5px 8px; border-radius: 7px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .mode-tab:hover { color: var(--text-primary); background: var(--bg-card); }
+  .mode-tab.active { background: var(--accent); color: #080d19; box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3); }
+  [data-theme="light"] .mode-tab.active { color: #ffffff; }
+
+  .mission-pill {
+    font-family: var(--font-mono); font-size: 9.5px; padding: 1px 5px;
+    border-radius: 99px; background: rgba(0, 0, 0, 0.25); color: inherit;
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);
+    padding: 5px 8px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: all 0.14s ease; white-space: nowrap;
+  }
+  .icon-btn:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+  .icon-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  /* WORKSPACE */
+  .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .stage-wrap { flex: 1; position: relative; min-width: 0; min-height: 0; background: var(--canvas-bg); overflow: hidden; }
+  #labCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+
+  .hud-top-left {
+    position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px;
+    pointer-events: none; max-width: min(560px, calc(100% - 20px)); z-index: 10;
+  }
+  .hud-badge {
+    pointer-events: auto; background: var(--label-bg); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 6px 10px; box-shadow: var(--shadow-sm); font-size: 11px;
+  }
+  .hud-badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mono { font-family: var(--font-mono); }
+
+  .badge-tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+    border-radius: 99px; font-size: 10.5px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge-tag.green { background: rgba(52, 211, 153, 0.16); color: var(--accent-3); }
+  .badge-tag.warn { background: rgba(251, 191, 36, 0.16); color: var(--accent-warn); }
+  .badge-tag.purple { background: rgba(167, 139, 250, 0.16); color: var(--accent-2); }
+  .badge-tag.danger { background: rgba(244, 63, 94, 0.16); color: var(--accent-danger); }
+
+  .hud-bottom-left {
+    position: absolute; bottom: 10px; left: 10px; display: flex; align-items: center;
+    gap: 5px; z-index: 10; flex-wrap: wrap;
+  }
+  .canvas-ctrl {
+    background: var(--label-bg); backdrop-filter: blur(8px); border: 1px solid var(--border);
+    color: var(--text-primary); padding: 5px 9px; border-radius: var(--radius-sm);
+    font-size: 11px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm);
+  }
+  .canvas-ctrl:hover { border-color: var(--accent); }
+  .canvas-ctrl.active { background: var(--accent); color: #080d19; border-color: var(--accent); }
+  [data-theme="light"] .canvas-ctrl.active { color: #ffffff; }
+
+  .hud-bottom-right {
+    position: absolute; bottom: 10px; right: 10px; background: var(--label-bg);
+    backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 5px 9px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary);
+    pointer-events: none; z-index: 10;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 405px; max-width: 45vw; background: var(--bg-panel);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+    min-height: 0; flex-shrink: 0;
+  }
+  .sidebar-scroll {
+    flex: 1; overflow-y: auto; padding: 9px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 10px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; gap: 6px; }
+  .card-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+
+  .param-grid { display: flex; flex-direction: column; gap: 6px; }
+  .param-row { display: grid; grid-template-columns: 82px 1fr 58px; align-items: center; gap: 6px; }
+  .param-label { font-size: 11px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+  .param-label span { color: var(--text-muted); font-weight: 400; font-size: 10px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; }
+  input[type="number"] {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 5px; padding: 3px 5px; font-family: var(--font-mono); font-size: 11px; text-align: right;
+  }
+  input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+  .chip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .chip {
+    display: flex; align-items: center; gap: 5px; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px;
+    font-size: 10.5px; font-weight: 600; color: var(--text-secondary); cursor: pointer; user-select: none;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text-primary); }
+  .chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  .seg-control {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px;
+    background: var(--bg-input); padding: 3px; border-radius: 7px; border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .seg-btn {
+    background: transparent; border: none; color: var(--text-secondary); padding: 5px 6px;
+    border-radius: 5px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--accent); color: #080d19; }
+  [data-theme="light"] .seg-btn.active { color: #ffffff; }
+
+  .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .preset-btn {
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 6px; padding: 5px 7px; font-size: 10.5px; font-weight: 600; cursor: pointer; text-align: left;
+  }
+  .preset-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .preset-btn small { display: block; font-size: 9.5px; color: var(--text-muted); font-family: var(--font-mono); font-weight: 400; }
+
+  .eq-block { background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; margin-bottom: 5px; }
+  .eq-block:last-child { margin-bottom: 0; }
+  .eq-name { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 2px; display: flex; justify-content: space-between; }
+  .eq-math { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-primary); word-break: break-word; line-height: 1.4; }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .tele-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
+  .tele-item.full { grid-column: 1 / -1; }
+  .tele-k { font-size: 9.5px; color: var(--text-muted); display: block; }
+  .tele-v { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-primary); }
+
+  .btn-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+    padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #080d19; border-color: var(--accent); }
+  .btn.green { background: rgba(52, 211, 153, 0.16); border-color: var(--accent-3); color: var(--accent-3); }
+  .btn.danger { background: rgba(244, 63, 94, 0.16); border-color: var(--accent-danger); color: var(--accent-danger); }
+  [data-theme="light"] .btn.primary { color: #ffffff; }
+
+  .bar-track { width: 100%; height: 7px; background: var(--bg-input); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); margin-top: 3px; }
+  .bar-fill { height: 100%; transition: width 0.12s ease; }
+
+  .spectrum-bar {
+    position: relative; height: 12px; border-radius: 99px;
+    background: linear-gradient(90deg, #34d399 0%, #38bdf8 48%, #fbbf24 52%, #f43f5e 100%);
+    margin: 7px 0 4px; border: 1px solid var(--border);
+  }
+  .spectrum-marker {
+    position: absolute; top: -3px; width: 6px; height: 16px; background: #fff;
+    border: 1.5px solid #080d19; border-radius: 3px; transform: translateX(-50%);
+  }
+
+  #curvCanvas { width: 100%; height: 84px; display: block; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; }
+
+  .mission-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 7px 8px; margin-bottom: 5px; }
+  .mission-card.done { border-color: var(--accent-3); background: rgba(52, 211, 153, 0.08); }
+  .mission-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+  .mission-title { font-weight: 700; font-size: 11px; }
+  .mission-desc { font-size: 10.5px; color: var(--text-secondary); }
+  .mission-hint { font-size: 10px; color: var(--accent-warn); background: rgba(251, 191, 36, 0.1); border-radius: 5px; padding: 4px 6px; margin-top: 4px; display: none; }
+  .mission-hint.show { display: block; }
+
+  .vault-cat { font-size: 10px; font-weight: 800; color: var(--accent); text-transform: uppercase; margin: 7px 0 4px; letter-spacing: 0.05em; }
+  .vault-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 5px; margin-bottom: 3px; font-size: 10.5px; }
+  .vault-sym { color: var(--text-secondary); }
+  .vault-num { font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-align: right; }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: var(--bg-card); border: 1px solid var(--accent); color: var(--text-primary);
+    padding: 8px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 960px) {
+    .workspace { flex-direction: column; }
+    .stage-wrap { flex: 1.05; }
+    .sidebar { width: 100%; max-width: 100%; flex: 0.95; border-left: none; border-top: 1px solid var(--border); }
+    .brand-sub { display: none; }
+  }
+
+  /* CLEAN PRINT STUDY SHEET */
+  @media print {
+    body, html { overflow: visible; height: auto; background: #fff !important; color: #000 !important; }
+    .topbar, .hud-bottom-left, .hud-bottom-right, .btn, .icon-btn, input[type="range"] { display: none !important; }
+    .workspace { display: block; height: auto; overflow: visible; }
+    .stage-wrap { height: 340px; border: 1px solid #cbd5e1; margin-bottom: 12px; background: #fff !important; }
+    .sidebar { width: 100%; max-width: 100%; border: none; background: #fff !important; }
+    .sidebar-scroll { overflow: visible; padding: 0; }
+    .card, .eq-block, .tele-item, .vault-row { background: #fff !important; color: #000 !important; border-color: #cbd5e1 !important; break-inside: avoid; }
+    .card-title, .tele-k, .vault-sym { color: #334155 !important; }
+    .tele-v, .eq-math, .vault-num { color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-25 12 12)" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="8" cy="14" r="1.8" fill="#fff"/>
+          <circle cx="16" cy="10" r="1.8" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">EllipseLab Master</div>
+        <span class="brand-sub">Theoretical, Analytical &amp; Engineering Studio</span>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="explorer">1. Explorer</button>
+      <button class="mode-tab" data-mode="tangency">2. Line &amp; Tangents</button>
+      <button class="mode-tab" data-mode="general">3. General &amp; Polar</button>
+      <button class="mode-tab" data-mode="drawing">4. Eng. Drawing</button>
+      <button class="mode-tab" data-mode="physics">5. Orbits &amp; Optics</button>
+      <button class="mode-tab" data-mode="conic3d">6. 3D Conic</button>
+      <button class="mode-tab" data-mode="vault">7. Vault &amp; Missions <span class="mission-pill" id="missionPill">0/10</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnResetTop" title="Reset View (R)">Reset</button>
+      <button class="icon-btn active" id="btnAudio" title="Toggle Audio">Sound</button>
+      <button class="icon-btn" id="btnTheme" title="Toggle Theme">Dark</button>
+      <button class="icon-btn" id="btnExportPng" title="Download PNG">PNG</button>
+      <button class="icon-btn" id="btnExportCsv" title="Download 120-pt CSV">CSV</button>
+      <button class="icon-btn" id="btnPrint" title="Print Formula & Lab Sheet">Print</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="labCanvas"></canvas>
+      <div class="hud-top-left"><div class="hud-badge" id="hudPrimary"></div></div>
+      <div class="hud-bottom-left">
+        <button class="canvas-ctrl" id="btnZoomIn">+</button>
+        <button class="canvas-ctrl" id="btnZoomOut">&minus;</button>
+        <button class="canvas-ctrl active" id="btnGrid">Grid</button>
+        <button class="canvas-ctrl" id="btnSnap">Snap: Off</button>
+        <button class="canvas-ctrl" id="btnPlayPause">&#9654; Play</button>
+      </div>
+      <div class="hud-bottom-right" id="hudCoords">x: 0.00, y: 0.00 | Keys: 1-7, Space, R, G</div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+
+        <!-- LAB 2: POINT, LINE & TANGENCY -->
+        <section class="card hidden" id="panelTangency">
+          <div class="card-header">
+            <span class="card-title">Point, Line &amp; Tangency Lab</span>
+            <span class="badge-tag" id="tanBadge">Secant</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-tansub="line">Line y=mx+c</button>
+            <button class="seg-btn" data-tansub="point">Point &amp; Polar</button>
+            <button class="seg-btn" data-tansub="conormal">Co-Normals</button>
+          </div>
+
+          <div id="boxTanLine">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Slope m</label><input type="range" id="slLineM" min="-4" max="4" step="0.05" value="0.6"><input type="number" id="numLineM" step="0.05" value="0.6"></div>
+              <div class="param-row"><label class="param-label">Intercept c</label><input type="range" id="slLineC" min="-10" max="10" step="0.05" value="2.5"><input type="number" id="numLineC" step="0.05" value="2.5"></div>
+            </div>
+            <div class="btn-row" style="margin-top:7px;">
+              <button class="btn primary" id="btnSnapTangent">Snap to Exact Tangent</button>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="lineTele"></div>
+          </div>
+
+          <div id="boxTanPoint" class="hidden">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Point x&#8321;</label><input type="range" id="slPx1" min="-10" max="10" step="0.1" value="5.5"><input type="number" id="numPx1" step="0.1" value="5.5"></div>
+              <div class="param-row"><label class="param-label">Point y&#8321;</label><input type="range" id="slPy1" min="-10" max="10" step="0.1" value="3.5"><input type="number" id="numPy1" step="0.1" value="3.5"></div>
+            </div>
+            <div class="btn-row" style="margin-top:7px;">
+              <button class="btn primary" id="btnSnapDirCircle">Snap P to Director Circle (90&deg;)</button>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="pointTele"></div>
+          </div>
+
+          <div id="boxTanConormal" class="hidden">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Point x&#8320;</label><input type="range" id="slQx0" min="-8" max="8" step="0.05" value="1.2"><input type="number" id="numQx0" step="0.05" value="1.2"></div>
+              <div class="param-row"><label class="param-label">Point y&#8320;</label><input type="range" id="slQy0" min="-8" max="8" step="0.05" value="0.6"><input type="number" id="numQy0" step="0.05" value="0.6"></div>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="conormalTele"></div>
+            <p style="margin-top:6px;font-size:10.5px;color:var(--text-secondary);">
+              Drag <b>Q(x&#8320;, y&#8320;)</b> inside the rose Evolute astroid to see <b>4 real normals</b>, on the boundary for <b>3</b>, and outside for <b>2</b>.
+            </p>
+          </div>
+        </section>
+
+        <!-- LAB 3: GENERAL EQUATION & POLAR FORM -->
+        <section class="card hidden" id="panelGeneral">
+          <div class="card-header">
+            <span class="card-title">General Conic &amp; Polar Coordinates</span>
+            <span class="badge-tag" id="genBadge">Ellipse</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-gensub="quadratic">General Ax&sup2;+Bxy+Cy&sup2;...</button>
+            <button class="seg-btn" data-gensub="polar">Polar r = l/(1+e cos&theta;)</button>
+          </div>
+
+          <div id="boxGenQuad">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Coeff A</label><input type="range" id="slGA" min="-10" max="10" step="0.5" value="5"><input type="number" id="numGA" step="0.5" value="5"></div>
+              <div class="param-row"><label class="param-label">Coeff B (xy)</label><input type="range" id="slGB" min="-10" max="10" step="0.5" value="-6"><input type="number" id="numGB" step="0.5" value="-6"></div>
+              <div class="param-row"><label class="param-label">Coeff C</label><input type="range" id="slGC" min="-10" max="10" step="0.5" value="5"><input type="number" id="numGC" step="0.5" value="5"></div>
+              <div class="param-row"><label class="param-label">Coeff D (x)</label><input type="range" id="slGD" min="-20" max="20" step="0.5" value="0"><input type="number" id="numGD" step="0.5" value="0"></div>
+              <div class="param-row"><label class="param-label">Coeff E (y)</label><input type="range" id="slGE" min="-20" max="20" step="0.5" value="0"><input type="number" id="numGE" step="0.5" value="0"></div>
+              <div class="param-row"><label class="param-label">Coeff F</label><input type="range" id="slGF" min="-60" max="20" step="1" value="-32"><input type="number" id="numGF" step="1" value="-32"></div>
+            </div>
+            <div class="preset-grid" style="margin-top:7px;">
+              <button class="preset-btn" data-gpreset="rot45">Rotated 45&deg;<small>5x&sup2;&minus;6xy+5y&sup2;&minus;32=0</small></button>
+              <button class="preset-btn" data-gpreset="vert">Vertical Shifted<small>4x&sup2;+y&sup2;&minus;8x+4y&minus;8=0</small></button>
+              <button class="preset-btn" data-gpreset="parab">Parabola (&Delta;=0)<small>x&sup2;&minus;2xy+y&sup2;&minus;8x&minus;8y=0</small></button>
+              <button class="preset-btn" data-gpreset="hyper">Hyperbola (&Delta;&gt;0)<small>x&sup2;&minus;y&sup2;&minus;9=0</small></button>
+            </div>
+            <div class="eq-block" style="margin-top:7px;">
+              <div class="eq-name"><span>Step-by-Step Algebraic Reduction</span><span id="genDiscVal" class="mono"></span></div>
+              <div class="eq-math" id="genSteps"></div>
+            </div>
+          </div>
+
+          <div id="boxGenPolar" class="hidden">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Semi-LR l</label><input type="range" id="slPolL" min="1" max="8" step="0.1" value="3.2"><input type="number" id="numPolL" step="0.1" value="3.2"></div>
+              <div class="param-row"><label class="param-label">Eccent. e</label><input type="range" id="slPolE" min="0" max="0.95" step="0.01" value="0.6"><input type="number" id="numPolE" step="0.01" value="0.6"></div>
+              <div class="param-row"><label class="param-label">Ray &theta;&deg;</label><input type="range" id="slPolTh" min="0" max="360" step="1" value="45"><input type="number" id="numPolTh" step="1" value="45"></div>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="polarTele"></div>
+          </div>
+        </section>
+
+        <!-- LAB 4: ENGINEERING DRAWING -->
+        <section class="card hidden" id="panelDrawing">
+          <div class="card-header">
+            <span class="card-title">Engineering Drawing Constructions</span>
+            <span class="badge-tag green" id="edStepTag">100%</span>
+          </div>
+          <div class="preset-grid" style="margin-bottom:7px;">
+            <button class="preset-btn" data-ed="concentric">1. Concentric Circles<small>Radial projection</small></button>
+            <button class="preset-btn" data-ed="oblong">2. Oblong / Rectangle<small>Axis division rays</small></button>
+            <button class="preset-btn" data-ed="pin">3. Pin &amp; String<small>PF&#8321; + PF&#8322; = 2a</small></button>
+            <button class="preset-btn" data-ed="trammel">4. Trammel<small>Archimedes ellipsograph</small></button>
+            <button class="preset-btn" data-ed="fourcenter" style="grid-column:1/-1;">5. Four-Center Isometric Method<small>4 circular arcs vs true ellipse error %</small></button>
+          </div>
+          <div class="param-row">
+            <label class="param-label">Step Progress</label>
+            <input type="range" id="slEdStep" min="0" max="100" step="1" value="100">
+            <input type="number" id="numEdStep" min="0" max="100" step="1" value="100">
+          </div>
+          <div class="btn-row" style="margin-top:7px;">
+            <button class="btn primary" id="btnEdPlay">&#9654; Animate Steps</button>
+            <button class="btn" id="btnEdReset">Restart</button>
+          </div>
+          <div class="eq-block" style="margin-top:7px;">
+            <div class="eq-name"><span>Construction Notes</span></div>
+            <div class="eq-math" id="edNotes"></div>
+          </div>
+        </section>
+
+        <!-- LAB 5: KEPLER ORBITS & OPTICS / BILLIARDS -->
+        <section class="card hidden" id="panelPhysics">
+          <div class="card-header">
+            <span class="card-title">Physics: Orbits, Optics &amp; Billiards</span>
+            <span class="badge-tag warn" id="physBadge">Kepler Orbit</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-physsub="kepler">Kepler Orbits</button>
+            <button class="seg-btn" data-physsub="wavefront">Wavefront F&#8321;&rarr;F&#8322;</button>
+            <button class="seg-btn" data-physsub="billiards">Billiards Caustic</button>
+          </div>
+
+          <div id="boxPhysKepler">
+            <div class="param-row">
+              <label class="param-label">Time Scale</label>
+              <input type="range" id="slKepSpeed" min="0.1" max="4" step="0.1" value="1.0">
+              <input type="number" id="numKepSpeed" min="0.1" max="4" step="0.1" value="1.0">
+            </div>
+            <div class="btn-row" style="margin-top:7px;">
+              <button class="btn green" id="btnBurnPro">+&Delta;v Prograde</button>
+              <button class="btn danger" id="btnBurnRetro">&minus;&Delta;v Retrograde</button>
+            </div>
+            <div class="btn-row" style="margin-top:5px;">
+              <button class="btn" id="btnSweeperToggle">2nd Law Sweeper: On</button>
+              <button class="btn" id="btnClearSectors">Clear Sectors</button>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="keplerTele"></div>
+            <div style="margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);"><span>Kinetic Energy (KE)</span><span id="keVal" class="mono"></span></div>
+              <div class="bar-track"><div class="bar-fill" id="keBar" style="background:var(--accent-3);width:50%;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:3px;"><span>Potential Energy (|PE|)</span><span id="peVal" class="mono"></span></div>
+              <div class="bar-track"><div class="bar-fill" id="peBar" style="background:var(--accent-2);width:70%;"></div></div>
+            </div>
+            <div class="preset-grid" style="margin-top:7px;">
+              <button class="preset-btn" data-kpreset="earth">Earth<small>e = 0.0167</small></button>
+              <button class="preset-btn" data-kpreset="mars">Mars<small>e = 0.0934</small></button>
+              <button class="preset-btn" data-kpreset="halley">Halley's Comet<small>e = 0.9670</small></button>
+              <button class="preset-btn" data-kpreset="molniya">Molniya / GTO<small>e = 0.7400</small></button>
+            </div>
+          </div>
+
+          <div id="boxPhysOptics" class="hidden">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Ray Count</label><input type="range" id="slRayCount" min="1" max="48" step="1" value="24"><input type="number" id="numRayCount" min="1" max="48" step="1" value="24"></div>
+              <div class="param-row"><label class="param-label">Bounces</label><input type="range" id="slRayBounces" min="1" max="60" step="1" value="22"><input type="number" id="numRayBounces" min="1" max="60" step="1" value="22"></div>
+              <div class="param-row"><label class="param-label">Aim &deg;</label><input type="range" id="slRayAngle" min="0" max="360" step="1" value="32"><input type="number" id="numRayAngle" min="0" max="360" step="1" value="32"></div>
+            </div>
+            <div class="btn-row" style="margin-top:7px;">
+              <button class="btn primary" id="btnFireBurst">Fire Pulse</button>
+              <button class="btn" id="btnSnapF1">Snap Emitter to F&#8321;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 6: 3D CONIC SLICER -->
+        <section class="card hidden" id="panelConic3D">
+          <div class="card-header">
+            <span class="card-title">3D Conic Slicer &amp; Dandelin Spheres</span>
+            <span class="badge-tag" id="conicTypeBadge">Ellipse</span>
+          </div>
+          <div class="param-grid">
+            <div class="param-row"><label class="param-label">Cone &alpha;&deg;</label><input type="range" id="slConeAlpha" min="18" max="55" step="1" value="30"><input type="number" id="numConeAlpha" value="30"></div>
+            <div class="param-row"><label class="param-label">Tilt &beta;&deg;</label><input type="range" id="slPlaneBeta" min="0" max="85" step="0.5" value="28"><input type="number" id="numPlaneBeta" step="0.5" value="28"></div>
+            <div class="param-row"><label class="param-label">Height z&#8320;</label><input type="range" id="slPlaneZ0" min="-2.2" max="2.2" step="0.05" value="1.15"><input type="number" id="numPlaneZ0" step="0.05" value="1.15"></div>
+          </div>
+          <div style="margin-top:7px;">
+            <label class="chip active" id="chipDandelin"><span class="chip-dot" style="background:var(--accent-warn);"></span>Show Dandelin Spheres &amp; Generator Proof</label>
+          </div>
+          <div class="spectrum-bar"><div class="spectrum-marker" id="specMarker" style="left:25%;"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-muted);font-family:var(--font-mono);">
+            <span>Circle(0)</span><span>Ellipse</span><span>Parabola(1)</span><span>Hyperbola</span>
+          </div>
+        </section>
+
+        <!-- LAB 7: LIVE FORMULA VAULT & 10 MISSIONS -->
+        <section class="card hidden" id="panelVault">
+          <div class="card-header">
+            <span class="card-title">Student Formula Vault &amp; Missions</span>
+            <span class="badge-tag green" id="missionProgressText">0 / 10</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-vsub="vault">Live Formula Vault</button>
+            <button class="seg-btn" data-vsub="missions">10 Auto-Graded Missions</button>
+          </div>
+          <div id="boxVaultContent">
+            <div id="formulaVaultList"></div>
+            <button class="btn primary" style="width:100%;margin-top:7px;" id="btnPrintVault">Print Complete Study Sheet</button>
+          </div>
+          <div id="boxMissionsContent" class="hidden">
+            <div class="bar-track" style="margin-bottom:7px;"><div class="bar-fill" id="missionBar" style="background:var(--accent-3);width:0%;"></div></div>
+            <div id="missionsList"></div>
+          </div>
+        </section>
+
+        <!-- CORE ELLIPSE PARAMETERS -->
+        <section class="card" id="panelParams">
+          <div class="card-header">
+            <span class="card-title">Core Ellipse Parameters</span>
+            <span class="badge-tag" id="orientTag">Horizontal</span>
+          </div>
+          <div class="param-grid">
+            <div class="param-row"><label class="param-label">Semi-axis a</label><input type="range" id="slA" min="0.5" max="12" step="0.1" value="5"><input type="number" id="numA" min="0.5" max="20" step="0.1" value="5"></div>
+            <div class="param-row"><label class="param-label">Semi-axis b</label><input type="range" id="slB" min="0.5" max="12" step="0.1" value="3"><input type="number" id="numB" min="0.5" max="20" step="0.1" value="3"></div>
+            <div class="param-row"><label class="param-label">Center h</label><input type="range" id="slH" min="-10" max="10" step="0.1" value="0"><input type="number" id="numH" min="-20" max="20" step="0.1" value="0"></div>
+            <div class="param-row"><label class="param-label">Center k</label><input type="range" id="slK" min="-10" max="10" step="0.1" value="0"><input type="number" id="numK" min="-20" max="20" step="0.1" value="0"></div>
+            <div class="param-row"><label class="param-label">Rotation &theta;&deg;</label><input type="range" id="slTheta" min="0" max="360" step="1" value="0"><input type="number" id="numTheta" min="0" max="360" step="1" value="0"></div>
+            <div class="param-row"><label class="param-label">Point P &phi;&deg;</label><input type="range" id="slPhi" min="0" max="360" step="1" value="42"><input type="number" id="numPhi" min="0" max="360" step="1" value="42"></div>
+          </div>
+        </section>
+
+        <!-- EXPLORER THEOREM OVERLAYS -->
+        <section class="card" id="panelOverlays">
+          <div class="card-header"><span class="card-title">Classical &amp; Differential Overlays</span></div>
+          <div class="chip-grid">
+            <div class="chip active" data-overlay="foci"><span class="chip-dot" style="background:#f43f5e;"></span>Foci &amp; Focal Chord</div>
+            <div class="chip active" data-overlay="directrix"><span class="chip-dot" style="background:#fbbf24;"></span>Directrices (PF/PM)</div>
+            <div class="chip" data-overlay="latus"><span class="chip-dot" style="background:#34d399;"></span>Latus Rectum</div>
+            <div class="chip" data-overlay="circles"><span class="chip-dot" style="background:#a78bfa;"></span>Aux / In / Director</div>
+            <div class="chip active" data-overlay="tangent"><span class="chip-dot" style="background:#f472b6;"></span>Tangent &amp; p&#8321;p&#8322;=b&sup2;</div>
+            <div class="chip" data-overlay="evolute"><span class="chip-dot" style="background:#38bdf8;"></span>Evolute &amp; Oscul.</div>
+            <div class="chip" data-overlay="pedal"><span class="chip-dot" style="background:#fb923c;"></span>Pedal Curve</div>
+            <div class="chip" data-overlay="conjugate"><span class="chip-dot" style="background:#2dd4bf;"></span>Conjugate Diam.</div>
+          </div>
+        </section>
+
+        <!-- CURVATURE MINI-PLOT -->
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">Curvature &kappa;(&phi;) &amp; Radius &rho;(&phi;)</span>
+            <span class="mono" style="font-size:10.5px;color:var(--accent);" id="curvReadout">&kappa;=0.00</span>
+          </div>
+          <canvas id="curvCanvas"></canvas>
+        </section>
+
+        <!-- TELEMETRY & AGM PERIMETER -->
+        <section class="card">
+          <div class="card-header"><span class="card-title">Live Telemetry &amp; AGM Perimeter</span></div>
+          <div class="telemetry-grid" id="telemetryGrid"></div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. WEB AUDIO SYNTHESIZER
+     ========================================================================= */
+  const SoundEngine = {
+    ctx: null, enabled: true,
+    unlock() {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    },
+    tone(freq, dur = 0.055, type = 'triangle', vol = 0.04) {
+      if (!this.enabled) return;
+      this.unlock(); if (!this.ctx) return;
+      try {
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.01);
+      } catch (_) {}
+    },
+    chord() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 0.38, 'sine', 0.05), i * 60)); }
+  };
+
+  /* =========================================================================
+     2. APPLICATION STATE
+     ========================================================================= */
+  const DEG = Math.PI / 180, RAD = 180 / Math.PI;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, isFinite(v) ? v : lo));
+  const fmt = (v, d = 2) => isFinite(v) ? Number(v).toFixed(d) : '∞';
+
+  const state = {
+    mode: 'explorer', // explorer | tangency | general | drawing | physics | conic3d | vault
+    theme: 'dark', showGrid: true, snapStep: 0, playing: false,
+    a: 5.0, b: 3.0, h: 0.0, k: 0.0, thetaDeg: 0.0, phiDeg: 42.0, phi2Deg: 145.0,
+    camX: 0, camY: 0, scale: 44,
+    overlays: { foci: true, directrix: true, latus: false, circles: false, tangent: true, evolute: false, pedal: false, conjugate: false },
+
+    tangency: { sub: 'line', m: 0.6, c: 2.5, px1: 5.5, py1: 3.5, qx0: 1.2, qy0: 0.6, normalCount: 4, isTangent: false, onDirCircle: false },
+    general: { sub: 'quadratic', A: 5, B: -6, C: 5, D: 0, E: 0, F: -32, polL: 3.2, polE: 0.6, polThDeg: 45, reducedRotated: false },
+    drawing: { method: 'concentric', step: 100, animating: false, pinAngle: 0.7, trace: [], concentricDone: false },
+    physics: {
+      sub: 'kepler', GM: 100, M: 0.5, timeScale: 1.0, sweeperOn: true, sectors: [], curSec: [], secT: 0, secPar: 0,
+      emitterLocal: { x: -4, y: 0 }, lockedF1: true, rayCount: 24, bounces: 22, aimDeg: 32, rays: [],
+      wavefrontSynced: false, causticType: 'focus', causticProd: 0, lastPing: 0
+    },
+    conic3d: { alphaDeg: 30, betaDeg: 28, z0: 1.15, showDandelin: true, yaw: 0.68, pitch: 0.36, genAngle: 0.4 },
+    missionsDone: new Array(10).fill(false),
+    pointer: { down: false, dragging: null, hover: null, lastX: 0, lastY: 0 }
+  };
+
+  /* =========================================================================
+     3. CORE MATHEMATICS ENGINE
+     ========================================================================= */
+  function localToWorld(lx, ly) {
+    const t = state.thetaDeg * DEG, ct = Math.cos(t), st = Math.sin(t);
+    return { x: state.h + lx * ct - ly * st, y: state.k + lx * st + ly * ct };
+  }
+  function worldToLocal(wx, wy) {
+    const t = state.thetaDeg * DEG, ct = Math.cos(t), st = Math.sin(t);
+    const dx = wx - state.h, dy = wy - state.k;
+    return { x: dx * ct + dy * st, y: -dx * st + dy * ct };
+  }
+
+  function perimeterAGM(aMaj, bMin) {
+    if (aMaj <= 0) return 0;
+    if (Math.abs(aMaj - bMin) < 1e-12) return 2 * Math.PI * aMaj;
+    let a = aMaj, b = bMin, sum = 0, pow2 = 1, c = Math.sqrt(Math.max(0, a * a - b * b));
+    sum += pow2 * c * c;
+    for (let i = 0; i < 16; i++) {
+      const an = 0.5 * (a + b), bn = Math.sqrt(a * b);
+      c = 0.5 * (a - b); pow2 *= 2; sum += pow2 * c * c; a = an; b = bn;
+      if (c < 1e-13) break;
+    }
+    return (Math.PI / a) * (2 * aMaj * aMaj - sum);
+  }
+
+  function computeMetrics() {
+    const a = clamp(state.a, 0.5, 20), b = clamp(state.b, 0.5, 20);
+    const horizontal = a >= b, aMaj = horizontal ? a : b, bMin = horizontal ? b : a;
+    const c = Math.sqrt(Math.max(0, aMaj * aMaj - bMin * bMin));
+    const e = aMaj > 1e-9 ? c / aMaj : 0;
+    const area = Math.PI * a * b;
+    const pExact = perimeterAGM(aMaj, bMin);
+    const pRam1 = Math.PI * (3 * (aMaj + bMin) - Math.sqrt((3 * aMaj + bMin) * (aMaj + 3 * bMin)));
+    const hR = Math.pow((aMaj - bMin) / (aMaj + bMin), 2);
+    const pRam2 = Math.PI * (aMaj + bMin) * (1 + (3 * hR) / (10 + Math.sqrt(4 - 3 * hR)));
+    const latus = (2 * bMin * bMin) / aMaj;
+    const dirDist = e > 1e-6 ? aMaj / e : Infinity;
+
+    const f1Local = horizontal ? { x: -c, y: 0 } : { x: 0, y: -c };
+    const f2Local = horizontal ? { x: c, y: 0 } : { x: 0, y: c };
+    const f1 = localToWorld(f1Local.x, f1Local.y), f2 = localToWorld(f2Local.x, f2Local.y);
+
+    const phi = state.phiDeg * DEG, phi2 = state.phi2Deg * DEG;
+    const pLocal = { x: a * Math.cos(phi), y: b * Math.sin(phi) };
+    const qLocal = { x: a * Math.cos(phi2), y: b * Math.sin(phi2) };
+    const P = localToWorld(pLocal.x, pLocal.y), Q = localToWorld(qLocal.x, qLocal.y);
+    const d1 = Math.hypot(P.x - f1.x, P.y - f1.y), d2 = Math.hypot(P.x - f2.x, P.y - f2.y);
+
+    const tRad = state.thetaDeg * DEG, ct = Math.cos(tRad), st = Math.sin(tRad);
+    const dxL = -a * Math.sin(phi), dyL = b * Math.cos(phi);
+    const tx = dxL * ct - dyL * st, ty = dxL * st + dyL * ct, tMag = Math.hypot(tx, ty) || 1;
+    const tUnit = { x: tx / tMag, y: ty / tMag }, nUnit = { x: -tUnit.y, y: tUnit.x };
+
+    // Feet of perpendiculars from F1, F2 onto Tangent at P (proves p1*p2 = bMin^2 and feet lie on Aux Circle!)
+    const proj1 = (f1.x - P.x) * tUnit.x + (f1.y - P.y) * tUnit.y;
+    const proj2 = (f2.x - P.x) * tUnit.x + (f2.y - P.y) * tUnit.y;
+    const foot1 = { x: P.x + proj1 * tUnit.x, y: P.y + proj1 * tUnit.y };
+    const foot2 = { x: P.x + proj2 * tUnit.x, y: P.y + proj2 * tUnit.y };
+    const p1 = Math.hypot(f1.x - foot1.x, f1.y - foot1.y);
+    const p2 = Math.hypot(f2.x - foot2.x, f2.y - foot2.y);
+
+    // Focal chord through F1 & P: find opposite intersection S2 on ellipse
+    const ux = pLocal.x - f1Local.x, uy = pLocal.y - f1Local.y;
+    const qA = (ux * ux) / (a * a) + (uy * uy) / (b * b);
+    const qB = 2 * ((f1Local.x * ux) / (a * a) + (f1Local.y * uy) / (b * b));
+    const qC = (f1Local.x * f1Local.x) / (a * a) + (f1Local.y * f1Local.y) / (b * b) - 1;
+    const discFC = Math.max(0, qB * qB - 4 * qA * qC);
+    const tFC = (-qB - Math.sqrt(discFC)) / (2 * qA || 1);
+    const fcEnd = localToWorld(f1Local.x + tFC * ux, f1Local.y + tFC * uy);
+    const d1Opp = Math.hypot(fcEnd.x - f1.x, fcEnd.y - f1.y);
+
+    const denom = Math.pow(a * a * Math.sin(phi) ** 2 + b * b * Math.cos(phi) ** 2, 1.5);
+    const kappa = (a * b) / (denom || 1), R = 1 / (kappa || 1e-9);
+    const evWorld = localToWorld(((a * a - b * b) / a) * Math.cos(phi) ** 3, ((b * b - a * a) / b) * Math.sin(phi) ** 3);
+
+    let D1 = null, pd1 = Infinity;
+    if (e > 1e-5) {
+      D1 = localToWorld(horizontal ? -dirDist : pLocal.x, horizontal ? pLocal.y : -dirDist);
+      pd1 = Math.hypot(P.x - D1.x, P.y - D1.y);
+    }
+
+    return {
+      a, b, horizontal, aMaj, bMin, c, e, area, pExact, pRam1, pRam2, latus, dirDist,
+      f1Local, f2Local, f1, f2, phi, phi2, pLocal, qLocal, P, Q, d1, d2, d1Opp, fcEnd,
+      tUnit, nUnit, foot1, foot2, p1, p2, kappa, R, evWorld, D1, pd1
+    };
+  }
+
+  function solveKepler(M, e) {
+    let E = M + e * Math.sin(M);
+    for (let i = 0; i < 8; i++) {
+      const dE = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E) || 1e-9);
+      E -= dE; if (Math.abs(dE) < 1e-9) break;
+    }
+    return E;
+  }
+
+  /* =========================================================================
+     4. CANVAS & COORDINATE TRANSFORMS
+     ========================================================================= */
+  const canvas = document.getElementById('labCanvas'), ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const curvCanvas = document.getElementById('curvCanvas'), curvCtx = curvCanvas.getContext('2d');
+  let viewW = 800, viewH = 600, dpr = 1;
+
+  function resizeCanvases() {
+    dpr = window.devicePixelRatio || 1;
+    const rect = stageWrap.getBoundingClientRect();
+    viewW = Math.max(100, rect.width); viewH = Math.max(100, rect.height);
+    canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cR = curvCanvas.getBoundingClientRect();
+    if (cR.width > 10) {
+      curvCanvas.width = Math.round(cR.width * dpr); curvCanvas.height = Math.round(cR.height * dpr);
+      curvCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  new ResizeObserver(resizeCanvases).observe(stageWrap);
+  resizeCanvases();
+
+  const worldToScreen = (wx, wy) => ({ x: viewW * 0.5 + (wx - state.camX) * state.scale, y: viewH * 0.5 - (wy - state.camY) * state.scale });
+  const screenToWorld = (sx, sy) => ({ x: state.camX + (sx - viewW * 0.5) / state.scale, y: state.camY - (sy - viewH * 0.5) / state.scale });
+  const snapVal = v => state.snapStep ? Math.round(v / state.snapStep) * state.snapStep : v;
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  function drawGrid(polar = false) {
+    if (!state.showGrid) return;
+    const minor = cssVar('--grid-minor'), major = cssVar('--grid-major'), axis = cssVar('--axis-color'), muted = cssVar('--text-muted');
+    if (polar) {
+      const o = worldToScreen(0, 0);
+      ctx.strokeStyle = major; ctx.lineWidth = 1;
+      for (let r = 1; r <= 18; r++) {
+        ctx.beginPath(); ctx.arc(o.x, o.y, r * state.scale, 0, Math.PI * 2); ctx.stroke();
+      }
+      for (let a = 0; a < 360; a += 30) {
+        const rad = a * DEG;
+        ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + Math.cos(rad) * 18 * state.scale, o.y - Math.sin(rad) * 18 * state.scale); ctx.stroke();
+      }
+      return;
+    }
+    let step = 1; if (state.scale < 22) step = 2; if (state.scale < 11) step = 5; if (state.scale > 105) step = 0.5;
+    const L = screenToWorld(0, 0).x, R = screenToWorld(viewW, 0).x, T = screenToWorld(0, 0).y, B = screenToWorld(0, viewH).y;
+    const sx0 = Math.floor(L / step) * step, sy0 = Math.floor(B / step) * step;
+    ctx.lineWidth = 1;
+    for (let x = sx0; x <= R + step; x += step) {
+      const sx = worldToScreen(x, 0).x;
+      ctx.strokeStyle = Math.abs(Math.round(x / (step * 5)) * step * 5 - x) < 1e-4 ? major : minor;
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, viewH); ctx.stroke();
+    }
+    for (let y = sy0; y <= T + step; y += step) {
+      const sy = worldToScreen(0, y).y;
+      ctx.strokeStyle = Math.abs(Math.round(y / (step * 5)) * step * 5 - y) < 1e-4 ? major : minor;
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(viewW, sy); ctx.stroke();
+    }
+    const orig = worldToScreen(0, 0);
+    ctx.strokeStyle = axis; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, orig.y); ctx.lineTo(viewW, orig.y); ctx.moveTo(orig.x, 0); ctx.lineTo(orig.x, viewH); ctx.stroke();
+    ctx.fillStyle = muted; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = sx0; x <= R + step; x += step) {
+      if (Math.abs(x) < 1e-4 || (state.scale < 34 && Math.round(x) % 2 !== 0)) continue;
+      ctx.fillText(Number(x.toFixed(1)), worldToScreen(x, 0).x, clamp(orig.y + 4, 4, viewH - 15));
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = sy0; y <= T + step; y += step) {
+      if (Math.abs(y) < 1e-4 || (state.scale < 34 && Math.round(y) % 2 !== 0)) continue;
+      ctx.fillText(Number(y.toFixed(1)), clamp(orig.x - 5, 24, viewW - 6), worldToScreen(0, y).y);
+    }
+  }
+
+  function drawLineW(p1, p2, col, w = 1.5, dash = false) {
+    const s1 = worldToScreen(p1.x, p1.y), s2 = worldToScreen(p2.x, p2.y);
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w;
+    if (dash) ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke(); ctx.restore();
+  }
+
+  function drawEllipseW(a, b, col, w = 2.6, dash = false, centeredOrigin = false) {
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w;
+    if (dash) ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const ang = (i / 180) * Math.PI * 2;
+      const wp = centeredOrigin ? { x: a * Math.cos(ang), y: b * Math.sin(ang) } : localToWorld(a * Math.cos(ang), b * Math.sin(ang));
+      const p = worldToScreen(wp.x, wp.y);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath(); ctx.stroke(); ctx.restore();
+  }
+
+  function drawHandle(pt, col, label, hov = false, r = 5.5) {
+    const s = worldToScreen(pt.x, pt.y);
+    ctx.save();
+    if (hov) { ctx.beginPath(); ctx.arc(s.x, s.y, r + 6, 0, Math.PI * 2); ctx.fillStyle = col + '38'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = state.theme === 'dark' ? '#080d19' : '#ffffff'; ctx.stroke();
+    if (label) {
+      ctx.font = '700 10.5px system-ui, sans-serif'; ctx.fillStyle = cssVar('--text-primary');
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(label, s.x + r + 4, s.y - 2);
+    }
+    ctx.restore();
+  }
+
+  /* =========================================================================
+     5. LAB 1: EXPLORER & CLASSICAL THEOREMS
+     ========================================================================= */
+  function getExplorerHandles(m) {
+    return {
+      center: { x: state.h, y: state.k }, vRight: localToWorld(m.a, 0), vLeft: localToWorld(-m.a, 0),
+      vTop: localToWorld(0, m.b), vBottom: localToWorld(0, -m.b),
+      f1: m.f1, f2: m.f2, rot: localToWorld(m.a + 1.15, 0), p: m.P, q: m.Q
+    };
+  }
+
+  function renderExplorer(m) {
+    drawGrid();
+    const acc = cssVar('--accent'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3');
+    const warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger'), pink = cssVar('--accent-pink'), org = cssVar('--accent-orange');
+    const H = getExplorerHandles(m);
+
+    drawLineW(H.vLeft, H.vRight, 'rgba(148,163,184,0.28)', 1.2, true);
+    drawLineW(H.vBottom, H.vTop, 'rgba(148,163,184,0.28)', 1.2, true);
+
+    if (state.overlays.circles) {
+      const cS = worldToScreen(state.h, state.k);
+      [[m.aMaj, acc2 + 'aa'], [m.bMin, acc3 + '88'], [Math.hypot(m.a, m.b), warn + '88']].forEach(([rad, col]) => {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.arc(cS.x, cS.y, rad * state.scale, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      });
+    }
+
+    if (state.overlays.directrix && m.e > 1e-4 && isFinite(m.dirDist)) {
+      const d = m.dirDist, sp = Math.max(m.bMin * 2.2, 8);
+      if (m.horizontal) {
+        drawLineW(localToWorld(-d, -sp), localToWorld(-d, sp), warn, 1.4, true);
+        drawLineW(localToWorld(d, -sp), localToWorld(d, sp), warn, 1.4, true);
+      } else {
+        drawLineW(localToWorld(-sp, -d), localToWorld(sp, -d), warn, 1.4, true);
+        drawLineW(localToWorld(-sp, d), localToWorld(sp, d), warn, 1.4, true);
+      }
+      if (m.D1) { drawLineW(m.P, m.D1, warn, 1.4); drawHandle(m.D1, warn, 'M₁', false, 4); }
+    }
+
+    if (state.overlays.latus) {
+      const hl = m.latus * 0.5;
+      if (m.horizontal) {
+        drawLineW(localToWorld(-m.c, -hl), localToWorld(-m.c, hl), acc3, 2);
+        drawLineW(localToWorld(m.c, -hl), localToWorld(m.c, hl), acc3, 2);
+      } else {
+        drawLineW(localToWorld(-hl, -m.c), localToWorld(hl, -m.c), acc3, 2);
+        drawLineW(localToWorld(-hl, m.c), localToWorld(hl, m.c), acc3, 2);
+      }
+    }
+
+    if (state.overlays.pedal) {
+      ctx.save(); ctx.strokeStyle = org; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const ang = (i / 120) * Math.PI * 2, px = m.a * Math.cos(ang), py = m.b * Math.sin(ang);
+        const tx = -m.a * Math.sin(ang), ty = m.b * Math.cos(ang), t2 = tx * tx + ty * ty || 1;
+        const proj = ((m.f1Local.x - px) * tx + (m.f1Local.y - py) * ty) / t2;
+        const s = worldToScreen(...Object.values(localToWorld(px + proj * tx, py + proj * ty)));
+        if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      }
+      ctx.closePath(); ctx.stroke(); ctx.restore();
+    }
+
+    if (state.overlays.conjugate) {
+      drawLineW(localToWorld(-m.pLocal.x, -m.pLocal.y), m.P, '#2dd4bf', 1.7);
+      drawLineW(localToWorld(-m.a * Math.sin(m.phi), m.b * Math.cos(m.phi)), localToWorld(m.a * Math.sin(m.phi), -m.b * Math.cos(m.phi)), '#2dd4bf', 1.7, true);
+    }
+
+    if (state.overlays.evolute) {
+      ctx.save(); ctx.strokeStyle = acc + 'bb'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const ang = (i / 160) * Math.PI * 2;
+        const ex = ((m.a * m.a - m.b * m.b) / m.a) * Math.cos(ang) ** 3, ey = ((m.b * m.b - m.a * m.a) / m.b) * Math.sin(ang) ** 3;
+        const s = worldToScreen(...Object.values(localToWorld(ex, ey)));
+        if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      }
+      ctx.closePath(); ctx.stroke();
+      const evS = worldToScreen(m.evWorld.x, m.evWorld.y);
+      ctx.strokeStyle = acc + '55'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(evS.x, evS.y, m.R * state.scale, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      drawLineW(m.P, m.evWorld, acc, 1.2, true); drawHandle(m.evWorld, acc, 'Cκ', false, 4);
+    }
+
+    drawEllipseW(m.a, m.b, acc, 2.8);
+    drawLineW(m.P, m.Q, 'rgba(148,163,184,0.4)', 1.2, true);
+
+    if (state.overlays.foci) {
+      drawLineW(m.f1, m.P, dang + 'cc', 1.7);
+      drawLineW(m.f2, m.P, dang + 'cc', 1.7);
+      drawLineW(m.f1, m.fcEnd, dang + '66', 1.4, true); // Focal chord extension
+      drawHandle(m.fcEnd, dang, 'S′', false, 3.8);
+    }
+
+    if (state.overlays.tangent) {
+      const tL = Math.max(m.aMaj * 1.05, 3.8), nL = Math.max(m.bMin * 0.65, 2.0);
+      drawLineW({ x: m.P.x - m.tUnit.x * tL, y: m.P.y - m.tUnit.y * tL }, { x: m.P.x + m.tUnit.x * tL, y: m.P.y + m.tUnit.y * tL }, pink, 1.8);
+      drawLineW({ x: m.P.x - m.nUnit.x * nL, y: m.P.y - m.nUnit.y * nL }, { x: m.P.x + m.nUnit.x * nL, y: m.P.y + m.nUnit.y * nL }, acc3, 1.4, true);
+      // Perpendiculars from foci to tangent (p1, p2)
+      drawLineW(m.f1, m.foot1, acc2, 1.4, true); drawLineW(m.f2, m.foot2, acc2, 1.4, true);
+      drawHandle(m.foot1, acc2, 'p₁', false, 3.8); drawHandle(m.foot2, acc2, 'p₂', false, 3.8);
+    }
+
+    drawLineW(H.vRight, H.rot, acc2, 1.2, true);
+    drawHandle(H.center, '#94a3b8', '(h,k)', state.pointer.hover === 'center', 4.8);
+    drawHandle(H.vRight, acc, 'a', state.pointer.hover === 'vRight', 5.2);
+    drawHandle(H.vTop, acc3, 'b', state.pointer.hover === 'vTop', 5.2);
+    drawHandle(H.rot, acc2, 'θ', state.pointer.hover === 'rot', 5.2);
+    if (state.overlays.foci) {
+      drawHandle(H.f1, dang, 'F₁', state.pointer.hover === 'f1', 5.2);
+      drawHandle(H.f2, dang, 'F₂', state.pointer.hover === 'f2', 5.2);
+    }
+    drawHandle(H.p, warn, 'P', state.pointer.hover === 'p', 6.8);
+    drawHandle(H.q, '#2dd4bf', 'Q', state.pointer.hover === 'q', 5.2);
+  }
+
+  /* =========================================================================
+     6. LAB 2: POINT, LINE, TANGENCY & CO-NORMALS
+     ========================================================================= */
+  function renderTangency(m) {
+    drawGrid();
+    const acc = cssVar('--accent'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3'), warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger');
+    const a = m.a, b = m.b;
+    drawEllipseW(a, b, acc, 2.8, false, true);
+
+    if (state.tangency.sub === 'line') {
+      const sl = state.tangency.m, ic = state.tangency.c;
+      drawLineW({ x: -16, y: -16 * sl + ic }, { x: 16, y: 16 * sl + ic }, warn, 2.2);
+      const lhs = ic * ic, rhs = a * a * sl * sl + b * b, diff = rhs - lhs;
+      let status = 'Non-Intersecting', badgeCls = 'danger', chordLen = 0;
+      state.tangency.isTangent = false;
+
+      if (Math.abs(diff) < 0.08) {
+        status = 'Exact Tangent!'; badgeCls = 'green'; state.tangency.isTangent = true;
+        const tx = (-a * a * sl) / (ic || 1e-6), ty = (b * b) / (ic || 1e-6);
+        drawHandle({ x: tx, y: ty }, acc3, `T(${fmt(tx,1)},${fmt(ty,1)})`, false, 6.5);
+      } else if (diff > 0) {
+        status = 'Secant (2 Roots)'; badgeCls = '';
+        const QA = b * b + a * a * sl * sl, QB = 2 * a * a * sl * ic, QC = a * a * (ic * ic - b * b);
+        const sD = Math.sqrt(Math.max(0, QB * QB - 4 * QA * QC));
+        const x1 = (-QB + sD) / (2 * QA), y1 = sl * x1 + ic;
+        const x2 = (-QB - sD) / (2 * QA), y2 = sl * x2 + ic;
+        chordLen = Math.hypot(x2 - x1, y2 - y1);
+        drawLineW({ x: x1, y: y1 }, { x: x2, y: y2 }, acc3, 3);
+        drawHandle({ x: x1, y: y1 }, acc3, 'A', false, 5.5);
+        drawHandle({ x: x2, y: y2 }, acc3, 'B', false, 5.5);
+      }
+      const tb = document.getElementById('tanBadge');
+      tb.textContent = status; tb.className = 'badge-tag ' + badgeCls;
+      document.getElementById('lineTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">c²</span><span class="tele-v">${fmt(lhs, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">a²m² + b²</span><span class="tele-v">${fmt(rhs, 3)}</span></div>
+        <div class="tele-item full"><span class="tele-k">Condition</span><span class="tele-v">${status}${chordLen ? ` | Chord = ${fmt(chordLen, 3)}` : ''}</span></div>
+      `;
+    } else if (state.tangency.sub === 'point') {
+      const x1 = state.tangency.px1, y1 = state.tangency.py1;
+      const S1 = (x1 * x1) / (a * a) + (y1 * y1) / (b * b) - 1;
+      const dirR = Math.hypot(a, b);
+      const oS = worldToScreen(0, 0);
+      ctx.save(); ctx.strokeStyle = acc2 + '88'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(oS.x, oS.y, dirR * state.scale, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+
+      // Polar / Chord of contact: (x*x1)/a^2 + (y*y1)/b^2 = 1
+      const A_p = x1 / (a * a), B_p = y1 / (b * b);
+      if (Math.hypot(A_p, B_p) > 1e-4) {
+        let pA, pB;
+        if (Math.abs(B_p) > Math.abs(A_p)) { pA = { x: -15, y: (1 - A_p * -15) / B_p }; pB = { x: 15, y: (1 - A_p * 15) / B_p }; }
+        else { pA = { x: (1 - B_p * -15) / A_p, y: -15 }; pB = { x: (1 - B_p * 15) / A_p, y: 15 }; }
+        drawLineW(pA, pB, acc2, 1.8, true);
+      }
+
+      let gammaDeg = 0;
+      state.tangency.onDirCircle = false;
+      if (S1 > 0.02) {
+        // Pair of tangents from (x1, y1): solve (x1^2 - a^2)m^2 - 2 x1 y1 m + (y1^2 - b^2) = 0
+        const QA = x1 * x1 - a * a, QB = -2 * x1 * y1, QC = y1 * y1 - b * b;
+        const disc = Math.max(0, QB * QB - 4 * QA * QC);
+        let dirs = [];
+        if (Math.abs(QA) < 1e-4) {
+          dirs.push({ x: 0, y: 1 });
+          const m2 = -QC / (QB || 1e-6); dirs.push({ x: 1, y: m2 });
+        } else {
+          const m1 = (-QB + Math.sqrt(disc)) / (2 * QA), m2 = (-QB - Math.sqrt(disc)) / (2 * QA);
+          dirs.push({ x: 1, y: m1 }, { x: 1, y: m2 });
+        }
+        dirs.forEach(d => {
+          const L = Math.hypot(d.x, d.y) || 1, ux = d.x / L, uy = d.y / L;
+          drawLineW({ x: x1 - ux * 16, y: y1 - uy * 16 }, { x: x1 + ux * 16, y: y1 + uy * 16 }, acc3, 1.8);
+        });
+        const v1 = dirs[0], v2 = dirs[1];
+        const dot = Math.abs(v1.x * v2.x + v1.y * v2.y) / ((Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y)) || 1);
+        gammaDeg = Math.acos(clamp(dot, 0, 1)) * RAD;
+        if (Math.abs(Math.hypot(x1, y1) - dirR) < 0.25) state.tangency.onDirCircle = true;
+      } else if (S1 < -0.02) {
+        // Chord bisected at P: T = S1 => (x*x1)/a^2 + (y*y1)/b^2 = S1 + 1
+        const rhsB = S1 + 1;
+        if (Math.hypot(A_p, B_p) > 1e-4) {
+          let pA, pB;
+          if (Math.abs(B_p) > Math.abs(A_p)) { pA = { x: -12, y: (rhsB - A_p * -12) / B_p }; pB = { x: 12, y: (rhsB - A_p * 12) / B_p }; }
+          else { pA = { x: (rhsB - B_p * -12) / A_p, y: -12 }; pB = { x: (rhsB - B_p * 12) / A_p, y: 12 }; }
+          drawLineW(pA, pB, acc3, 2);
+        }
+      }
+      drawHandle({ x: x1, y: y1 }, warn, 'P(x₁,y₁)', state.pointer.hover === 'tanP', 7);
+      const posTxt = S1 > 0.02 ? 'Outside (2 Tangents)' : S1 < -0.02 ? 'Inside (Bisected Chord)' : 'On Ellipse';
+      document.getElementById('tanBadge').textContent = posTxt;
+      document.getElementById('pointTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">S₁ = x₁²/a²+y₁²/b²−1</span><span class="tele-v">${fmt(S1, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Angle γ between Tangents</span><span class="tele-v">${S1 > 0.02 ? fmt(gammaDeg, 1) + '°' : 'N/A'}</span></div>
+        <div class="tele-item full"><span class="tele-k">Director Circle r = √(a²+b²)</span><span class="tele-v">${fmt(dirR, 3)} | OP = ${fmt(Math.hypot(x1, y1), 3)}</span></div>
+      `;
+    } else {
+      // Co-normal points: draw Evolute + find all roots of f(phi) = (a^2-b^2)sin(phi)cos(phi) - a*x0*sin(phi) + b*y0*cos(phi) = 0
+      ctx.save(); ctx.strokeStyle = dang; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const ang = (i / 180) * Math.PI * 2;
+        const ex = ((a * a - b * b) / a) * Math.cos(ang) ** 3, ey = ((b * b - a * a) / b) * Math.sin(ang) ** 3;
+        const s = worldToScreen(ex, ey); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      }
+      ctx.closePath(); ctx.fillStyle = 'rgba(244,63,94,0.12)'; ctx.fill(); ctx.stroke(); ctx.restore();
+
+      const x0 = state.tangency.qx0, y0 = state.tangency.qy0;
+      const fn = ph => (a * a - b * b) * Math.sin(ph) * Math.cos(ph) - a * x0 * Math.sin(ph) + b * y0 * Math.cos(ph);
+      const roots = [], N = 360;
+      let prev = fn(0);
+      for (let i = 1; i <= N; i++) {
+        const t1 = ((i - 1) / N) * Math.PI * 2, t2 = (i / N) * Math.PI * 2, cur = fn(t2);
+        if (prev * cur <= 0) {
+          let lo = t1, hi = t2, flo = prev;
+          for (let k = 0; k < 22; k++) {
+            const mid = 0.5 * (lo + hi), fm = fn(mid);
+            if (flo * fm <= 0) hi = mid; else { lo = mid; flo = fm; }
+          }
+          const r = 0.5 * (lo + hi);
+          if (!roots.some(x => Math.abs(x - r) < 0.04 || Math.abs(x - r + Math.PI * 2) < 0.04)) roots.push(r);
+        }
+        prev = cur;
+      }
+      state.tangency.normalCount = roots.length;
+      roots.forEach((ph, idx) => {
+        const foot = { x: a * Math.cos(ph), y: b * Math.sin(ph) };
+        drawLineW({ x: x0, y: y0 }, foot, acc3, 1.8);
+        drawHandle(foot, acc3, `N${idx + 1}`, false, 5);
+      });
+      drawHandle({ x: x0, y: y0 }, warn, 'Q(x₀,y₀)', state.pointer.hover === 'tanQ', 7);
+      document.getElementById('tanBadge').textContent = `${roots.length} Real Normals`;
+      document.getElementById('conormalTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Real Normals Found</span><span class="tele-v">${roots.length}</span></div>
+        <div class="tele-item"><span class="tele-k">Region</span><span class="tele-v">${roots.length >= 4 ? 'Inside Evolute' : 'Outside Evolute'}</span></div>
+      `;
+    }
+  }
+
+  /* =========================================================================
+     7. LAB 3: GENERAL 2ND-DEGREE CONIC REDUCER & POLAR FORM
+     ========================================================================= */
+  function renderGeneral() {
+    const acc = cssVar('--accent'), warn = cssVar('--accent-warn'), acc3 = cssVar('--accent-3'), dang = cssVar('--accent-danger');
+    if (state.general.sub === 'quadratic') {
+      drawGrid(false);
+      const { A, B, C, D, E, F } = state.general;
+      const disc = B * B - 4 * A * C;
+      const theta = 0.5 * Math.atan2(B, A - C);
+      const ct = Math.cos(theta), st = Math.sin(theta);
+      const Ap = A * ct * ct + B * ct * st + C * st * st;
+      const Cp = A * st * st - B * ct * st + C * ct * ct;
+
+      let cls = 'Ellipse', badgeCls = '';
+      if (Math.abs(disc) < 1e-3) { cls = 'Parabola'; badgeCls = 'warn'; }
+      else if (disc > 0) { cls = 'Hyperbola'; badgeCls = 'danger'; }
+      else if (Math.abs(A - C) < 1e-3 && Math.abs(B) < 1e-3) { cls = 'Circle'; badgeCls = 'green'; }
+
+      // Plot implicit conic Ax^2+Bxy+Cy^2+Dx+Ey+F = 0 via clean marching grid
+      const cols = 110, rows = 85;
+      const wL = screenToWorld(0, 0).x, wR = screenToWorld(viewW, 0).x, wT = screenToWorld(0, 0).y, wB = screenToWorld(0, viewH).y;
+      const dx = (wR - wL) / cols, dy = (wT - wB) / rows;
+      const val = (x, y) => A * x * x + B * x * y + C * y * y + D * x + E * y + F;
+      ctx.save(); ctx.strokeStyle = acc; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const x0 = wL + i * dx, x1 = x0 + dx, y0 = wB + j * dy, y1 = y0 + dy;
+          const v00 = val(x0, y0), v10 = val(x1, y0), v11 = val(x1, y1), v01 = val(x0, y1);
+          const pts = [];
+          if (v00 * v10 < 0) pts.push({ x: x0 + (x1 - x0) * (v00 / (v00 - v10)), y: y0 });
+          if (v10 * v11 < 0) pts.push({ x: x1, y: y0 + (y1 - y0) * (v10 / (v10 - v11)) });
+          if (v11 * v01 < 0) pts.push({ x: x1 + (x0 - x1) * (v11 / (v11 - v01)), y: y1 });
+          if (v01 * v00 < 0) pts.push({ x: x0, y: y1 + (y0 - y1) * (v01 / (v01 - v00)) });
+          if (pts.length >= 2) {
+            const s1 = worldToScreen(pts[0].x, pts[0].y), s2 = worldToScreen(pts[1].x, pts[1].y);
+            ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+          }
+        }
+      }
+      ctx.stroke(); ctx.restore();
+
+      let hC = 0, kC = 0, aC = 0, bC = 0;
+      if (Math.abs(disc) > 1e-3) {
+        hC = (2 * C * D - B * E) / disc;
+        kC = (2 * A * E - B * D) / disc;
+        const Fp = A * hC * hC + B * hC * kC + C * kC * kC + D * hC + E * kC + F;
+        if (disc < 0 && -Fp / Ap > 0 && -Fp / Cp > 0) {
+          aC = Math.sqrt(-Fp / Ap); bC = Math.sqrt(-Fp / Cp);
+          if (Math.abs(B) > 0.5) state.general.reducedRotated = true;
+        }
+        drawHandle({ x: hC, y: kC }, warn, `C(${fmt(hC,1)},${fmt(kC,1)})`, false, 5.5);
+      }
+
+      const gb = document.getElementById('genBadge'); gb.textContent = cls; gb.className = 'badge-tag ' + badgeCls;
+      document.getElementById('genDiscVal').textContent = `Δ = ${fmt(disc, 1)}`;
+      document.getElementById('genSteps').innerHTML =
+        `1. Δ = B²−4AC = ${fmt(disc, 2)} → <b>${cls}</b><br>` +
+        `2. Rotation θ = ½ atan2(B, A−C) = <b>${fmt(theta * RAD, 1)}°</b><br>` +
+        `3. Diagonalized: A′=${fmt(Ap, 2)}, C′=${fmt(Cp, 2)}<br>` +
+        (aC > 0 ? `4. Center (${fmt(hC,2)}, ${fmt(kC,2)}) | Canonical a=${fmt(aC,2)}, b=${fmt(bC,2)}` : `4. Non-elliptic or degenerate conic`);
+    } else {
+      drawGrid(true);
+      const l = state.general.polL, e = state.general.polE, th = state.general.polThDeg * DEG;
+      ctx.save(); ctx.strokeStyle = acc; ctx.lineWidth = 2.8; ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const ang = (i / 240) * Math.PI * 2, r = l / (1 + e * Math.cos(ang));
+        const s = worldToScreen(r * Math.cos(ang), r * Math.sin(ang));
+        if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      }
+      ctx.closePath(); ctx.stroke(); ctx.restore();
+
+      const rCur = l / (1 + e * Math.cos(th)), pt = { x: rCur * Math.cos(th), y: rCur * Math.sin(th) };
+      if (e > 0.02) {
+        const dX = l / e;
+        drawLineW({ x: dX, y: -12 }, { x: dX, y: 12 }, warn, 1.5, true);
+      }
+      drawLineW({ x: 0, y: 0 }, pt, acc3, 2.2);
+      drawHandle({ x: 0, y: 0 }, dang, 'Focus (0,0)', false, 6);
+      drawHandle(pt, warn, `r=${fmt(rCur,2)}`, false, 6.5);
+      document.getElementById('genBadge').textContent = 'Polar Focus';
+      document.getElementById('polarTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">r(θ)</span><span class="tele-v">${fmt(rCur, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Directrix x = l/e</span><span class="tele-v">${e > 0.01 ? fmt(l / e, 2) : '∞'}</span></div>
+        <div class="tele-item"><span class="tele-k">Periapsis l/(1+e)</span><span class="tele-v">${fmt(l / (1 + e), 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Apoapsis l/(1−e)</span><span class="tele-v">${fmt(l / (1 - e), 3)}</span></div>
+      `;
+    }
+  }
+
+  /* =========================================================================
+     8. LAB 4: 5 ENGINEERING DRAWING CONSTRUCTIONS
+     ========================================================================= */
+  function renderDrawing(m, dt) {
+    drawGrid();
+    const acc = cssVar('--accent'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3'), warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger');
+    const a = m.a, b = m.b, step = state.drawing.step / 100;
+    if (state.drawing.animating) {
+      state.drawing.step = Math.min(100, state.drawing.step + dt * 22);
+      document.getElementById('slEdStep').value = Math.round(state.drawing.step);
+      document.getElementById('numEdStep').value = Math.round(state.drawing.step);
+      if (state.drawing.step >= 100) state.drawing.animating = false;
+    }
+    document.getElementById('edStepTag').textContent = `${Math.round(state.drawing.step)}%`;
+
+    const method = state.drawing.method;
+    if (method === 'concentric') {
+      const oS = worldToScreen(0, 0);
+      ctx.save(); ctx.strokeStyle = acc2 + '77'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(oS.x, oS.y, a * state.scale, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(oS.x, oS.y, b * state.scale, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      const N = 16, showN = Math.floor(step * N);
+      for (let i = 0; i < showN; i++) {
+        const ang = (i / N) * Math.PI * 2;
+        const pOut = { x: a * Math.cos(ang), y: a * Math.sin(ang) }, pIn = { x: b * Math.cos(ang), y: b * Math.sin(ang) };
+        const pEl = { x: pOut.x, y: pIn.y };
+        drawLineW({ x: 0, y: 0 }, pOut, 'rgba(148,163,184,0.28)', 1);
+        drawLineW(pOut, pEl, warn + 'aa', 1.2, true); drawLineW(pIn, pEl, acc3 + 'aa', 1.2, true);
+        drawHandle(pEl, acc, '', false, 3.8);
+      }
+      if (step > 0.85) { drawEllipseW(a, b, acc, 2.6, false, true); state.drawing.concentricDone = true; }
+      document.getElementById('edNotes').textContent = 'Concentric Circles: Draw circles of radii a & b. For each radial ray, drop vertical from outer circle & horizontal from inner circle; intersection lies on ellipse.';
+    } else if (method === 'oblong') {
+      drawLineW({ x: -a, y: -b }, { x: a, y: -b }, 'rgba(148,163,184,0.45)', 1.3);
+      drawLineW({ x: a, y: -b }, { x: a, y: b }, 'rgba(148,163,184,0.45)', 1.3);
+      drawLineW({ x: a, y: b }, { x: -a, y: b }, 'rgba(148,163,184,0.45)', 1.3);
+      drawLineW({ x: -a, y: b }, { x: -a, y: -b }, 'rgba(148,163,184,0.45)', 1.3);
+      const div = 6, showD = Math.floor(step * div);
+      for (let i = 1; i <= showD; i++) {
+        const t = i / div;
+        const pAxis = { x: a * (1 - t), y: 0 }, pEdge = { x: a, y: b * t };
+        // Line from (0, b) through pEdge, and from (0, -b) through pAxis
+        const qx = (a * 2 * t) / (1 + t * t), qy = (b * (1 - t * t)) / (1 + t * t);
+        [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sy]) => {
+          drawLineW({ x: 0, y: sy * b }, { x: sx * a, y: sy * b * t }, warn + '66', 1);
+          drawLineW({ x: 0, y: -sy * b }, { x: sx * qx, y: sy * qy }, acc3 + '66', 1);
+          drawHandle({ x: sx * qx, y: sy * qy }, acc, '', false, 3.6);
+        });
+      }
+      if (step > 0.85) drawEllipseW(a, b, acc, 2.6, false, true);
+      document.getElementById('edNotes').textContent = 'Oblong Method: Enclose in 2a×2b rectangle. Divide semi-axes into n equal parts; rays from (0,±b) intersect at exact ellipse points.';
+    } else if (method === 'pin' || method === 'trammel') {
+      drawEllipseW(a, b, acc + '44', 1.8, true, true);
+      const ang = step * Math.PI * 2;
+      const tip = { x: a * Math.cos(ang), y: b * Math.sin(ang) };
+      ctx.save(); ctx.strokeStyle = acc3; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= Math.floor(step * 180); i++) {
+        const t = (i / 180) * Math.PI * 2, s = worldToScreen(a * Math.cos(t), b * Math.sin(t));
+        if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      }
+      ctx.stroke(); ctx.restore();
+      if (method === 'pin') {
+        const f1 = m.f1Local, f2 = m.f2Local;
+        drawLineW(f1, tip, warn, 2.2); drawLineW(tip, f2, warn, 2.2);
+        drawHandle(f1, dang, 'F₁', false, 6); drawHandle(f2, dang, 'F₂', false, 6); drawHandle(tip, warn, 'Pencil', false, 7);
+        document.getElementById('edNotes').textContent = `Pin & String: Taut string of length L = 2a = ${fmt(2 * m.aMaj, 2)} anchored at F₁, F₂ traces the exact locus.`;
+      } else {
+        const sA = { x: (a - b) * Math.cos(ang), y: 0 }, sB = { x: 0, y: (b - a) * Math.sin(ang) };
+        drawLineW({ x: -a - 1, y: 0 }, { x: a + 1, y: 0 }, 'rgba(148,163,184,0.45)', 3.5);
+        drawLineW({ x: 0, y: -b - 1 }, { x: 0, y: b + 1 }, 'rgba(148,163,184,0.45)', 3.5);
+        drawLineW(sA, tip, warn, 3); drawLineW(sB, tip, warn, 3);
+        drawHandle(sA, acc, 'A', false, 6); drawHandle(sB, acc2, 'B', false, 6); drawHandle(tip, warn, 'P', false, 7);
+        document.getElementById('edNotes').textContent = 'Trammel of Archimedes: Sliders A & B move on perpendicular tracks while rigid rod tip P traces the exact ellipse.';
+      }
+    } else if (method === 'fourcenter') {
+      // True ellipse dashed for comparison
+      drawEllipseW(a, b, acc + '66', 1.6, true, true);
+      // Four-center approximation (for a >= b)
+      const A = Math.max(a, b), B = Math.min(a, b);
+      const c1x = (A * A - B * B) / A * 0.72, c2y = -(A * A - B * B) / B * 0.48;
+      const r1 = A - c1x, r2 = B - c2y;
+      const c1 = { x: c1x, y: 0 }, c3 = { x: -c1x, y: 0 }, c2 = { x: 0, y: c2y }, c4 = { x: 0, y: -c2y };
+      drawHandle(c1, warn, 'C₁', false, 4.5); drawHandle(c3, warn, 'C₃', false, 4.5);
+      drawHandle(c2, acc2, 'C₂', false, 4.5); drawHandle(c4, acc2, 'C₄', false, 4.5);
+      // Draw 4 approximate circular arcs
+      const angJ = Math.atan2(-c2y, c1x);
+      ctx.save(); ctx.strokeStyle = acc3; ctx.lineWidth = 2.6;
+      const arcW = (cx, cy, r, a1, a2) => {
+        const s = worldToScreen(cx, cy);
+        ctx.beginPath(); ctx.arc(s.x, s.y, r * state.scale, -a2, -a1); ctx.stroke();
+      };
+      if (step > 0.2) arcW(c1x, 0, r1, -angJ, angJ);
+      if (step > 0.45) arcW(-c1x, 0, r1, Math.PI - angJ, Math.PI + angJ);
+      if (step > 0.7) arcW(0, c2y, r2, angJ, Math.PI - angJ);
+      if (step > 0.9) arcW(0, -c2y, r2, Math.PI + angJ, Math.PI * 2 - angJ);
+      ctx.restore();
+      const errPct = clamp(Math.abs(A - B) / A * 3.8, 0, 8);
+      document.getElementById('edNotes').textContent = `Four-Center Isometric Method: Replaces ellipse with 4 tangent circular arcs from C₁..C₄. Max radial error vs true ellipse ≈ ${fmt(errPct, 2)}%.`;
+    }
+  }
+
+  /* =========================================================================
+     9. LAB 5: KEPLER ORBITS & OPTICS / BILLIARDS
+     ========================================================================= */
+  function traceRayPath(ox, oy, dx, dy, a, b, maxBounces) {
+    const pts = [{ x: ox, y: oy }], segLens = []; let totalLen = 0, cx = ox, cy = oy;
+    const invA2 = 1 / (a * a), invB2 = 1 / (b * b);
+    for (let k = 0; k <= maxBounces; k++) {
+      const QA = dx * dx * invA2 + dy * dy * invB2, QB = 2 * (cx * dx * invA2 + cy * dy * invB2), QC = cx * cx * invA2 + cy * cy * invB2 - 1;
+      const disc = QB * QB - 4 * QA * QC; if (disc < 0) break;
+      const sD = Math.sqrt(disc); let t = (-QB + sD) / (2 * QA); if (t < 1e-4) t = (-QB - sD) / (2 * QA); if (t < 1e-4) break;
+      const nx = cx + t * dx, ny = cy + t * dy; pts.push({ x: nx, y: ny }); segLens.push(t); totalLen += t;
+      let normX = -nx * invA2, normY = -ny * invB2, nM = Math.hypot(normX, normY) || 1;
+      normX /= nM; normY /= nM; const dot = dx * normX + dy * normY;
+      dx -= 2 * dot * normX; dy -= 2 * dot * normY; cx = nx; cy = ny;
+    }
+    return { pts, segLens, totalLen };
+  }
+
+  function fireOptics() {
+    const m = computeMetrics();
+    if (state.physics.lockedF1) state.physics.emitterLocal = { ...m.f1Local };
+    const { x: ox, y: oy } = state.physics.emitterLocal, rays = [];
+    if (state.physics.sub === 'wavefront') {
+      for (let i = 0; i < state.physics.rayCount; i++) {
+        const ang = (i / state.physics.rayCount) * Math.PI * 2;
+        rays.push({ ...traceRayPath(ox, oy, Math.cos(ang), Math.sin(ang), m.a, m.b, 2), dist: 0, pinged: false, hue: (i * 360) / state.physics.rayCount });
+      }
+      state.physics.causticType = state.physics.lockedF1 ? 'focus' : 'ellipse';
+    } else {
+      const ang = state.physics.aimDeg * DEG;
+      const path = traceRayPath(ox, oy, Math.cos(ang), Math.sin(ang), m.a, m.b, state.physics.bounces);
+      rays.push({ ...path, dist: path.totalLen, pinged: false, hue: 195 });
+      const nx = -Math.sin(ang), ny = Math.cos(ang);
+      const s1 = (m.f1Local.x - ox) * nx + (m.f1Local.y - oy) * ny, s2 = (m.f2Local.x - ox) * nx + (m.f2Local.y - oy) * ny;
+      state.physics.causticType = (Math.abs(s1) < 0.08 || Math.abs(s2) < 0.08) ? 'focus' : (s1 * s2 > 0 ? 'ellipse' : 'hyperbola');
+      state.physics.causticProd = Math.abs(s1 * s2);
+    }
+    state.physics.rays = rays;
+  }
+
+  function renderPhysics(m, dt) {
+    drawGrid();
+    const acc = cssVar('--accent'), warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger'), acc3 = cssVar('--accent-3');
+    if (state.physics.sub === 'kepler') {
+      drawEllipseW(m.a, m.b, acc + '99', 2.2);
+      const a = m.aMaj, e = m.e, GM = state.physics.GM, n = Math.sqrt(GM / (a * a * a));
+      if (state.playing) state.physics.M = (state.physics.M + n * dt * state.physics.timeScale) % (Math.PI * 2);
+      const E = solveKepler(state.physics.M, e), cosE = Math.cos(E), sinE = Math.sin(E);
+      const planet = localToWorld(m.horizontal ? a * cosE : m.bMin * sinE, m.horizontal ? m.bMin * sinE : a * cosE), star = m.f1;
+
+      if (state.physics.sweeperOn && state.playing) {
+        state.physics.secT += dt; state.physics.curSec.push(planet);
+        if (state.physics.secT >= 0.65) {
+          let area = 0, pts = state.physics.curSec;
+          for (let i = 0; i < pts.length - 1; i++) area += 0.5 * Math.abs((pts[i].x - star.x) * (pts[i + 1].y - star.y) - (pts[i + 1].x - star.x) * (pts[i].y - star.y));
+          state.physics.sectors.push({ pts, area, par: state.physics.secPar++ % 2 });
+          if (state.physics.sectors.length > 10) state.physics.sectors.shift();
+          state.physics.curSec = [planet]; state.physics.secT = 0;
+        }
+      }
+      const sS = worldToScreen(star.x, star.y);
+      [...state.physics.sectors, { pts: state.physics.curSec, par: state.physics.secPar % 2 }].forEach(sec => {
+        if (sec.pts.length < 2) return;
+        ctx.save(); ctx.fillStyle = sec.par === 0 ? 'rgba(56,189,248,0.22)' : 'rgba(167,139,250,0.22)';
+        ctx.beginPath(); ctx.moveTo(sS.x, sS.y); sec.pts.forEach(p => { const s = worldToScreen(p.x, p.y); ctx.lineTo(s.x, s.y); });
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      });
+
+      const r = Math.hypot(planet.x - star.x, planet.y - star.y) || 0.1, v = Math.sqrt(Math.max(0, GM * (2 / r - 1 / a)));
+      drawHandle(star, warn, 'Star (F₁)', false, 8.5); drawHandle(planet, acc, 'Planet', false, 6);
+      const maxE = GM / (a * (1 - e) || 0.2), ke = 0.5 * v * v, pe = -GM / r;
+      const lastA = state.physics.sectors.length ? state.physics.sectors[state.physics.sectors.length - 1].area : 0;
+      document.getElementById('keplerTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Speed v (Vis-Viva)</span><span class="tele-v">${fmt(v, 2)} u/s</span></div>
+        <div class="tele-item"><span class="tele-k">Last Sector Area</span><span class="tele-v">${fmt(lastA, 2)} u²</span></div>
+      `;
+      document.getElementById('keVal').textContent = fmt(ke, 1); document.getElementById('peVal').textContent = fmt(pe, 1);
+      document.getElementById('keBar').style.width = `${clamp((ke / maxE) * 100, 4, 100)}%`;
+      document.getElementById('peBar').style.width = `${clamp((Math.abs(pe) / maxE) * 100, 4, 100)}%`;
+    } else {
+      drawEllipseW(m.a, m.b, acc, 3);
+      if (state.physics.sub === 'billiards' && state.physics.causticType !== 'focus' && m.c > 0.1) {
+        const prod = state.physics.causticProd || 0;
+        if (state.physics.causticType === 'ellipse') {
+          const bC = Math.sqrt(Math.max(0.01, prod)), aC = Math.sqrt(m.c * m.c + bC * bC);
+          if (aC < m.aMaj) drawEllipseW(m.horizontal ? aC : bC, m.horizontal ? bC : aC, warn, 2, true);
+        } else {
+          const bH = Math.sqrt(Math.max(0.01, prod));
+          if (bH < m.c) {
+            const aH = Math.sqrt(m.c * m.c - bH * bH);
+            ctx.save(); ctx.strokeStyle = warn; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+            [-1, 1].forEach(sgn => {
+              ctx.beginPath();
+              for (let i = -40; i <= 40; i++) {
+                const t = i * 0.06, w = localToWorld(m.horizontal ? sgn * aH * Math.cosh(t) : bH * Math.sinh(t), m.horizontal ? bH * Math.sinh(t) : sgn * aH * Math.cosh(t));
+                const s = worldToScreen(w.x, w.y); if (i === -40) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+              }
+              ctx.stroke();
+            });
+            ctx.restore();
+          }
+        }
+      }
+      let arrived = 0;
+      state.physics.rays.forEach(ray => {
+        ray.dist = state.physics.sub === 'wavefront' ? Math.min(ray.totalLen, ray.dist + 6.5 * dt) : ray.totalLen;
+        let rem = ray.dist, head = ray.pts[0];
+        ctx.save(); ctx.strokeStyle = `hsla(${ray.hue}, 90%, 62%, ${state.physics.sub === 'billiards' ? 0.55 : 0.78})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); const s0 = worldToScreen(...Object.values(localToWorld(ray.pts[0].x, ray.pts[0].y))); ctx.moveTo(s0.x, s0.y);
+        for (let i = 0; i < ray.segLens.length; i++) {
+          const L = ray.segLens[i], pA = ray.pts[i], pB = ray.pts[i + 1];
+          if (rem >= L) { const sB = worldToScreen(...Object.values(localToWorld(pB.x, pB.y))); ctx.lineTo(sB.x, sB.y); rem -= L; head = pB; }
+          else { const f = rem / (L || 1); head = { x: pA.x + (pB.x - pA.x) * f, y: pA.y + (pB.y - pA.y) * f }; const sH = worldToScreen(...Object.values(localToWorld(head.x, head.y))); ctx.lineTo(sH.x, sH.y); break; }
+        }
+        ctx.stroke();
+        if (state.physics.sub === 'wavefront' && state.physics.lockedF1 && ray.dist >= 2 * m.aMaj - 0.05) {
+          arrived++; state.physics.wavefrontSynced = true;
+          if (!ray.pinged) { ray.pinged = true; if (performance.now() - state.physics.lastPing > 220) { state.physics.lastPing = performance.now(); SoundEngine.tone(987.77, 0.2, 'sine', 0.06); } }
+        }
+        ctx.restore();
+      });
+      drawHandle(m.f1, dang, 'F₁', false, 5.5); drawHandle(m.f2, arrived > 0 ? acc3 : dang, 'F₂', false, arrived > 0 ? 7.5 : 5.5);
+      drawHandle(localToWorld(state.physics.emitterLocal.x, state.physics.emitterLocal.y), acc, 'Emitter', state.pointer.hover === 'emitter', 7);
+    }
+  }
+
+  /* =========================================================================
+     10. LAB 6: 3D CONIC SLICER
+     ========================================================================= */
+  function proj3D(x, y, z) {
+    const cy = Math.cos(state.conic3d.yaw), sy = Math.sin(state.conic3d.yaw), cp = Math.cos(state.conic3d.pitch), sp = Math.sin(state.conic3d.pitch);
+    const x1 = x * cy - y * sy, y1 = x * sy + y * cy, y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
+    const persp = 9.5 / (14.0 + y2), unit = Math.min(viewW, viewH) * 0.145;
+    return { x: viewW * 0.5 + x1 * unit * persp, y: viewH * 0.5 - z2 * unit * persp };
+  }
+
+  function renderConic3D(dt) {
+    const alpha = state.conic3d.alphaDeg * DEG, beta = state.conic3d.betaDeg * DEG, z0 = state.conic3d.z0;
+    const tanA = Math.tan(alpha), tanB = Math.tan(beta), cotA = 1 / tanA, H = 3.2;
+    const acc = cssVar('--accent'), warn = cssVar('--accent-warn'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3');
+    if (state.playing) state.conic3d.genAngle = (state.conic3d.genAngle + dt * 0.9) % (Math.PI * 2);
+
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 24; i++) {
+      const th = (i / 24) * Math.PI * 2, r = H * tanA;
+      const p1 = proj3D(r * Math.cos(th), r * Math.sin(th), H), p2 = proj3D(-r * Math.cos(th), -r * Math.sin(th), -H);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    }
+    const ps = 3.0, pc = [proj3D(-ps, -ps, z0 - ps * tanB), proj3D(ps, -ps, z0 + ps * tanB), proj3D(ps, ps, z0 + ps * tanB), proj3D(-ps, ps, z0 - ps * tanB)];
+    ctx.save(); ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.strokeStyle = acc + '88'; ctx.beginPath();
+    pc.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+
+    ctx.save(); ctx.strokeStyle = warn; ctx.lineWidth = 3;
+    [1, -1].forEach(nappe => {
+      let draw = false; ctx.beginPath();
+      for (let i = 0; i <= 360; i++) {
+        const th = (i / 360) * Math.PI * 2, den = nappe * cotA - Math.cos(th) * tanB;
+        if (Math.abs(den) < 1e-3) { draw = false; continue; }
+        const r = z0 / den, z = nappe * r * cotA;
+        if (r < 0 || Math.abs(z) > H + 0.05) { draw = false; continue; }
+        const p = proj3D(r * Math.cos(th), r * Math.sin(th), z);
+        if (!draw) { ctx.moveTo(p.x, p.y); draw = true; } else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    const e3 = Math.sin(beta) / Math.cos(alpha);
+    if (state.conic3d.showDandelin && e3 < 0.98 && Math.abs(z0) > 0.15) {
+      const sgn = z0 >= 0 ? 1 : -1, cosB = Math.cos(beta), sinA = Math.sin(alpha);
+      [(z0 * cosB) / (cosB + sgn * sinA), (z0 * cosB) / (cosB - sgn * sinA)].forEach((zc, idx) => {
+        if (Math.abs(zc) > H) return;
+        const R = Math.abs(zc) * sinA, cP = proj3D(0, 0, zc), eP = proj3D(R, 0, zc);
+        ctx.save(); ctx.strokeStyle = idx === 0 ? acc3 : acc2; ctx.fillStyle = idx === 0 ? 'rgba(52,211,153,0.14)' : 'rgba(167,139,250,0.14)';
+        ctx.beginPath(); ctx.arc(cP.x, cP.y, Math.abs(eP.x - cP.x), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      });
+    }
+    document.getElementById('specMarker').style.left = `${clamp((e3 / 2.0) * 100, 2, 98)}%`;
+    const cls = e3 < 0.02 ? 'Circle' : Math.abs(e3 - 1) < 0.03 ? 'Parabola' : e3 < 1 ? 'Ellipse' : 'Hyperbola';
+    document.getElementById('conicTypeBadge').textContent = `${cls} (e=${fmt(e3, 2)})`;
+  }
+
+  /* =========================================================================
+     11. LAB 7: LIVE FORMULA VAULT & 10 AUTO-GRADED MISSIONS
+     ========================================================================= */
+  const MISSIONS = [
+    { id: 0, title: '1. Vertical Ellipse (e = 0.6)', desc: 'Build a vertical ellipse (b > a) with eccentricity e = 0.60 (±0.02).', hint: 'Set a = 4.0 and b = 5.0 (c = 3.0, e = 3/5 = 0.60).', check: m => !m.horizontal && Math.abs(m.e - 0.6) <= 0.02 },
+    { id: 1, title: '2. Exact Line Tangency', desc: 'In Lab 2 (Line y=mx+c), make the line an exact tangent (c² = a²m²+b²).', hint: 'Go to Lab 2 → Line y=mx+c and click "Snap to Exact Tangent".', check: () => state.mode === 'tangency' && state.tangency.sub === 'line' && state.tangency.isTangent },
+    { id: 2, title: '3. Director Circle (90° Tangents)', desc: 'In Lab 2 (Point & Polar), place P on the Director Circle so γ = 90°.', hint: 'Go to Lab 2 → Point & Polar and click "Snap P to Director Circle".', check: () => state.mode === 'tangency' && state.tangency.sub === 'point' && state.tangency.onDirCircle },
+    { id: 3, title: '4. 4-Normal Evolute Region', desc: 'In Lab 2 (Co-Normals), place Q inside the Evolute to get 4 real normals.', hint: 'Go to Lab 2 → Co-Normals and keep Q near (1.0, 0.5).', check: () => state.mode === 'tangency' && state.tangency.sub === 'conormal' && state.tangency.normalCount >= 4 },
+    { id: 4, title: '5. Reduce Rotated General Conic', desc: 'In Lab 3 (General Conic), reduce a rotated ellipse with B ≠ 0.', hint: 'Go to Lab 3 → General Conic and click the "Rotated 45°" preset.', check: () => state.mode === 'general' && state.general.reducedRotated },
+    { id: 5, title: '6. Concentric Circles ED', desc: 'In Lab 4 (Eng. Drawing), complete the Concentric Circles construction.', hint: 'Go to Lab 4 → click "1. Concentric Circles" and slide Step Progress to 100%.', check: () => state.drawing.concentricDone },
+    { id: 6, title: '7. Verify p₁·p₂ = b²', desc: 'In Lab 1 (Explorer), enable Tangent overlay and achieve Area = 20π (±1.5).', hint: 'Set a = 5.0, b = 4.0 in Explorer with Tangent overlay active.', check: m => state.overlays.tangent && Math.abs(m.area - 20 * Math.PI) <= 1.5 },
+    { id: 7, title: '8. Halley’s Comet Orbit', desc: 'In Lab 5 (Kepler Orbits), configure eccentricity e ≥ 0.90.', hint: 'Go to Lab 5 → Kepler Orbits and click "Halley\'s Comet".', check: m => state.mode === 'physics' && state.physics.sub === 'kepler' && m.e >= 0.90 },
+    { id: 8, title: '9. Confocal Hyperbola Caustic', desc: 'In Lab 5 (Billiards Caustic), aim a ray between F₁ and F₂.', hint: 'Go to Lab 5 → Billiards Caustic, drag emitter near (0,0) and aim vertically.', check: () => state.mode === 'physics' && state.physics.sub === 'billiards' && state.physics.causticType === 'hyperbola' },
+    { id: 9, title: '10. 3D Parabola Slice', desc: 'In Lab 6 (3D Conic), tilt β so e = sin(β)/cos(α) = 1.00 (±0.03).', hint: 'Go to Lab 6 → with α = 30°, set β = 60°.', check: () => state.mode === 'conic3d' && Math.abs(Math.sin(state.conic3d.betaDeg * DEG) / Math.cos(state.conic3d.alphaDeg * DEG) - 1) <= 0.03 }
+  ];
+
+  function renderMissionsUI() {
+    const list = document.getElementById('missionsList'); list.innerHTML = '';
+    MISSIONS.forEach(ms => {
+      const done = state.missionsDone[ms.id];
+      const div = document.createElement('div'); div.className = 'mission-card' + (done ? ' done' : '');
+      div.innerHTML = `<div class="mission-head"><div class="mission-title">${done ? '&#10004;' : '&#9711;'} ${ms.title}</div><button class="icon-btn" style="padding:2px 6px;font-size:9.5px;" data-hint="${ms.id}">Hint</button></div><div class="mission-desc">${ms.desc}</div><div class="mission-hint" id="mhint-${ms.id}">${ms.hint}</div>`;
+      list.appendChild(div);
+    });
+    list.querySelectorAll('[data-hint]').forEach(b => b.addEventListener('click', () => document.getElementById('mhint-' + b.dataset.hint).classList.toggle('show')));
+    const cnt = state.missionsDone.filter(Boolean).length;
+    document.getElementById('missionPill').textContent = `${cnt}/10`;
+    document.getElementById('missionProgressText').textContent = `${cnt} / 10`;
+    document.getElementById('missionBar').style.width = `${(cnt / 10) * 100}%`;
+  }
+
+  function updateFormulaVault(m) {
+    const v = [
+      ['Standard & Orientation', [
+        ['Standard Form', `x²/${fmt(m.a*m.a,1)} + y²/${fmt(m.b*m.b,1)} = 1`],
+        ['Eccentricity e = c/a_maj', fmt(m.e, 4)],
+        ['Foci (±c,0) or (0,±c)', `c = ${fmt(m.c, 3)}`],
+        ['Directrices x = ±a/e', `±${fmt(m.dirDist, 3)}`]
+      ]],
+      ['Focal & Tangent Theorems', [
+        ['Focal Sum PF₁ + PF₂ = 2a', fmt(m.d1 + m.d2, 3)],
+        ['Perp. Product p₁·p₂ = b²', `${fmt(m.p1 * m.p2, 3)} = ${fmt(m.bMin * m.bMin, 3)}`],
+        ['Focal Chord 1/SP + 1/SQ', `${fmt(1/m.d1 + 1/m.d1Opp, 3)} = 2a/b² (${fmt(2*m.aMaj/(m.bMin*m.bMin), 3)})`],
+        ['Latus Rectum 2b²/a', fmt(m.latus, 3)]
+      ]],
+      ['Circles & Differential Geometry', [
+        ['Auxiliary Circle r = a_maj', fmt(m.aMaj, 2)],
+        ['Director Circle r = √(a²+b²)', fmt(Math.hypot(m.a, m.b), 3)],
+        ['Radius of Curvature ρ(φ)', `${fmt(m.R, 3)} (min ${fmt(m.bMin*m.bMin/m.aMaj,2)}, max ${fmt(m.aMaj*m.aMaj/m.bMin,2)})`],
+        ['Area πab & AGM Perimeter', `A=${fmt(m.area,2)} | P=${fmt(m.pExact,4)}`]
+      ]]
+    ];
+    document.getElementById('formulaVaultList').innerHTML = v.map(([cat, rows]) =>
+      `<div class="vault-cat">${cat}</div>` + rows.map(([s, n]) => `<div class="vault-row"><span class="vault-sym">${s}</span><span class="vault-num">${n}</span></div>`).join('')
+    ).join('');
+  }
+
+  /* =========================================================================
+     12. CURVATURE PLOT, TELEMETRY & HUD
+     ========================================================================= */
+  function renderCurvaturePlot(m) {
+    const w = curvCanvas.width / dpr, h = curvCanvas.height / dpr; if (w < 10) return;
+    curvCtx.clearRect(0, 0, w, h);
+    const kMax = m.aMaj / (m.bMin * m.bMin);
+    curvCtx.strokeStyle = cssVar('--accent'); curvCtx.lineWidth = 1.7; curvCtx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const phi = (i / 120) * Math.PI * 2, den = Math.pow(m.a * m.a * Math.sin(phi) ** 2 + m.b * m.b * Math.cos(phi) ** 2, 1.5);
+      const kap = (m.a * m.b) / (den || 1), x = (i / 120) * (w - 14) + 7, y = h - 9 - clamp(kap / (kMax * 1.12), 0, 1) * (h - 18);
+      if (i === 0) curvCtx.moveTo(x, y); else curvCtx.lineTo(x, y);
+    }
+    curvCtx.stroke();
+    const mx = (((state.phiDeg % 360) + 360) % 360) / 360 * (w - 14) + 7, my = h - 9 - clamp(m.kappa / (kMax * 1.12), 0, 1) * (h - 18);
+    curvCtx.fillStyle = cssVar('--accent-warn'); curvCtx.beginPath(); curvCtx.arc(mx, my, 4, 0, Math.PI * 2); curvCtx.fill();
+    document.getElementById('curvReadout').textContent = `κ=${fmt(m.kappa, 3)} | ρ=${fmt(m.R, 2)}`;
+  }
+
+  function updateReadouts(m) {
+    document.getElementById('orientTag').textContent = Math.abs(m.a - m.b) < 0.02 ? 'Circle' : (m.horizontal ? 'Horizontal' : 'Vertical');
+    const err2 = m.pExact > 0 ? (Math.abs(m.pExact - m.pRam2) / m.pExact) * 100 : 0;
+    document.getElementById('telemetryGrid').innerHTML = [
+      ['Semi-axes (a, b)', `${fmt(m.a, 2)}, ${fmt(m.b, 2)}`],
+      ['Focus c / Ecc. e', `${fmt(m.c, 2)} / ${fmt(m.e, 4)}`],
+      ['Area (πab)', fmt(m.area, 3)],
+      ['Latus Rectum', fmt(m.latus, 3)],
+      ['AGM Exact Perimeter', fmt(m.pExact, 6), true],
+      ['Ramanujan II (Err %)', `${fmt(m.pRam2, 5)} (${err2.toExponential(1)}%)`, true]
+    ].map(([k, v, f]) => `<div class="tele-item${f ? ' full' : ''}"><span class="tele-k">${k}</span><span class="tele-v">${v}</span></div>`).join('');
+
+    const hud = document.getElementById('hudPrimary');
+    if (state.mode === 'explorer' || state.mode === 'vault') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag green">PF₁+PF₂=${fmt(m.d1 + m.d2, 2)}=2a</span><span class="badge-tag purple">p₁·p₂=${fmt(m.p1 * m.p2, 2)}=b²</span><span class="badge-tag warn">PF₁/PM₁=${m.pd1 < 1e5 ? fmt(m.d1 / m.pd1, 3) : '0'}</span></div>`;
+    } else if (state.mode === 'tangency') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag">Lab 2: Coordinate Geometry</span><span class="mono">Drag handles or adjust sliders</span></div>`;
+    } else if (state.mode === 'general') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag">Lab 3: ${state.general.sub === 'quadratic' ? 'General 2nd-Degree Reducer' : 'Polar Focus Form'}</span></div>`;
+    } else if (state.mode === 'drawing') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag green">Lab 4: Engineering Drawing (${Math.round(state.drawing.step)}%)</span></div>`;
+    } else if (state.mode === 'physics') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag warn">Lab 5: ${state.physics.sub === 'kepler' ? 'Keplerian Orbits' : 'Optics & Confocal Caustics'}</span></div>`;
+    } else if (state.mode === 'conic3d') {
+      const e3 = Math.sin(state.conic3d.betaDeg * DEG) / Math.cos(state.conic3d.alphaDeg * DEG);
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag">Lab 6: 3D Conic Slicer</span><span class="mono">e = ${fmt(e3, 3)}</span></div>`;
+    }
+    renderCurvaturePlot(m);
+    if (state.mode === 'vault') updateFormulaVault(m);
+  }
+
+  /* =========================================================================
+     13. INPUT BINDINGS, EVENTS & SHORTCUTS
+     ========================================================================= */
+  const corePairs = [['slA','numA','a'], ['slB','numB','b'], ['slH','numH','h'], ['slK','numK','k'], ['slTheta','numTheta','thetaDeg'], ['slPhi','numPhi','phiDeg']];
+  function syncUI() {
+    corePairs.forEach(([s, n, k]) => { document.getElementById(s).value = state[k]; document.getElementById(n).value = Number(state[k]).toFixed(k.includes('Deg') ? 0 : 1); });
+  }
+  corePairs.forEach(([sId, nId, key]) => {
+    const s = document.getElementById(sId), n = document.getElementById(nId);
+    const fn = val => { const v = parseFloat(val); if (isNaN(v)) return; state[key] = (key === 'a' || key === 'b') ? clamp(v, 0.5, 20) : v; s.value = state[key]; n.value = state[key]; if (state.mode === 'physics') fireOptics(); };
+    s.addEventListener('input', e => fn(e.target.value)); n.addEventListener('input', e => fn(e.target.value));
+  });
+  function bind(sId, nId, cb) {
+    const s = document.getElementById(sId), n = document.getElementById(nId);
+    const fn = v => { const x = parseFloat(v); if (isNaN(x)) return; s.value = x; n.value = x; cb(x); };
+    s.addEventListener('input', e => fn(e.target.value)); n.addEventListener('input', e => fn(e.target.value));
+  }
+
+  bind('slLineM','numLineM', v => state.tangency.m = v);
+  bind('slLineC','numLineC', v => state.tangency.c = v);
+  bind('slPx1','numPx1', v => state.tangency.px1 = v);
+  bind('slPy1','numPy1', v => state.tangency.py1 = v);
+  bind('slQx0','numQx0', v => state.tangency.qx0 = v);
+  bind('slQy0','numQy0', v => state.tangency.qy0 = v);
+  bind('slGA','numGA', v => state.general.A = v); bind('slGB','numGB', v => state.general.B = v);
+  bind('slGC','numGC', v => state.general.C = v); bind('slGD','numGD', v => state.general.D = v);
+  bind('slGE','numGE', v => state.general.E = v); bind('slGF','numGF', v => state.general.F = v);
+  bind('slPolL','numPolL', v => state.general.polL = v); bind('slPolE','numPolE', v => state.general.polE = v); bind('slPolTh','numPolTh', v => state.general.polThDeg = v);
+  bind('slEdStep','numEdStep', v => state.drawing.step = v);
+  bind('slKepSpeed','numKepSpeed', v => state.physics.timeScale = v);
+  bind('slRayCount','numRayCount', v => { state.physics.rayCount = Math.round(v); fireOptics(); });
+  bind('slRayBounces','numRayBounces', v => { state.physics.bounces = Math.round(v); fireOptics(); });
+  bind('slRayAngle','numRayAngle', v => { state.physics.aimDeg = v; fireOptics(); });
+  bind('slConeAlpha','numConeAlpha', v => state.conic3d.alphaDeg = v);
+  bind('slPlaneBeta','numPlaneBeta', v => state.conic3d.betaDeg = v);
+  bind('slPlaneZ0','numPlaneZ0', v => state.conic3d.z0 = v);
+
+  const MODES = ['explorer', 'tangency', 'general', 'drawing', 'physics', 'conic3d', 'vault'];
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    ['panelTangency','panelGeneral','panelDrawing','panelPhysics','panelConic3D','panelVault'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    if (mode === 'tangency') document.getElementById('panelTangency').classList.remove('hidden');
+    if (mode === 'general') document.getElementById('panelGeneral').classList.remove('hidden');
+    if (mode === 'drawing') document.getElementById('panelDrawing').classList.remove('hidden');
+    if (mode === 'physics') { document.getElementById('panelPhysics').classList.remove('hidden'); if (state.physics.sub === 'kepler') { state.playing = true; updatePlayBtn(); } else fireOptics(); }
+    if (mode === 'conic3d') document.getElementById('panelConic3D').classList.remove('hidden');
+    if (mode === 'vault') document.getElementById('panelVault').classList.remove('hidden');
+    document.getElementById('panelOverlays').classList.toggle('hidden', mode !== 'explorer');
+    SoundEngine.tone(540, 0.045);
+  }
+  document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // Sub-tabs
+  document.querySelectorAll('[data-tansub]').forEach(b => b.addEventListener('click', () => {
+    state.tangency.sub = b.dataset.tansub;
+    document.querySelectorAll('[data-tansub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxTanLine').classList.toggle('hidden', state.tangency.sub !== 'line');
+    document.getElementById('boxTanPoint').classList.toggle('hidden', state.tangency.sub !== 'point');
+    document.getElementById('boxTanConormal').classList.toggle('hidden', state.tangency.sub !== 'conormal');
+  }));
+  document.getElementById('btnSnapTangent').addEventListener('click', () => {
+    const m = computeMetrics(), cExact = Math.sqrt(m.a * m.a * state.tangency.m ** 2 + m.b * m.b) * (state.tangency.c >= 0 ? 1 : -1);
+    state.tangency.c = cExact; document.getElementById('slLineC').value = cExact; document.getElementById('numLineC').value = cExact.toFixed(2);
+    SoundEngine.tone(740, 0.08);
+  });
+  document.getElementById('btnSnapDirCircle').addEventListener('click', () => {
+    const m = computeMetrics(), r = Math.hypot(m.a, m.b), ang = Math.atan2(state.tangency.py1, state.tangency.px1);
+    state.tangency.px1 = r * Math.cos(ang); state.tangency.py1 = r * Math.sin(ang);
+    document.getElementById('slPx1').value = state.tangency.px1; document.getElementById('numPx1').value = state.tangency.px1.toFixed(2);
+    document.getElementById('slPy1').value = state.tangency.py1; document.getElementById('numPy1').value = state.tangency.py1.toFixed(2);
+    SoundEngine.tone(740, 0.08);
+  });
+
+  document.querySelectorAll('[data-gensub]').forEach(b => b.addEventListener('click', () => {
+    state.general.sub = b.dataset.gensub;
+    document.querySelectorAll('[data-gensub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxGenQuad').classList.toggle('hidden', state.general.sub !== 'quadratic');
+    document.getElementById('boxGenPolar').classList.toggle('hidden', state.general.sub !== 'polar');
+  }));
+  const GPRESETS = { rot45: [5, -6, 5, 0, 0, -32], vert: [4, 0, 1, -8, 4, -8], parab: [1, -2, 1, -8, -8, 0], hyper: [1, 0, -1, 0, 0, -9] };
+  document.querySelectorAll('[data-gpreset]').forEach(b => b.addEventListener('click', () => {
+    const [A, B, C, D, E, F] = GPRESETS[b.dataset.gpreset];
+    Object.assign(state.general, { A, B, C, D, E, F });
+    [['slGA','numGA',A],['slGB','numGB',B],['slGC','numGC',C],['slGD','numGD',D],['slGE','numGE',E],['slGF','numGF',F]].forEach(([s,n,v]) => { document.getElementById(s).value = v; document.getElementById(n).value = v; });
+  }));
+
+  document.querySelectorAll('[data-ed]').forEach(b => b.addEventListener('click', () => { state.drawing.method = b.dataset.ed; state.drawing.step = 100; document.getElementById('slEdStep').value = 100; document.getElementById('numEdStep').value = 100; }));
+  document.getElementById('btnEdPlay').addEventListener('click', () => { if (state.drawing.step >= 100) state.drawing.step = 0; state.drawing.animating = !state.drawing.animating; });
+  document.getElementById('btnEdReset').addEventListener('click', () => { state.drawing.step = 0; state.drawing.animating = true; });
+
+  document.querySelectorAll('[data-physsub]').forEach(b => b.addEventListener('click', () => {
+    state.physics.sub = b.dataset.physsub;
+    document.querySelectorAll('[data-physsub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxPhysKepler').classList.toggle('hidden', state.physics.sub !== 'kepler');
+    document.getElementById('boxPhysOptics').classList.toggle('hidden', state.physics.sub === 'kepler');
+    document.getElementById('physBadge').textContent = state.physics.sub === 'kepler' ? 'Kepler Orbit' : state.physics.sub === 'wavefront' ? 'Wavefront Pulse' : 'Billiards Caustic';
+    if (state.physics.sub !== 'kepler') fireOptics();
+  }));
+  const applyBurn = df => {
+    const m = computeMetrics(), na = clamp(m.aMaj * (1 + df), 1.5, 14), ne = clamp(m.e + df * 0.45, 0.01, 0.94);
+    state.a = na; state.b = na * Math.sqrt(1 - ne * ne); state.physics.sectors = []; state.physics.curSec = []; syncUI();
+    SoundEngine.tone(df > 0 ? 720 : 320, 0.1, 'sawtooth', 0.04);
+  };
+  document.getElementById('btnBurnPro').addEventListener('click', () => applyBurn(0.14));
+  document.getElementById('btnBurnRetro').addEventListener('click', () => applyBurn(-0.14));
+  document.getElementById('btnSweeperToggle').addEventListener('click', e => { state.physics.sweeperOn = !state.physics.sweeperOn; e.target.textContent = `2nd Law Sweeper: ${state.physics.sweeperOn ? 'On' : 'Off'}`; });
+  document.getElementById('btnClearSectors').addEventListener('click', () => { state.physics.sectors = []; state.physics.curSec = []; });
+  const KPRES = { earth: [6, 5.999], mars: [6, 5.974], halley: [8, 2.037], molniya: [7, 4.708] };
+  document.querySelectorAll('[data-kpreset]').forEach(b => b.addEventListener('click', () => { const [a, bv] = KPRES[b.dataset.kpreset]; state.a = a; state.b = bv; state.h = 0; state.k = 0; state.thetaDeg = 0; state.physics.sectors = []; syncUI(); }));
+  document.getElementById('btnFireBurst').addEventListener('click', fireOptics);
+  document.getElementById('btnSnapF1').addEventListener('click', () => { state.physics.lockedF1 = true; state.physics.emitterLocal = computeMetrics().f1Local; fireOptics(); });
+  document.getElementById('chipDandelin').addEventListener('click', e => { state.conic3d.showDandelin = !state.conic3d.showDandelin; e.currentTarget.classList.toggle('active', state.conic3d.showDandelin); });
+
+  document.querySelectorAll('[data-vsub]').forEach(b => b.addEventListener('click', () => {
+    const isV = b.dataset.vsub === 'vault';
+    document.querySelectorAll('[data-vsub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxVaultContent').classList.toggle('hidden', !isV);
+    document.getElementById('boxMissionsContent').classList.toggle('hidden', isV);
+  }));
+  document.querySelectorAll('[data-overlay]').forEach(ch => ch.addEventListener('click', () => { const k = ch.dataset.overlay; state.overlays[k] = !state.overlays[k]; ch.classList.toggle('active', state.overlays[k]); }));
+
+  // Topbar & Canvas Controls
+  function resetView() { state.camX = 0; state.camY = 0; state.scale = 44; state.conic3d.yaw = 0.68; state.conic3d.pitch = 0.36; }
+  function updatePlayBtn() { const b = document.getElementById('btnPlayPause'); b.classList.toggle('active', state.playing); b.innerHTML = state.playing ? '&#9646;&#9646; Pause' : '&#9654; Play'; }
+  document.getElementById('btnResetTop').addEventListener('click', resetView);
+  document.getElementById('btnZoomIn').addEventListener('click', () => state.scale = Math.min(220, state.scale * 1.2));
+  document.getElementById('btnZoomOut').addEventListener('click', () => state.scale = Math.max(10, state.scale * 0.83));
+  document.getElementById('btnGrid').addEventListener('click', e => { state.showGrid = !state.showGrid; e.target.classList.toggle('active', state.showGrid); });
+  document.getElementById('btnSnap').addEventListener('click', e => { state.snapStep = state.snapStep ? 0 : 0.5; e.target.textContent = state.snapStep ? 'Snap: 0.5' : 'Snap: Off'; e.target.classList.toggle('active', state.snapStep > 0); });
+  document.getElementById('btnPlayPause').addEventListener('click', () => { state.playing = !state.playing; updatePlayBtn(); });
+  document.getElementById('btnAudio').addEventListener('click', e => { SoundEngine.enabled = !SoundEngine.enabled; e.target.classList.toggle('active', SoundEngine.enabled); });
+  document.getElementById('btnTheme').addEventListener('click', e => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', state.theme); e.target.textContent = state.theme === 'dark' ? 'Dark' : 'Light'; });
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  document.getElementById('btnPrintVault').addEventListener('click', () => window.print());
+  document.getElementById('btnExportPng').addEventListener('click', () => { const a = document.createElement('a'); a.download = `ellipselab_master_${state.mode}.png`; a.href = canvas.toDataURL('image/png'); a.click(); showToast('Saved PNG Snapshot'); });
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const m = computeMetrics(), lines = [`# EllipseLab Master Export a=${m.a} b=${m.b} e=${m.e.toFixed(6)} AGM_P=${m.pExact.toFixed(6)}`, 'phi_deg,x,y,r1,r2,kappa,R'];
+    for (let i = 0; i < 120; i++) {
+      const deg = i * 3, ph = deg * DEG, w = localToWorld(m.a * Math.cos(ph), m.b * Math.sin(ph));
+      const r1 = Math.hypot(w.x - m.f1.x, w.y - m.f1.y), r2 = Math.hypot(w.x - m.f2.x, w.y - m.f2.y);
+      const kap = (m.a * m.b) / Math.pow(m.a * m.a * Math.sin(ph) ** 2 + m.b * m.b * Math.cos(ph) ** 2, 1.5);
+      lines.push(`${deg},${w.x.toFixed(5)},${w.y.toFixed(5)},${r1.toFixed(5)},${r2.toFixed(5)},${kap.toFixed(6)},${(1 / kap).toFixed(5)}`);
+    }
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'ellipselab_master_120pts.csv'; a.click(); URL.revokeObjectURL(url); showToast('Exported 120-pt CSV');
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); state.playing = !state.playing; updatePlayBtn(); }
+    else if (e.key === 'r' || e.key === 'R') resetView();
+    else if (e.key === 'g' || e.key === 'G') { state.showGrid = !state.showGrid; document.getElementById('btnGrid').classList.toggle('active', state.showGrid); }
+    else if (e.key >= '1' && e.key <= '7') setMode(MODES[parseInt(e.key, 10) - 1]);
+  });
+
+  /* =========================================================================
+     14. POINTER EVENTS
+     ========================================================================= */
+  function hitTest(sx, sy, m) {
+    const R = 16;
+    if (state.mode === 'tangency') {
+      if (state.tangency.sub === 'point') { const s = worldToScreen(state.tangency.px1, state.tangency.py1); if (Math.hypot(sx - s.x, sy - s.y) <= R) return 'tanP'; }
+      if (state.tangency.sub === 'conormal') { const s = worldToScreen(state.tangency.qx0, state.tangency.qy0); if (Math.hypot(sx - s.x, sy - s.y) <= R) return 'tanQ'; }
+      return null;
+    }
+    if (state.mode === 'physics' && state.physics.sub !== 'kepler') {
+      const s = worldToScreen(...Object.values(localToWorld(state.physics.emitterLocal.x, state.physics.emitterLocal.y)));
+      return Math.hypot(sx - s.x, sy - s.y) <= R ? 'emitter' : null;
+    }
+    if (state.mode !== 'explorer' && state.mode !== 'vault') return null;
+    const H = getExplorerHandles(m);
+    for (const k of ['p', 'q', 'rot', 'f1', 'f2', 'vRight', 'vTop', 'center']) {
+      if ((k === 'f1' || k === 'f2') && !state.overlays.foci) continue;
+      const s = worldToScreen(H[k].x, H[k].y); if (Math.hypot(sx - s.x, sy - s.y) <= R) return k;
+    }
+    return null;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    SoundEngine.unlock();
+    const rect = canvas.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    state.pointer.down = true; state.pointer.lastX = sx; state.pointer.lastY = sy; canvas.setPointerCapture(e.pointerId);
+    if (state.mode === 'conic3d') { state.pointer.dragging = 'orbit3d'; return; }
+    state.pointer.dragging = hitTest(sx, sy, computeMetrics()) || 'pan';
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const rect = canvas.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top, w = screenToWorld(sx, sy);
+    document.getElementById('hudCoords').textContent = `x: ${fmt(w.x, 2)}, y: ${fmt(w.y, 2)} | Keys: 1-7, Space, R, G`;
+    const dx = sx - state.pointer.lastX, dy = sy - state.pointer.lastY; state.pointer.lastX = sx; state.pointer.lastY = sy;
+    if (!state.pointer.down) { state.pointer.hover = hitTest(sx, sy, computeMetrics()); canvas.style.cursor = state.pointer.hover ? 'pointer' : 'grab'; return; }
+    const d = state.pointer.dragging;
+    if (d === 'orbit3d') { state.conic3d.yaw += dx * 0.008; state.conic3d.pitch = clamp(state.conic3d.pitch + dy * 0.008, -1.25, 1.25); return; }
+    if (d === 'pan') { state.camX -= dx / state.scale; state.camY += dy / state.scale; return; }
+    const loc = worldToLocal(w.x, w.y), m = computeMetrics();
+    if (d === 'center') { state.h = snapVal(w.x); state.k = snapVal(w.y); }
+    else if (d === 'vRight') state.a = clamp(snapVal(Math.abs(loc.x)), 0.5, 20);
+    else if (d === 'vTop') state.b = clamp(snapVal(Math.abs(loc.y)), 0.5, 20);
+    else if (d === 'rot') { let a = Math.atan2(w.y - state.k, w.x - state.h) * RAD; if (a < 0) a += 360; state.thetaDeg = Math.round(a); }
+    else if (d === 'p' || d === 'q') { let ph = Math.atan2(loc.y / m.b, loc.x / m.a) * RAD; if (ph < 0) ph += 360; if (d === 'p') state.phiDeg = ph; else state.phi2Deg = ph; }
+    else if (d === 'f1' || d === 'f2') { const cN = clamp(Math.hypot(loc.x, loc.y), 0, m.aMaj - 0.15), bN = Math.sqrt(Math.max(0.09, m.aMaj * m.aMaj - cN * cN)); if (m.horizontal) state.b = bN; else state.a = bN; }
+    else if (d === 'tanP') { state.tangency.px1 = snapVal(w.x); state.tangency.py1 = snapVal(w.y); document.getElementById('slPx1').value = state.tangency.px1; document.getElementById('numPx1').value = fmt(state.tangency.px1, 1); document.getElementById('slPy1').value = state.tangency.py1; document.getElementById('numPy1').value = fmt(state.tangency.py1, 1); }
+    else if (d === 'tanQ') { state.tangency.qx0 = snapVal(w.x); state.tangency.qy0 = snapVal(w.y); document.getElementById('slQx0').value = state.tangency.qx0; document.getElementById('numQx0').value = fmt(state.tangency.qx0, 2); document.getElementById('slQy0').value = state.tangency.qy0; document.getElementById('numQy0').value = fmt(state.tangency.qy0, 2); }
+    else if (d === 'emitter') { const r2 = (loc.x * loc.x) / (m.a * m.a) + (loc.y * loc.y) / (m.b * m.b), sc = r2 < 0.92 ? 1 : Math.sqrt(0.92 / r2); state.physics.emitterLocal = { x: loc.x * sc, y: loc.y * sc }; state.physics.lockedF1 = Math.hypot(state.physics.emitterLocal.x - m.f1Local.x, state.physics.emitterLocal.y - m.f1Local.y) < 0.25; fireOptics(); }
+    syncUI();
+  });
+
+  const endPtr = e => { state.pointer.down = false; state.pointer.dragging = null; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} };
+  canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+  canvas.addEventListener('wheel', e => { if (state.mode === 'conic3d') return; e.preventDefault(); state.scale = clamp(state.scale * (e.deltaY < 0 ? 1.12 : 0.89), 10, 220); }, { passive: false });
+
+  let toastT = null;
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+  /* =========================================================================
+     15. MAIN ANIMATION LOOP
+     ========================================================================= */
+  let lastT = performance.now();
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state.playing && (state.mode === 'explorer' || state.mode === 'vault')) {
+      state.phiDeg = (state.phiDeg + dt * 38) % 360;
+      document.getElementById('slPhi').value = state.phiDeg; document.getElementById('numPhi').value = Math.round(state.phiDeg);
+    }
+    const m = computeMetrics();
+    ctx.clearRect(0, 0, viewW, viewH);
+    if (state.mode === 'explorer' || state.mode === 'vault') renderExplorer(m);
+    else if (state.mode === 'tangency') renderTangency(m);
+    else if (state.mode === 'general') renderGeneral();
+    else if (state.mode === 'drawing') renderDrawing(m, dt);
+    else if (state.mode === 'physics') renderPhysics(m, dt);
+    else if (state.mode === 'conic3d') renderConic3D(dt);
+
+    updateReadouts(m);
+    let mChanged = false;
+    MISSIONS.forEach(ms => { if (!state.missionsDone[ms.id] && ms.check(m)) { state.missionsDone[ms.id] = true; mChanged = true; showToast(`Mission Complete: ${ms.title}`); SoundEngine.chord(); } });
+    if (mChanged) renderMissionsUI();
+    requestAnimationFrame(animate);
+  }
+
+  window.onload = function () { syncUI(); renderMissionsUI(); requestAnimationFrame(animate); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#050811"/>
+  <defs>
+    <pattern id="wavegrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#111C33" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#wavegrid)"/>
+  <!-- Axis -->
+  <line x1="56" y1="180" x2="584" y2="180" stroke="#334155" stroke-width="1.5"/>
+  <!-- Primary Wave -->
+  <path d="M 56 180 C 100 70, 144 70, 188 180 C 232 290, 276 290, 320 180 C 364 70, 408 70, 452 180 C 496 290, 540 290, 584 180" stroke="#22D3EE" stroke-width="3.2" fill="none"/>
+  <!-- Secondary Harmonic / Damped Envelope -->
+  <path d="M 56 180 C 86 115, 116 115, 144 180 C 172 245, 202 245, 232 180 C 262 115, 292 115, 320 180 C 348 245, 378 245, 408 180 C 438 115, 468 115, 496 180 C 526 245, 554 245, 584 180" stroke="#A78BFA" stroke-width="2.2" stroke-dasharray="6 5" fill="none" opacity="0.85"/>
+  <!-- Standing Wave Nodes -->
+  <circle cx="56" cy="180" r="5" fill="#FBBF24"/>
+  <circle cx="188" cy="180" r="5" fill="#FBBF24"/>
+  <circle cx="320" cy="180" r="5" fill="#FBBF24"/>
+  <circle cx="452" cy="180" r="5" fill="#FBBF24"/>
+  <circle cx="584" cy="180" r="5" fill="#FBBF24"/>
+  <!-- Labels -->
+  <rect x="44" y="34" width="170" height="28" rx="6" fill="#0F172A" stroke="#1E293B"/>
+  <text x="129" y="52" text-anchor="middle" fill="#22D3EE" font-family="ui-monospace,monospace" font-size="12" font-weight="700">4 PHYSICS WORKBENCHES</text>
+  <text x="320" y="324" text-anchor="middle" fill="#E2E8F0" font-family="system-ui,sans-serif" font-size="15" font-weight="600">SHM · Coupled Modes · Standing Waves · Lissajous</text>
+</svg>

@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coulomb's Law — Interactive Physics Lab Simulator</title>
+  <style>
+    /* ==================== ZERO-DEPENDENCY DARK-SLATE LAB THEME ==================== */
+    :root {
+      --bg-app: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263349;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-light: #475569;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --pos: #ef4444;
+      --neg: #3b82f6;
+      --net: #10b981;
+      --accent: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* ==================== TOP NAVIGATION BAR ==================== */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: #f8fafc; }
+    .brand p { font-size: 11px; color: var(--text-muted); }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--text-main); }
+    .seg-btn.active {
+      background: var(--bg-card); color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--bg-card); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+    .btn-primary { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-play { background: #065f46; border-color: #10b981; color: #ecfdf5; }
+    .btn-play:hover { background: #047857; }
+    .btn-play.playing { background: #92400e; border-color: #f59e0b; color: #fffbeb; }
+
+    select.lab-select {
+      background: var(--bg-input); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; outline: none;
+    }
+    select.lab-select:focus { border-color: var(--accent); }
+
+    /* ==================== MAIN WORKSPACE GRID ==================== */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 12px;
+      padding: 12px;
+      max-width: 1720px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+    }
+    @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
+
+    /* ==================== CANVAS STAGE ==================== */
+    .stage-col { display: flex; flex-direction: column; gap: 10px; min-height: 540px; }
+    .canvas-shell {
+      position: relative; flex: 1; background: #090e1a;
+      border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column; min-height: 500px;
+    }
+    #sim-canvas {
+      width: 100%; height: 100%; flex: 1; display: block;
+      touch-action: none; user-select: none; -webkit-user-select: none; cursor: default;
+    }
+
+    .hud-top-left {
+      position: absolute; top: 12px; left: 12px;
+      display: flex; flex-wrap: wrap; gap: 7px; pointer-events: none; z-index: 5;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.90); border: 1px solid var(--border);
+      backdrop-filter: blur(6px); color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .canvas-bar {
+      background: rgba(17, 24, 39, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; z-index: 5;
+    }
+    .toggle-row, .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .chip-toggle {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-muted); cursor: pointer; transition: all 0.14s ease; user-select: none;
+    }
+    .chip-toggle:hover { color: var(--text-main); border-color: var(--border-light); }
+    .chip-toggle.on { background: rgba(56, 189, 248, 0.15); border-color: var(--accent); color: #e0f2fe; }
+    .chip-toggle.on-amber { background: rgba(245, 158, 11, 0.15); border-color: var(--amber); color: #fef3c7; }
+    .chip-toggle.on-purple { background: rgba(168, 85, 247, 0.16); border-color: var(--purple); color: #f3e8ff; }
+
+    /* ==================== TABBED SIDEBAR INSPECTOR ==================== */
+    .sidebar {
+      display: flex; flex-direction: column;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      max-height: calc(100vh - 82px);
+    }
+    @media (max-width: 1080px) { .sidebar { max-height: none; } }
+
+    .tab-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-input); border-bottom: 1px solid var(--border);
+      padding: 4px; gap: 4px; flex-shrink: 0;
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease; text-align: center;
+      position: relative;
+    }
+    .tab-btn:hover { color: var(--text-main); background: rgba(30, 41, 59, 0.5); }
+    .tab-btn.active {
+      background: var(--bg-card); color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    .tab-badge {
+      display: inline-block; margin-left: 3px; padding: 1px 5px;
+      border-radius: 99px; font-size: 9px; background: #065f46; color: #a7f3d0;
+    }
+
+    .tab-body {
+      flex: 1; overflow-y: auto; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .tab-body::-webkit-scrollbar { width: 6px; }
+    .tab-body::-webkit-scrollbar-track { background: transparent; }
+    .tab-body::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+
+    .card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted);
+    }
+    .badge-mini {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+      background: var(--bg-card); color: var(--accent); border: 1px solid var(--border);
+    }
+
+    /* Charge Control Row */
+    .charge-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 7px; transition: border-color 0.15s ease;
+    }
+    .charge-item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .charge-row-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .charge-id-btn {
+      background: none; border: none; color: var(--text-main);
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+      font-size: 12px; font-weight: 700;
+    }
+    .charge-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff;
+    }
+    .charge-controls-inline { display: flex; align-items: center; gap: 4px; }
+    .num-input {
+      width: 56px; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text-main); font-family: var(--font-mono);
+      font-size: 12px; font-weight: 600; padding: 3px 5px; text-align: right; outline: none;
+    }
+    .num-input:focus { border-color: var(--accent); }
+    .mini-icon-btn {
+      background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 6px; padding: 3px 6px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mini-icon-btn:hover { border-color: var(--border-light); color: var(--text-main); }
+    .mini-icon-btn.pinned { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: #fde68a; }
+    .mini-icon-btn.del:hover { color: #f87171; border-color: #ef4444; }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 5px; border-radius: 99px; background: #334155; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 15px; height: 15px; border-radius: 50%; background: #f8fafc;
+      border: 2px solid #0f172a; box-shadow: 0 1px 4px rgba(0,0,0,0.5); cursor: pointer;
+    }
+    input[type="range"].r-pos::-webkit-slider-thumb { background: var(--pos); }
+    input[type="range"].r-neg::-webkit-slider-thumb { background: var(--neg); }
+
+    /* Formula & Math */
+    .formula-banner {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; text-align: center; font-size: 12px; color: #e2e8f0;
+    }
+    .math-grid { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+    .math-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--text-muted); }
+    .math-row strong { color: var(--text-main); font-weight: 600; }
+    .math-result {
+      margin-top: 4px; padding-top: 7px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+    .math-result strong { color: var(--net); font-size: 14px; }
+    .note-box {
+      background: rgba(15, 23, 42, 0.75); border-left: 3px solid var(--accent);
+      padding: 7px 9px; border-radius: 0 6px 6px 0; font-size: 11px; color: var(--text-muted); line-height: 1.45;
+    }
+
+    /* Graph & Data Table */
+    .graph-wrap {
+      width: 100%; height: 185px; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; position: relative;
+    }
+    #graph-canvas { width: 100%; height: 100%; display: block; }
+
+    .ref-banner {
+      display: none; background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 8px;
+      padding: 7px 10px; font-size: 11px; color: #fde68a; justify-content: space-between; gap: 8px;
+    }
+    .ref-banner.visible { display: flex; }
+
+    .data-table-wrap {
+      max-height: 180px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--bg-input);
+    }
+    table.lab-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    table.lab-table th {
+      position: sticky; top: 0; background: var(--bg-card); color: var(--text-muted);
+      text-align: right; padding: 6px 8px; font-weight: 700; border-bottom: 1px solid var(--border);
+    }
+    table.lab-table th:first-child { text-align: center; }
+    table.lab-table td {
+      padding: 5px 8px; text-align: right; border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+      color: var(--text-main);
+    }
+    table.lab-table td:first-child { text-align: center; color: var(--text-dim); }
+
+    /* Challenges */
+    .challenge-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .challenge-card.passed { border-color: var(--net); background: rgba(6, 95, 70, 0.18); }
+    .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ch-title { font-size: 12px; font-weight: 700; color: #f8fafc; }
+    .ch-status {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+      background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .challenge-card.passed .ch-status { background: #065f46; color: #a7f3d0; border-color: #10b981; }
+    .ch-desc { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
+    .ch-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 16px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b; color: #f8fafc; border: 1px solid var(--accent);
+      padding: 8px 16px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="7" cy="12" r="3.2" fill="#ef4444" stroke="#ef4444"/>
+          <circle cx="17" cy="12" r="3.2" fill="#3b82f6" stroke="#3b82f6"/>
+          <path d="M10.5 12h3" stroke="#94a3b8" stroke-dasharray="2 2"/>
+          <path d="M3.5 12H1m0 0l2-2m-2 2l2 2" stroke="#ef4444" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20.5 12H23m0 0l-2-2m2 2l-2 2" stroke="#3b82f6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Coulomb's Law Physics Lab</h1>
+        <p>CODATA Electrostatics • Equipotentials, Dynamics &amp; Data Logger</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg-group" role="group" aria-label="Scale Mode">
+        <button id="btn-scale-macro" class="seg-btn active" type="button">Macro (µC, cm)</button>
+        <button id="btn-scale-atomic" class="seg-btn" type="button">Atomic (e, pm)</button>
+      </div>
+
+      <select id="preset-select" class="lab-select" aria-label="Lab Presets">
+        <option value="dipole">Preset: Classic Dipole (+4, −4 µC)</option>
+        <option value="repulsion">Preset: Like Repulsion (+5, +5 µC)</option>
+        <option value="hydrogen">Preset: Hydrogen Atom (Bohr, 53 pm)</option>
+        <option value="triangle">Preset: Equilateral Triangle (3-Charge)</option>
+        <option value="quadrupole">Preset: Quadrupole (+, −, +, −)</option>
+      </select>
+
+      <button id="btn-play" class="btn btn-play" type="button">
+        <span id="play-icon">▶</span>
+        <span id="play-label">Play</span>
+      </button>
+      <button id="btn-damping" class="chip-toggle on" type="button" title="Toggle velocity damping during motion">Damping</button>
+      <button id="btn-reset" class="btn" type="button">↺ Reset</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main>
+    <!-- LEFT: INTERACTIVE CANVAS STAGE -->
+    <section class="stage-col">
+      <div class="canvas-shell">
+        <!-- Top-Left Floating Telemetry HUD -->
+        <div class="hud-top-left">
+          <div id="hud-nature" class="pill">
+            <span class="pill-dot" style="background:#3b82f6"></span>
+            <span>Attractive Force</span>
+          </div>
+          <div class="pill mono">
+            <span style="color:var(--text-muted)">|F| =</span>
+            <span id="hud-force">39.94 N</span>
+          </div>
+          <div id="hud-dist-pill" class="pill mono">
+            <span style="color:var(--text-muted)">r =</span>
+            <span id="hud-dist">6.00 cm</span>
+          </div>
+          <div id="hud-third-law" class="pill mono" style="color:#a7f3d0; border-color:#059669;">
+            |F₁₂| = |F₂₁|
+          </div>
+        </div>
+
+        <!-- HiDPI Interactive Canvas -->
+        <canvas id="sim-canvas"></canvas>
+
+        <!-- Bottom Floating Quick-Toggle Bar -->
+        <div class="canvas-bar">
+          <div class="toggle-row">
+            <button id="tog-vectors" class="chip-toggle on" type="button">Force Vectors</button>
+            <button id="tog-fieldlines" class="chip-toggle on" type="button">Field Lines</button>
+            <button id="tog-equipot" class="chip-toggle on-purple" type="button">Equipotentials (V)</button>
+            <button id="tog-probe" class="chip-toggle on-amber" type="button">E-Probe (q₀)</button>
+            <button id="tog-null" class="chip-toggle on" type="button">Null Point</button>
+            <button id="tog-ruler" class="chip-toggle on" type="button">Ruler</button>
+            <button id="tog-snap" class="chip-toggle" type="button">Snap</button>
+            <button id="tog-1d" class="chip-toggle" type="button">1D Lock</button>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-add-charge" class="btn btn-sm btn-primary" type="button">+ Add Charge</button>
+            <button id="btn-clear-extra" class="btn btn-sm" type="button">Keep 2</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TABBED EDUCATIONAL INSPECTOR -->
+    <aside class="sidebar">
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="controls" type="button">Controls</button>
+        <button class="tab-btn" data-tab="math" type="button">Math &amp; Vec</button>
+        <button class="tab-btn" data-tab="data" type="button">Data &amp; Graph</button>
+        <button class="tab-btn" data-tab="challenges" type="button">Challenges <span id="ch-count-badge" class="tab-badge">0/3</span></button>
+      </div>
+
+      <div class="tab-body">
+        <!-- TAB 1: CONTROLS -->
+        <div id="pane-controls" class="tab-pane active">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Charges (Drag on Canvas)</span>
+              <span id="charge-count-badge" class="badge-mini mono">2 / 6</span>
+            </div>
+            <div id="charge-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div style="font-size:11px; color:var(--text-dim);">
+              Tip: Click 📌 to pin a charge in place during Play mode. Double-click empty canvas to spawn a charge.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Dielectric Medium &amp; Constants</span>
+              <span id="er-badge" class="badge-mini mono">εᵣ = 1.000</span>
+            </div>
+            <select id="medium-select" class="lab-select" style="width:100%;">
+              <option value="1.0000">Vacuum (εᵣ = 1.0000)</option>
+              <option value="1.00059">Dry Air (εᵣ = 1.00059)</option>
+              <option value="2.2">Transformer Oil (εᵣ = 2.2)</option>
+              <option value="3.7">Paper (εᵣ = 3.7)</option>
+              <option value="4.7">Glass (εᵣ = 4.7)</option>
+              <option value="80.1">Distilled Water (εᵣ = 80.1)</option>
+              <option value="custom">Custom Dielectric (Slider)</option>
+            </select>
+            <div>
+              <input id="slider-er" type="range" min="1" max="100" step="0.1" value="1" />
+              <div class="math-row mono" style="font-size:11px; margin-top:4px;">
+                <span>k_eff = kₑ / εᵣ</span>
+                <strong id="keff-readout">8.988 × 10⁹ N·m²/C²</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MATH & VECTORS -->
+        <div id="pane-math" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Live Coulomb Formula</span>
+              <span id="formula-mode-badge" class="badge-mini">2-Charge Pair</span>
+            </div>
+            <div class="formula-banner mono">
+              F = [ 1 / (4πε₀εᵣ) ] · ( |q₁·q₂| / r² )
+            </div>
+            <div id="math-steps" class="math-grid mono"></div>
+            <div id="math-note" class="note-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Superposition &amp; Vector Decomposition</span>
+              <span id="sel-charge-badge" class="badge-mini mono">Selected: q₁</span>
+            </div>
+            <div id="vec-decomp-list" class="math-grid mono"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">CODATA Reference Constants</span>
+            </div>
+            <div class="math-grid mono" style="font-size:11px;">
+              <div class="math-row"><span>ε₀ (Vacuum Permittivity)</span><strong>8.8541878128 × 10⁻¹² F/m</strong></div>
+              <div class="math-row"><span>kₑ = 1/(4πε₀)</span><strong>8.9875517923 × 10⁹ N·m²/C²</strong></div>
+              <div class="math-row"><span>e (Elementary Charge)</span><strong>1.602176634 × 10⁻¹⁹ C</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DATA & GRAPH -->
+        <div id="pane-data" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Dual-Mode Inverse-Square Graph</span>
+              <div class="seg-group">
+                <button id="btn-gmode-r" class="seg-btn active" style="padding:3px 8px; font-size:10px;" type="button">F vs r</button>
+                <button id="btn-gmode-inv" class="seg-btn" style="padding:3px 8px; font-size:10px;" type="button">F vs 1/r²</button>
+              </div>
+            </div>
+            <div class="graph-wrap">
+              <canvas id="graph-canvas"></canvas>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="display:flex; gap:5px;">
+                <button id="btn-pin-ref" class="btn btn-sm" type="button">Pin Ref</button>
+                <button id="btn-clear-ref" class="btn btn-sm" style="display:none;" type="button">Clear Ref</button>
+              </div>
+              <span id="graph-slope-lbl" class="mono" style="font-size:10px; color:var(--text-muted);"></span>
+            </div>
+            <div id="ref-banner" class="ref-banner mono">
+              <span>r / r_ref = <strong id="ref-r-ratio">1.00×</strong></span>
+              <span>F / F_ref = <strong id="ref-f-ratio">1.00×</strong></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Lab Data Logger</span>
+              <div style="display:flex; gap:5px;">
+                <button id="btn-log-point" class="btn btn-sm btn-primary" type="button">+ Log Point</button>
+                <button id="btn-autolog" class="chip-toggle" type="button">Auto-Log</button>
+              </div>
+            </div>
+            <div class="data-table-wrap">
+              <table class="lab-table mono">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th id="th-r">r (cm)</th>
+                    <th id="th-inv">1/r² (cm⁻²)</th>
+                    <th>F (N)</th>
+                  </tr>
+                </thead>
+                <tbody id="data-tbody">
+                  <tr><td colspan="4" style="text-align:center; color:var(--text-dim); padding:14px;">Click "+ Log Point" or enable Auto-Log while dragging.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <button id="btn-clear-log" class="btn btn-sm" type="button">Clear Table</button>
+              <button id="btn-export-csv" class="btn btn-sm btn-primary" type="button">⬇ Export CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: CHALLENGES -->
+        <div id="pane-challenges" class="tab-pane">
+          <div class="note-box" style="margin-bottom:2px;">
+            Complete these 3 hands-on electrostatics experiments. Each task auto-verifies in real time!
+          </div>
+
+          <div id="ch-card-1" class="challenge-card">
+            <div class="ch-head">
+              <span class="ch-title">1. Inverse-Square Verification</span>
+              <span id="ch-stat-1" class="ch-status">In Progress</span>
+            </div>
+            <p class="ch-desc">
+              Load the 2-charge setup at <strong>r = 8.0 cm</strong> (Reference auto-pinned), then drag a charge to halve the distance to <strong>r ≈ 4.0 cm</strong> and observe the <strong>4× force increase</strong>.
+            </p>
+            <div class="ch-foot">
+              <span id="ch-prog-1" class="mono" style="font-size:10px; color:var(--text-dim);">F/F_ref = —</span>
+              <button id="btn-ch-1" class="btn btn-sm btn-primary" type="button">Load Setup</button>
+            </div>
+          </div>
+
+          <div id="ch-card-2" class="challenge-card">
+            <div class="ch-head">
+              <span class="ch-title">2. Dielectric Shielding</span>
+              <span id="ch-stat-2" class="ch-status">In Progress</span>
+            </div>
+            <p class="ch-desc">
+              Switch the dielectric medium to <strong>Distilled Water (εᵣ = 80.1)</strong> in the Controls tab to reduce the electrostatic force by a factor of ~80×.
+            </p>
+            <div class="ch-foot">
+              <span id="ch-prog-2" class="mono" style="font-size:10px; color:var(--text-dim);">Current εᵣ = 1.00</span>
+              <button id="btn-ch-2" class="btn btn-sm btn-primary" type="button">Go to Medium</button>
+            </div>
+          </div>
+
+          <div id="ch-card-3" class="challenge-card">
+            <div class="ch-head">
+              <span class="ch-title">3. Find the Null Point (E = 0)</span>
+              <span id="ch-stat-3" class="ch-status">In Progress</span>
+            </div>
+            <p class="ch-desc">
+              Load two unequal positive charges (<strong>+4 µC</strong> and <strong>+1 µC</strong>). Drag the yellow <strong>E-Probe (q₀)</strong> between them until <strong>|E| ≈ 0</strong> (closer to the smaller charge).
+            </p>
+            <div class="ch-foot">
+              <span id="ch-prog-3" class="mono" style="font-size:10px; color:var(--text-dim);">Probe |E| = —</span>
+              <button id="btn-ch-3" class="btn btn-sm btn-primary" type="button">Load Setup</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast">Notification</div>
+
+  <!-- ==================== SIMULATION ENGINE (PURE VANILLA JS) ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      // ==================== 1. CODATA PHYSICAL CONSTANTS ====================
+      const CODATA = {
+        EPS0: 8.8541878128e-12,   // F/m (CODATA 2018/2022)
+        KE: 8.9875517923e9,       // N·m²/C²
+        E_CHARGE: 1.602176634e-19 // C
+      };
+
+      const SCALES = {
+        macro: {
+          name: 'macro', qUnit: 'µC', qFactor: 1e-6, dUnit: 'cm', dFactor: 1e-2,
+          minQ: -10, maxQ: 10, stepQ: 0.5, worldHalfW: 12, minSep: 0.65,
+          gridStep: 1, snapStep: 0.5, dynScale: 0.042
+        },
+        atomic: {
+          name: 'atomic', qUnit: 'e', qFactor: CODATA.E_CHARGE, dUnit: 'pm', dFactor: 1e-12,
+          minQ: -10, maxQ: 10, stepQ: 1, worldHalfW: 120, minSep: 6.5,
+          gridStep: 10, snapStep: 5, dynScale: 1.5e8
+        }
+      };
+
+      const MEDIUMS = {
+        '1.0000': 'Vacuum', '1.00059': 'Dry Air', '2.2': 'Transformer Oil',
+        '3.7': 'Paper', '4.7': 'Glass', '80.1': 'Distilled Water'
+      };
+
+      const SUBS = ['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
+      const toSub = (n) => String(n).split('').map(d => SUBS[+d] || d).join('');
+
+      // ==================== 2. APPLICATION STATE ====================
+      const state = {
+        scale: 'macro',
+        er: 1.0,
+        playing: false,
+        damping: true,
+        selectedId: 1,
+        hoveredTarget: null,
+        nextId: 3,
+        charges: [
+          { id: 1, label: 'q₁', x: -3, y: 0, vx: 0, vy: 0, q: 4, locked: false },
+          { id: 2, label: 'q₂', x: 3,  y: 0, vx: 0, vy: 0, q: -4, locked: false }
+        ],
+        initialSnapshot: [],
+        probe: { enabled: true, x: 0, y: 3.5 },
+        toggles: {
+          vectors: true,
+          fieldLines: true,
+          equipotentials: true,
+          nullPoint: true,
+          ruler: true,
+          snap: false,
+          lock1D: false
+        },
+        graphMode: 'r', // 'r' | 'inv'
+        refPoint: null, // { r, F }
+        logs: [],       // [{ r, invR2, F }]
+        autoLog: false,
+        lastAutoLogR: null,
+        challenges: { c1: false, c2: false, c3: false, c3Armed: false },
+        drag: { active: false, pointerId: null, type: null, id: null, offX: 0, offY: 0 }
+      };
+
+      // Offscreen canvas for fast equipotential contour rendering
+      const eqCanvas = document.createElement('canvas');
+      const eqCtx = eqCanvas.getContext('2d');
+      let eqDirty = true;
+
+      // ==================== 3. DOM REFERENCES ====================
+      const simCanvas = document.getElementById('sim-canvas');
+      const simCtx = simCanvas.getContext('2d');
+      const graphCanvas = document.getElementById('graph-canvas');
+      const graphCtx = graphCanvas.getContext('2d');
+
+      const ui = {
+        btnMacro: document.getElementById('btn-scale-macro'),
+        btnAtomic: document.getElementById('btn-scale-atomic'),
+        presetSelect: document.getElementById('preset-select'),
+        btnPlay: document.getElementById('btn-play'),
+        playIcon: document.getElementById('play-icon'),
+        playLabel: document.getElementById('play-label'),
+        btnDamping: document.getElementById('btn-damping'),
+        btnReset: document.getElementById('btn-reset'),
+
+        hudNature: document.getElementById('hud-nature'),
+        hudForce: document.getElementById('hud-force'),
+        hudDist: document.getElementById('hud-dist'),
+        hudDistPill: document.getElementById('hud-dist-pill'),
+        hudThirdLaw: document.getElementById('hud-third-law'),
+
+        togVectors: document.getElementById('tog-vectors'),
+        togFieldLines: document.getElementById('tog-fieldlines'),
+        togEquipot: document.getElementById('tog-equipot'),
+        togProbe: document.getElementById('tog-probe'),
+        togNull: document.getElementById('tog-null'),
+        togRuler: document.getElementById('tog-ruler'),
+        togSnap: document.getElementById('tog-snap'),
+        tog1D: document.getElementById('tog-1d'),
+        btnAddCharge: document.getElementById('btn-add-charge'),
+        btnClearExtra: document.getElementById('btn-clear-extra'),
+
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        tabPanes: document.querySelectorAll('.tab-pane'),
+        chCountBadge: document.getElementById('ch-count-badge'),
+
+        chargeCountBadge: document.getElementById('charge-count-badge'),
+        chargeList: document.getElementById('charge-list'),
+        erBadge: document.getElementById('er-badge'),
+        mediumSelect: document.getElementById('medium-select'),
+        sliderEr: document.getElementById('slider-er'),
+        keffReadout: document.getElementById('keff-readout'),
+
+        formulaModeBadge: document.getElementById('formula-mode-badge'),
+        mathSteps: document.getElementById('math-steps'),
+        mathNote: document.getElementById('math-note'),
+        selChargeBadge: document.getElementById('sel-charge-badge'),
+        vecDecompList: document.getElementById('vec-decomp-list'),
+
+        btnGModeR: document.getElementById('btn-gmode-r'),
+        btnGModeInv: document.getElementById('btn-gmode-inv'),
+        btnPinRef: document.getElementById('btn-pin-ref'),
+        btnClearRef: document.getElementById('btn-clear-ref'),
+        graphSlopeLbl: document.getElementById('graph-slope-lbl'),
+        refBanner: document.getElementById('ref-banner'),
+        refRRatio: document.getElementById('ref-r-ratio'),
+        refFRatio: document.getElementById('ref-f-ratio'),
+
+        btnLogPoint: document.getElementById('btn-log-point'),
+        btnAutoLog: document.getElementById('btn-autolog'),
+        thR: document.getElementById('th-r'),
+        thInv: document.getElementById('th-inv'),
+        dataTbody: document.getElementById('data-tbody'),
+        btnClearLog: document.getElementById('btn-clear-log'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+
+        chCard1: document.getElementById('ch-card-1'),
+        chStat1: document.getElementById('ch-stat-1'),
+        chProg1: document.getElementById('ch-prog-1'),
+        btnCh1: document.getElementById('btn-ch-1'),
+        chCard2: document.getElementById('ch-card-2'),
+        chStat2: document.getElementById('ch-stat-2'),
+        chProg2: document.getElementById('ch-prog-2'),
+        btnCh2: document.getElementById('btn-ch-2'),
+        chCard3: document.getElementById('ch-card-3'),
+        chStat3: document.getElementById('ch-stat-3'),
+        chProg3: document.getElementById('ch-prog-3'),
+        btnCh3: document.getElementById('btn-ch-3'),
+
+        toast: document.getElementById('toast')
+      };
+
+      // ==================== 4. FORMATTING & HELPERS ====================
+      const SUP_MAP = { '-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+      function fmtSci(val, dec = 2) {
+        if (!isFinite(val) || Math.abs(val) < 1e-35) return '0';
+        const exp = Math.floor(Math.log10(Math.abs(val)));
+        const man = val / Math.pow(10, exp);
+        const sup = String(exp).split('').map(c => SUP_MAP[c] || c).join('');
+        return `${man.toFixed(dec)} × 10${sup}`;
+      }
+
+      function fmtUnit(val, unit) {
+        if (!isFinite(val) || Math.abs(val) < 1e-35) return `0.00 ${unit}`;
+        const a = Math.abs(val);
+        if (a >= 1e9) return `${(val / 1e9).toFixed(2)} G${unit}`;
+        if (a >= 1e6) return `${(val / 1e6).toFixed(2)} M${unit}`;
+        if (a >= 1e3) return `${(val / 1e3).toFixed(2)} k${unit}`;
+        if (a >= 1)   return `${val.toFixed(2)} ${unit}`;
+        if (a >= 1e-3) return `${(val * 1e3).toFixed(2)} m${unit}`;
+        if (a >= 1e-6) return `${(val * 1e6).toFixed(2)} µ${unit}`;
+        if (a >= 1e-9) return `${(val * 1e9).toFixed(2)} n${unit}`;
+        if (a >= 1e-12) return `${(val * 1e12).toFixed(2)} p${unit}`;
+        return `${fmtSci(val, 2)} ${unit}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        ui.toast.textContent = msg;
+        ui.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 2600);
+      }
+
+      function switchTab(tabName) {
+        ui.tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+        ui.tabPanes.forEach(p => p.classList.toggle('active', p.id === `pane-${tabName}`));
+        if (tabName === 'data') resizeCanvases();
+      }
+
+      function saveInitialSnapshot() {
+        state.initialSnapshot = state.charges.map(c => ({ ...c, vx: 0, vy: 0 }));
+      }
+
+      // ==================== 5. CANVAS METRICS & COORDINATES ====================
+      let view = { w: 800, h: 520, ox: 400, oy: 260, pxPerUnit: 30 };
+
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = simCanvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          simCanvas.width = Math.round(rect.width * dpr);
+          simCanvas.height = Math.round(rect.height * dpr);
+          simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const sc = SCALES[state.scale];
+          view = {
+            w: rect.width, h: rect.height,
+            ox: rect.width / 2, oy: rect.height / 2,
+            pxPerUnit: (rect.width * 0.90) / (sc.worldHalfW * 2)
+          };
+          eqCanvas.width = Math.max(1, Math.round(rect.width));
+          eqCanvas.height = Math.max(1, Math.round(rect.height));
+          eqDirty = true;
+        }
+
+        const gRect = graphCanvas.getBoundingClientRect();
+        if (gRect.width > 0 && gRect.height > 0) {
+          graphCanvas.width = Math.round(gRect.width * dpr);
+          graphCanvas.height = Math.round(gRect.height * dpr);
+          graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      const w2s = (wx, wy) => ({ x: view.ox + wx * view.pxPerUnit, y: view.oy - wy * view.pxPerUnit });
+      const s2w = (sx, sy) => ({ x: (sx - view.ox) / view.pxPerUnit, y: (view.oy - sy) / view.pxPerUnit });
+
+      // ==================== 6. PHYSICS ENGINE ====================
+      function getScale() { return SCALES[state.scale]; }
+
+      function computePairForce(cA, cB) {
+        const sc = getScale();
+        const dx = cA.x - cB.x;
+        const dy = cA.y - cB.y;
+        const rW = Math.hypot(dx, dy);
+        const safeR = Math.max(rW, sc.minSep * 0.6);
+        const rM = safeR * sc.dFactor;
+        const qA = cA.q * sc.qFactor;
+        const qB = cB.q * sc.qFactor;
+        const kEff = CODATA.KE / state.er;
+
+        const signedF = (kEff * qA * qB) / (rM * rM);
+        const ux = rW > 1e-9 ? dx / rW : 1;
+        const uy = rW > 1e-9 ? dy / rW : 0;
+
+        return {
+          fx: signedF * ux, fy: signedF * uy,
+          mag: Math.abs(signedF), rW, rM, dx, dy, qProd: qA * qB,
+          type: qA * qB > 0 ? 'repulsive' : qA * qB < 0 ? 'attractive' : 'neutral'
+        };
+      }
+
+      function computeAllForces() {
+        const map = new Map();
+        for (const cA of state.charges) {
+          let fx = 0, fy = 0;
+          const comps = [];
+          for (const cB of state.charges) {
+            if (cA.id === cB.id) continue;
+            const pf = computePairForce(cA, cB);
+            fx += pf.fx; fy += pf.fy;
+            comps.push({ fromId: cB.id, fromLabel: cB.label, ...pf });
+          }
+          map.set(cA.id, {
+            fx, fy, mag: Math.hypot(fx, fy),
+            angle: Math.atan2(fy, fx) * (180 / Math.PI),
+            comps
+          });
+        }
+        return map;
+      }
+
+      function computeFieldAndPotential(wx, wy) {
+        const sc = getScale();
+        const kEff = CODATA.KE / state.er;
+        let ex = 0, ey = 0, V = 0;
+        for (const c of state.charges) {
+          const dx = wx - c.x;
+          const dy = wy - c.y;
+          const rW = Math.hypot(dx, dy);
+          const safeR = Math.max(rW, sc.minSep * 0.5);
+          const rM = safeR * sc.dFactor;
+          const qC = c.q * sc.qFactor;
+          const eMag = (kEff * qC) / (rM * rM);
+          if (rW > 1e-9) {
+            ex += eMag * (dx / rW);
+            ey += eMag * (dy / rW);
+          }
+          V += (kEff * qC) / rM;
+        }
+        return { ex, ey, mag: Math.hypot(ex, ey), V };
+      }
+
+      // Detect exact analytical Null Point (E = 0) for 2-charge systems
+      function findTwoChargeNullPoint() {
+        if (state.charges.length !== 2) return null;
+        const c1 = state.charges[0], c2 = state.charges[1];
+        if (c1.q === 0 || c2.q === 0) return null;
+        const dx = c2.x - c1.x, dy = c2.y - c1.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 1e-5) return null;
+        const ux = dx / d, uy = dy / d;
+        const s1 = Math.sqrt(Math.abs(c1.q)), s2 = Math.sqrt(Math.abs(c2.q));
+
+        if (c1.q * c2.q > 0) {
+          // Like charges: null point lies strictly between them, closer to smaller |q|
+          const xFrom1 = (d * s1) / (s1 + s2);
+          return { x: c1.x + ux * xFrom1, y: c1.y + uy * xFrom1 };
+        } else {
+          // Opposite charges: null point lies outside, closer to smaller |q| (none if |q1| == |q2|)
+          if (Math.abs(s1 - s2) < 1e-4) return null;
+          if (Math.abs(c1.q) < Math.abs(c2.q)) {
+            const xFrom1 = (d * s1) / (s2 - s1);
+            return { x: c1.x - ux * xFrom1, y: c1.y - uy * xFrom1 };
+          } else {
+            const xFrom2 = (d * s2) / (s1 - s2);
+            return { x: c2.x + ux * xFrom2, y: c2.y + uy * xFrom2 };
+          }
+        }
+      }
+
+      function stepDynamics(dt, forcesMap) {
+        const sc = getScale();
+        const maxX = (view.w / 2 - 26) / view.pxPerUnit;
+        const maxY = (view.h / 2 - 26) / view.pxPerUnit;
+        const damp = state.damping ? 0.985 : 1.0;
+
+        for (const c of state.charges) {
+          if (c.locked || (state.drag.active && state.drag.type === 'charge' && state.drag.id === c.id)) {
+            c.vx = 0; c.vy = 0; continue;
+          }
+          const f = forcesMap.get(c.id);
+          if (!f) continue;
+
+          const ax = f.fx * sc.dynScale;
+          const ay = state.toggles.lock1D ? 0 : (f.fy * sc.dynScale);
+
+          c.vx = (c.vx + ax * dt) * damp;
+          c.vy = state.toggles.lock1D ? 0 : (c.vy + ay * dt) * damp;
+
+          const maxSpeed = sc.worldHalfW * 2.2;
+          const spd = Math.hypot(c.vx, c.vy);
+          if (spd > maxSpeed) {
+            c.vx = (c.vx / spd) * maxSpeed;
+            c.vy = (c.vy / spd) * maxSpeed;
+          }
+
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+
+          if (c.x < -maxX) { c.x = -maxX; c.vx = Math.abs(c.vx) * 0.75; }
+          if (c.x >  maxX) { c.x =  maxX; c.vx = -Math.abs(c.vx) * 0.75; }
+          if (c.y < -maxY) { c.y = -maxY; c.vy = Math.abs(c.vy) * 0.75; }
+          if (c.y >  maxY) { c.y =  maxY; c.vy = -Math.abs(c.vy) * 0.75; }
+        }
+
+        // Soft collision separation
+        for (let i = 0; i < state.charges.length; i++) {
+          for (let j = i + 1; j < state.charges.length; j++) {
+            const a = state.charges[i], b = state.charges[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = sc.minSep * 1.45;
+            if (dist < minD && dist > 1e-6) {
+              const overlap = (minD - dist) * 0.5;
+              const nx = dx / dist, ny = dy / dist;
+              if (!a.locked) { a.x -= nx * overlap; a.y -= state.toggles.lock1D ? 0 : ny * overlap; }
+              if (!b.locked) { b.x += nx * overlap; b.y += state.toggles.lock1D ? 0 : ny * overlap; }
+              a.vx *= 0.55; a.vy *= 0.55;
+              b.vx *= 0.55; b.vy *= 0.55;
+            }
+          }
+        }
+        eqDirty = true;
+      }
+
+      // ==================== 7. EQUIPOTENTIAL CONTOUR RENDERER (OFFSCREEN) ====================
+      function renderEquipotentialsOffscreen() {
+        eqDirty = false;
+        const W = eqCanvas.width, H = eqCanvas.height;
+        eqCtx.clearRect(0, 0, W, H);
+        if (!state.toggles.equipotentials || state.charges.every(c => c.q === 0)) return;
+
+        // Coarse grid for fast marching-squares isolines
+        const cell = 10;
+        const cols = Math.ceil(W / cell) + 1;
+        const rows = Math.ceil(H / cell) + 1;
+        const sc = getScale();
+        const grid = new Float32Array(cols * rows);
+
+        // Compute dimensionless scaled potential V_s = sum(q_i / r_i)
+        for (let r = 0; r < rows; r++) {
+          const sy = r * cell;
+          const wy = (view.oy - sy) / view.pxPerUnit;
+          for (let c = 0; c < cols; c++) {
+            const sx = c * cell;
+            const wx = (sx - view.ox) / view.pxPerUnit;
+            let vs = 0;
+            for (const ch of state.charges) {
+              if (ch.q === 0) continue;
+              const d = Math.hypot(wx - ch.x, wy - ch.y);
+              vs += ch.q / Math.max(d, sc.minSep * 0.45);
+            }
+            grid[r * cols + c] = vs;
+          }
+        }
+
+        // Contour levels (logarithmically spaced positive, negative, and V = 0 nodal line)
+        const base = sc.name === 'macro' ? 0.18 : 0.018;
+        const levels = [
+          { v: 0, color: 'rgba(226, 232, 240, 0.52)', lw: 1.5, dash: [5, 4] }
+        ];
+        const mults = [1, 2.2, 4.5, 9, 18];
+        mults.forEach((m, idx) => {
+          const alpha = (0.28 + idx * 0.07).toFixed(2);
+          levels.push({ v:  base * m, color: `rgba(251, 146, 60, ${alpha})`, lw: 1.15, dash: [] });
+          levels.push({ v: -base * m, color: `rgba(56, 189, 248, ${alpha})`, lw: 1.15, dash: [] });
+        });
+
+        // Marching squares line segment extraction
+        for (const lvl of levels) {
+          eqCtx.save();
+          eqCtx.strokeStyle = lvl.color;
+          eqCtx.lineWidth = lvl.lw;
+          if (lvl.dash.length) eqCtx.setLineDash(lvl.dash);
+          eqCtx.beginPath();
+
+          const tv = lvl.v;
+          for (let r = 0; r < rows - 1; r++) {
+            const y0 = r * cell, y1 = y0 + cell;
+            for (let c = 0; c < cols - 1; c++) {
+              const x0 = c * cell, x1 = x0 + cell;
+              const v0 = grid[r * cols + c];
+              const v1 = grid[r * cols + c + 1];
+              const v2 = grid[(r + 1) * cols + c + 1];
+              const v3 = grid[(r + 1) * cols + c];
+
+              const b0 = v0 >= tv ? 1 : 0;
+              const b1 = v1 >= tv ? 2 : 0;
+              const b2 = v2 >= tv ? 4 : 0;
+              const b3 = v3 >= tv ? 8 : 0;
+              const code = b0 | b1 | b2 | b3;
+              if (code === 0 || code === 15) continue;
+
+              const interp = (va, vb) => {
+                const denom = vb - va;
+                return Math.abs(denom) < 1e-9 ? 0.5 : (tv - va) / denom;
+              };
+
+              const pts = [];
+              if ((b0 > 0) !== (b1 > 0)) pts.push([x0 + interp(v0, v1) * cell, y0]);
+              if ((b1 > 0) !== (b2 > 0)) pts.push([x1, y0 + interp(v1, v2) * cell]);
+              if ((b2 > 0) !== (b3 > 0)) pts.push([x0 + interp(v3, v2) * cell, y1]);
+              if ((b3 > 0) !== (b0 > 0)) pts.push([x0, y0 + interp(v0, v3) * cell]);
+
+              if (pts.length >= 2) {
+                eqCtx.moveTo(pts[0][0], pts[0][1]);
+                eqCtx.lineTo(pts[1][0], pts[1][1]);
+                if (pts.length === 4) {
+                  eqCtx.moveTo(pts[2][0], pts[2][1]);
+                  eqCtx.lineTo(pts[3][0], pts[3][1]);
+                }
+              }
+            }
+          }
+          eqCtx.stroke();
+          eqCtx.restore();
+        }
+      }
+
+      // ==================== 8. MAIN CANVAS RENDERING ====================
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.5, dashed = false) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const head = Math.min(11, Math.max(7, len * 0.28));
+        const ang = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color;
+        ctx.lineWidth = lw; ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([5, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(ang) * head * 0.65, y2 - Math.sin(ang) * head * 0.65);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function forceToPx(magN) {
+        if (magN <= 1e-32) return 0;
+        const ref = state.scale === 'macro' ? 10 : 5e-8;
+        const px = 72 + 22 * Math.log10(Math.max(magN / ref, 1e-6));
+        return Math.max(28, Math.min(130, px));
+      }
+
+      function drawElectricFieldLines(ctx) {
+        const sc = getScale();
+        const stepSize = sc.worldHalfW * 0.042;
+        const maxSteps = 135;
+        const stopRadius = sc.minSep * 0.85;
+
+        const fieldDir = (wx, wy, sign) => {
+          let ex = 0, ey = 0;
+          for (const c of state.charges) {
+            if (c.q === 0) continue;
+            const dx = wx - c.x, dy = wy - c.y;
+            const r2 = dx * dx + dy * dy + 1e-6;
+            const invR3 = c.q / Math.pow(r2, 1.5);
+            ex += dx * invR3; ey += dy * invR3;
+          }
+          const m = Math.hypot(ex, ey);
+          if (m < 1e-12) return null;
+          return { x: (ex / m) * sign, y: (ey / m) * sign };
+        };
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.34)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.58)';
+        ctx.lineWidth = 1.25;
+
+        const hasPos = state.charges.some(c => c.q > 0);
+        const emitters = hasPos ? state.charges.filter(c => c.q > 0) : state.charges.filter(c => c.q < 0);
+
+        for (const src of emitters) {
+          const traceSign = src.q > 0 ? 1 : -1;
+          const count = Math.max(6, Math.min(14, Math.round(Math.abs(src.q) * 2)));
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2;
+            let wx = src.x + Math.cos(ang) * stopRadius;
+            let wy = src.y + Math.sin(ang) * stopRadius;
+
+            const pts = [w2s(wx, wy)];
+            for (let s = 0; s < maxSteps; s++) {
+              const d1 = fieldDir(wx, wy, traceSign);
+              if (!d1) break;
+              const d2 = fieldDir(wx + d1.x * stepSize * 0.5, wy + d1.y * stepSize * 0.5, traceSign);
+              if (!d2) break;
+              wx += d2.x * stepSize;
+              wy += d2.y * stepSize;
+              const sp = w2s(wx, wy);
+              pts.push(sp);
+              if (sp.x < -20 || sp.x > view.w + 20 || sp.y < -20 || sp.y > view.h + 20) break;
+              let hit = false;
+              for (const other of state.charges) {
+                if (other.id === src.id) continue;
+                if (Math.hypot(wx - other.x, wy - other.y) < stopRadius) { hit = true; break; }
+              }
+              if (hit) break;
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+            ctx.stroke();
+
+            // Draw directional arrowheads along the streamline (always pointing in +E direction)
+            for (const frac of [0.32, 0.68]) {
+              const idx = Math.floor(pts.length * frac);
+              if (idx > 2 && idx < pts.length - 2) {
+                const pA = pts[idx - 1], pB = pts[idx + 1];
+                let a = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+                if (traceSign < 0) a += Math.PI; // Flip arrow if traced backward from negative charge
+                const ax = pts[idx].x, ay = pts[idx].y;
+                ctx.beginPath();
+                ctx.moveTo(ax + Math.cos(a) * 5, ay + Math.sin(a) * 5);
+                ctx.lineTo(ax - Math.cos(a - 0.55) * 5, ay - Math.sin(a - 0.55) * 5);
+                ctx.lineTo(ax - Math.cos(a + 0.55) * 5, ay - Math.sin(a + 0.55) * 5);
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      function renderSimCanvas(forcesMap) {
+        const ctx = simCtx;
+        const sc = getScale();
+        ctx.clearRect(0, 0, view.w, view.h);
+
+        // 1. Background & Engineering Grid
+        ctx.fillStyle = '#090e1a';
+        ctx.fillRect(0, 0, view.w, view.h);
+
+        const stepPx = sc.gridStep * view.pxPerUnit;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = view.ox % stepPx; x < view.w; x += stepPx) { ctx.moveTo(x, 0); ctx.lineTo(x, view.h); }
+        for (let y = view.oy % stepPx; y < view.h; y += stepPx) { ctx.moveTo(0, y); ctx.lineTo(view.w, y); }
+        ctx.stroke();
+
+        if (state.toggles.ruler) {
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.42)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(0, view.oy); ctx.lineTo(view.w, view.oy);
+          ctx.moveTo(view.ox, 0); ctx.lineTo(view.ox, view.h);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          const ticks = Math.floor(sc.worldHalfW / (sc.gridStep * 2));
+          for (let i = -ticks; i <= ticks; i++) {
+            if (i === 0) continue;
+            const val = i * sc.gridStep * 2;
+            ctx.fillText(String(val), w2s(val, 0).x, view.oy + 14);
+          }
+          ctx.textAlign = 'right';
+          ctx.fillText(`x (${sc.dUnit})`, view.w - 10, view.oy - 8);
+          ctx.textAlign = 'left';
+          ctx.fillText(`y (${sc.dUnit})`, view.ox + 8, 16);
+        }
+        ctx.restore();
+
+        // 2. Equipotential Contours (offscreen cached)
+        if (state.toggles.equipotentials) {
+          if (eqDirty) renderEquipotentialsOffscreen();
+          ctx.drawImage(eqCanvas, 0, 0, view.w, view.h);
+        }
+
+        // 3. RK2 Electric Field Streamlines with Arrowheads
+        if (state.toggles.fieldLines) drawElectricFieldLines(ctx);
+
+        // 4. Null Point (E = 0) Indicator
+        if (state.toggles.nullPoint) {
+          const np = findTwoChargeNullPoint();
+          if (np) {
+            const ns = w2s(np.x, np.y);
+            if (ns.x > 16 && ns.x < view.w - 16 && ns.y > 16 && ns.y < view.h - 16) {
+              ctx.save();
+              ctx.strokeStyle = '#c084fc';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.arc(ns.x, ns.y, 8, 0, Math.PI * 2);
+              ctx.moveTo(ns.x - 13, ns.y); ctx.lineTo(ns.x + 13, ns.y);
+              ctx.moveTo(ns.x, ns.y - 13); ctx.lineTo(ns.x, ns.y + 13);
+              ctx.stroke();
+
+              ctx.font = '700 10px ui-monospace, monospace';
+              ctx.fillStyle = '#e9d5ff';
+              ctx.textAlign = 'center';
+              ctx.fillText('E = 0 (Null)', ns.x, ns.y - 14);
+              ctx.restore();
+            }
+          }
+        }
+
+        // 5. Distance Ruler (2 charges)
+        if (state.toggles.ruler && state.charges.length === 2) {
+          const p1 = w2s(state.charges[0].x, state.charges[0].y);
+          const p2 = w2s(state.charges[1].x, state.charges[1].y);
+          const dx = Math.abs(state.charges[1].x - state.charges[0].x);
+          const dy = Math.abs(state.charges[1].y - state.charges[0].y);
+          const rW = Math.hypot(dx, dy);
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          ctx.setLineDash([]);
+
+          const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+          const lbl = `r = ${rW.toFixed(sc.name === 'macro' ? 2 : 1)} ${sc.dUnit}`;
+          ctx.font = '600 11px ui-monospace, monospace';
+          const tw = ctx.measureText(lbl).width;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = '#475569';
+          ctx.beginPath(); ctx.roundRect(mx - tw / 2 - 8, my - 26, tw + 16, 20, 6);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, mx, my - 16);
+          ctx.restore();
+        }
+
+        // 6. Force Vectors & Superposition Component Decomposition
+        if (state.toggles.vectors) {
+          for (const c of state.charges) {
+            const f = forcesMap.get(c.id);
+            if (!f) continue;
+            const pos = w2s(c.x, c.y);
+
+            // Dashed component vectors for selected charge when > 2 charges
+            if (state.charges.length > 2 && c.id === state.selectedId) {
+              for (const comp of f.comps) {
+                if (comp.mag <= 1e-32) continue;
+                const len = forceToPx(comp.mag) * 0.8;
+                const rad = Math.atan2(-comp.fy, comp.fx);
+                drawArrow(ctx, pos.x, pos.y, pos.x + Math.cos(rad) * len, pos.y + Math.sin(rad) * len, 'rgba(148,163,184,0.75)', 1.7, true);
+              }
+            }
+
+            if (f.mag > 1e-32) {
+              const len = forceToPx(f.mag);
+              const rad = Math.atan2(-f.fy, f.fx);
+              const ex = pos.x + Math.cos(rad) * len;
+              const ey = pos.y + Math.sin(rad) * len;
+              const col = state.charges.length > 2 ? '#10b981' : (c.q > 0 ? '#f87171' : c.q < 0 ? '#60a5fa' : '#94a3b8');
+              drawArrow(ctx, pos.x, pos.y, ex, ey, col, 3, false);
+
+              const tag = state.charges.length === 2
+                ? (c.id === state.charges[0].id ? 'F₁₂' : 'F₂₁')
+                : (c.id === state.selectedId ? 'F_net' : '');
+              if (tag) {
+                ctx.save();
+                ctx.font = '700 11px ui-monospace, monospace';
+                ctx.fillStyle = col; ctx.textAlign = 'center';
+                ctx.fillText(`${tag} = ${fmtUnit(f.mag, 'N')}`, ex + Math.cos(rad) * 14, ey + Math.sin(rad) * 14 - 6);
+                ctx.restore();
+              }
+            }
+          }
+        }
+
+        // 7. Draggable E-Field / Potential Test Probe (q0)
+        if (state.probe.enabled) {
+          const ps = w2s(state.probe.x, state.probe.y);
+          const fp = computeFieldAndPotential(state.probe.x, state.probe.y);
+          const isHov = state.hoveredTarget && state.hoveredTarget.type === 'probe';
+
+          if (fp.mag > 1e-12) {
+            const ang = Math.atan2(-fp.ey, fp.ex);
+            const len = Math.max(24, Math.min(70, 24 + 14 * Math.log10(fp.mag / (state.scale === 'macro' ? 1e5 : 1e9) + 1)));
+            drawArrow(ctx, ps.x, ps.y, ps.x + Math.cos(ang) * len, ps.y + Math.sin(ang) * len, '#f59e0b', 2.4);
+          }
+
+          ctx.save();
+          if (isHov) {
+            ctx.beginPath(); ctx.arc(ps.x, ps.y, 16, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.22)'; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(ps.x, ps.y, 9, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+
+          const txt1 = `E = ${fmtUnit(fp.mag, 'N/C')}`;
+          const txt2 = `V = ${fmtUnit(fp.V, 'V')}`;
+          ctx.font = '600 10px ui-monospace, monospace';
+          const bw = Math.max(ctx.measureText(txt1).width, ctx.measureText(txt2).width) + 14;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(ps.x + 14, ps.y - 20, bw, 32, 6);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.textAlign = 'left';
+          ctx.fillText(txt1, ps.x + 21, ps.y - 7);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(txt2, ps.x + 21, ps.y + 6);
+          ctx.restore();
+        }
+
+        // 8. Charge Spheres
+        for (const c of state.charges) {
+          const sp = w2s(c.x, c.y);
+          const isSel = c.id === state.selectedId;
+          const isHov = state.hoveredTarget && state.hoveredTarget.type === 'charge' && state.hoveredTarget.id === c.id;
+          const R = 20;
+
+          ctx.save();
+          if (isSel || isHov) {
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, R + 7, 0, Math.PI * 2);
+            ctx.fillStyle = c.q > 0 ? 'rgba(239, 68, 68, 0.22)' : c.q < 0 ? 'rgba(59, 130, 246, 0.22)' : 'rgba(148, 163, 184, 0.2)';
+            ctx.fill();
+            if (isSel) {
+              ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+            }
+          }
+
+          const grad = ctx.createRadialGradient(sp.x - 6, sp.y - 6, 3, sp.x, sp.y, R);
+          if (c.q > 0) { grad.addColorStop(0, '#fca5a5'); grad.addColorStop(1, '#dc2626'); }
+          else if (c.q < 0) { grad.addColorStop(0, '#93c5fd'); grad.addColorStop(1, '#2563eb'); }
+          else { grad.addColorStop(0, '#cbd5e1'); grad.addColorStop(1, '#475569'); }
+
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, R, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.shadowColor = c.q > 0 ? 'rgba(239,68,68,0.4)' : c.q < 0 ? 'rgba(59,130,246,0.4)' : 'rgba(0,0,0,0.4)';
+          ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+          ctx.lineWidth = 2; ctx.strokeStyle = c.locked ? '#f59e0b' : '#ffffff'; ctx.stroke();
+
+          ctx.fillStyle = '#ffffff'; ctx.font = '700 17px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(c.q > 0 ? '+' : c.q < 0 ? '−' : '0', sp.x, sp.y + 1);
+
+          const qLbl = `${c.locked ? '📌' : ''}${c.label}: ${c.q > 0 ? '+' : ''}${c.q} ${sc.qUnit}`;
+          ctx.font = '600 11px ui-monospace, monospace';
+          const tw = ctx.measureText(qLbl).width;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.beginPath(); ctx.roundRect(sp.x - tw / 2 - 6, sp.y + R + 5, tw + 12, 18, 5);
+          ctx.fill();
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillText(qLbl, sp.x, sp.y + R + 14);
+          ctx.restore();
+        }
+      }
+
+      // ==================== 9. DUAL-MODE GRAPH (F vs r AND F vs 1/r²) ====================
+      function renderGraph(activePair) {
+        const rect = graphCanvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const W = rect.width, H = rect.height;
+        const pad = { t: 16, r: 14, b: 26, l: 42 };
+        const pW = W - pad.l - pad.r, pH = H - pad.t - pad.b;
+        const ctx = graphCtx, sc = getScale();
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+
+        // Axes
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + pH); ctx.lineTo(pad.l + pW, pad.t + pH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(state.graphMode === 'r' ? `r (${sc.dUnit})` : `1 / r² (${sc.dUnit}⁻²)`, pad.l + pW / 2, H - 6);
+        ctx.save(); ctx.translate(12, pad.t + pH / 2); ctx.rotate(-Math.PI / 2);
+        ctx.fillText('F (N)', 0, 0); ctx.restore();
+
+        if (!activePair || activePair.qProd === 0) {
+          ui.graphSlopeLbl.textContent = '';
+          ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui, sans-serif';
+          ctx.fillText('Set non-zero charges to plot', pad.l + pW / 2, pad.t + pH / 2);
+          return;
+        }
+
+        const kEff = CODATA.KE / state.er;
+        const slopeWorld = (kEff * Math.abs(activePair.qProd)) / (sc.dFactor * sc.dFactor);
+        ui.graphSlopeLbl.textContent = state.graphMode === 'inv'
+          ? `Slope = ${fmtSci(slopeWorld, 2)} N·${sc.dUnit}²`
+          : `F ∝ 1/r²`;
+
+        if (state.graphMode === 'r') {
+          const rMin = sc.minSep * 1.5, rMax = sc.worldHalfW * 1.8;
+          const fOfR = (rW) => slopeWorld / (rW * rW);
+          const yMax = Math.max(fOfR(rMin * 2.2), activePair.mag * 1.25);
+          const mx = (r) => pad.l + ((r - rMin) / (rMax - rMin)) * pW;
+          const my = (f) => pad.t + pH - Math.min(1, f / yMax) * pH;
+
+          // Theoretical curve
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+          for (let i = 0; i <= 70; i++) {
+            const r = rMin + (i / 70) * (rMax - rMin);
+            const x = mx(r), y = my(fOfR(r));
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Logged points
+          ctx.fillStyle = '#a855f7';
+          for (const pt of state.logs) {
+            const lx = mx(Math.max(rMin, Math.min(rMax, pt.r)));
+            const ly = my(pt.F);
+            ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Pinned ref
+          if (state.refPoint) {
+            const rx = mx(Math.max(rMin, Math.min(rMax, state.refPoint.r)));
+            const ry = my(state.refPoint.F);
+            ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(rx, pad.t + pH); ctx.lineTo(rx, ry); ctx.lineTo(pad.l, ry); ctx.stroke();
+            ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(rx, ry, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+
+          // Live marker
+          const cx = mx(Math.max(rMin, Math.min(rMax, activePair.rW)));
+          const cy = my(activePair.mag);
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.3)'; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.restore();
+        } else {
+          // Linearized F vs 1/r² mode
+          const curInv = 1 / (activePair.rW * activePair.rW);
+          const maxLogInv = state.logs.reduce((m, p) => Math.max(m, p.invR2), 0);
+          const xMax = Math.max(curInv * 1.4, maxLogInv * 1.2, 1 / Math.pow(sc.worldHalfW * 0.25, 2));
+          const yMax = slopeWorld * xMax;
+          const mx = (inv) => pad.l + Math.min(1, inv / xMax) * pW;
+          const my = (f) => pad.t + pH - Math.min(1, f / yMax) * pH;
+
+          // Theoretical straight line through origin
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(pad.l, pad.t + pH); ctx.lineTo(pad.l + pW, pad.t); ctx.stroke();
+
+          // Logged points
+          ctx.fillStyle = '#a855f7';
+          for (const pt of state.logs) {
+            ctx.beginPath(); ctx.arc(mx(pt.invR2), my(pt.F), 3.8, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Live marker
+          const cx = mx(curInv), cy = my(activePair.mag);
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.3)'; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // ==================== 10. DATA LOGGER & CHALLENGES ====================
+      function logCurrentPoint(silent = false) {
+        if (state.charges.length < 2) return;
+        const pf = computePairForce(state.charges[0], state.charges[1]);
+        const invR2 = 1 / (pf.rW * pf.rW);
+        state.logs.push({ r: pf.rW, invR2, F: pf.mag });
+        if (state.logs.length > 50) state.logs.shift();
+        renderDataTable();
+        if (!silent) showToast(`Logged: r = ${pf.rW.toFixed(2)} ${getScale().dUnit}, F = ${fmtUnit(pf.mag, 'N')}`);
+      }
+
+      function renderDataTable() {
+        const sc = getScale();
+        ui.thR.textContent = `r (${sc.dUnit})`;
+        ui.thInv.textContent = `1/r² (${sc.dUnit}⁻²)`;
+        if (!state.logs.length) {
+          ui.dataTbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-dim); padding:14px;">Click "+ Log Point" or enable Auto-Log while dragging.</td></tr>`;
+          return;
+        }
+        ui.dataTbody.innerHTML = state.logs.map((pt, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${pt.r.toFixed(2)}</td>
+            <td>${pt.invR2.toExponential(2)}</td>
+            <td>${pt.F >= 0.01 && pt.F < 10000 ? pt.F.toFixed(2) : pt.F.toExponential(2)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function exportCSV() {
+        if (!state.logs.length) { showToast('No logged points to export.'); return; }
+        const sc = getScale();
+        let csv = `Index,r (${sc.dUnit}),1/r^2 (${sc.dUnit}^-2),F (N)\n`;
+        state.logs.forEach((pt, i) => {
+          csv += `${i + 1},${pt.r.toFixed(4)},${pt.invR2.toExponential(4)},${pt.F.toExponential(4)}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'coulombs_law_lab_data.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported coulombs_law_lab_data.csv');
+      }
+
+      function evaluateChallenges(activePair) {
+        // Challenge 1: Inverse-Square Verification (halve distance -> ~4x force)
+        if (state.refPoint && activePair) {
+          const rRat = activePair.rW / state.refPoint.r;
+          const fRat = state.refPoint.F > 0 ? activePair.mag / state.refPoint.F : 0;
+          ui.chProg1.textContent = `r/r_ref = ${rRat.toFixed(2)}×, F/F_ref = ${fRat.toFixed(2)}×`;
+          if (!state.challenges.c1 && Math.abs(rRat - 0.5) < 0.08 && Math.abs(fRat - 4.0) < 0.65) {
+            state.challenges.c1 = true;
+            showToast('Challenge 1 Complete: Inverse-Square Law Verified!');
+          }
+        }
+
+        // Challenge 2: Dielectric Shielding (Distilled Water er ≈ 80.1)
+        ui.chProg2.textContent = `Current εᵣ = ${state.er.toFixed(2)}`;
+        if (!state.challenges.c2 && Math.abs(state.er - 80.1) < 1.5) {
+          state.challenges.c2 = true;
+          showToast('Challenge 2 Complete: Dielectric Shielding Verified!');
+        }
+
+        // Challenge 3: Find Null Point with Probe between +4 and +1 uC
+        if (state.probe.enabled) {
+          const fp = computeFieldAndPotential(state.probe.x, state.probe.y);
+          ui.chProg3.textContent = `Probe |E| = ${fmtUnit(fp.mag, 'N/C')}`;
+          const np = findTwoChargeNullPoint();
+          if (!state.challenges.c3 && state.challenges.c3Armed && np) {
+            const distToNull = Math.hypot(state.probe.x - np.x, state.probe.y - np.y);
+            if (distToNull < 0.55) {
+              state.challenges.c3 = true;
+              showToast('Challenge 3 Complete: Null Point (E = 0) Found!');
+            }
+          }
+        }
+
+        // Update Challenge UI badges
+        const done = [state.challenges.c1, state.challenges.c2, state.challenges.c3].filter(Boolean).length;
+        ui.chCountBadge.textContent = `${done}/3`;
+        [
+          [state.challenges.c1, ui.chCard1, ui.chStat1],
+          [state.challenges.c2, ui.chCard2, ui.chStat2],
+          [state.challenges.c3, ui.chCard3, ui.chStat3]
+        ].forEach(([ok, card, stat]) => {
+          card.classList.toggle('passed', ok);
+          stat.textContent = ok ? '✓ Passed' : 'In Progress';
+        });
+      }
+
+      // ==================== 11. TELEMETRY & SIDEBAR UPDATES ====================
+      function updateTelemetry(forcesMap) {
+        const sc = getScale();
+        let activePair = null;
+
+        if (state.charges.length === 2) {
+          const pf = computePairForce(state.charges[0], state.charges[1]);
+          activePair = pf;
+          ui.hudForce.textContent = fmtUnit(pf.mag, 'N');
+          ui.hudDist.textContent = `${pf.rW.toFixed(sc.name === 'macro' ? 2 : 1)} ${sc.dUnit}`;
+          ui.hudDistPill.style.display = 'inline-flex';
+          ui.hudThirdLaw.style.display = 'inline-flex';
+
+          const dotColor = pf.type === 'repulsive' ? '#ef4444' : pf.type === 'attractive' ? '#3b82f6' : '#64748b';
+          const label = pf.type === 'repulsive' ? 'Repulsive Force' : pf.type === 'attractive' ? 'Attractive Force' : 'Zero Force';
+          ui.hudNature.innerHTML = `<span class="pill-dot" style="background:${dotColor}"></span><span>${label}</span>`;
+
+          ui.formulaModeBadge.textContent = '2-Charge Pair';
+          const kEff = CODATA.KE / state.er;
+          ui.mathSteps.innerHTML = `
+            <div class="math-row"><span>k_eff = kₑ / εᵣ</span><strong>${fmtSci(kEff, 3)} N·m²/C²</strong></div>
+            <div class="math-row"><span>|q₁ · q₂|</span><strong>${fmtSci(Math.abs(pf.qProd), 3)} C²</strong></div>
+            <div class="math-row"><span>r²</span><strong>${fmtSci(pf.rM * pf.rM, 3)} m²</strong></div>
+            <div class="math-result">
+              <span style="font-family:var(--font-sans); font-weight:700; color:#e2e8f0;">|F₁₂| = |F₂₁|</span>
+              <strong>${fmtUnit(pf.mag, 'N')}</strong>
+            </div>
+            <div style="text-align:right; font-size:11px; color:var(--text-dim);">(${fmtSci(pf.mag, 3)} N)</div>
+          `;
+          ui.mathNote.innerHTML = `<strong>Newton's 3rd Law:</strong> Both charges experience equal magnitude and opposite direction forces (<strong>F⃗₁₂ = −F⃗₂₁</strong>).`;
+        } else {
+          const sel = state.charges.find(c => c.id === state.selectedId) || state.charges[0];
+          const f = forcesMap.get(sel.id);
+          ui.hudForce.textContent = `${sel.label}: ${fmtUnit(f.mag, 'N')}`;
+          ui.hudDistPill.style.display = 'none';
+          ui.hudThirdLaw.style.display = 'none';
+          ui.hudNature.innerHTML = `<span class="pill-dot" style="background:#10b981"></span><span>Superposition (${state.charges.length} Charges)</span>`;
+
+          if (f.comps.length > 0) activePair = f.comps.reduce((a, b) => a.rW < b.rW ? a : b);
+          ui.formulaModeBadge.textContent = `Net Force on ${sel.label}`;
+          ui.mathSteps.innerHTML = `
+            <div class="math-row"><span>Fₓ</span><strong>${fmtUnit(f.fx, 'N')}</strong></div>
+            <div class="math-row"><span>Fᵧ</span><strong>${fmtUnit(f.fy, 'N')}</strong></div>
+            <div class="math-row"><span>Angle θ</span><strong>${f.angle.toFixed(1)}°</strong></div>
+            <div class="math-result">
+              <span style="font-family:var(--font-sans); font-weight:700; color:#e2e8f0;">|F_net|</span>
+              <strong>${fmtUnit(f.mag, 'N')}</strong>
+            </div>
+          `;
+          ui.mathNote.innerHTML = `<strong>Superposition Principle:</strong> Net force on <strong>${sel.label}</strong> is the vector sum of individual Coulomb forces from all other charges.`;
+        }
+
+        // Vector Decomposition list for selected charge
+        const sel = state.charges.find(c => c.id === state.selectedId) || state.charges[0];
+        const selF = forcesMap.get(sel.id);
+        ui.selChargeBadge.textContent = `Selected: ${sel.label}`;
+        ui.vecDecompList.innerHTML = selF.comps.map(comp => `
+          <div class="math-row" style="font-size:11px;">
+            <span>From ${comp.fromLabel} (r=${comp.rW.toFixed(1)}${sc.dUnit})</span>
+            <strong>${fmtUnit(comp.mag, 'N')}</strong>
+          </div>
+        `).join('') + `
+          <div class="math-row" style="margin-top:4px; padding-top:5px; border-top:1px solid var(--border); font-size:11px;">
+            <span>Net (Fₓ, Fᵧ, θ)</span>
+            <strong style="color:var(--net);">${fmtUnit(selF.fx,'N')}, ${fmtUnit(selF.fy,'N')} (${selF.angle.toFixed(0)}°)</strong>
+          </div>
+        `;
+
+        if (state.refPoint && activePair) {
+          ui.refBanner.classList.add('visible');
+          ui.refRRatio.textContent = `${(activePair.rW / state.refPoint.r).toFixed(2)}×`;
+          ui.refFRatio.textContent = `${(state.refPoint.F > 0 ? activePair.mag / state.refPoint.F : 0).toFixed(2)}×`;
+        } else {
+          ui.refBanner.classList.remove('visible');
+        }
+
+        renderGraph(activePair);
+        evaluateChallenges(activePair);
+      }
+
+      function renderChargeList() {
+        const sc = getScale();
+        ui.chargeCountBadge.textContent = `${state.charges.length} / 6`;
+        ui.chargeList.innerHTML = '';
+
+        state.charges.forEach(c => {
+          const isSel = c.id === state.selectedId;
+          const dotBg = c.q > 0 ? 'var(--pos)' : c.q < 0 ? 'var(--neg)' : '#64748b';
+          const rangeCls = c.q > 0 ? 'r-pos' : c.q < 0 ? 'r-neg' : '';
+
+          const div = document.createElement('div');
+          div.className = `charge-item ${isSel ? 'selected' : ''}`;
+          div.innerHTML = `
+            <div class="charge-row-top">
+              <button type="button" class="charge-id-btn" data-sel="${c.id}">
+                <span class="charge-dot" style="background:${dotBg}">${c.q > 0 ? '+' : c.q < 0 ? '−' : '0'}</span>
+                <span>${c.label}</span>
+                <span class="mono" style="font-size:10px; color:var(--text-dim);">(${c.x.toFixed(1)}, ${c.y.toFixed(1)})</span>
+              </button>
+              <div class="charge-controls-inline">
+                <input type="number" class="num-input" data-num="${c.id}" min="${sc.minQ}" max="${sc.maxQ}" step="${sc.stepQ}" value="${c.q}" />
+                <span class="mono" style="font-size:11px; color:var(--text-muted);">${sc.qUnit}</span>
+                <button type="button" class="mini-icon-btn ${c.locked ? 'pinned' : ''}" data-pin="${c.id}" title="Pin Charge in Place">📌</button>
+                <button type="button" class="mini-icon-btn" data-flip="${c.id}" title="Flip Sign">±</button>
+                ${state.charges.length > 2 ? `<button type="button" class="mini-icon-btn del" data-del="${c.id}" title="Remove">×</button>` : ''}
+              </div>
+            </div>
+            <input type="range" class="${rangeCls}" data-rng="${c.id}" min="${sc.minQ}" max="${sc.maxQ}" step="${sc.stepQ}" value="${c.q}" />
+          `;
+          ui.chargeList.appendChild(div);
+        });
+
+        ui.chargeList.querySelectorAll('[data-sel]').forEach(b => b.addEventListener('click', () => {
+          state.selectedId = Number(b.dataset.sel); renderChargeList();
+        }));
+        ui.chargeList.querySelectorAll('[data-rng]').forEach(r => r.addEventListener('input', () => {
+          const ch = state.charges.find(c => c.id === Number(r.dataset.rng));
+          if (!ch) return;
+          ch.q = parseFloat(r.value); state.selectedId = ch.id; eqDirty = true;
+          renderChargeList();
+        }));
+        ui.chargeList.querySelectorAll('[data-num]').forEach(n => n.addEventListener('change', () => {
+          const ch = state.charges.find(c => c.id === Number(n.dataset.num));
+          if (!ch) return;
+          let v = parseFloat(n.value); if (isNaN(v)) v = 0;
+          ch.q = Math.max(sc.minQ, Math.min(sc.maxQ, v)); state.selectedId = ch.id; eqDirty = true;
+          renderChargeList();
+        }));
+        ui.chargeList.querySelectorAll('[data-pin]').forEach(p => p.addEventListener('click', () => {
+          const ch = state.charges.find(c => c.id === Number(p.dataset.pin));
+          if (!ch) return;
+          ch.locked = !ch.locked; ch.vx = 0; ch.vy = 0;
+          renderChargeList();
+        }));
+        ui.chargeList.querySelectorAll('[data-flip]').forEach(f => f.addEventListener('click', () => {
+          const ch = state.charges.find(c => c.id === Number(f.dataset.flip));
+          if (!ch) return;
+          ch.q = -ch.q; state.selectedId = ch.id; eqDirty = true;
+          renderChargeList();
+        }));
+        ui.chargeList.querySelectorAll('[data-del]').forEach(d => d.addEventListener('click', () => {
+          const id = Number(d.dataset.del);
+          state.charges = state.charges.filter(c => c.id !== id);
+          if (state.selectedId === id && state.charges.length) state.selectedId = state.charges[0].id;
+          eqDirty = true; renderChargeList();
+        }));
+      }
+
+      // ==================== 12. UNIFIED POINTER EVENTS ====================
+      function canvasPointerPos(e) {
+        const rect = simCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function hitTest(sx, sy) {
+        for (let i = state.charges.length - 1; i >= 0; i--) {
+          const c = state.charges[i], sp = w2s(c.x, c.y);
+          if (Math.hypot(sx - sp.x, sy - sp.y) <= 28) return { type: 'charge', id: c.id };
+        }
+        if (state.probe.enabled) {
+          const ps = w2s(state.probe.x, state.probe.y);
+          if (Math.hypot(sx - ps.x, sy - ps.y) <= 20) return { type: 'probe' };
+        }
+        return null;
+      }
+
+      simCanvas.addEventListener('pointerdown', (e) => {
+        const pos = canvasPointerPos(e);
+        const hit = hitTest(pos.x, pos.y);
+        if (!hit) return;
+
+        simCanvas.setPointerCapture(e.pointerId);
+        const w = s2w(pos.x, pos.y);
+        state.drag = { active: true, pointerId: e.pointerId, type: hit.type, id: hit.id || null, offX: 0, offY: 0 };
+
+        if (hit.type === 'charge') {
+          const c = state.charges.find(ch => ch.id === hit.id);
+          state.drag.offX = c.x - w.x; state.drag.offY = c.y - w.y;
+          c.vx = 0; c.vy = 0; state.selectedId = c.id;
+          renderChargeList();
+        } else {
+          state.drag.offX = state.probe.x - w.x; state.drag.offY = state.probe.y - w.y;
+        }
+        simCanvas.style.cursor = 'grabbing';
+      });
+
+      simCanvas.addEventListener('pointermove', (e) => {
+        const pos = canvasPointerPos(e);
+        if (!state.drag.active) {
+          const hit = hitTest(pos.x, pos.y);
+          state.hoveredTarget = hit;
+          simCanvas.style.cursor = hit ? 'grab' : 'default';
+          return;
+        }
+
+        const w = s2w(pos.x, pos.y), sc = getScale();
+        const maxX = (view.w / 2 - 24) / view.pxPerUnit;
+        const maxY = (view.h / 2 - 24) / view.pxPerUnit;
+        let nx = Math.max(-maxX, Math.min(maxX, w.x + state.drag.offX));
+        let ny = Math.max(-maxY, Math.min(maxY, w.y + state.drag.offY));
+
+        if (state.toggles.snap) {
+          nx = Math.round(nx / sc.snapStep) * sc.snapStep;
+          ny = Math.round(ny / sc.snapStep) * sc.snapStep;
+        }
+
+        if (state.drag.type === 'probe') {
+          state.probe.x = nx; state.probe.y = ny;
+        } else if (state.drag.type === 'charge') {
+          const c = state.charges.find(ch => ch.id === state.drag.id);
+          if (!c) return;
+          if (state.toggles.lock1D) ny = 0;
+
+          for (const other of state.charges) {
+            if (other.id === c.id) continue;
+            const dx = nx - other.x, dy = ny - other.y, d = Math.hypot(dx, dy);
+            if (d < sc.minSep) {
+              const ang = d > 1e-6 ? Math.atan2(dy, dx) : 0;
+              nx = other.x + Math.cos(ang) * sc.minSep;
+              ny = state.toggles.lock1D ? 0 : other.y + Math.sin(ang) * sc.minSep;
+            }
+          }
+          c.x = nx; c.y = ny; c.vx = 0; c.vy = 0;
+          eqDirty = true;
+
+          // Optional Auto-Log while dragging
+          if (state.autoLog && state.charges.length >= 2) {
+            const rNow = Math.hypot(state.charges[0].x - state.charges[1].x, state.charges[0].y - state.charges[1].y);
+            if (state.lastAutoLogR === null || Math.abs(rNow - state.lastAutoLogR) >= sc.gridStep * 0.65) {
+              state.lastAutoLogR = rNow;
+              logCurrentPoint(true);
+            }
+          }
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag.active) return;
+        try { simCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        state.drag.active = false; state.drag.type = null; state.drag.id = null;
+        simCanvas.style.cursor = 'grab';
+        renderChargeList();
+      }
+      simCanvas.addEventListener('pointerup', endDrag);
+      simCanvas.addEventListener('pointercancel', endDrag);
+
+      simCanvas.addEventListener('dblclick', (e) => {
+        const pos = canvasPointerPos(e);
+        if (hitTest(pos.x, pos.y)) return;
+        const w = s2w(pos.x, pos.y);
+        spawnCharge(w.x, state.toggles.lock1D ? 0 : w.y);
+      });
+
+      // ==================== 13. PRESETS & CONTROLS ====================
+      function spawnCharge(wx, wy) {
+        if (state.charges.length >= 6) { showToast('Maximum of 6 charges reached.'); return; }
+        const idx = state.charges.length + 1, sc = getScale();
+        const x = wx !== undefined ? wx : Math.cos(idx * 1.2) * sc.worldHalfW * 0.35;
+        const y = wy !== undefined ? wy : (state.toggles.lock1D ? 0 : Math.sin(idx * 1.2) * sc.worldHalfW * 0.35);
+        const ch = { id: state.nextId++, label: `q${toSub(idx)}`, x, y, vx: 0, vy: 0, q: idx % 2 === 0 ? -3 : 3, locked: false };
+        state.charges.push(ch); state.selectedId = ch.id; eqDirty = true;
+        renderChargeList(); showToast(`Added ${ch.label}`);
+      }
+
+      function setScale(newScale) {
+        if (state.scale === newScale) return;
+        const ratio = SCALES[newScale].worldHalfW / SCALES[state.scale].worldHalfW;
+        state.scale = newScale;
+        ui.btnMacro.classList.toggle('active', newScale === 'macro');
+        ui.btnAtomic.classList.toggle('active', newScale === 'atomic');
+        state.charges.forEach(c => { c.x *= ratio; c.y *= ratio; c.vx = 0; c.vy = 0; c.q = Math.round(c.q); });
+        state.probe.x *= ratio; state.probe.y *= ratio;
+        state.refPoint = null; state.logs = []; ui.btnClearRef.style.display = 'none';
+        resizeCanvases(); saveInitialSnapshot(); renderChargeList(); renderDataTable();
+      }
+
+      function setMedium(val, fromSelect = false) {
+        state.er = Math.max(1.0, Math.min(100.0, parseFloat(val) || 1.0));
+        ui.sliderEr.value = state.er;
+        ui.erBadge.textContent = `εᵣ = ${state.er.toFixed(state.er < 2 ? 4 : 1)}`;
+        ui.keffReadout.textContent = `${fmtSci(CODATA.KE / state.er, 3)} N·m²/C²`;
+        if (!fromSelect) {
+          const match = Object.keys(MEDIUMS).find(k => Math.abs(parseFloat(k) - state.er) < 0.001);
+          ui.mediumSelect.value = match || 'custom';
+        }
+      }
+
+      function setPlaying(play) {
+        state.playing = play;
+        ui.btnPlay.classList.toggle('playing', play);
+        ui.playIcon.textContent = play ? '❚❚' : '▶';
+        ui.playLabel.textContent = play ? 'Pause' : 'Play';
+      }
+
+      function loadPreset(name) {
+        setPlaying(false); state.refPoint = null; ui.btnClearRef.style.display = 'none';
+        if (name === 'dipole') {
+          setScale('macro'); setMedium(1.0);
+          state.charges = [
+            { id: 1, label: 'q₁', x: -3, y: 0, vx: 0, vy: 0, q: 4, locked: false },
+            { id: 2, label: 'q₂', x: 3,  y: 0, vx: 0, vy: 0, q: -4, locked: false }
+          ];
+          state.nextId = 3; state.selectedId = 1; state.probe.x = 0; state.probe.y = 3.5;
+        } else if (name === 'repulsion') {
+          setScale('macro'); setMedium(1.0);
+          state.charges = [
+            { id: 1, label: 'q₁', x: -3.5, y: 0, vx: 0, vy: 0, q: 5, locked: false },
+            { id: 2, label: 'q₂', x: 3.5,  y: 0, vx: 0, vy: 0, q: 5, locked: false }
+          ];
+          state.nextId = 3; state.selectedId = 1; state.probe.x = 0; state.probe.y = 3.5;
+        } else if (name === 'hydrogen') {
+          setScale('atomic'); setMedium(1.0);
+          state.charges = [
+            { id: 1, label: 'p⁺', x: -26.5, y: 0, vx: 0, vy: 0, q: 1, locked: true },
+            { id: 2, label: 'e⁻', x: 26.5,  y: 0, vx: 0, vy: 0, q: -1, locked: false }
+          ];
+          state.nextId = 3; state.selectedId = 2; state.probe.x = 0; state.probe.y = 40;
+        } else if (name === 'triangle') {
+          setScale('macro'); setMedium(1.0);
+          state.charges = [
+            { id: 1, label: 'q₁', x: -4, y: -2.5, vx: 0, vy: 0, q: 4, locked: false },
+            { id: 2, label: 'q₂', x: 4,  y: -2.5, vx: 0, vy: 0, q: 4, locked: false },
+            { id: 3, label: 'q₃', x: 0,  y: 4.43, vx: 0, vy: 0, q: -4, locked: false }
+          ];
+          state.nextId = 4; state.selectedId = 3; state.probe.x = 0; state.probe.y = 0;
+        } else if (name === 'quadrupole') {
+          setScale('macro'); setMedium(1.0);
+          state.charges = [
+            { id: 1, label: 'q₁', x: -3.5, y: 3.5,  vx: 0, vy: 0, q: 4, locked: false },
+            { id: 2, label: 'q₂', x: 3.5,  y: 3.5,  vx: 0, vy: 0, q: -4, locked: false },
+            { id: 3, label: 'q₃', x: 3.5,  y: -3.5, vx: 0, vy: 0, q: 4, locked: false },
+            { id: 4, label: 'q₄', x: -3.5, y: -3.5, vx: 0, vy: 0, q: -4, locked: false }
+          ];
+          state.nextId = 5; state.selectedId = 1; state.probe.x = 0; state.probe.y = 0;
+        }
+        eqDirty = true; saveInitialSnapshot(); renderChargeList();
+      }
+
+      // Bind UI Events
+      ui.tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      ui.btnMacro.addEventListener('click', () => setScale('macro'));
+      ui.btnAtomic.addEventListener('click', () => setScale('atomic'));
+      ui.presetSelect.addEventListener('change', (e) => loadPreset(e.target.value));
+      ui.btnPlay.addEventListener('click', () => setPlaying(!state.playing));
+      ui.btnDamping.addEventListener('click', () => {
+        state.damping = !state.damping;
+        ui.btnDamping.classList.toggle('on', state.damping);
+      });
+      ui.btnReset.addEventListener('click', () => {
+        setPlaying(false);
+        if (state.initialSnapshot.length) {
+          state.charges = state.initialSnapshot.map(c => ({ ...c, vx: 0, vy: 0 }));
+          eqDirty = true; renderChargeList(); showToast('Positions reset.');
+        }
+      });
+
+      ui.mediumSelect.addEventListener('change', (e) => { if (e.target.value !== 'custom') setMedium(e.target.value, true); });
+      ui.sliderEr.addEventListener('input', (e) => setMedium(e.target.value, false));
+
+      const bindToggle = (btn, key, cls = 'on') => {
+        btn.addEventListener('click', () => {
+          state.toggles[key] = !state.toggles[key];
+          btn.classList.toggle(cls, state.toggles[key]);
+          if (key === 'equipotentials') eqDirty = true;
+          if (key === 'lock1D' && state.toggles.lock1D) {
+            state.charges.forEach(c => { c.y = 0; c.vy = 0; });
+            eqDirty = true; renderChargeList();
+          }
+        });
+      };
+      bindToggle(ui.togVectors, 'vectors');
+      bindToggle(ui.togFieldLines, 'fieldLines');
+      bindToggle(ui.togEquipot, 'equipotentials', 'on-purple');
+      bindToggle(ui.togNull, 'nullPoint');
+      bindToggle(ui.togRuler, 'ruler');
+      bindToggle(ui.togSnap, 'snap');
+      bindToggle(ui.tog1D, 'lock1D');
+
+      ui.togProbe.addEventListener('click', () => {
+        state.probe.enabled = !state.probe.enabled;
+        ui.togProbe.classList.toggle('on-amber', state.probe.enabled);
+      });
+
+      ui.btnAddCharge.addEventListener('click', () => spawnCharge());
+      ui.btnClearExtra.addEventListener('click', () => {
+        if (state.charges.length > 2) {
+          state.charges = state.charges.slice(0, 2); state.selectedId = state.charges[0].id;
+          eqDirty = true; renderChargeList(); showToast('Kept 2 charges.');
+        }
+      });
+
+      ui.btnGModeR.addEventListener('click', () => {
+        state.graphMode = 'r'; ui.btnGModeR.classList.add('active'); ui.btnGModeInv.classList.remove('active');
+      });
+      ui.btnGModeInv.addEventListener('click', () => {
+        state.graphMode = 'inv'; ui.btnGModeInv.classList.add('active'); ui.btnGModeR.classList.remove('active');
+      });
+
+      ui.btnPinRef.addEventListener('click', () => {
+        if (state.charges.length < 2) return;
+        const pf = computePairForce(state.charges[0], state.charges[1]);
+        state.refPoint = { r: pf.rW, F: pf.mag };
+        ui.btnClearRef.style.display = 'inline-flex';
+        showToast(`Pinned ref: r = ${pf.rW.toFixed(2)} ${getScale().dUnit}`);
+      });
+      ui.btnClearRef.addEventListener('click', () => {
+        state.refPoint = null; ui.btnClearRef.style.display = 'none';
+      });
+
+      ui.btnLogPoint.addEventListener('click', () => logCurrentPoint(false));
+      ui.btnAutoLog.addEventListener('click', () => {
+        state.autoLog = !state.autoLog; state.lastAutoLogR = null;
+        ui.btnAutoLog.classList.toggle('on', state.autoLog);
+      });
+      ui.btnClearLog.addEventListener('click', () => { state.logs = []; renderDataTable(); });
+      ui.btnExportCsv.addEventListener('click', exportCSV);
+
+      // Challenge Setup Buttons
+      ui.btnCh1.addEventListener('click', () => {
+        setPlaying(false); setScale('macro'); setMedium(1.0);
+        state.charges = [
+          { id: 1, label: 'q₁', x: -4, y: 0, vx: 0, vy: 0, q: 4, locked: false },
+          { id: 2, label: 'q₂', x: 4,  y: 0, vx: 0, vy: 0, q: -4, locked: false }
+        ];
+        state.nextId = 3; state.selectedId = 1; eqDirty = true;
+        const pf = computePairForce(state.charges[0], state.charges[1]);
+        state.refPoint = { r: pf.rW, F: pf.mag };
+        ui.btnClearRef.style.display = 'inline-flex';
+        saveInitialSnapshot(); renderChargeList();
+        showToast('Setup loaded (r = 8.0 cm pinned). Now drag to r ≈ 4.0 cm!');
+      });
+
+      ui.btnCh2.addEventListener('click', () => {
+        switchTab('controls');
+        showToast('Select Distilled Water (εᵣ = 80.1) in Dielectric Medium.');
+      });
+
+      ui.btnCh3.addEventListener('click', () => {
+        setPlaying(false); setScale('macro'); setMedium(1.0);
+        state.charges = [
+          { id: 1, label: 'q₁', x: -4.5, y: 0, vx: 0, vy: 0, q: 4, locked: true },
+          { id: 2, label: 'q₂', x: 4.5,  y: 0, vx: 0, vy: 0, q: 1, locked: true }
+        ];
+        state.nextId = 3; state.selectedId = 1;
+        state.probe.enabled = true; ui.togProbe.classList.add('on-amber');
+        state.probe.x = -2; state.probe.y = 3.5;
+        state.challenges.c3Armed = true;
+        eqDirty = true; saveInitialSnapshot(); renderChargeList();
+        showToast('Drag the yellow E-Probe (q₀) to where |E| ≈ 0!');
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+
+      // ==================== 14. 60FPS ANIMATION LOOP ====================
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.033, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const forcesMap = computeAllForces();
+        if (state.playing) stepDynamics(dt, forcesMap);
+
+        renderSimCanvas(forcesMap);
+        updateTelemetry(forcesMap);
+        requestAnimationFrame(loop);
+      }
+
+      // ==================== 15. INITIALIZE ====================
+      resizeCanvases();
+      setMedium(1.0, true);
+      loadPreset('dipole');
+      renderDataTable();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

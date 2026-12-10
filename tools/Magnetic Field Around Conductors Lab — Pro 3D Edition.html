@@ -1,0 +1,2891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magnetic Field Around Conductors Lab — Pro 3D Edition</title>
+  <style>
+    /* =========================================================================
+       PRO 3D SCIENTIFIC DARK LAB THEME
+       ========================================================================= */
+    :root {
+      --bg-canvas: #0b1120;
+      --bg-deep: #070b14;
+      --bg-panel: rgba(15, 23, 42, 0.92);
+      --bg-card: rgba(26, 36, 56, 0.88);
+      --bg-input: #0d1526;
+      --border: #25344d;
+      --border-hi: #3f557a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --r: 10px;
+      --r-sm: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.4;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* =========================================================================
+       LAYOUT: TOPBAR + 3-COLUMN WORKSPACE
+       ========================================================================= */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #0a101f;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 40;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #06101f;
+      padding: 2px 6px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    .mode-bar {
+      display: flex;
+      gap: 3px;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .mode-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .mode-btn.active {
+      background: var(--cyan);
+      color: #061322;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-toggle {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .seg-btn.active { background: var(--violet); color: #090d1a; }
+    .seg-btn.ac-on { background: var(--amber); color: #090d1a; }
+
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--cyan); color: var(--text); }
+    .chip.on { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: var(--emerald); }
+    .chip.cyan-on { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+
+    /* Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .left-panel {
+      width: 268px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    /* Center Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      background: radial-gradient(circle at 50% 50%, #111a2e 0%, #0b1120 100%);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Right Collapsible Drawer */
+    .right-drawer {
+      width: 315px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+      transition: width 0.2s ease;
+    }
+    .right-drawer.collapsed { width: 0; border-left: none; overflow: hidden; }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #090f1d;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .drawer-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .drawer-tab:hover { color: var(--text); }
+    .drawer-tab.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pane { display: none; flex-direction: column; gap: 10px; }
+    .pane.active { display: flex; }
+
+    /* =========================================================================
+       FLOATING TOOL DOCK & LIVE HUDS
+       ========================================================================= */
+    .tool-dock {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      z-index: 15;
+      max-width: calc(100% - 20px);
+    }
+
+    .tool-btn {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      transition: all 0.14s;
+    }
+    .tool-btn:hover { color: var(--text); border-color: var(--border-hi); }
+    .tool-btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: var(--cyan); }
+    .tool-btn.violet.active { background: rgba(167, 139, 250, 0.2); border-color: var(--violet); color: var(--violet); }
+    .tool-btn.amber.active { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: var(--amber); }
+    .tool-btn.rose.active { background: rgba(244, 63, 94, 0.2); border-color: var(--rose); color: var(--rose); }
+
+    .hint-bar {
+      position: absolute;
+      top: 46px;
+      left: 10px;
+      background: rgba(11, 17, 32, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--r-sm);
+      padding: 4px 9px;
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 12;
+      max-width: 480px;
+    }
+    .hint-bar strong { color: var(--cyan); }
+
+    .hud-stack {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      z-index: 15;
+      pointer-events: none;
+      max-width: calc(100% - 20px);
+    }
+
+    .hud {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 7px 10px;
+      min-width: 195px;
+      pointer-events: auto;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .hud.earth { border-color: rgba(16, 185, 129, 0.55); }
+    .hud.ampere { border-color: rgba(167, 139, 250, 0.55); }
+    .hud.ac { border-color: rgba(245, 158, 11, 0.55); min-width: 165px; }
+
+    .hud-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .hud-big { font-size: 15.5px; font-weight: 800; color: var(--amber); }
+    .hud-line { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; }
+
+    .mini-btn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--amber); color: #090e1a; }
+
+    /* =========================================================================
+       CARDS, CONTROLS & SWITCHES
+       ========================================================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 10px;
+    }
+
+    .card-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .ctrl { margin-bottom: 8px; }
+    .ctrl:last-child { margin-bottom: 0; }
+    .ctrl-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+      font-size: 11.5px;
+    }
+    .val-pill {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 15px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+
+    .sw-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(37, 52, 77, 0.65);
+      font-size: 11.5px;
+    }
+    .sw-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .sw { position: relative; display: inline-block; width: 32px; height: 18px; flex-shrink: 0; }
+    .sw input { opacity: 0; width: 0; height: 0; }
+    .sw-tr {
+      position: absolute; inset: 0; cursor: pointer;
+      background: var(--bg-input); border: 1px solid var(--border-hi);
+      border-radius: 18px; transition: 0.18s;
+    }
+    .sw-tr:before {
+      content: ""; position: absolute; height: 12px; width: 12px;
+      left: 2px; bottom: 2px; background: var(--text-muted);
+      border-radius: 50%; transition: 0.18s;
+    }
+    .sw input:checked + .sw-tr { background: rgba(56, 189, 248, 0.25); border-color: var(--cyan); }
+    .sw input:checked + .sw-tr:before { transform: translateX(14px); background: var(--cyan); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .stat {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 6px;
+    }
+    .stat .k { font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; }
+    .stat .v { font-size: 11.5px; font-weight: 800; color: var(--emerald); margin-top: 1px; }
+
+    .btn-row { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+    .btn {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: var(--r-sm);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn.primary { background: var(--cyan); border-color: var(--cyan); color: #061322; }
+    .btn.primary:hover { background: #7dd3fc; }
+    .btn.emerald { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: var(--emerald); }
+
+    /* Graphs & Tables */
+    #graphCanvas {
+      width: 100%;
+      height: 180px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      display: block;
+    }
+    #bhCanvas {
+      width: 100%;
+      height: 110px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      display: block;
+      margin-top: 6px;
+    }
+    #oscCanvas {
+      width: 145px;
+      height: 36px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .tbl-wrap {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--bg-input);
+    }
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 10px; }
+    th, td { padding: 5px 4px; text-align: right; border-bottom: 1px solid rgba(37, 52, 77, 0.6); }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #162033; color: var(--text-muted); position: sticky; top: 0; font-family: var(--font-sans); font-size: 9.5px; text-transform: uppercase; }
+
+    /* Challenges */
+    .task {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 8px;
+      transition: all 0.2s;
+    }
+    .task.done { border-color: var(--emerald); background: rgba(16, 185, 129, 0.09); }
+    .task-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .task-name { font-weight: 700; font-size: 11.5px; }
+    .task-badge { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: rgba(148,163,184,0.15); color: var(--text-muted); }
+    .task.done .task-badge { background: rgba(16, 185, 129, 0.22); color: var(--emerald); }
+    .task-desc { font-size: 10.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .task-prog { font-size: 10px; color: var(--cyan); }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 330px;
+      background: var(--emerald);
+      color: #042218;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: var(--r);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .left-panel { width: 220px; }
+      .right-drawer { width: 270px; }
+    }
+    @media (max-width: 780px) {
+      .workspace { flex-direction: column; }
+      .left-panel { width: 100%; height: 180px; border-right: none; border-bottom: 1px solid var(--border); }
+      .stage { flex: 1; min-height: 260px; }
+      .right-drawer { width: 100%; height: 210px; border-left: none; border-top: 1px solid var(--border); }
+      .right-drawer.collapsed { height: 0; width: 100%; }
+      .toast { right: 12px; bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- =======================================================================
+         TOP HEADER BAR
+         ======================================================================= -->
+    <header class="topbar">
+      <div class="brand">
+        <span>Magnetic Field Lab</span>
+        <span class="brand-badge">Pro 3D</span>
+      </div>
+
+      <nav class="mode-bar" id="modeBar">
+        <button class="mode-btn active" data-mode="straight">1. Straight Wire</button>
+        <button class="mode-btn" data-mode="parallel">2. Parallel Wires</button>
+        <button class="mode-btn" data-mode="loop">3. Circular Loop</button>
+        <button class="mode-btn" data-mode="helmholtz">4. Helmholtz Coils</button>
+        <button class="mode-btn" data-mode="solenoid">5. Solenoid</button>
+        <button class="mode-btn" data-mode="toroid">6. Toroid</button>
+        <button class="mode-btn" data-mode="sandbox">7. Sandbox</button>
+      </nav>
+
+      <div class="top-controls">
+        <div class="seg-toggle">
+          <button class="seg-btn active" id="btnView2D">2D Bench</button>
+          <button class="seg-btn" id="btnView3D">3D Orbit</button>
+        </div>
+        <div class="seg-toggle">
+          <button class="seg-btn active" id="btnDC">DC</button>
+          <button class="seg-btn" id="btnAC">AC</button>
+        </div>
+        <button class="chip" id="btnEarth" title="Toggle Earth's Horizontal Magnetic Field">🌍 Earth B_H</button>
+        <button class="chip cyan-on" id="btnAudio" title="Toggle Web Audio">🔊</button>
+        <button class="chip cyan-on" id="btnDrawer" title="Toggle Right Inspector">☰ Inspector</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         3-COLUMN WORKSPACE
+         ======================================================================= -->
+    <div class="workspace">
+      <!-- LEFT COMPACT CONTROLS SIDEBAR -->
+      <aside class="left-panel">
+        <!-- Mode 1: Straight Wire -->
+        <div class="card mode-ctrl" id="ctrl-straight">
+          <div class="card-hd"><span>Straight Wire</span><span class="mono" style="color:var(--cyan)">B=μ₀I/2πr</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Current (I)</span><span class="val-pill" id="v-st-I">+15.0 A</span></div>
+            <input type="range" id="i-st-I" min="-50" max="50" step="0.5" value="15" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Wire Radius (a)</span><span class="val-pill" id="v-st-a">4.5 mm</span></div>
+            <input type="range" id="i-st-a" min="2" max="12" step="0.5" value="4.5" />
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnFlipSt">⇄ Flip Polarity (⊙/⊗)</button>
+          </div>
+        </div>
+
+        <!-- Mode 2: Parallel Wires -->
+        <div class="card mode-ctrl" id="ctrl-parallel" style="display:none;">
+          <div class="card-hd"><span>Parallel Wires</span><span class="mono" style="color:var(--cyan)">F/L=μ₀I₁I₂/2πd</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Wire 1 (I₁)</span><span class="val-pill" id="v-par-I1">+15.0 A</span></div>
+            <input type="range" id="i-par-I1" min="-50" max="50" step="0.5" value="15" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Wire 2 (I₂)</span><span class="val-pill" id="v-par-I2">+7.5 A</span></div>
+            <input type="range" id="i-par-I2" min="-50" max="50" step="0.5" value="7.5" />
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="k">Force / Length</div><div class="v mono" id="s-par-F">0 μN/m</div></div>
+            <div class="stat"><div class="k">Interaction</div><div class="v mono" id="s-par-T">ATTRACT</div></div>
+            <div class="stat" style="grid-column:span 2"><div class="k">Null Point (B = 0)</div><div class="v mono" id="s-par-N">x = 0.0 cm</div></div>
+          </div>
+        </div>
+
+        <!-- Mode 3: Circular Loop -->
+        <div class="card mode-ctrl" id="ctrl-loop" style="display:none;">
+          <div class="card-hd"><span>Circular Loop</span><span class="mono" style="color:var(--cyan)">64-seg Biot-Savart</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Current (I)</span><span class="val-pill" id="v-lp-I">+15.0 A</span></div>
+            <input type="range" id="i-lp-I" min="-50" max="50" step="0.5" value="15" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Radius (R)</span><span class="val-pill" id="v-lp-R">5.0 cm</span></div>
+            <input type="range" id="i-lp-R" min="2" max="9" step="0.5" value="5" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Turns (N)</span><span class="val-pill" id="v-lp-N">10</span></div>
+            <input type="range" id="i-lp-N" min="1" max="50" step="1" value="10" />
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="k">Center B₀</div><div class="v mono" id="s-lp-b0">0 mT</div></div>
+            <div class="stat"><div class="k">Axial Theory</div><div class="v mono" id="s-lp-bx">0 mT</div></div>
+          </div>
+        </div>
+
+        <!-- Mode 4: Helmholtz Coils -->
+        <div class="card mode-ctrl" id="ctrl-helmholtz" style="display:none;">
+          <div class="card-hd"><span>Helmholtz Coils</span><span class="mono" style="color:var(--cyan)">d = R Uniform</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Current (I)</span><span class="val-pill" id="v-hm-I">+15.0 A</span></div>
+            <input type="range" id="i-hm-I" min="-50" max="50" step="0.5" value="15" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Radius (R)</span><span class="val-pill" id="v-hm-R">5.0 cm</span></div>
+            <input type="range" id="i-hm-R" min="3" max="8" step="0.5" value="5" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Separation (d/R)</span><span class="val-pill" id="v-hm-d">1.00 R</span></div>
+            <input type="range" id="i-hm-d" min="0.2" max="2.5" step="0.05" value="1.0" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Turns/Coil (N)</span><span class="val-pill" id="v-hm-N">10</span></div>
+            <input type="range" id="i-hm-N" min="1" max="40" step="1" value="10" />
+          </div>
+          <div class="btn-row">
+            <button class="btn emerald" id="btnOptimalHelm">★ Set Optimal d = R</button>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="k">Center B₀</div><div class="v mono" id="s-hm-b0">0 mT</div></div>
+            <div class="stat"><div class="k">Uniformity</div><div class="v mono" id="s-hm-uni">99.0%</div></div>
+          </div>
+        </div>
+
+        <!-- Mode 5: Solenoid -->
+        <div class="card mode-ctrl" id="ctrl-solenoid" style="display:none;">
+          <div class="card-hd"><span>Solenoid</span><span class="mono" style="color:var(--cyan)">B(H) Core</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Current (I)</span><span class="val-pill" id="v-sol-I">+10.0 A</span></div>
+            <input type="range" id="i-sol-I" min="-40" max="40" step="0.5" value="10" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Turns (N)</span><span class="val-pill" id="v-sol-N">18</span></div>
+            <input type="range" id="i-sol-N" min="6" max="36" step="1" value="18" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Length (L)</span><span class="val-pill" id="v-sol-L">14.0 cm</span></div>
+            <input type="range" id="i-sol-L" min="6" max="20" step="1" value="14" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Radius (R)</span><span class="val-pill" id="v-sol-R">3.0 cm</span></div>
+            <input type="range" id="i-sol-R" min="2" max="5" step="0.5" value="3" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Core Material</span></div>
+            <select id="sel-sol-core">
+              <option value="air">Air Core (μᵣ = 1)</option>
+              <option value="ferrite">Ferrite (B_sat=0.4 T)</option>
+              <option value="iron">Soft Iron (B_sat=1.6 T)</option>
+            </select>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="k">Center B</div><div class="v mono" id="s-sol-bc">0 mT</div></div>
+            <div class="stat"><div class="k">Edge B</div><div class="v mono" id="s-sol-be">0 mT</div></div>
+          </div>
+        </div>
+
+        <!-- Mode 6: Toroid -->
+        <div class="card mode-ctrl" id="ctrl-toroid" style="display:none;">
+          <div class="card-hd"><span>Toroid</span><span class="mono" style="color:var(--cyan)">B=μ₀NI/2πr</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Current (I)</span><span class="val-pill" id="v-tor-I">+10.0 A</span></div>
+            <input type="range" id="i-tor-I" min="-40" max="40" step="0.5" value="10" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Turns (N)</span><span class="val-pill" id="v-tor-N">24</span></div>
+            <input type="range" id="i-tor-N" min="8" max="60" step="2" value="24" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Inner R₁</span><span class="val-pill" id="v-tor-r1">3.5 cm</span></div>
+            <input type="range" id="i-tor-r1" min="2" max="5.5" step="0.5" value="3.5" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Outer R₂</span><span class="val-pill" id="v-tor-r2">6.5 cm</span></div>
+            <input type="range" id="i-tor-r2" min="4.5" max="9" step="0.5" value="6.5" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Core Material</span></div>
+            <select id="sel-tor-core">
+              <option value="air">Air Core (μᵣ = 1)</option>
+              <option value="ferrite">Ferrite (B_sat=0.4 T)</option>
+              <option value="iron">Soft Iron (B_sat=1.6 T)</option>
+            </select>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="k">Mean Core B</div><div class="v mono" id="s-tor-bm">0 mT</div></div>
+            <div class="stat"><div class="k">External B</div><div class="v mono">0.00 μT</div></div>
+          </div>
+        </div>
+
+        <!-- Mode 7: Free Sandbox -->
+        <div class="card mode-ctrl" id="ctrl-sandbox" style="display:none;">
+          <div class="card-hd"><span>Free Sandbox</span><span class="mono" id="sbCount" style="color:var(--cyan)">2 / 8 Wires</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Selected Wire I</span><span class="val-pill" id="v-sb-I">+15.0 A</span></div>
+            <input type="range" id="i-sb-I" min="-50" max="50" step="1" value="15" />
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="btnAddWire">+ Add Wire</button>
+            <button class="btn" id="btnDelWire">✕ Delete</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnClearSb">Clear All</button>
+          </div>
+        </div>
+
+        <!-- AC Source Panel (shown in AC mode) -->
+        <div class="card" id="cardAC" style="display:none; border-color:rgba(245,158,11,0.5);">
+          <div class="card-hd"><span style="color:var(--amber)">AC Source: I₀ sin(2πft)</span><button class="mini-btn" id="btnACPlay">⏸ Pause</button></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Frequency (f)</span><span class="val-pill" id="v-ac-f">0.40 Hz</span></div>
+            <input type="range" id="i-ac-f" min="0.1" max="2.0" step="0.05" value="0.4" />
+          </div>
+        </div>
+
+        <!-- Earth Field Panel (shown when Earth B_H is enabled) -->
+        <div class="card" id="cardEarth" style="display:none; border-color:rgba(16,185,129,0.5);">
+          <div class="card-hd"><span style="color:var(--emerald)">Earth's Field (North +Y)</span></div>
+          <div class="ctrl">
+            <div class="ctrl-hd"><span>Horizontal B_H</span><span class="val-pill" id="v-earth-bh">38.0 μT</span></div>
+            <input type="range" id="i-earth-bh" min="10" max="70" step="1" value="38" />
+          </div>
+        </div>
+
+        <!-- Visualization Layers -->
+        <div class="card">
+          <div class="card-hd"><span>Layers & Instruments</span></div>
+          <div class="sw-row"><span>Field Lines (RK2)</span><label class="sw"><input type="checkbox" id="l-lines" checked /><span class="sw-tr"></span></label></div>
+          <div class="sw-row"><span>Vector Field Grid</span><label class="sw"><input type="checkbox" id="l-vectors" /><span class="sw-tr"></span></label></div>
+          <div class="sw-row"><span>Log Heatmap (2D)</span><label class="sw"><input type="checkbox" id="l-heatmap" checked /><span class="sw-tr"></span></label></div>
+          <div class="sw-row"><span>Magnetic Compass</span><label class="sw"><input type="checkbox" id="l-compass" checked /><span class="sw-tr"></span></label></div>
+          <div class="sw-row"><span>Hall Effect Probe</span><label class="sw"><input type="checkbox" id="l-probe" checked /><span class="sw-tr"></span></label></div>
+          <div class="sw-row"><span>Ampèrian Loop</span><label class="sw"><input type="checkbox" id="l-ampere" /><span class="sw-tr"></span></label></div>
+          <div class="sw-row"><span>Right-Hand Rule</span><label class="sw"><input type="checkbox" id="l-rhr" checked /><span class="sw-tr"></span></label></div>
+          <div class="btn-row">
+            <button class="btn" id="btnReset">↺ Reset Positions</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER INTERACTIVE LAB CANVAS -->
+      <main class="stage" id="stage">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- 2D Tool Dock -->
+        <div class="tool-dock" id="dock2D">
+          <button class="tool-btn active" data-tool="interact">✋ Interact / Drag</button>
+          <button class="tool-btn violet" data-tool="ampere">➰ Draw Ampèrian Loop</button>
+          <button class="tool-btn amber" data-tool="filings">✨ Filings Shaker</button>
+          <button class="tool-btn" id="btnTap">🔨 Tap Bench</button>
+          <button class="tool-btn" id="btnClearFilings">Clear Filings</button>
+          <button class="tool-btn rose" data-tool="qPos">⊕ Launch +q</button>
+          <button class="tool-btn" data-tool="qNeg">⊖ Launch −q</button>
+          <button class="tool-btn" id="btnClearQ">Clear q</button>
+        </div>
+
+        <!-- 3D Tool Dock -->
+        <div class="tool-dock" id="dock3D" style="display:none;">
+          <button class="tool-btn active" id="btnResetCam">🎥 Reset 3D Camera</button>
+          <button class="tool-btn" id="btn3DRHR">👍 Toggle 3D RHR</button>
+          <button class="tool-btn" id="btn3DVec">↗ Toggle 3D Vectors</button>
+        </div>
+
+        <div class="hint-bar" id="hintBar">
+          <strong>2D Bench:</strong> Drag wires, compass, or Hall probe. Click any wire center (⊙/⊗) to flip current polarity.
+        </div>
+
+        <!-- Bottom-Left Live HUDs -->
+        <div class="hud-stack">
+          <div class="hud" id="hudProbe">
+            <div class="hud-title">
+              <span>Hall Probe (Teslameter)</span>
+              <button class="mini-btn" id="btnQuickLog">+ Record</button>
+            </div>
+            <div class="hud-big mono" id="h-bmag">0.00 μT</div>
+            <div class="hud-line mono" id="h-bcomp">Bx: 0.0 μT | By: 0.0 μT | θ: 0°</div>
+            <div class="hud-line mono" id="h-pos">x: +5.0 cm, y: 0.0 cm</div>
+          </div>
+
+          <div class="hud earth" id="hudEarth" style="display:none;">
+            <div class="hud-title"><span style="color:var(--emerald)">Oersted Compass</span><span class="mono">tan θ = Bw/BH</span></div>
+            <div class="hud-big mono" style="color:var(--emerald)" id="h-eth">θ = 0.0°</div>
+            <div class="hud-line mono" id="h-ebw">Bw: 0.0 μT | BH: 38.0 μT</div>
+            <div class="hud-line mono" id="h-etan">tan θ: 0.00 | Bw/BH: 0.00</div>
+          </div>
+
+          <div class="hud ampere" id="hudAmpere" style="display:none;">
+            <div class="hud-title">
+              <span style="color:var(--violet)">Ampère's Law</span>
+              <span class="mono" id="h-ampMode">CIRCLE</span>
+            </div>
+            <div class="hud-big mono" style="color:var(--violet)" id="h-ampInt">0.00 μT·m</div>
+            <div class="hud-line mono" id="h-ampTh">μ₀ I_enc: 0.00 μT·m</div>
+            <div class="hud-line mono" id="h-ampMatch">I_enc: 0.0 A | Match: 100%</div>
+          </div>
+
+          <div class="hud ac" id="hudAC" style="display:none;">
+            <div class="hud-title"><span style="color:var(--amber)">AC Oscilloscope</span><span class="mono" id="h-acI">0.0 A</span></div>
+            <canvas id="oscCanvas" width="145" height="36"></canvas>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT COLLAPSIBLE INSPECTOR DRAWER -->
+      <aside class="right-drawer" id="rightDrawer">
+        <div class="drawer-tabs">
+          <button class="drawer-tab active" data-tab="graph">Live Graph</button>
+          <button class="drawer-tab" data-tab="log">Data Log</button>
+          <button class="drawer-tab" data-tab="tasks">Challenges</button>
+        </div>
+
+        <div class="drawer-body">
+          <!-- TAB 1: LIVE GRAPH & B-H CURVE -->
+          <div class="pane active" id="pane-graph">
+            <div class="card">
+              <div class="card-hd">
+                <span id="graphTitle">Centerline |B(x)| Profile</span>
+                <span style="color:var(--amber)">● Probe</span>
+              </div>
+              <canvas id="graphCanvas"></canvas>
+            </div>
+
+            <div class="card" id="cardBH" style="display:none;">
+              <div class="card-hd">
+                <span>Nonlinear Core B-H Curve</span>
+                <span class="mono" id="bhSat" style="color:var(--amber)">Sat: 0%</span>
+              </div>
+              <div class="stat-grid" style="margin-top:0;">
+                <div class="stat"><div class="k">H-Field</div><div class="v mono" id="bhH">0 A/m</div></div>
+                <div class="stat"><div class="k">Effective μ_eff</div><div class="v mono" id="bhMu">1.0</div></div>
+              </div>
+              <canvas id="bhCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- TAB 2: DATA LOG -->
+          <div class="pane" id="pane-log">
+            <div class="card">
+              <div class="card-hd">
+                <span>Lab Data Logger</span>
+                <span class="mono" id="logCount" style="color:var(--cyan)">0 pts</span>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Mode</th><th>x,y (cm)</th><th>|B|</th><th>θ_def</th></tr>
+                  </thead>
+                  <tbody id="logBody">
+                    <tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:12px;">Click "+ Record" to log readings</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" id="btnRecord">+ Record Point</button>
+                <button class="btn" id="btnCSV">Export CSV</button>
+                <button class="btn" id="btnClearLog">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: 5 GUIDED CHALLENGES -->
+          <div class="pane" id="pane-tasks">
+            <div class="card">
+              <div class="card-hd">
+                <span>5 Guided Lab Challenges</span>
+                <span class="mono" id="taskScore" style="color:var(--emerald)">0 / 5</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <div class="task" id="t1">
+                  <div class="task-hd"><span class="task-name">1. Oersted's Tangent Law</span><span class="task-badge">PENDING</span></div>
+                  <div class="task-desc">Enable <b>Earth B_H</b> in <b>Straight Wire</b> mode and move the Compass to achieve a <b>45° ± 3°</b> deflection.</div>
+                  <div class="task-prog mono" id="p1">Enable Earth B_H in Straight Wire</div>
+                </div>
+                <div class="task" id="t2">
+                  <div class="task-hd"><span class="task-name">2. Ampère Path Independence</span><span class="task-badge">PENDING</span></div>
+                  <div class="task-desc">Use <b>Draw Ampèrian Loop</b> to sketch a freehand loop enclosing a wire with <b>≥ 95%</b> agreement.</div>
+                  <div class="task-prog mono" id="p2">Draw a freehand loop around a wire</div>
+                </div>
+                <div class="task" id="t3">
+                  <div class="task-hd"><span class="task-name">3. Parallel Wire Null Point</span><span class="task-badge">PENDING</span></div>
+                  <div class="task-desc">In <b>Parallel Wires</b> mode, place the Hall Probe at the null point (<b>|B| &lt; 5 μT</b>).</div>
+                  <div class="task-prog mono" id="p3">Switch to Parallel Wires</div>
+                </div>
+                <div class="task" id="t4">
+                  <div class="task-hd"><span class="task-name">4. Helmholtz Uniform Field</span><span class="task-badge">PENDING</span></div>
+                  <div class="task-desc">In <b>Helmholtz Coils</b> mode, tune separation to <b>d = R (±5%)</b> for <b>&gt; 95%</b> central uniformity.</div>
+                  <div class="task-prog mono" id="p4">Switch to Helmholtz Coils</div>
+                </div>
+                <div class="task" id="t5">
+                  <div class="task-hd"><span class="task-name">5. Toroid Confinement</span><span class="task-badge">PENDING</span></div>
+                  <div class="task-desc">In <b>Toroid</b> mode, measure inside the core, then move Probe outside to verify <b>B_ext &lt; 2% B_int</b>.</div>
+                  <div class="task-prog mono" id="p5">Inside: ○ | Outside: ○</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Challenge Completed!</div>
+
+  <script>
+    /* =========================================================================
+       MAGNETIC FIELD AROUND CONDUCTORS LAB — PRO 3D EDITION
+       Zero-Dependency Vanilla JS Physics + Custom 3D Projection Engine
+       ========================================================================= */
+    (() => {
+      'use strict';
+
+      const MU0 = 4 * Math.PI * 1e-7;
+      const CORES = {
+        air:     { name: 'Air',       bsat: 0,   hsat: 1 },
+        ferrite: { name: 'Ferrite',   bsat: 0.4, hsat: 400 },
+        iron:    { name: 'Soft Iron', bsat: 1.6, hsat: 1200 }
+      };
+
+      // -----------------------------------------------------------------------
+      // WEB AUDIO SYNTHESIZER (Zero External Files)
+      // -----------------------------------------------------------------------
+      const sfx = {
+        ctx: null,
+        on: true,
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        },
+        click(f = 520) {
+          if (!this.on) return;
+          this.init(); if (!this.ctx) return;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, this.ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(f * 0.45, this.ctx.currentTime + 0.04);
+          g.gain.setValueAtTime(0.07, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.045);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(); o.stop(this.ctx.currentTime + 0.05);
+        },
+        tap() {
+          if (!this.on) return;
+          this.init(); if (!this.ctx) return;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(165, this.ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(52, this.ctx.currentTime + 0.09);
+          g.gain.setValueAtTime(0.14, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.095);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(); o.stop(this.ctx.currentTime + 0.1);
+        },
+        chime() {
+          if (!this.on) return;
+          this.init(); if (!this.ctx) return;
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            const t = this.ctx.currentTime + i * 0.075;
+            o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.07, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(t); o.stop(t + 0.28);
+          });
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // GLOBAL STATE
+      // -----------------------------------------------------------------------
+      const state = {
+        mode: 'straight', // straight | parallel | loop | helmholtz | solenoid | toroid | sandbox
+        view: '2d',       // 2d | 3d
+        tool: 'interact', // interact | ampere | filings | qPos | qNeg
+
+        // AC / DC
+        ac: { enabled: false, playing: true, freq: 0.4, phase: 0, factor: 1, history: [] },
+
+        // Earth's Magnetic Field (Horizontal, North = +Y)
+        earth: { enabled: false, BH: 38e-6 },
+
+        // Conductors
+        straight: { x: 0, y: 0, I: 15, a: 0.0045 },
+        parallel: [
+          { x: -0.05, y: 0, I: 15 },
+          { x: 0.05, y: 0, I: 7.5 }
+        ],
+        loop: { R: 0.05, I: 15, N: 10 },
+        helmholtz: { R: 0.05, dRatio: 1.0, I: 15, N: 10 },
+        solenoid: { L: 0.14, R: 0.03, I: 10, N: 18, core: 'air' },
+        toroid: { r1: 0.035, r2: 0.065, I: 10, N: 24, core: 'air' },
+        sandbox: {
+          wires: [
+            { x: -0.04, y: 0.02, I: 15 },
+            { x: 0.04, y: -0.02, I: -15 }
+          ],
+          selected: 0
+        },
+
+        // 2D Instruments
+        compass: { visible: true, x: -0.055, y: 0.045, angle: 0, omega: 0 },
+        probe: { visible: true, x: 0.05, y: 0 },
+        ampere: {
+          visible: false,
+          kind: 'circle', // circle | freehand
+          x: 0, y: 0, r: 0.048,
+          pts: [],        // world coords for freehand loop
+          tracer: 0
+        },
+
+        // Layers
+        layers: { lines: true, vectors: false, heatmap: true, rhr: true },
+
+        // Iron Filings & Moving Charges
+        filings: [],
+        charges: [],
+        launchDrag: null,
+
+        // 3D Camera
+        cam: { yaw: 0.65, pitch: 0.48, dist: 0.36, dragging: false, lastX: 0, lastY: 0 },
+
+        // Viewport & Caches
+        w: 800, h: 600, scale: 2400,
+        dirtyHeat: true,
+        dirtyLines2D: true,
+        dirtyLines3D: true,
+        lines2D: [],
+        lines3D: [],
+        frameCount: 0,
+
+        // Data Log & Challenges
+        logs: [],
+        tasks: {
+          t1: { done: false },
+          t2: { done: false },
+          t3: { done: false },
+          t4: { done: false },
+          t5: { inside: false, outside: false, done: false }
+        },
+
+        // Pointer Drag
+        drag: null
+      };
+
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const graphCanvas = document.getElementById('graphCanvas');
+      const gCtx = graphCanvas.getContext('2d');
+      const bhCanvas = document.getElementById('bhCanvas');
+      const bhCtx = bhCanvas.getContext('2d');
+      const oscCanvas = document.getElementById('oscCanvas');
+      const oscCtx = oscCanvas.getContext('2d');
+
+      const heatCanvas = document.createElement('canvas');
+      heatCanvas.width = 92;
+      heatCanvas.height = 64;
+      const heatCtx = heatCanvas.getContext('2d');
+
+      // -----------------------------------------------------------------------
+      // NONLINEAR FERROMAGNETIC CORE MODEL: B(H) = μ0 H + B_sat tanh(H / H_sat)
+      // -----------------------------------------------------------------------
+      function coreModel(H, coreKey) {
+        const c = CORES[coreKey] || CORES.air;
+        if (c.bsat === 0) {
+          return { B: MU0 * H, muEff: 1, satPct: 0 };
+        }
+        const th = Math.tanh(H / c.hsat);
+        const B = MU0 * H + c.bsat * th;
+        const muEff = Math.abs(H) > 1e-4 ? Math.abs(B / (MU0 * H)) : (1 + c.bsat / (MU0 * c.hsat));
+        return { B, muEff, satPct: Math.min(100, Math.abs(th) * 100) };
+      }
+
+      // -----------------------------------------------------------------------
+      // 3D BIOT-SAVART & 2D/3D MAGNETIC FIELD ENGINE
+      // -----------------------------------------------------------------------
+      function biotSavartLoop3D(x, y, z, x0, R, NI, segs) {
+        if (Math.abs(NI) < 1e-6) return { bx: 0, by: 0, bz: 0 };
+        const dPhi = (2 * Math.PI) / segs;
+        const dx = x - x0;
+        const a2 = 0.0028 * 0.0028;
+        let sx = 0, sy = 0, sz = 0;
+        for (let k = 0; k < segs; k++) {
+          const phi = (k + 0.5) * dPhi;
+          const cp = Math.cos(phi), sp = Math.sin(phi);
+          // Loop in YZ plane: r_loop = (x0, R cos phi, R sin phi)
+          // dl = (0, -R sin phi dPhi, R cos phi dPhi)
+          const dlY = -R * sp * dPhi;
+          const dlZ = R * cp * dPhi;
+          const rx = dx, ry = y - R * cp, rz = z - R * sp;
+          const r2 = rx * rx + ry * ry + rz * rz + a2;
+          const invR3 = 1 / (r2 * Math.sqrt(r2));
+          sx += (dlY * rz - dlZ * ry) * invR3;
+          sy += (dlZ * rx) * invR3;
+          sz += (-dlY * rx) * invR3;
+        }
+        const f = (MU0 * NI) / (4 * Math.PI);
+        return { bx: f * sx, by: f * sy, bz: f * sz };
+      }
+
+      function wireField2D(x, y, wx, wy, I, a = 0.0045) {
+        if (Math.abs(I) < 1e-6) return { bx: 0, by: 0 };
+        const dx = x - wx, dy = y - wy;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < 1e-10) return { bx: 0, by: 0 };
+        const f = r2 < a * a
+          ? (MU0 * I) / (2 * Math.PI * a * a)
+          : (MU0 * I) / (2 * Math.PI * r2);
+        return { bx: -f * dy, by: f * dx };
+      }
+
+      function computeB3D(x, y, z, includeEarth = true, fast = false) {
+        const ac = state.ac.enabled ? state.ac.factor : 1;
+        let bx = 0, by = 0, bz = 0;
+
+        if (state.mode === 'straight') {
+          const f = wireField2D(x, y, state.straight.x, state.straight.y, state.straight.I * ac, state.straight.a);
+          bx = f.bx; by = f.by;
+        } else if (state.mode === 'parallel') {
+          for (const w of state.parallel) {
+            const f = wireField2D(x, y, w.x, w.y, w.I * ac);
+            bx += f.bx; by += f.by;
+          }
+        } else if (state.mode === 'sandbox') {
+          for (const w of state.sandbox.wires) {
+            const f = wireField2D(x, y, w.x, w.y, w.I * ac);
+            bx += f.bx; by += f.by;
+          }
+        } else if (state.mode === 'loop') {
+          const lp = state.loop;
+          const b = biotSavartLoop3D(x, y, z, 0, lp.R, lp.N * lp.I * ac, fast ? 32 : 64);
+          bx = b.bx; by = b.by; bz = b.bz;
+        } else if (state.mode === 'helmholtz') {
+          const hm = state.helmholtz;
+          const halfD = 0.5 * hm.dRatio * hm.R;
+          const segs = fast ? 28 : 48;
+          const b1 = biotSavartLoop3D(x, y, z, -halfD, hm.R, hm.N * hm.I * ac, segs);
+          const b2 = biotSavartLoop3D(x, y, z, halfD, hm.R, hm.N * hm.I * ac, segs);
+          bx = b1.bx + b2.bx; by = b1.by + b2.by; bz = b1.bz + b2.bz;
+        } else if (state.mode === 'solenoid') {
+          const s = state.solenoid;
+          const segs = fast ? 14 : 22;
+          for (let i = 0; i < s.N; i++) {
+            const xl = s.N === 1 ? 0 : -s.L / 2 + (i / (s.N - 1)) * s.L;
+            const b = biotSavartLoop3D(x, y, z, xl, s.R, s.I * ac, segs);
+            bx += b.bx; by += b.by; bz += b.bz;
+          }
+          if (s.core !== 'air') {
+            const rPerp = Math.hypot(y, z);
+            const dx = Math.abs(x) - s.L / 2;
+            const dr = rPerp - s.R;
+            const H0 = Math.hypot(bx, by, bz) / MU0;
+            const cm = coreModel(H0, s.core);
+            const effGain = (dx <= 0 && dr <= 0)
+              ? cm.muEff
+              : 1 + (cm.muEff - 1) * Math.exp(-Math.max(0, dx, dr) / 0.01);
+            bx *= effGain; by *= effGain; bz *= effGain;
+          }
+        } else if (state.mode === 'toroid') {
+          const t = state.toroid;
+          const r = Math.hypot(x, y);
+          const halfThick = (t.r2 - t.r1) / 2;
+          const rMid = (t.r1 + t.r2) / 2;
+          const inCore = Math.hypot(r - rMid, z) <= halfThick;
+          if (inCore && r > 1e-4) {
+            const H = (t.N * t.I * ac) / (2 * Math.PI * r);
+            const cm = coreModel(H, t.core);
+            // Tangential CCW for I > 0
+            bx = -cm.B * (y / r);
+            by = cm.B * (x / r);
+          }
+        }
+
+        if (includeEarth && state.earth.enabled) {
+          by += state.earth.BH;
+        }
+        return { bx, by, bz, mag: Math.hypot(bx, by, bz) };
+      }
+
+      const computeB2D = (x, y, includeEarth = true, fast = false) => computeB3D(x, y, 0, includeEarth, fast);
+
+      // -----------------------------------------------------------------------
+      // AMPÈRE'S LAW: WINDING NUMBER + PATH INTEGRAL
+      // -----------------------------------------------------------------------
+      function windingNumber(px, py, poly) {
+        let total = 0;
+        const n = poly.length;
+        for (let i = 0; i < n; i++) {
+          const a = poly[i], b = poly[(i + 1) % n];
+          const ax = a.x - px, ay = a.y - py;
+          const bx = b.x - px, by = b.y - py;
+          total += Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+        }
+        return Math.round(total / (2 * Math.PI));
+      }
+
+      function computeAmpere() {
+        const ac = state.ac.enabled ? state.ac.factor : 1;
+        let poly = [];
+        if (state.ampere.kind === 'circle' || state.ampere.pts.length < 3) {
+          const N = 140;
+          for (let i = 0; i < N; i++) {
+            const th = (i / N) * Math.PI * 2;
+            poly.push({
+              x: state.ampere.x + state.ampere.r * Math.cos(th),
+              y: state.ampere.y + state.ampere.r * Math.sin(th)
+            });
+          }
+        } else {
+          poly = state.ampere.pts;
+        }
+
+        // High-res numerical path integral ∮ B · dl
+        let integral = 0;
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const segLen = Math.hypot(dx, dy);
+          const steps = Math.max(1, Math.min(8, Math.ceil(segLen / 0.004)));
+          for (let s = 0; s < steps; s++) {
+            const t = (s + 0.5) / steps;
+            const mx = a.x + dx * t, my = a.y + dy * t;
+            const bf = computeB2D(mx, my, false, true);
+            integral += (bf.bx * dx + bf.by * dy) / steps;
+          }
+        }
+
+        // Exact signed enclosed current via winding number
+        let iEnc = 0;
+        const addWire = (wx, wy, I) => {
+          const w = windingNumber(wx, wy, poly);
+          if (w !== 0) iEnc += w * I;
+        };
+
+        if (state.mode === 'straight') {
+          addWire(state.straight.x, state.straight.y, state.straight.I * ac);
+        } else if (state.mode === 'parallel') {
+          for (const w of state.parallel) addWire(w.x, w.y, w.I * ac);
+        } else if (state.mode === 'sandbox') {
+          for (const w of state.sandbox.wires) addWire(w.x, w.y, w.I * ac);
+        } else if (state.mode === 'loop') {
+          addWire(0, state.loop.R, state.loop.N * state.loop.I * ac);
+          addWire(0, -state.loop.R, -state.loop.N * state.loop.I * ac);
+        } else if (state.mode === 'helmholtz') {
+          const hm = state.helmholtz, hd = 0.5 * hm.dRatio * hm.R;
+          addWire(-hd, hm.R, hm.N * hm.I * ac); addWire(-hd, -hm.R, -hm.N * hm.I * ac);
+          addWire(hd, hm.R, hm.N * hm.I * ac); addWire(hd, -hm.R, -hm.N * hm.I * ac);
+        } else if (state.mode === 'solenoid') {
+          const s = state.solenoid;
+          for (let i = 0; i < s.N; i++) {
+            const xl = s.N === 1 ? 0 : -s.L / 2 + (i / (s.N - 1)) * s.L;
+            addWire(xl, s.R, s.I * ac);
+            addWire(xl, -s.R, -s.I * ac);
+          }
+        } else if (state.mode === 'toroid') {
+          const t = state.toroid;
+          for (let i = 0; i < t.N; i++) {
+            const ang = (i / t.N) * Math.PI * 2;
+            addWire(t.r1 * Math.cos(ang), t.r1 * Math.sin(ang), t.I * ac);
+            addWire(t.r2 * Math.cos(ang), t.r2 * Math.sin(ang), -t.I * ac);
+          }
+        }
+
+        const theory = MU0 * iEnc;
+        let matchPct = 100;
+        if (Math.abs(theory) > 1e-11) {
+          matchPct = Math.max(0, 100 - (Math.abs(integral - theory) / Math.abs(theory)) * 100);
+        } else if (Math.abs(integral) > 1e-7) {
+          matchPct = 0;
+        }
+        return { integral, theory, iEnc, matchPct, poly };
+      }
+
+      // -----------------------------------------------------------------------
+      // COORDINATES & FORMATTERS
+      // -----------------------------------------------------------------------
+      const w2s = (wx, wy) => ({ x: state.w / 2 + wx * state.scale, y: state.h / 2 - wy * state.scale });
+      const s2w = (sx, sy) => ({ x: (sx - state.w / 2) / state.scale, y: (state.h / 2 - sy) / state.scale });
+
+      function fmtB(t) {
+        const a = Math.abs(t);
+        if (a >= 1) return `${t.toFixed(2)} T`;
+        if (a >= 1e-3) return `${(t * 1e3).toFixed(2)} mT`;
+        if (a >= 1e-6) return `${(t * 1e6).toFixed(1)} μT`;
+        if (a >= 1e-9) return `${(t * 1e9).toFixed(1)} nT`;
+        return '0.0 μT';
+      }
+
+      function fmtAmp(tm) {
+        return Math.abs(tm) >= 1e-3 ? `${(tm * 1e3).toFixed(2)} mT·m` : `${(tm * 1e6).toFixed(2)} μT·m`;
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      // -----------------------------------------------------------------------
+      // CUSTOM 3D PERSPECTIVE PROJECTION ENGINE
+      // -----------------------------------------------------------------------
+      function project3D(x, y, z) {
+        const cy = Math.cos(state.cam.yaw), sy = Math.sin(state.cam.yaw);
+        const cp = Math.cos(state.cam.pitch), sp = Math.sin(state.cam.pitch);
+        // Rotate around Y (yaw)
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        // Rotate around X (pitch)
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const dz = state.cam.dist - z2;
+        if (dz < 0.02) return null;
+        const fov = Math.min(state.w, state.h) * 1.15;
+        const sc = fov / dz;
+        return { sx: state.w / 2 + x1 * sc, sy: state.h / 2 - y2 * sc, depth: dz, scale: sc };
+      }
+
+      function rebuild3DLines() {
+        state.lines3D = [];
+        const seeds = [];
+        if (state.mode === 'straight') {
+          [0.025, 0.055, 0.085].forEach(r => [-0.04, 0, 0.04].forEach(z => seeds.push([state.straight.x + r, state.straight.y, z])));
+        } else if (state.mode === 'parallel') {
+          for (const w of state.parallel) {
+            [0.022, 0.048].forEach(r => [-0.03, 0.03].forEach(z => seeds.push([w.x, w.y + r, z], [w.x, w.y - r, z])));
+          }
+        } else if (state.mode === 'sandbox') {
+          for (const w of state.sandbox.wires) seeds.push([w.x + 0.025, w.y, 0], [w.x - 0.025, w.y, 0]);
+        } else if (state.mode === 'loop') {
+          const R = state.loop.R;
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
+            seeds.push([0, R * 0.55 * Math.cos(a), R * 0.55 * Math.sin(a)]);
+          }
+          seeds.push([0, 0, 0]);
+        } else if (state.mode === 'helmholtz') {
+          const R = state.helmholtz.R;
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
+            seeds.push([0, R * 0.55 * Math.cos(a), R * 0.55 * Math.sin(a)]);
+          }
+          seeds.push([0, 0, 0]);
+        } else if (state.mode === 'solenoid') {
+          const R = state.solenoid.R;
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
+            seeds.push([0, R * 0.5 * Math.cos(a), R * 0.5 * Math.sin(a)]);
+          }
+          seeds.push([0, 0, 0]);
+        } else if (state.mode === 'toroid') {
+          const rMid = (state.toroid.r1 + state.toroid.r2) / 2;
+          [-0.006, 0, 0.006].forEach(z => seeds.push([rMid, 0, z]));
+        }
+
+        const trace3D = (sx, sy, sz, dir) => {
+          const ds = 0.005 * dir;
+          let x = sx, y = sy, z = sz;
+          const pts = [{ x, y, z }];
+          for (let k = 0; k < 85; k++) {
+            const b1 = computeB3D(x, y, z, false, true);
+            if (b1.mag < 1e-8) break;
+            const mx = x + (b1.bx / b1.mag) * ds * 0.5;
+            const my = y + (b1.by / b1.mag) * ds * 0.5;
+            const mz = z + (b1.bz / b1.mag) * ds * 0.5;
+            const b2 = computeB3D(mx, my, mz, false, true);
+            if (b2.mag < 1e-8) break;
+            x += (b2.bx / b2.mag) * ds;
+            y += (b2.by / b2.mag) * ds;
+            z += (b2.bz / b2.mag) * ds;
+            pts.push({ x, y, z });
+            if (Math.hypot(x, y, z) > 0.24) break;
+            if (k > 10 && Math.hypot(x - sx, y - sy, z - sz) < 0.007) {
+              pts.push({ x: sx, y: sy, z: sz });
+              break;
+            }
+          }
+          if (pts.length > 3) state.lines3D.push({ pts, dir });
+        };
+
+        for (const [sx, sy, sz] of seeds) {
+          trace3D(sx, sy, sz, 1);
+          if (state.mode !== 'straight' && state.mode !== 'toroid') trace3D(sx, sy, sz, -1);
+        }
+        state.dirtyLines3D = false;
+      }
+
+      function render3D(now) {
+        ctx.clearRect(0, 0, state.w, state.h);
+        const tFlow = (now * 0.001) % 1;
+        const ac = state.ac.enabled ? state.ac.factor : 1;
+
+        // 1. Floor reference grid (y = -0.10)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        for (let i = -0.12; i <= 0.121; i += 0.03) {
+          const a = project3D(i, -0.10, -0.12), b = project3D(i, -0.10, 0.12);
+          if (a && b) { ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+          const c = project3D(-0.12, -0.10, i), d = project3D(0.12, -0.10, i);
+          if (c && d) { ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke(); }
+        }
+        ctx.restore();
+
+        // 2. 3D Field Lines
+        if (state.layers.lines) {
+          if (state.dirtyLines3D) rebuild3DLines();
+          ctx.save();
+          ctx.lineWidth = 1.6;
+          for (const line of state.lines3D) {
+            ctx.beginPath();
+            let started = false;
+            for (const pt of line.pts) {
+              const p = project3D(pt.x, pt.y, pt.z);
+              if (!p) continue;
+              if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
+              else ctx.lineTo(p.sx, p.sy);
+            }
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.25 + 0.45 * Math.min(1, Math.abs(ac) + 0.15)})`;
+            ctx.stroke();
+
+            if (line.dir === 1 && line.pts.length > 12) {
+              const m = Math.floor(line.pts.length * 0.45);
+              const pa = project3D(line.pts[m - 1].x, line.pts[m - 1].y, line.pts[m - 1].z);
+              const pb = project3D(line.pts[m + 1].x, line.pts[m + 1].y, line.pts[m + 1].z);
+              if (pa && pb) {
+                ctx.fillStyle = '#38bdf8';
+                const ang = Math.atan2(pb.sy - pa.sy, pb.sx - pa.sx) + (ac < 0 ? Math.PI : 0);
+                drawArrow(pb.sx, pb.sy, ang, 6);
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        // 3. Optional 3D Vector Field Grid
+        if (state.layers.vectors) {
+          ctx.save();
+          for (let x = -0.08; x <= 0.081; x += 0.04) {
+            for (let y = -0.06; y <= 0.061; y += 0.04) {
+              for (let z = -0.06; z <= 0.061; z += 0.06) {
+                const b = computeB3D(x, y, z, false, true);
+                if (b.mag < 1e-7) continue;
+                const p0 = project3D(x, y, z);
+                const s = 0.016 / b.mag;
+                const p1 = project3D(x + b.bx * s, y + b.by * s, z + b.bz * s);
+                if (!p0 || !p1) continue;
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+                ctx.fillStyle = '#f59e0b';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+                drawArrow(p1.sx, p1.sy, Math.atan2(p1.sy - p0.sy, p1.sx - p0.sx), 4.5);
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        // 4. 3D Copper Conductors + Animated Current Flow
+        const drawWire3D = (wx, wy, I) => {
+          const pA = project3D(wx, wy, -0.11), pB = project3D(wx, wy, 0.11);
+          if (!pA || !pB) return;
+          ctx.save();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Current flow particles
+          const effI = I * ac;
+          if (Math.abs(effI) > 0.2) {
+            const dir = effI > 0 ? 1 : -1;
+            ctx.fillStyle = '#38bdf8';
+            for (let k = 0; k < 5; k++) {
+              const u = ((k / 5 + tFlow * dir) % 1 + 1) % 1;
+              const z = -0.10 + u * 0.20;
+              const pp = project3D(wx, wy, z);
+              if (pp) { ctx.beginPath(); ctx.arc(pp.sx, pp.sy, 3.5, 0, Math.PI * 2); ctx.fill(); }
+            }
+          }
+          ctx.restore();
+        };
+
+        const drawLoop3D = (x0, R, I) => {
+          ctx.save();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          const N = 48;
+          for (let i = 0; i <= N; i++) {
+            const a = (i / N) * Math.PI * 2;
+            const p = project3D(x0, R * Math.cos(a), R * Math.sin(a));
+            if (!p) continue;
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.stroke();
+          const effI = I * ac;
+          if (Math.abs(effI) > 0.2) {
+            const dir = effI > 0 ? 1 : -1;
+            ctx.fillStyle = '#38bdf8';
+            for (let k = 0; k < 4; k++) {
+              const a = ((k / 4 + tFlow * dir) % 1) * Math.PI * 2;
+              const p = project3D(x0, R * Math.cos(a), R * Math.sin(a));
+              if (p) { ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.2, 0, Math.PI * 2); ctx.fill(); }
+            }
+          }
+          ctx.restore();
+        };
+
+        if (state.mode === 'straight') {
+          drawWire3D(state.straight.x, state.straight.y, state.straight.I);
+        } else if (state.mode === 'parallel') {
+          for (const w of state.parallel) drawWire3D(w.x, w.y, w.I);
+        } else if (state.mode === 'sandbox') {
+          for (const w of state.sandbox.wires) drawWire3D(w.x, w.y, w.I);
+        } else if (state.mode === 'loop') {
+          drawLoop3D(0, state.loop.R, state.loop.I);
+        } else if (state.mode === 'helmholtz') {
+          const hd = 0.5 * state.helmholtz.dRatio * state.helmholtz.R;
+          drawLoop3D(-hd, state.helmholtz.R, state.helmholtz.I);
+          drawLoop3D(hd, state.helmholtz.R, state.helmholtz.I);
+        } else if (state.mode === 'solenoid') {
+          const s = state.solenoid;
+          ctx.save();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const totalPts = s.N * 14;
+          for (let i = 0; i <= totalPts; i++) {
+            const u = i / totalPts;
+            const x = -s.L / 2 + u * s.L;
+            const a = u * s.N * Math.PI * 2;
+            const p = project3D(x, s.R * Math.cos(a), s.R * Math.sin(a));
+            if (!p) continue;
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        } else if (state.mode === 'toroid') {
+          const t = state.toroid;
+          const rMid = (t.r1 + t.r2) / 2, rTube = (t.r2 - t.r1) / 2;
+          ctx.save();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          const totalPts = t.N * 10;
+          for (let i = 0; i <= totalPts; i++) {
+            const u = i / totalPts;
+            const theta = u * Math.PI * 2;
+            const phi = u * t.N * Math.PI * 2;
+            const rr = rMid + rTube * Math.cos(phi);
+            const p = project3D(rr * Math.cos(theta), rr * Math.sin(theta), rTube * Math.sin(phi));
+            if (!p) continue;
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. 3D Right-Hand Rule Helper
+        if (state.layers.rhr) {
+          const p0 = project3D(0, 0, 0);
+          const pThumb = project3D(0, 0, (state.straight.I * ac >= 0 ? 0.07 : -0.07));
+          if (p0 && pThumb && (state.mode === 'straight' || state.mode === 'parallel')) {
+            ctx.save();
+            ctx.strokeStyle = '#10b981'; ctx.fillStyle = '#10b981'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(pThumb.sx, pThumb.sy); ctx.stroke();
+            drawArrow(pThumb.sx, pThumb.sy, Math.atan2(pThumb.sy - p0.sy, pThumb.sx - p0.sx), 8);
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('👍 I (Thumb)', pThumb.sx + 6, pThumb.sy);
+            ctx.restore();
+          }
+        }
+
+        // 6. 3D Coordinate Triad (Bottom-Right)
+        const ox = state.w - 48, oy = state.h - 48;
+        const axes = [
+          { v: [1, 0, 0], c: '#f43f5e', l: 'X' },
+          { v: [0, 1, 0], c: '#10b981', l: 'Y' },
+          { v: [0, 0, 1], c: '#38bdf8', l: 'Z' }
+        ];
+        const cy = Math.cos(state.cam.yaw), sy = Math.sin(state.cam.yaw);
+        const cp = Math.cos(state.cam.pitch), sp = Math.sin(state.cam.pitch);
+        ctx.save();
+        for (const ax of axes) {
+          const [x, y, z] = ax.v;
+          const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+          const y2 = y * cp - z1 * sp;
+          const ex = ox + x1 * 26, ey = oy - y2 * 26;
+          ctx.strokeStyle = ax.c; ctx.fillStyle = ax.c; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.font = 'bold 10px monospace';
+          ctx.fillText(ax.l, ex + 3, ey + 3);
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // 2D BENCH RENDERING
+      // -----------------------------------------------------------------------
+      function drawArrow(x, y, ang, size) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - Math.cos(ang - 0.45) * size, y - Math.sin(ang - 0.45) * size);
+        ctx.lineTo(x - Math.cos(ang + 0.45) * size, y - Math.sin(ang + 0.45) * size);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function rebuildHeatmap2D() {
+        const w = heatCanvas.width, h = heatCanvas.height;
+        const img = heatCtx.createImageData(w, h);
+        const d = img.data;
+        for (let py = 0; py < h; py++) {
+          const sy = ((py + 0.5) / h) * state.h;
+          for (let px = 0; px < w; px++) {
+            const sx = ((px + 0.5) / w) * state.w;
+            const wd = s2w(sx, sy);
+            const b = computeB2D(wd.x, wd.y, false, true);
+            const norm = Math.max(0, Math.min(1, (Math.log10(b.mag + 1e-7) + 6) / 4));
+            const i = (py * w + px) * 4;
+            if (norm < 0.5) {
+              const t = norm * 2;
+              d[i] = 11 + t * 45; d[i + 1] = 17 + t * 172; d[i + 2] = 32 + t * 216;
+            } else {
+              const t = (norm - 0.5) * 2;
+              d[i] = 56 + t * 189; d[i + 1] = 189 - t * 31; d[i + 2] = 248 - t * 237;
+            }
+            d[i + 3] = Math.round(norm * 115);
+          }
+        }
+        heatCtx.putImageData(img, 0, 0);
+        state.dirtyHeat = false;
+      }
+
+      function rebuildLines2D() {
+        state.lines2D = [];
+        const seeds = [];
+        if (state.mode === 'straight') {
+          [0.02, 0.04, 0.065, 0.095, 0.13].forEach(r => seeds.push([state.straight.x + r, state.straight.y]));
+        } else if (state.mode === 'parallel') {
+          for (const w of state.parallel) [0.018, 0.038, 0.065].forEach(o => seeds.push([w.x, w.y + o], [w.x, w.y - o]));
+        } else if (state.mode === 'sandbox') {
+          for (const w of state.sandbox.wires) [0.02, 0.045, 0.075].forEach(o => seeds.push([w.x, w.y + o], [w.x, w.y - o]));
+        } else if (state.mode === 'loop') {
+          const R = state.loop.R;
+          for (let f = -0.7; f <= 0.7; f += 0.35) seeds.push([0, f * R]);
+          seeds.push([0, R + 0.02], [0, -R - 0.02], [0, R + 0.045], [0, -R - 0.045]);
+        } else if (state.mode === 'helmholtz') {
+          const R = state.helmholtz.R;
+          for (let f = -0.7; f <= 0.7; f += 0.35) seeds.push([0, f * R]);
+          seeds.push([0, R + 0.025], [0, -R - 0.025]);
+        } else if (state.mode === 'solenoid') {
+          const R = state.solenoid.R;
+          for (let f = -0.7; f <= 0.7; f += 0.35) seeds.push([0, f * R]);
+          seeds.push([0, R + 0.022], [0, -R - 0.022]);
+        } else if (state.mode === 'toroid') {
+          const t = state.toroid;
+          for (let f = 0.2; f <= 0.85; f += 0.3) seeds.push([t.r1 + f * (t.r2 - t.r1), 0]);
+        }
+
+        const trace = (sx, sy, dir) => {
+          const ds = 0.004 * dir;
+          let x = sx, y = sy;
+          const pts = [{ x, y }];
+          for (let k = 0; k < 105; k++) {
+            const b1 = computeB2D(x, y, state.earth.enabled, true);
+            if (b1.mag < 1e-8) break;
+            const mx = x + (b1.bx / b1.mag) * ds * 0.5;
+            const my = y + (b1.by / b1.mag) * ds * 0.5;
+            const b2 = computeB2D(mx, my, state.earth.enabled, true);
+            if (b2.mag < 1e-8) break;
+            x += (b2.bx / b2.mag) * ds;
+            y += (b2.by / b2.mag) * ds;
+            pts.push({ x, y });
+            if (Math.abs(x) > 0.32 || Math.abs(y) > 0.25) break;
+            if (k > 10 && Math.hypot(x - sx, y - sy) < 0.0055) { pts.push({ x: sx, y: sy }); break; }
+          }
+          if (pts.length > 3) state.lines2D.push({ pts, dir });
+        };
+
+        for (const [sx, sy] of seeds) {
+          trace(sx, sy, 1);
+          if (state.mode !== 'straight' && state.mode !== 'toroid') trace(sx, sy, -1);
+        }
+        state.dirtyLines2D = false;
+      }
+
+      function drawWire2D(wx, wy, I, label, selected = false) {
+        const ac = state.ac.enabled ? state.ac.factor : 1;
+        const effI = I * ac;
+        const p = w2s(wx, wy);
+        const r = 13;
+        ctx.save();
+        if (selected) {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = '#111a2e';
+        ctx.strokeStyle = effI > 0.05 ? '#38bdf8' : (effI < -0.05 ? '#f59e0b' : '#64748b');
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        if (effI > 0.05) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+        } else if (effI < -0.05) {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x - 5.5, p.y - 5.5); ctx.lineTo(p.x + 5.5, p.y + 5.5);
+          ctx.moveTo(p.x + 5.5, p.y - 5.5); ctx.lineTo(p.x - 5.5, p.y + 5.5);
+          ctx.stroke();
+        }
+        if (label) {
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = 'bold 10.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, p.x, p.y + r + 14);
+        }
+        ctx.restore();
+      }
+
+      function render2D(ampData) {
+        ctx.clearRect(0, 0, state.w, state.h);
+
+        // 1. Heatmap
+        if (state.layers.heatmap) {
+          if (state.dirtyHeat) rebuildHeatmap2D();
+          ctx.drawImage(heatCanvas, 0, 0, state.w, state.h);
+        }
+
+        // 2. Coordinate Grid
+        const cm = state.scale * 0.01, cx = state.w / 2, cy = state.h / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = -Math.ceil(cx / cm); i <= Math.ceil(cx / cm); i++) { ctx.moveTo(cx + i * cm, 0); ctx.lineTo(cx + i * cm, state.h); }
+        for (let j = -Math.ceil(cy / cm); j <= Math.ceil(cy / cm); j++) { ctx.moveTo(0, cy + j * cm); ctx.lineTo(state.w, cy + j * cm); }
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(state.w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, state.h); ctx.stroke();
+        ctx.restore();
+
+        // Geographic North Rose when Earth Field is enabled
+        if (state.earth.enabled) {
+          const rx = state.w - 38, ry = 74;
+          ctx.save();
+          ctx.strokeStyle = '#10b981'; ctx.fillStyle = '#10b981'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(rx, ry + 18); ctx.lineTo(rx, ry - 14); ctx.stroke();
+          drawArrow(rx, ry - 16, -Math.PI / 2, 7);
+          ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText('N (B_H)', rx, ry - 22);
+          ctx.restore();
+        }
+
+        // 3. Iron Filings
+        if (state.filings.length > 0) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (const f of state.filings) {
+            if (f.tapped) {
+              const b = computeB2D(f.x, f.y, state.earth.enabled, true);
+              if (b.mag > 1e-8) {
+                let diff = Math.atan2(-b.by, b.bx) - f.angle;
+                while (diff > Math.PI / 2) diff -= Math.PI;
+                while (diff < -Math.PI / 2) diff += Math.PI;
+                f.angle += diff * 0.16;
+              }
+            }
+            const p = w2s(f.x, f.y), half = f.len * state.scale;
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(p.x - Math.cos(f.angle) * half, p.y - Math.sin(f.angle) * half);
+            ctx.lineTo(p.x + Math.cos(f.angle) * half, p.y + Math.sin(f.angle) * half);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 4. RK2 Field Lines
+        if (state.layers.lines) {
+          if (state.dirtyLines2D) rebuildLines2D();
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+          ctx.lineWidth = 1.5;
+          for (const line of state.lines2D) {
+            ctx.beginPath();
+            const p0 = w2s(line.pts[0].x, line.pts[0].y);
+            ctx.moveTo(p0.x, p0.y);
+            for (let i = 1; i < line.pts.length; i++) {
+              const p = w2s(line.pts[i].x, line.pts[i].y);
+              ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            if (line.dir === 1 && line.pts.length > 10) {
+              const m = Math.floor(line.pts.length * 0.42);
+              const pa = w2s(line.pts[m - 1].x, line.pts[m - 1].y);
+              const pb = w2s(line.pts[m + 1].x, line.pts[m + 1].y);
+              drawArrow(pb.x, pb.y, Math.atan2(pb.y - pa.y, pb.x - pa.x), 6);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 5. Vector Field Grid
+        if (state.layers.vectors) {
+          const step = 38;
+          ctx.save();
+          for (let sy = step / 2; sy < state.h; sy += step) {
+            for (let sx = step / 2; sx < state.w; sx += step) {
+              const wd = s2w(sx, sy);
+              const b = computeB2D(wd.x, wd.y, state.earth.enabled, true);
+              if (b.mag < 1e-7) continue;
+              const norm = Math.max(0.15, Math.min(1, (Math.log10(b.mag + 1e-7) + 6) / 3.8));
+              const ang = Math.atan2(-b.by, b.bx);
+              const len = 8 + norm * 11;
+              ctx.strokeStyle = `hsla(${200 - norm * 165}, 90%, 62%, ${0.35 + norm * 0.6})`;
+              ctx.fillStyle = ctx.strokeStyle;
+              ctx.lineWidth = 1.4;
+              const ex = sx + Math.cos(ang) * len, ey = sy + Math.sin(ang) * len;
+              ctx.beginPath(); ctx.moveTo(sx - Math.cos(ang) * len * 0.3, sy - Math.sin(ang) * len * 0.3); ctx.lineTo(ex, ey); ctx.stroke();
+              drawArrow(ex, ey, ang, 4.5);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 6. Conductors
+        const ac = state.ac.enabled ? state.ac.factor : 1;
+        if (state.mode === 'straight') {
+          drawWire2D(state.straight.x, state.straight.y, state.straight.I, `I=${(state.straight.I * ac).toFixed(1)}A`);
+          if (state.layers.rhr) {
+            const p = w2s(state.straight.x, state.straight.y);
+            ctx.fillStyle = '#10b981'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(state.straight.I * ac >= 0 ? '👍 Thumb OUT (⊙) → CCW' : '👎 Thumb IN (⊗) → CW', p.x, p.y - 22);
+          }
+        } else if (state.mode === 'parallel') {
+          const [w1, w2] = state.parallel;
+          drawWire2D(w1.x, w1.y, w1.I, `I₁=${(w1.I * ac).toFixed(1)}A`);
+          drawWire2D(w2.x, w2.y, w2.I, `I₂=${(w2.I * ac).toFixed(1)}A`);
+          // Force Arrows
+          const dist = Math.hypot(w2.x - w1.x, w2.y - w1.y);
+          if (dist > 0.005 && Math.abs(w1.I * w2.I * ac * ac) > 0.05) {
+            const attract = w1.I * w2.I > 0;
+            const ang12 = Math.atan2(-(w2.y - w1.y), w2.x - w1.x);
+            const p1 = w2s(w1.x, w1.y), p2 = w2s(w2.x, w2.y);
+            ctx.save();
+            ctx.strokeStyle = attract ? '#10b981' : '#f43f5e';
+            ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 2.8;
+            const a1 = attract ? ang12 : ang12 + Math.PI;
+            const a2 = attract ? ang12 + Math.PI : ang12;
+            ctx.beginPath();
+            ctx.moveTo(p1.x + Math.cos(a1) * 16, p1.y + Math.sin(a1) * 16);
+            ctx.lineTo(p1.x + Math.cos(a1) * 44, p1.y + Math.sin(a1) * 44);
+            ctx.moveTo(p2.x + Math.cos(a2) * 16, p2.y + Math.sin(a2) * 16);
+            ctx.lineTo(p2.x + Math.cos(a2) * 44, p2.y + Math.sin(a2) * 44);
+            ctx.stroke();
+            drawArrow(p1.x + Math.cos(a1) * 44, p1.y + Math.sin(a1) * 44, a1, 7);
+            drawArrow(p2.x + Math.cos(a2) * 44, p2.y + Math.sin(a2) * 44, a2, 7);
+            ctx.restore();
+          }
+          // Null Point Marker
+          if (Math.abs(w1.I) > 0.05 && Math.abs(w2.I) > 0.05 && Math.abs(w1.I + w2.I) > 0.05) {
+            const t = w1.I / (w1.I + w2.I);
+            const pn = w2s(w1.x + t * (w2.x - w1.x), w1.y + t * (w2.y - w1.y));
+            ctx.save();
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(pn.x, pn.y, 7, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#10b981'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+            ctx.fillText('NULL (B=0)', pn.x, pn.y - 12);
+            ctx.restore();
+          }
+        } else if (state.mode === 'sandbox') {
+          state.sandbox.wires.forEach((w, i) => drawWire2D(w.x, w.y, w.I, `W${i + 1}:${(w.I * ac).toFixed(0)}A`, i === state.sandbox.selected));
+        } else if (state.mode === 'loop') {
+          drawWire2D(0, state.loop.R, state.loop.I, 'Top');
+          drawWire2D(0, -state.loop.R, -state.loop.I, 'Bottom');
+        } else if (state.mode === 'helmholtz') {
+          const hd = 0.5 * state.helmholtz.dRatio * state.helmholtz.R;
+          drawWire2D(-hd, state.helmholtz.R, state.helmholtz.I, '');
+          drawWire2D(-hd, -state.helmholtz.R, -state.helmholtz.I, 'Coil 1');
+          drawWire2D(hd, state.helmholtz.R, state.helmholtz.I, '');
+          drawWire2D(hd, -state.helmholtz.R, -state.helmholtz.I, 'Coil 2');
+        } else if (state.mode === 'solenoid') {
+          const s = state.solenoid;
+          const tl = w2s(-s.L / 2, s.R), br = w2s(s.L / 2, -s.R);
+          ctx.save();
+          ctx.fillStyle = s.core !== 'air' ? 'rgba(148,163,184,0.18)' : 'rgba(56,189,248,0.04)';
+          ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+          ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+          ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+          ctx.restore();
+          for (let i = 0; i < s.N; i++) {
+            const xl = s.N === 1 ? 0 : -s.L / 2 + (i / (s.N - 1)) * s.L;
+            const pt = w2s(xl, s.R), pb = w2s(xl, -s.R);
+            const r = Math.max(3.5, Math.min(7, (s.L * state.scale) / (s.N * 2.5)));
+            ctx.fillStyle = '#111a2e';
+            ctx.strokeStyle = s.I * ac >= 0 ? '#38bdf8' : '#f59e0b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = s.I * ac >= 0 ? '#f59e0b' : '#38bdf8';
+            ctx.beginPath(); ctx.arc(pb.x, pb.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        } else if (state.mode === 'toroid') {
+          const t = state.toroid, c = w2s(0, 0);
+          ctx.save();
+          ctx.strokeStyle = t.core !== 'air' ? 'rgba(148,163,184,0.45)' : 'rgba(56,189,248,0.22)';
+          ctx.lineWidth = (t.r2 - t.r1) * state.scale;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, ((t.r1 + t.r2) / 2) * state.scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          for (let i = 0; i < t.N; i++) {
+            const a = (i / t.N) * Math.PI * 2;
+            const p1 = w2s(t.r1 * Math.cos(a), t.r1 * Math.sin(a));
+            const p2 = w2s(t.r2 * Math.cos(a), t.r2 * Math.sin(a));
+            ctx.fillStyle = t.I * ac >= 0 ? '#38bdf8' : '#f59e0b';
+            ctx.beginPath(); ctx.arc(p1.x, p1.y, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = t.I * ac >= 0 ? '#f59e0b' : '#38bdf8';
+            ctx.beginPath(); ctx.arc(p2.x, p2.y, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // 7. Ampèrian Loop (Circle or Freehand) + Animated Tracer
+        if (state.ampere.visible && ampData && ampData.poly.length > 2) {
+          state.ampere.tracer = (state.ampere.tracer + 0.008) % 1;
+          const poly = ampData.poly;
+          ctx.save();
+          ctx.strokeStyle = '#a78bfa';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([7, 4]);
+          ctx.beginPath();
+          const p0 = w2s(poly[0].x, poly[0].y);
+          ctx.moveTo(p0.x, p0.y);
+          for (let i = 1; i < poly.length; i++) {
+            const pi = w2s(poly[i].x, poly[i].y);
+            ctx.lineTo(pi.x, pi.y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Animated tracer dot
+          const idx = Math.floor(state.ampere.tracer * poly.length) % poly.length;
+          const tp = w2s(poly[idx].x, poly[idx].y);
+          ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 12;
+          ctx.fillStyle = '#f5f3ff';
+          ctx.beginPath(); ctx.arc(tp.x, tp.y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+
+          if (state.ampere.kind === 'circle') {
+            const c = w2s(state.ampere.x, state.ampere.y);
+            const rPx = state.ampere.r * state.scale;
+            ctx.fillStyle = '#a78bfa';
+            ctx.beginPath(); ctx.arc(c.x, c.y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0b1120'; ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(c.x + rPx, c.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 8. Spring-Damped Compass
+        if (state.compass.visible) {
+          const p = w2s(state.compass.x, state.compass.y);
+          const b = computeB2D(state.compass.x, state.compass.y, true, true);
+          if (b.mag > 1e-8) {
+            let diff = Math.atan2(-b.by, b.bx) - state.compass.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            state.compass.omega = (state.compass.omega + diff * 0.16) * 0.80;
+            state.compass.angle += state.compass.omega;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.strokeStyle = state.earth.enabled ? '#10b981' : '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.rotate(state.compass.angle);
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(0, -4.5); ctx.lineTo(0, 4.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(0, -4.5); ctx.lineTo(0, 4.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // 9. Hall Probe
+        if (state.probe.visible) {
+          const p = w2s(state.probe.x, state.probe.y);
+          ctx.save();
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+          ctx.moveTo(p.x - 15, p.y); ctx.lineTo(p.x - 5, p.y);
+          ctx.moveTo(p.x + 5, p.y); ctx.lineTo(p.x + 15, p.y);
+          ctx.moveTo(p.x, p.y - 15); ctx.lineTo(p.x, p.y - 5);
+          ctx.moveTo(p.x, p.y + 5); ctx.lineTo(p.x, p.y + 15);
+          ctx.stroke();
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // 10. Moving Charges (RK4 Lorentz Force) + Launch Aim
+        for (const ch of state.charges) {
+          ctx.save();
+          const col = ch.q > 0 ? '#f43f5e' : '#38bdf8';
+          if (ch.trail.length > 1) {
+            ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = 0.7;
+            ctx.beginPath();
+            const t0 = w2s(ch.trail[0].x, ch.trail[0].y);
+            ctx.moveTo(t0.x, t0.y);
+            for (let i = 1; i < ch.trail.length; i++) { const ti = w2s(ch.trail[i].x, ch.trail[i].y); ctx.lineTo(ti.x, ti.y); }
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          const cp = w2s(ch.x, ch.y);
+          const r = Math.max(4, Math.min(10, 6.5 + ch.z * 20));
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(cp.x, cp.y, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(ch.q > 0 ? '+' : '−', cp.x, cp.y);
+          ctx.restore();
+        }
+
+        if (state.launchDrag) {
+          const ld = state.launchDrag;
+          ctx.save();
+          ctx.strokeStyle = ld.q > 0 ? '#f43f5e' : '#38bdf8';
+          ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 2.4; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(ld.sSx, ld.sSy); ctx.lineTo(ld.cSx, ld.cSy); ctx.stroke();
+          ctx.setLineDash([]);
+          drawArrow(ld.cSx, ld.cSy, Math.atan2(ld.cSy - ld.sSy, ld.cSx - ld.sSx), 8);
+          ctx.restore();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // RK4 LORENTZ FORCE CHARGE STEPPER
+      // -----------------------------------------------------------------------
+      function stepCharges(dt) {
+        const QM = 9000;
+        for (let i = state.charges.length - 1; i >= 0; i--) {
+          const p = state.charges[i];
+          const acc = (x, y, vx, vy, vz) => {
+            const b = computeB2D(x, y, state.earth.enabled, true);
+            const qm = p.q * QM;
+            return { ax: qm * (-vz * b.by), ay: qm * (vz * b.bx), az: qm * (vx * b.by - vy * b.bx) };
+          };
+          const k1 = acc(p.x, p.y, p.vx, p.vy, p.vz);
+          const k2 = acc(p.x + p.vx * dt * 0.5, p.y + p.vy * dt * 0.5, p.vx + k1.ax * dt * 0.5, p.vy + k1.ay * dt * 0.5, p.vz + k1.az * dt * 0.5);
+          const k3 = acc(p.x + (p.vx + k1.ax * dt * 0.5) * dt * 0.5, p.y + (p.vy + k1.ay * dt * 0.5) * dt * 0.5, p.vx + k2.ax * dt * 0.5, p.vy + k2.ay * dt * 0.5, p.vz + k2.az * dt * 0.5);
+          const k4 = acc(p.x + (p.vx + k2.ax * dt * 0.5) * dt, p.y + (p.vy + k2.ay * dt * 0.5) * dt, p.vx + k3.ax * dt, p.vy + k3.ay * dt, p.vz + k3.az * dt);
+          p.x += (dt / 6) * (p.vx + 2 * (p.vx + k1.ax * dt * 0.5) + 2 * (p.vx + k2.ax * dt * 0.5) + (p.vx + k3.ax * dt));
+          p.y += (dt / 6) * (p.vy + 2 * (p.vy + k1.ay * dt * 0.5) + 2 * (p.vy + k2.ay * dt * 0.5) + (p.vy + k3.ay * dt));
+          p.z += p.vz * dt;
+          p.vx += (dt / 6) * (k1.ax + 2 * k2.ax + 2 * k3.ax + k4.ax);
+          p.vy += (dt / 6) * (k1.ay + 2 * k2.ay + 2 * k3.ay + k4.ay);
+          p.vz += (dt / 6) * (k1.az + 2 * k2.az + 2 * k3.az + k4.az);
+          p.trail.push({ x: p.x, y: p.y });
+          if (p.trail.length > 90) p.trail.shift();
+          p.life -= dt;
+          if (p.life <= 0 || Math.abs(p.x) > 0.35 || Math.abs(p.y) > 0.35) state.charges.splice(i, 1);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // GRAPHS: CENTERLINE B(x), B-H CURVE, AC OSCILLOSCOPE
+      // -----------------------------------------------------------------------
+      function drawGraph() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = graphCanvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        if (graphCanvas.width !== Math.round(rect.width * dpr)) {
+          graphCanvas.width = Math.round(rect.width * dpr);
+          graphCanvas.height = Math.round(rect.height * dpr);
+        }
+        gCtx.save(); gCtx.scale(dpr, dpr);
+        const w = rect.width, h = rect.height;
+        gCtx.clearRect(0, 0, w, h);
+
+        const padL = 44, padR = 8, padT = 12, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const minX = -0.14, maxX = 0.14;
+        const pts = []; let maxB = 1e-6;
+        for (let i = 0; i <= 90; i++) {
+          const x = minX + (i / 90) * (maxX - minX);
+          const b = computeB2D(x, 0, state.earth.enabled, true).mag;
+          const v = Math.min(b, 2.0);
+          pts.push({ x, y: v });
+          if (v > maxB) maxB = v;
+        }
+
+        gCtx.strokeStyle = '#25344d';
+        gCtx.beginPath(); gCtx.moveTo(padL, padT); gCtx.lineTo(padL, padT + ph); gCtx.lineTo(padL + pw, padT + ph); gCtx.stroke();
+
+        // Highlight Helmholtz central plateau
+        if (state.mode === 'helmholtz') {
+          const x1 = padL + ((-state.helmholtz.R * 0.4 - minX) / (maxX - minX)) * pw;
+          const x2 = padL + ((state.helmholtz.R * 0.4 - minX) / (maxX - minX)) * pw;
+          gCtx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+          gCtx.fillRect(x1, padT, x2 - x1, ph);
+        }
+
+        gCtx.strokeStyle = '#38bdf8'; gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        pts.forEach((pt, i) => {
+          const sx = padL + ((pt.x - minX) / (maxX - minX)) * pw;
+          const sy = padT + ph - (pt.y / maxB) * (ph * 0.92);
+          if (i === 0) gCtx.moveTo(sx, sy); else gCtx.lineTo(sx, sy);
+        });
+        gCtx.stroke();
+
+        // Live Probe Dot
+        if (state.probe.x >= minX && state.probe.x <= maxX) {
+          const bp = computeB2D(state.probe.x, state.probe.y, state.earth.enabled, true).mag;
+          const sx = padL + ((state.probe.x - minX) / (maxX - minX)) * pw;
+          const sy = padT + ph - (Math.min(bp, maxB) / maxB) * (ph * 0.92);
+          gCtx.fillStyle = '#f59e0b';
+          gCtx.beginPath(); gCtx.arc(sx, sy, 4.5, 0, Math.PI * 2); gCtx.fill();
+        }
+
+        gCtx.fillStyle = '#94a3b8'; gCtx.font = '9.5px monospace'; gCtx.textAlign = 'right';
+        gCtx.fillText(fmtB(maxB), padL - 4, padT + 8);
+        gCtx.textAlign = 'center';
+        gCtx.fillText('-14cm', padL, h - 5); gCtx.fillText('0', padL + pw / 2, h - 5); gCtx.fillText('+14cm', padL + pw, h - 5);
+        gCtx.restore();
+      }
+
+      function drawBHCurve(Hcurr, coreKey) {
+        const card = document.getElementById('cardBH');
+        if (coreKey === 'air' || (state.mode !== 'solenoid' && state.mode !== 'toroid')) {
+          card.style.display = 'none';
+          return;
+        }
+        card.style.display = 'block';
+        const cm = coreModel(Hcurr, coreKey);
+        document.getElementById('bhH').textContent = `${Hcurr.toFixed(0)} A/m`;
+        document.getElementById('bhMu').textContent = cm.muEff.toFixed(0);
+        document.getElementById('bhSat').textContent = `Sat: ${cm.satPct.toFixed(0)}%`;
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = bhCanvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        if (bhCanvas.width !== Math.round(rect.width * dpr)) {
+          bhCanvas.width = Math.round(rect.width * dpr);
+          bhCanvas.height = Math.round(rect.height * dpr);
+        }
+        bhCtx.save(); bhCtx.scale(dpr, dpr);
+        const w = rect.width, h = rect.height;
+        bhCtx.clearRect(0, 0, w, h);
+        const c = CORES[coreKey];
+        const maxH = c.hsat * 3, maxB = c.bsat * 1.15;
+
+        bhCtx.strokeStyle = '#334155';
+        bhCtx.beginPath(); bhCtx.moveTo(0, h / 2); bhCtx.lineTo(w, h / 2); bhCtx.moveTo(w / 2, 0); bhCtx.lineTo(w / 2, h); bhCtx.stroke();
+
+        bhCtx.strokeStyle = '#a78bfa'; bhCtx.lineWidth = 2;
+        bhCtx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const H = -maxH + (i / 60) * 2 * maxH;
+          const B = coreModel(H, coreKey).B;
+          const sx = (i / 60) * w, sy = h / 2 - (B / maxB) * (h * 0.44);
+          if (i === 0) bhCtx.moveTo(sx, sy); else bhCtx.lineTo(sx, sy);
+        }
+        bhCtx.stroke();
+
+        // Operating Point
+        const px = Math.max(4, Math.min(w - 4, w / 2 + (Hcurr / maxH) * (w / 2)));
+        const py = Math.max(4, Math.min(h - 4, h / 2 - (cm.B / maxB) * (h * 0.44)));
+        bhCtx.fillStyle = '#f59e0b';
+        bhCtx.beginPath(); bhCtx.arc(px, py, 4.5, 0, Math.PI * 2); bhCtx.fill();
+        bhCtx.restore();
+      }
+
+      function drawOscilloscope() {
+        const w = oscCanvas.width, h = oscCanvas.height;
+        oscCtx.clearRect(0, 0, w, h);
+        oscCtx.strokeStyle = '#25344d';
+        oscCtx.beginPath(); oscCtx.moveTo(0, h / 2); oscCtx.lineTo(w, h / 2); oscCtx.stroke();
+        oscCtx.strokeStyle = '#f59e0b'; oscCtx.lineWidth = 1.8;
+        oscCtx.beginPath();
+        state.ac.history.forEach((v, i) => {
+          const sx = (i / 70) * w, sy = h / 2 - v * (h * 0.42);
+          if (i === 0) oscCtx.moveTo(sx, sy); else oscCtx.lineTo(sx, sy);
+        });
+        oscCtx.stroke();
+      }
+
+      // -----------------------------------------------------------------------
+      // HUD, STATS & 5 AUTO-VERIFIED CHALLENGES
+      // -----------------------------------------------------------------------
+      function completeTask(id, msg) {
+        if (state.tasks['t' + id].done) return;
+        state.tasks['t' + id].done = true;
+        const el = document.getElementById('t' + id);
+        el.classList.add('done');
+        el.querySelector('.task-badge').textContent = 'DONE ✓';
+        const cnt = Object.values(state.tasks).filter(t => t.done).length;
+        document.getElementById('taskScore').textContent = `${cnt} / 5`;
+        sfx.chime();
+        toast(msg);
+      }
+
+      function updateHUDAndChallenges(ampData) {
+        const ac = state.ac.enabled ? state.ac.factor : 1;
+
+        // 1. Hall Probe HUD
+        const bp = computeB2D(state.probe.x, state.probe.y, true);
+        const deg = (Math.atan2(bp.by, bp.bx) * 180 / Math.PI).toFixed(0);
+        document.getElementById('h-bmag').textContent = fmtB(bp.mag);
+        document.getElementById('h-bcomp').textContent = `Bx: ${fmtB(bp.bx)} | By: ${fmtB(bp.by)} | θ: ${deg}°`;
+        document.getElementById('h-pos').textContent = `x: ${(state.probe.x * 100).toFixed(1)} cm, y: ${(state.probe.y * 100).toFixed(1)} cm`;
+
+        // 2. Oersted Earth Compass HUD + Challenge 1
+        const hudE = document.getElementById('hudEarth');
+        if (state.earth.enabled) {
+          hudE.style.display = 'block';
+          const bw = computeB2D(state.compass.x, state.compass.y, false);
+          const bnet = computeB2D(state.compass.x, state.compass.y, true);
+          // Deflection angle from Geographic North (+Y)
+          const deflectRad = Math.atan2(bnet.bx, bnet.by);
+          const deflectDeg = Math.abs(deflectRad * 180 / Math.PI);
+          document.getElementById('h-eth').textContent = `θ = ${deflectDeg.toFixed(1)}°`;
+          document.getElementById('h-ebw').textContent = `Bw: ${fmtB(bw.mag)} | BH: ${fmtB(state.earth.BH)}`;
+          document.getElementById('h-etan').textContent = `tan θ: ${Math.abs(Math.tan(deflectRad)).toFixed(2)} | Bw/BH: ${(bw.mag / state.earth.BH).toFixed(2)}`;
+
+          if (!state.tasks.t1.done && state.mode === 'straight') {
+            document.getElementById('p1').textContent = `Compass θ = ${deflectDeg.toFixed(1)}° (Target 45° ± 3°)`;
+            if (Math.abs(deflectDeg - 45) <= 3.0) completeTask(1, 'Challenge 1 Complete: Oersted\'s Tangent Law!');
+          }
+        } else {
+          hudE.style.display = 'none';
+        }
+
+        // 3. Ampère HUD + Challenge 2
+        const hudA = document.getElementById('hudAmpere');
+        if (state.ampere.visible && ampData) {
+          hudA.style.display = 'block';
+          document.getElementById('h-ampMode').textContent = state.ampere.kind.toUpperCase();
+          document.getElementById('h-ampInt').textContent = fmtAmp(ampData.integral);
+          document.getElementById('h-ampTh').textContent = `μ₀ I_enc: ${fmtAmp(ampData.theory)}`;
+          document.getElementById('h-ampMatch').textContent = `I_enc: ${ampData.iEnc.toFixed(1)} A | Match: ${ampData.matchPct.toFixed(1)}%`;
+
+          if (!state.tasks.t2.done && state.ampere.kind === 'freehand' && Math.abs(ampData.iEnc) > 0.5) {
+            document.getElementById('p2').textContent = `Freehand Match: ${ampData.matchPct.toFixed(1)}% (Target ≥ 95%)`;
+            if (ampData.matchPct >= 95) completeTask(2, 'Challenge 2 Complete: Ampère Path Independence!');
+          }
+        } else {
+          hudA.style.display = 'none';
+        }
+
+        // 4. Mode Stats & Challenges 3, 4, 5
+        if (state.mode === 'parallel') {
+          const [w1, w2] = state.parallel;
+          const d = Math.max(0.005, Math.hypot(w2.x - w1.x, w2.y - w1.y));
+          const f = (MU0 * Math.abs(w1.I * w2.I * ac * ac)) / (2 * Math.PI * d);
+          document.getElementById('s-par-F').textContent = `${(f * 1e6).toFixed(1)} μN/m`;
+          document.getElementById('s-par-T').textContent = w1.I * w2.I > 0 ? 'ATTRACT' : (w1.I * w2.I < 0 ? 'REPEL' : 'NONE');
+          if (Math.abs(w1.I + w2.I) > 0.05) {
+            const nx = (w1.x + (w1.I / (w1.I + w2.I)) * (w2.x - w1.x)) * 100;
+            document.getElementById('s-par-N').textContent = `x = ${nx.toFixed(2)} cm`;
+          }
+          if (!state.tasks.t3.done && Math.abs(w1.I) > 0.5 && Math.abs(w2.I) > 0.5) {
+            const bNoE = computeB2D(state.probe.x, state.probe.y, false).mag;
+            document.getElementById('p3').textContent = `Probe |B|: ${fmtB(bNoE)} (Target < 5 μT)`;
+            if (bNoE < 5e-6 && Math.hypot(state.probe.x, state.probe.y) < 0.12) {
+              completeTask(3, 'Challenge 3 Complete: Parallel Wire Null Point!');
+            }
+          }
+        } else if (state.mode === 'loop') {
+          const lp = state.loop;
+          const b0 = (MU0 * lp.N * Math.abs(lp.I * ac)) / (2 * lp.R);
+          const bx = (MU0 * lp.N * Math.abs(lp.I * ac) * lp.R * lp.R) / (2 * Math.pow(lp.R * lp.R + state.probe.x * state.probe.x, 1.5));
+          document.getElementById('s-lp-b0').textContent = fmtB(b0);
+          document.getElementById('s-lp-bx').textContent = fmtB(bx);
+        } else if (state.mode === 'helmholtz') {
+          const hm = state.helmholtz;
+          const b0 = computeB2D(0, 0, false, true).mag;
+          const bOff = computeB2D(hm.R * 0.35, 0, false, true).mag;
+          const uni = b0 > 1e-8 ? Math.max(0, 100 - (Math.abs(bOff - b0) / b0) * 100) : 0;
+          document.getElementById('s-hm-b0').textContent = fmtB(b0);
+          document.getElementById('s-hm-uni').textContent = `${uni.toFixed(1)}%`;
+          if (!state.tasks.t4.done) {
+            document.getElementById('p4').textContent = `d/R=${hm.dRatio.toFixed(2)}, Uni=${uni.toFixed(1)}%`;
+            if (Math.abs(hm.dRatio - 1.0) <= 0.05 && uni >= 95) completeTask(4, 'Challenge 4 Complete: Helmholtz Uniformity!');
+          }
+        } else if (state.mode === 'solenoid') {
+          const s = state.solenoid;
+          document.getElementById('s-sol-bc').textContent = fmtB(computeB2D(0, 0, false, true).mag);
+          document.getElementById('s-sol-be').textContent = fmtB(computeB2D(s.L / 2, 0, false, true).mag);
+          drawBHCurve((s.N / s.L) * s.I * ac, s.core);
+        } else if (state.mode === 'toroid') {
+          const t = state.toroid;
+          const rMid = (t.r1 + t.r2) / 2;
+          const Hmid = (t.N * t.I * ac) / (2 * Math.PI * rMid);
+          const Bmid = Math.abs(coreModel(Hmid, t.core).B);
+          document.getElementById('s-tor-bm').textContent = fmtB(Bmid);
+          drawBHCurve(Hmid, t.core);
+
+          if (!state.tasks.t5.done && Bmid > 1e-5) {
+            const rp = Math.hypot(state.probe.x, state.probe.y);
+            const bpNoE = computeB2D(state.probe.x, state.probe.y, false, true).mag;
+            if (rp > t.r1 && rp < t.r2 && bpNoE > Bmid * 0.5) state.tasks.t5.inside = true;
+            if (rp > t.r2 + 0.005 && bpNoE < Bmid * 0.02) state.tasks.t5.outside = true;
+            document.getElementById('p5').textContent = `Inside: ${state.tasks.t5.inside ? '✓' : '○'} | Outside: ${state.tasks.t5.outside ? '✓' : '○'}`;
+            if (state.tasks.t5.inside && state.tasks.t5.outside) completeTask(5, 'Challenge 5 Complete: Toroid Confinement!');
+          }
+        }
+
+        if (state.mode !== 'solenoid' && state.mode !== 'toroid') {
+          document.getElementById('cardBH').style.display = 'none';
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // POINTER INTERACTION (2D BENCH + 3D ORBIT)
+      // -----------------------------------------------------------------------
+      function getWires2D() {
+        if (state.mode === 'straight') return [state.straight];
+        if (state.mode === 'parallel') return state.parallel;
+        if (state.mode === 'sandbox') return state.sandbox.wires;
+        return [];
+      }
+
+      function hitTest2D(sx, sy) {
+        if (state.probe.visible) {
+          const p = w2s(state.probe.x, state.probe.y);
+          if (Math.hypot(sx - p.x, sy - p.y) < 18) return { type: 'probe' };
+        }
+        if (state.compass.visible) {
+          const p = w2s(state.compass.x, state.compass.y);
+          if (Math.hypot(sx - p.x, sy - p.y) < 23) return { type: 'compass' };
+        }
+        const wires = getWires2D();
+        for (let i = 0; i < wires.length; i++) {
+          const p = w2s(wires[i].x, wires[i].y);
+          if (Math.hypot(sx - p.x, sy - p.y) < 17) return { type: 'wire', idx: i };
+        }
+        if (state.ampere.visible && state.ampere.kind === 'circle') {
+          const c = w2s(state.ampere.x, state.ampere.y), rPx = state.ampere.r * state.scale;
+          if (Math.hypot(sx - (c.x + rPx), sy - c.y) < 15) return { type: 'amp-r' };
+          if (Math.hypot(sx - c.x, sy - c.y) < 15) return { type: 'amp-c' };
+        }
+        return null;
+      }
+
+      canvas.addEventListener('wheel', (e) => {
+        if (state.view !== '3d') return;
+        e.preventDefault();
+        state.cam.dist = Math.max(0.18, Math.min(0.75, state.cam.dist + e.deltaY * 0.0004));
+      }, { passive: false });
+
+      canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (state.view !== '2d' || state.mode !== 'sandbox') return;
+        const rect = canvas.getBoundingClientRect();
+        const hit = hitTest2D(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit && hit.type === 'wire') {
+          state.sandbox.wires.splice(hit.idx, 1);
+          state.sandbox.selected = Math.max(0, state.sandbox.wires.length - 1);
+          updateSandboxUI();
+          markDirty();
+          sfx.click(300);
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) return;
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+
+        if (state.view === '3d') {
+          state.cam.dragging = true;
+          state.cam.lastX = sx; state.cam.lastY = sy;
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        const wd = s2w(sx, sy);
+
+        if (state.tool === 'ampere') {
+          state.ampere.visible = true;
+          document.getElementById('l-ampere').checked = true;
+          state.ampere.kind = 'freehand';
+          state.ampere.pts = [{ x: wd.x, y: wd.y }];
+          state.drag = { type: 'draw-amp' };
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        if (state.tool === 'filings') {
+          sprinkleFilings(18, wd.x, wd.y, 0.04);
+          state.drag = { type: 'filings' };
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        if (state.tool === 'qPos' || state.tool === 'qNeg') {
+          state.launchDrag = { sSx: sx, sSy: sy, cSx: sx, cSy: sy, q: state.tool === 'qPos' ? 1 : -1 };
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        const hit = hitTest2D(sx, sy);
+        if (hit) {
+          if (hit.type === 'wire' && state.mode === 'sandbox') {
+            state.sandbox.selected = hit.idx;
+            updateSandboxUI();
+          }
+          state.drag = { ...hit, sSx: sx, sSy: sy, moved: false };
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+
+        if (state.view === '3d') {
+          if (state.cam.dragging) {
+            state.cam.yaw += (sx - state.cam.lastX) * 0.01;
+            state.cam.pitch = Math.max(-1.4, Math.min(1.4, state.cam.pitch + (sy - state.cam.lastY) * 0.01));
+            state.cam.lastX = sx; state.cam.lastY = sy;
+          }
+          return;
+        }
+
+        const wd = s2w(sx, sy);
+
+        if (state.launchDrag) { state.launchDrag.cSx = sx; state.launchDrag.cSy = sy; return; }
+
+        if (!state.drag) {
+          canvas.style.cursor = state.tool !== 'interact' ? 'crosshair' : (hitTest2D(sx, sy) ? 'grab' : 'default');
+          return;
+        }
+
+        if (state.drag.type === 'draw-amp') {
+          const last = state.ampere.pts[state.ampere.pts.length - 1];
+          if (Math.hypot(wd.x - last.x, wd.y - last.y) > 0.004) state.ampere.pts.push({ x: wd.x, y: wd.y });
+          return;
+        }
+
+        if (state.drag.type === 'filings') { sprinkleFilings(6, wd.x, wd.y, 0.035); return; }
+
+        if (Math.hypot(sx - state.drag.sSx, sy - state.drag.sSy) > 4) state.drag.moved = true;
+
+        if (state.drag.type === 'probe') { state.probe.x = wd.x; state.probe.y = wd.y; }
+        else if (state.drag.type === 'compass') { state.compass.x = wd.x; state.compass.y = wd.y; }
+        else if (state.drag.type === 'amp-c') { state.ampere.x = wd.x; state.ampere.y = wd.y; }
+        else if (state.drag.type === 'amp-r') { state.ampere.r = Math.max(0.015, Math.min(0.16, Math.hypot(wd.x - state.ampere.x, wd.y - state.ampere.y))); }
+        else if (state.drag.type === 'wire') {
+          const wires = getWires2D();
+          if (wires[state.drag.idx]) { wires[state.drag.idx].x = wd.x; wires[state.drag.idx].y = wd.y; markDirty(); }
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        if (state.view === '3d') { state.cam.dragging = false; return; }
+
+        if (state.launchDrag) {
+          const ld = state.launchDrag;
+          const p0 = s2w(ld.sSx, ld.sSy), p1 = s2w(ld.cSx, ld.cSy);
+          const vx = (p1.x - p0.x) * 3.5, vy = (p1.y - p0.y) * 3.5;
+          state.charges.push({
+            x: p0.x, y: p0.y, z: 0,
+            vx: Math.hypot(vx, vy) < 0.02 ? 0.12 : vx,
+            vy: Math.hypot(vx, vy) < 0.02 ? 0 : vy,
+            vz: 0.04, q: ld.q, life: 6.5, trail: []
+          });
+          sfx.click(ld.q > 0 ? 740 : 420);
+          state.launchDrag = null;
+          return;
+        }
+
+        if (state.drag && state.drag.type === 'wire' && !state.drag.moved) {
+          const wires = getWires2D();
+          const w = wires[state.drag.idx];
+          if (w) {
+            w.I = -w.I;
+            sfx.click(w.I > 0 ? 600 : 380);
+            syncSliders();
+            markDirty();
+          }
+        }
+        state.drag = null;
+        canvas.style.cursor = 'default';
+      });
+
+      // -----------------------------------------------------------------------
+      // IRON FILINGS HELPERS
+      // -----------------------------------------------------------------------
+      function sprinkleFilings(count = 200, cx = 0, cy = 0, spread = 0.25) {
+        for (let i = 0; i < count; i++) {
+          if (state.filings.length > 600) state.filings.shift();
+          state.filings.push({
+            x: cx + (Math.random() - 0.5) * spread,
+            y: cy + (Math.random() - 0.5) * spread * 0.78,
+            angle: Math.random() * Math.PI,
+            len: 0.0045 + Math.random() * 0.002,
+            tapped: false
+          });
+        }
+      }
+
+      function tapBench() {
+        sfx.tap();
+        for (const f of state.filings) { f.tapped = true; f.angle += (Math.random() - 0.5) * 0.25; }
+      }
+
+      function markDirty() {
+        state.dirtyHeat = state.dirtyLines2D = state.dirtyLines3D = true;
+      }
+
+      // -----------------------------------------------------------------------
+      // MAIN 60 FPS ANIMATION LOOP
+      // -----------------------------------------------------------------------
+      let lastT = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.033, (now - lastT) / 1000);
+        lastT = now;
+        state.frameCount++;
+
+        // AC Source Update
+        if (state.ac.enabled) {
+          if (state.ac.playing) {
+            state.ac.phase += 2 * Math.PI * state.ac.freq * dt;
+            state.ac.factor = Math.sin(state.ac.phase);
+          }
+          state.ac.history.push(state.ac.factor);
+          if (state.ac.history.length > 70) state.ac.history.shift();
+          document.getElementById('h-acI').textContent = `${(state.ac.factor * 100).toFixed(0)}% I₀`;
+          drawOscilloscope();
+          if (state.frameCount % 3 === 0) {
+            state.dirtyHeat = true;
+            if (state.earth.enabled) state.dirtyLines2D = true;
+          }
+        }
+
+        stepCharges(dt);
+
+        const ampData = state.ampere.visible ? computeAmpere() : null;
+
+        if (state.view === '2d') render2D(ampData);
+        else render3D(now);
+
+        updateHUDAndChallenges(ampData);
+        if (state.frameCount % 2 === 0) drawGraph();
+
+        requestAnimationFrame(loop);
+      }
+
+      // -----------------------------------------------------------------------
+      // UI WIRING
+      // -----------------------------------------------------------------------
+      function resize() {
+        const st = document.getElementById('stage');
+        const r = st.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        state.w = r.width; state.h = r.height;
+        canvas.width = Math.round(r.width * dpr);
+        canvas.height = Math.round(r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        state.scale = Math.min(r.width / 0.28, r.height / 0.22);
+        markDirty();
+      }
+      window.addEventListener('resize', resize);
+
+      function syncSliders() {
+        document.getElementById('i-st-I').value = state.straight.I;
+        document.getElementById('v-st-I').textContent = `${state.straight.I > 0 ? '+' : ''}${state.straight.I.toFixed(1)} A`;
+        document.getElementById('i-par-I1').value = state.parallel[0].I;
+        document.getElementById('v-par-I1').textContent = `${state.parallel[0].I > 0 ? '+' : ''}${state.parallel[0].I.toFixed(1)} A`;
+        document.getElementById('i-par-I2').value = state.parallel[1].I;
+        document.getElementById('v-par-I2').textContent = `${state.parallel[1].I > 0 ? '+' : ''}${state.parallel[1].I.toFixed(1)} A`;
+        updateSandboxUI();
+      }
+
+      function updateSandboxUI() {
+        document.getElementById('sbCount').textContent = `${state.sandbox.wires.length} / 8 Wires`;
+        const w = state.sandbox.wires[state.sandbox.selected];
+        if (w) {
+          document.getElementById('i-sb-I').value = w.I;
+          document.getElementById('v-sb-I').textContent = `${w.I > 0 ? '+' : ''}${w.I.toFixed(1)} A`;
+        }
+      }
+
+      // Mode Selector
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-ctrl').forEach(c => c.style.display = 'none');
+          document.getElementById('ctrl-' + state.mode).style.display = 'block';
+          sfx.click(480);
+          markDirty();
+        });
+      });
+
+      // 2D / 3D Toggle
+      const setView = (v) => {
+        state.view = v;
+        document.getElementById('btnView2D').classList.toggle('active', v === '2d');
+        document.getElementById('btnView3D').classList.toggle('active', v === '3d');
+        document.getElementById('dock2D').style.display = v === '2d' ? 'flex' : 'none';
+        document.getElementById('dock3D').style.display = v === '3d' ? 'flex' : 'none';
+        document.getElementById('hintBar').innerHTML = v === '3d'
+          ? '<strong>3D Orbit:</strong> Drag anywhere to rotate camera, scroll wheel to zoom.'
+          : '<strong>2D Bench:</strong> Drag wires, compass, or Hall probe. Click wire centers (⊙/⊗) to flip polarity.';
+        sfx.click(v === '3d' ? 620 : 460);
+        markDirty();
+      };
+      document.getElementById('btnView2D').addEventListener('click', () => setView('2d'));
+      document.getElementById('btnView3D').addEventListener('click', () => setView('3d'));
+
+      // DC / AC Toggle
+      const setAC = (on) => {
+        state.ac.enabled = on;
+        document.getElementById('btnDC').classList.toggle('active', !on);
+        document.getElementById('btnAC').classList.toggle('ac-on', on);
+        document.getElementById('cardAC').style.display = on ? 'block' : 'none';
+        document.getElementById('hudAC').style.display = on ? 'block' : 'none';
+        if (!on) { state.ac.factor = 1; markDirty(); }
+        sfx.click(on ? 580 : 420);
+      };
+      document.getElementById('btnDC').addEventListener('click', () => setAC(false));
+      document.getElementById('btnAC').addEventListener('click', () => setAC(true));
+      document.getElementById('btnACPlay').addEventListener('click', (e) => {
+        state.ac.playing = !state.ac.playing;
+        e.currentTarget.textContent = state.ac.playing ? '⏸ Pause' : '▶ Play';
+      });
+
+      // Earth Field Toggle
+      document.getElementById('btnEarth').addEventListener('click', (e) => {
+        state.earth.enabled = !state.earth.enabled;
+        e.currentTarget.classList.toggle('on', state.earth.enabled);
+        document.getElementById('cardEarth').style.display = state.earth.enabled ? 'block' : 'none';
+        sfx.click(540);
+        markDirty();
+      });
+
+      // Audio & Drawer Toggles
+      document.getElementById('btnAudio').addEventListener('click', (e) => {
+        sfx.on = !sfx.on;
+        e.currentTarget.classList.toggle('cyan-on', sfx.on);
+        e.currentTarget.textContent = sfx.on ? '🔊' : '🔇';
+      });
+      document.getElementById('btnDrawer').addEventListener('click', (e) => {
+        document.getElementById('rightDrawer').classList.toggle('collapsed');
+        e.currentTarget.classList.toggle('cyan-on');
+        setTimeout(resize, 220);
+      });
+
+      // Right Drawer Tabs
+      document.querySelectorAll('.drawer-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // 2D Tool Dock
+      document.querySelectorAll('#dock2D .tool-btn[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#dock2D .tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.tool = btn.dataset.tool;
+          sfx.click(520);
+          const hints = {
+            interact: '<strong>Interact:</strong> Drag wires, compass, Hall probe, or Circle Ampèrian Loop. Click wire centers to flip polarity.',
+            ampere: '<strong>Draw Ampèrian Loop:</strong> Click & drag on the canvas to sketch ANY closed loop around wires!',
+            filings: '<strong>Filings Shaker:</strong> Paint iron filings on the bench, then click Tap Bench to align them.',
+            qPos: '<strong>Launch +q:</strong> Click & drag to aim and launch a positive proton into the magnetic field.',
+            qNeg: '<strong>Launch −q:</strong> Click & drag to aim and launch a negative electron into the magnetic field.'
+          };
+          document.getElementById('hintBar').innerHTML = hints[state.tool];
+        });
+      });
+
+      document.getElementById('btnTap').addEventListener('click', tapBench);
+      document.getElementById('btnClearFilings').addEventListener('click', () => { state.filings = []; });
+      document.getElementById('btnClearQ').addEventListener('click', () => { state.charges = []; });
+
+      // 3D Dock Buttons
+      document.getElementById('btnResetCam').addEventListener('click', () => { state.cam.yaw = 0.65; state.cam.pitch = 0.48; state.cam.dist = 0.36; });
+      document.getElementById('btn3DRHR').addEventListener('click', () => { state.layers.rhr = !state.layers.rhr; document.getElementById('l-rhr').checked = state.layers.rhr; });
+      document.getElementById('btn3DVec').addEventListener('click', () => { state.layers.vectors = !state.layers.vectors; document.getElementById('l-vectors').checked = state.layers.vectors; });
+
+      // Sliders Binding
+      const bindR = (id, vid, fn, fmt) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          fn(v);
+          document.getElementById(vid).textContent = fmt(v);
+          markDirty();
+        });
+      };
+
+      bindR('i-st-I', 'v-st-I', v => state.straight.I = v, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+      bindR('i-st-a', 'v-st-a', v => state.straight.a = v / 1000, v => `${v.toFixed(1)} mm`);
+      document.getElementById('btnFlipSt').addEventListener('click', () => { state.straight.I = -state.straight.I; syncSliders(); markDirty(); sfx.click(560); });
+
+      bindR('i-par-I1', 'v-par-I1', v => state.parallel[0].I = v, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+      bindR('i-par-I2', 'v-par-I2', v => state.parallel[1].I = v, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+
+      bindR('i-lp-I', 'v-lp-I', v => state.loop.I = v, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+      bindR('i-lp-R', 'v-lp-R', v => state.loop.R = v / 100, v => `${v.toFixed(1)} cm`);
+      bindR('i-lp-N', 'v-lp-N', v => state.loop.N = v, v => `${v}`);
+
+      bindR('i-hm-I', 'v-hm-I', v => state.helmholtz.I = v, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+      bindR('i-hm-R', 'v-hm-R', v => state.helmholtz.R = v / 100, v => `${v.toFixed(1)} cm`);
+      bindR('i-hm-d', 'v-hm-d', v => state.helmholtz.dRatio = v, v => `${v.toFixed(2)} R`);
+      bindR('i-hm-N', 'v-hm-N', v => state.helmholtz.N = v, v => `${v}`);
+      document.getElementById('btnOptimalHelm').addEventListener('click', () => {
+        state.helmholtz.dRatio = 1.0;
+        document.getElementById('i-hm-d').value = 1.0;
+        document.getElementById('v-hm-d').textContent = '1.00 R';
+        markDirty(); sfx.click(640);
+      });
+
+      bindR('i-sol-I', 'v-sol-I', v => state.solenoid.I = v, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+      bindR('i-sol-N', 'v-sol-N', v => state.solenoid.N = v, v => `${v}`);
+      bindR('i-sol-L', 'v-sol-L', v => state.solenoid.L = v / 100, v => `${v.toFixed(1)} cm`);
+      bindR('i-sol-R', 'v-sol-R', v => state.solenoid.R = v / 100, v => `${v.toFixed(1)} cm`);
+      document.getElementById('sel-sol-core').addEventListener('change', e => { state.solenoid.core = e.target.value; markDirty(); });
+
+      bindR('i-tor-I', 'v-tor-I', v => state.toroid.I = v, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+      bindR('i-tor-N', 'v-tor-N', v => state.toroid.N = v, v => `${v}`);
+      bindR('i-tor-r1', 'v-tor-r1', v => { state.toroid.r1 = Math.min(v / 100, state.toroid.r2 - 0.01); }, v => `${v.toFixed(1)} cm`);
+      bindR('i-tor-r2', 'v-tor-r2', v => { state.toroid.r2 = Math.max(v / 100, state.toroid.r1 + 0.01); }, v => `${v.toFixed(1)} cm`);
+      document.getElementById('sel-tor-core').addEventListener('change', e => { state.toroid.core = e.target.value; markDirty(); });
+
+      bindR('i-sb-I', 'v-sb-I', v => { const w = state.sandbox.wires[state.sandbox.selected]; if (w) w.I = v; }, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} A`);
+      document.getElementById('btnAddWire').addEventListener('click', () => {
+        if (state.sandbox.wires.length >= 8) return;
+        state.sandbox.wires.push({ x: (Math.random() - 0.5) * 0.1, y: (Math.random() - 0.5) * 0.08, I: 15 });
+        state.sandbox.selected = state.sandbox.wires.length - 1;
+        updateSandboxUI(); markDirty(); sfx.click(640);
+      });
+      document.getElementById('btnDelWire').addEventListener('click', () => {
+        if (state.sandbox.wires.length === 0) return;
+        state.sandbox.wires.splice(state.sandbox.selected, 1);
+        state.sandbox.selected = Math.max(0, state.sandbox.wires.length - 1);
+        updateSandboxUI(); markDirty(); sfx.click(320);
+      });
+      document.getElementById('btnClearSb').addEventListener('click', () => { state.sandbox.wires = []; updateSandboxUI(); markDirty(); });
+
+      bindR('i-ac-f', 'v-ac-f', v => state.ac.freq = v, v => `${v.toFixed(2)} Hz`);
+      bindR('i-earth-bh', 'v-earth-bh', v => state.earth.BH = v * 1e-6, v => `${v.toFixed(1)} μT`);
+
+      // Layer Toggles
+      const bindC = (id, fn) => document.getElementById(id).addEventListener('change', e => { fn(e.target.checked); markDirty(); });
+      bindC('l-lines', v => state.layers.lines = v);
+      bindC('l-vectors', v => state.layers.vectors = v);
+      bindC('l-heatmap', v => state.layers.heatmap = v);
+      bindC('l-compass', v => state.compass.visible = v);
+      bindC('l-probe', v => { state.probe.visible = v; document.getElementById('hudProbe').style.display = v ? 'block' : 'none'; });
+      bindC('l-ampere', v => { state.ampere.visible = v; if (v && state.ampere.pts.length < 3) state.ampere.kind = 'circle'; });
+      bindC('l-rhr', v => state.layers.rhr = v);
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.straight.x = 0; state.straight.y = 0;
+        state.parallel[0].x = -0.05; state.parallel[0].y = 0;
+        state.parallel[1].x = 0.05; state.parallel[1].y = 0;
+        state.compass.x = -0.055; state.compass.y = 0.045;
+        state.probe.x = 0.05; state.probe.y = 0;
+        state.ampere.x = 0; state.ampere.y = 0; state.ampere.r = 0.048; state.ampere.kind = 'circle';
+        state.charges = [];
+        markDirty(); sfx.click(400);
+      });
+
+      // Data Logger & CSV Export
+      function recordPoint() {
+        const bp = computeB2D(state.probe.x, state.probe.y, true);
+        const bnet = computeB2D(state.compass.x, state.compass.y, true);
+        const defl = state.earth.enabled ? `${Math.abs(Math.atan2(bnet.bx, bnet.by) * 180 / Math.PI).toFixed(1)}°` : '—';
+        state.logs.unshift({
+          mode: state.mode.slice(0, 4).toUpperCase(),
+          x: (state.probe.x * 100).toFixed(1),
+          y: (state.probe.y * 100).toFixed(1),
+          bx: fmtB(bp.bx), by: fmtB(bp.by), b: fmtB(bp.mag), defl
+        });
+        document.getElementById('logCount').textContent = `${state.logs.length} pts`;
+        const tb = document.getElementById('logBody');
+        tb.innerHTML = state.logs.map(r => `<tr><td>${r.mode}</td><td>${r.x},${r.y}</td><td style="color:var(--amber)">${r.b}</td><td>${r.defl}</td></tr>`).join('');
+        sfx.click(680);
+      }
+
+      document.getElementById('btnRecord').addEventListener('click', recordPoint);
+      document.getElementById('btnQuickLog').addEventListener('click', recordPoint);
+      document.getElementById('btnClearLog').addEventListener('click', () => {
+        state.logs = [];
+        document.getElementById('logCount').textContent = '0 pts';
+        document.getElementById('logBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:12px;">Click "+ Record" to log readings</td></tr>';
+      });
+      document.getElementById('btnCSV').addEventListener('click', () => {
+        if (!state.logs.length) { toast('No data points logged yet.'); return; }
+        const csv = 'Mode,x_cm,y_cm,Bx,By,B_mag,Theta_Deflection\n' +
+          state.logs.map(r => `${r.mode},${r.x},${r.y},${r.bx},${r.by},${r.b},${r.defl}`).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'magnetic_field_pro3d_data.csv'; a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Boot
+      window.addEventListener('load', () => {
+        resize();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

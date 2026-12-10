@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wheatstone &amp; Meter Bridge — Interactive Physics Lab</title>
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #161f30;
+      --bg-input: #0d1321;
+      --border: #243047;
+      --border-hi: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 11px; color: var(--text-muted); }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.04); }
+    .mode-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--accent-cyan); background: #1e293b; }
+    .pill-btn.active-on { border-color: var(--accent-green); color: #34d399; }
+
+    /* Main Container */
+    main {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .status-bar.balanced {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+    }
+    .status-bar.warn {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .status-left { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-amber); flex-shrink: 0; }
+    .status-bar.balanced .status-dot { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+    .status-right { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--font-mono); font-size: 12px; }
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Layout Grid */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 1080px) {
+      .bench-grid { grid-template-columns: 1.45fr 1fr; }
+    }
+
+    .col-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .hint-text { font-size: 11px; color: var(--text-dim); }
+
+    /* Interactive Bench Canvas */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      border-radius: 10px;
+      background: #070b14;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      touch-action: none;
+    }
+    @media (max-width: 640px) {
+      .canvas-wrap { height: 360px; }
+    }
+    canvas.bench-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: default;
+    }
+
+    /* Instruments Row (Galvanometer + DMM) */
+    .instruments-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .instruments-row { grid-template-columns: 1.25fr 1fr; }
+    }
+
+    .galv-canvas-wrap {
+      width: 100%;
+      height: 165px;
+      background: #0a0f1c;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+    .shunt-group {
+      display: flex;
+      gap: 4px;
+    }
+    .shunt-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .shunt-btn.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--accent-amber);
+      color: #fcd34d;
+    }
+
+    /* Digital Multimeter Panel */
+    .dmm-screen {
+      background: #0c1a14;
+      border: 2px solid #1e3a2f;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.7);
+    }
+    .dmm-label { font-size: 10px; color: #6ee7b7; opacity: 0.8; display: flex; justify-content: space-between; }
+    .dmm-value { font-size: 26px; font-weight: 700; color: #34d399; letter-spacing: 0.02em; text-shadow: 0 0 10px rgba(52, 211, 153, 0.35); margin: 4px 0; }
+    .dmm-probes-info { font-size: 11px; color: #a7f3d0; display: flex; justify-content: space-between; }
+
+    /* Decade Resistance Box */
+    .decade-box {
+      background: #0d1424;
+      border: 1px solid #26354d;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .decade-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .decade-dials {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .dial-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      user-select: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .dial-unit:hover { border-color: var(--accent-cyan); }
+    .dial-knob {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #334155, #0f172a);
+      border: 2px solid #475569;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    }
+    .dial-pointer {
+      position: absolute;
+      width: 3px;
+      height: 14px;
+      background: var(--accent-cyan);
+      top: 3px;
+      left: 50%;
+      transform-origin: 50% 15px;
+      border-radius: 2px;
+    }
+    .dial-digit {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    .dial-mult { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+
+    /* Controls & Sliders */
+    .ctrl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .ctrl-val { font-family: var(--font-mono); color: var(--accent-cyan); }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #0f172a;
+      cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent-cyan); background: #1e293b; }
+    .btn-primary { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-green { background: #059669; border-color: #059669; color: #fff; }
+    .btn-green:hover { background: #047857; }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: var(--accent-amber); color: #fcd34d; }
+
+    /* Telemetry & Tables */
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11.5px; }
+    th { text-align: left; color: var(--text-dim); font-weight: 600; padding: 5px 4px; border-bottom: 1px solid var(--border); }
+    td { padding: 5px 4px; border-bottom: 1px solid rgba(36, 48, 71, 0.45); }
+    tr.hot-row { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+    /* Bottom Row: Curve & Formulas */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 1024px) {
+      .bottom-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .curve-wrap {
+      width: 100%;
+      height: 210px;
+      background: #0a0f1c;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+
+    .formula-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .formula-title { font-family: var(--font-sans); font-size: 11px; font-weight: 700; color: var(--text-muted); }
+
+    /* Input fields */
+    .num-input, select.sel-input {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+    .num-input:focus, select.sel-input:focus { border-color: var(--accent-cyan); }
+
+    .hidden { display: none !important; }
+    .feedback-box {
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+    .feedback-ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .feedback-err { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">Ω</div>
+        <div>
+          <h1>Wheatstone &amp; Meter Bridge Lab</h1>
+          <p>Zero-Dependency Exact Nodal Physics Bench</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist">
+        <button id="tab-diamond" class="mode-btn active" onclick="setMode('diamond')">1. Diamond Bridge</button>
+        <button id="tab-meter" class="mode-btn" onclick="setMode('meter')">2. Meter Bridge (100 cm)</button>
+        <button id="tab-strain" class="mode-btn" onclick="setMode('strain')">3. Strain Gauge Beam</button>
+        <button id="tab-challenge" class="mode-btn" onclick="setMode('challenge')">4. Mystery Rx Challenge</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-flow" class="pill-btn" onclick="toggleFlowMode()">
+          <span id="flow-dot" style="width:8px;height:8px;border-radius:50%;background:#38bdf8;display:inline-block;"></span>
+          <span id="flow-txt">Conventional (+→−)</span>
+        </button>
+        <button id="btn-audio" class="pill-btn active-on" onclick="toggleAudio()">
+          <span>🔊 Audio: ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main>
+
+    <!-- Live Status Banner -->
+    <div id="status-bar" class="status-bar">
+      <div class="status-left">
+        <span class="status-dot"></span>
+        <span id="status-msg">Bridge ready. Close S1 before tapping S2 for proper lab procedure.</span>
+      </div>
+      <div class="status-right">
+        <span>V<sub>BD</sub>: <strong id="top-vbd">0.000 V</strong></span>
+        <span>I<sub>g</sub>: <strong id="top-ig">0.000 mA</strong></span>
+        <span id="top-hot-badge" class="badge-danger hidden">⚠ RESISTOR &gt; 0.25W</span>
+      </div>
+    </div>
+
+    <!-- Main Bench Grid -->
+    <div class="bench-grid">
+
+      <!-- LEFT COLUMN: Interactive Bench Canvas + Instruments -->
+      <div class="col-stack">
+
+        <!-- Direct-Manipulation Interactive Canvas -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="canvas-title">Interactive Diamond Bridge Bench</span>
+            <span class="hint-text" id="canvas-hint">Click S1/S2 • Scroll resistors • Drag Red/Black DMM probes onto nodes A,B,C,D</span>
+          </div>
+          <div class="canvas-wrap" id="bench-wrap">
+            <canvas id="bench-canvas" class="bench-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Instruments Row: Analog Galvanometer + Digital Multimeter -->
+        <div class="instruments-row">
+          <!-- Spring-Damped Analog Galvanometer -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Center-Zero Galvanometer</span>
+              <div class="shunt-group" title="Galvanometer Shunt Protection">
+                <button id="shunt-001" class="shunt-btn" onclick="setShunt(0.01)">0.01× Coarse</button>
+                <button id="shunt-01" class="shunt-btn active" onclick="setShunt(0.1)">0.1× Med</button>
+                <button id="shunt-1" class="shunt-btn" onclick="setShunt(1)">1× Fine</button>
+              </div>
+            </div>
+            <div class="galv-canvas-wrap">
+              <canvas id="galv-canvas" style="width:100%;height:100%;display:block;"></canvas>
+            </div>
+          </div>
+
+          <!-- Digital Multimeter (DMM) -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Digital Multimeter (DMM)</span>
+              <button class="btn" style="padding:3px 8px;font-size:10.5px;" onclick="resetProbes()">Reset Probes</button>
+            </div>
+            <div class="dmm-screen">
+              <div class="dmm-label">
+                <span>DC VOLTS (V<sub>RED</sub> − V<sub>BLK</sub>)</span>
+                <span id="dmm-mode-tag">AUTO</span>
+              </div>
+              <div class="dmm-value" id="dmm-readout">+0.000 V</div>
+              <div class="dmm-probes-info">
+                <span style="color:#f87171;">● RED: <strong id="dmm-red-node">Node B</strong></span>
+                <span style="color:#94a3b8;">● BLK: <strong id="dmm-blk-node">Node D</strong></span>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
+              <span>V<sub>A</sub>=<b id="va-txt">0.00</b>V</span>
+              <span>V<sub>B</sub>=<b id="vb-txt">0.00</b>V</span>
+              <span>V<sub>C</sub>=<b id="vc-txt">0.00</b>V</span>
+              <span>V<sub>D</sub>=<b id="vd-txt">0.00</b>V</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Mode-Specific Controls, Decade Box, Telemetry -->
+      <div class="col-stack">
+
+        <!-- MODE 4: Mystery Rx Challenge Panel -->
+        <div id="panel-challenge" class="card hidden" style="border-color:rgba(168,85,247,0.5);">
+          <div class="card-header">
+            <span class="card-title" style="color:#d8b4fe;">Mystery R<sub>x</sub> Lab Challenge</span>
+            <div class="btn-row">
+              <button id="chal-sub-diamond" class="btn btn-primary" onclick="setChallengeBench('diamond')">Diamond</button>
+              <button id="chal-sub-meter" class="btn" onclick="setChallengeBench('meter')">Meter Bridge</button>
+              <button class="btn" onclick="startNewChallenge()">New R<sub>x</sub></button>
+            </div>
+          </div>
+          <p style="font-size:11.5px;color:var(--text-muted);">
+            Balance the bridge (I<sub>g</sub> = 0), record readings in the Observation Table below, and submit your calculated R<sub>x</sub>.
+          </p>
+          <div style="display:flex;gap:6px;">
+            <input id="chal-input" type="number" step="0.1" class="num-input" style="flex:1;" placeholder="Enter calculated Rx (Ω)" />
+            <button class="btn btn-green" onclick="submitChallenge()">Submit R<sub>x</sub></button>
+          </div>
+          <div id="chal-feedback" class="feedback-box hidden"></div>
+
+          <!-- Lab Observation Table -->
+          <div style="border-top:1px solid var(--border);padding-top:8px;">
+            <div class="card-header" style="margin-bottom:6px;">
+              <span class="card-title">Lab Observation Table</span>
+              <div class="btn-row">
+                <button class="btn btn-amber" onclick="recordObservation()">+ Record Reading</button>
+                <button class="btn" onclick="exportCSV()">Export CSV</button>
+                <button class="btn" onclick="clearObservations()">Clear</button>
+              </div>
+            </div>
+            <div style="max-height:130px;overflow-y:auto;">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Known</th><th>Balance</th><th>Calc R<sub>x</sub></th></tr>
+                </thead>
+                <tbody id="obs-tbody">
+                  <tr><td colspan="4" style="color:var(--text-dim);text-align:center;">No readings recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:6px;font-family:var(--font-mono);font-size:11.5px;display:flex;justify-content:space-between;">
+              <span>Mean R<sub>x</sub>: <strong id="obs-mean" style="color:#34d399;">—</strong></span>
+              <span>Lab Procedure: <strong id="proc-status" style="color:#38bdf8;">Clean</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: Meter Bridge Controls -->
+        <div id="panel-meter" class="card hidden">
+          <div class="card-header">
+            <span class="card-title">100 cm Meter Bridge Controls</span>
+            <div class="btn-row">
+              <button id="btn-jockey-mode" class="btn" onclick="toggleJockeyTouchMode()">Mode: Continuous</button>
+              <button id="btn-jockey-tap" class="btn btn-amber hidden" onpointerdown="setJockeyPressed(true)" onpointerup="setJockeyPressed(false)" onpointerleave="setJockeyPressed(false)">Hold / Space to Touch</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Known R (Left Gap)</span><span class="ctrl-val" id="lbl-mb-r">100 Ω</span></div>
+              <input id="sl-mb-r" type="range" min="10" max="500" step="10" value="100" oninput="setParam('R1', +this.value)" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Jockey Position (l)</span><span class="ctrl-val" id="lbl-mb-l">50.0 cm</span></div>
+              <input id="sl-mb-l" type="range" min="1" max="99" step="0.1" value="50" oninput="setJockeyPos(+this.value)" />
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--border);">
+            <label style="font-size:11.5px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="chk-endcorr" onchange="toggleEndCorr(this.checked)" />
+              <span>Enable End-Corrections (α, β)</span>
+            </label>
+            <div id="endcorr-inputs" class="hidden" style="display:flex;gap:8px;font-family:var(--font-mono);font-size:11px;">
+              <label>α:<input id="inp-alpha" type="number" step="0.1" value="0.8" min="0" max="3" class="num-input" style="width:54px;padding:2px 4px;" oninput="updateAll()" />cm</label>
+              <label>β:<input id="inp-beta" type="number" step="0.1" value="1.1" min="0" max="3" class="num-input" style="width:54px;padding:2px 4px;" oninput="updateAll()" />cm</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 3: Strain Gauge Controls -->
+        <div id="panel-strain" class="card hidden">
+          <div class="card-header">
+            <span class="card-title">Strain Gauge Cantilever Sensor</span>
+            <select id="sel-strain-topo" class="sel-input" onchange="setStrainTopo(this.value)">
+              <option value="quarter">Quarter-Bridge (1 Active)</option>
+              <option value="half">Half-Bridge (2 Active)</option>
+              <option value="full">Full-Bridge (4 Active)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Microstrain (ε)</span><span class="ctrl-val" id="lbl-strain">0 με</span></div>
+              <input id="sl-strain" type="range" min="-2000" max="2000" step="10" value="0" oninput="setStrain(+this.value)" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Gauge Factor (GF)</span><span class="ctrl-val" id="lbl-gf">2.00</span></div>
+              <input id="sl-gf" type="range" min="1.5" max="4.0" step="0.1" value="2.0" oninput="setGF(+this.value)" />
+            </div>
+          </div>
+          <div class="grid-2" style="font-family:var(--font-mono);font-size:11.5px;background:var(--bg-input);padding:8px;border-radius:8px;border:1px solid var(--border);">
+            <div>Exact V<sub>out</sub>: <strong id="sg-vexact" style="color:#38bdf8;">0.000 mV</strong></div>
+            <div>Linear Approx: <strong id="sg-vlin" style="color:#94a3b8;">0.000 mV</strong></div>
+            <div style="grid-column:span 2;">Non-Linearity Error: <strong id="sg-nonlin" style="color:#f59e0b;">0.000%</strong></div>
+          </div>
+        </div>
+
+        <!-- Decade Resistance Box (for R3 in Diamond Mode) -->
+        <div id="panel-decade" class="card">
+          <div class="decade-header">
+            <span class="card-title">Decade Resistance Box (R3)</span>
+            <span style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--accent-cyan);" id="decade-total">100.0 Ω</span>
+          </div>
+          <div class="decade-dials" id="decade-dials"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+            <span class="hint-text">Click dial (+1) • Right-click (−1) • Scroll wheel</span>
+            <button id="btn-autobal" class="btn btn-primary" style="padding:4px 9px;font-size:11px;" onclick="autoBalance()">Auto-Balance</button>
+          </div>
+        </div>
+
+        <!-- General Supply & Component Parameters -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Bench Supply &amp; Parameters</span>
+            <div class="btn-row">
+              <button id="btn-s1" class="btn btn-green" onclick="toggleSwitch('s1')">S1: ON</button>
+              <button id="btn-s2" class="btn btn-green" onclick="toggleSwitch('s2')">S2: ON</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Supply V<sub>s</sub></span><span class="ctrl-val" id="lbl-vs">10.0 V</span></div>
+              <input id="sl-vs" type="range" min="1" max="24" step="0.5" value="10" oninput="setParam('Vs', +this.value)" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Battery r<sub>int</sub></span><span class="ctrl-val" id="lbl-rint">0.5 Ω</span></div>
+              <input id="sl-rint" type="range" min="0" max="10" step="0.5" value="0.5" oninput="setParam('r_int', +this.value)" />
+            </div>
+          </div>
+
+          <div id="diamond-res-sliders" class="grid-2">
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>R1 (Ratio Arm)</span><span class="ctrl-val" id="lbl-r1">100 Ω</span></div>
+              <input id="sl-r1" type="range" min="10" max="1000" step="10" value="100" oninput="setParam('R1', +this.value)" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>R2 (Ratio Arm)</span><span class="ctrl-val" id="lbl-r2">100 Ω</span></div>
+              <input id="sl-r2" type="range" min="10" max="1000" step="10" value="100" oninput="setParam('R2', +this.value)" />
+            </div>
+            <div class="ctrl-row" id="rx-slider-wrap">
+              <div class="ctrl-label"><span>R<sub>x</sub> (Test Arm)</span><span class="ctrl-val" id="lbl-rx" style="color:#34d399;">100.0 Ω</span></div>
+              <input id="sl-rx" type="range" min="10" max="1000" step="1" value="100" oninput="setParam('Rx', +this.value)" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Galv Coil R<sub>g</sub></span><span class="ctrl-val" id="lbl-rg" style="color:#f59e0b;">100 Ω</span></div>
+              <input id="sl-rg" type="range" min="20" max="500" step="10" value="100" oninput="setParam('Rg', +this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Exact Branch Telemetry Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Exact Nodal Telemetry</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">
+              I<sub>tot</sub>: <b id="tel-itot" style="color:#f1f5f9;">0 mA</b> • R<sub>eq</sub>: <b id="tel-req" style="color:#f1f5f9;">0 Ω</b>
+            </span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Branch</th><th>Current</th><th>Drop</th><th style="text-align:right;">Power</th></tr>
+            </thead>
+            <tbody id="tel-tbody"></tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: Characteristic Curve & Live Derivations -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="curve-title">Characteristic Curve: I<sub>g</sub> vs R3</span>
+          <span class="hint-text" id="curve-sub">Live operating point (cyan) &amp; null crossing (green)</span>
+        </div>
+        <div class="curve-wrap">
+          <canvas id="curve-canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Live Equations &amp; Thevenin Derivation</span>
+          <span class="hint-text">Real-time substitution</span>
+        </div>
+        <div class="grid-2">
+          <div class="formula-box">
+            <span class="formula-title">1. Balance Ratio Condition</span>
+            <span id="eq-ratio-sym" style="color:var(--text-muted);">R1 / R2 = R3 / Rx</span>
+            <span id="eq-ratio-val" style="color:var(--accent-cyan);font-weight:700;">100/100 = 1.000 vs 100/100 = 1.000</span>
+          </div>
+          <div class="formula-box">
+            <span class="formula-title">2. Thevenin Equivalent (B–D)</span>
+            <span id="eq-vth">Vth = 0.000 V</span>
+            <span id="eq-rth">Rth = 100.0 Ω</span>
+          </div>
+          <div class="formula-box" style="grid-column:span 2;">
+            <span class="formula-title">3. Galvanometer &amp; Shunt Current</span>
+            <span id="eq-ig-form" style="color:var(--accent-amber);">Ig_coil = k · Vth / (Rth + k·Rg) = 0.000 mA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZER (ZERO-DEPENDENCY TACTILE CLICKS & NULL CHIME)
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      lastNullTime: 0,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      click(freq = 650, dur = 0.025) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, this.ctx.currentTime + dur);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      },
+      chime() {
+        if (!this.enabled) return;
+        const now = performance.now();
+        if (now - this.lastNullTime < 1500) return;
+        this.lastNullTime = now;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.07, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, this.ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.35);
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      mode: 'diamond', // 'diamond' | 'meter' | 'strain' | 'challenge'
+      challengeBench: 'diamond', // 'diamond' | 'meter'
+      Vs: 10.0,
+      r_int: 0.5,
+      R1: 100.0,
+      R2: 100.0,
+      R3: 100.0,
+      Rx: 100.0,
+      Rg: 100.0,
+      shunt: 0.1, // 0.01, 0.1, 1
+      s1Closed: true,
+      s2Closed: true,
+      conventionalFlow: true,
+      selectedResistor: 'R3',
+
+      // Decade box digits [x1000, x100, x10, x1, x0.1]
+      decade: [0, 1, 0, 0, 0],
+
+      // DMM Probes
+      probes: {
+        red: { node: 'B', x: 0, y: 0, dragging: false },
+        blk: { node: 'D', x: 0, y: 0, dragging: false }
+      },
+
+      // Meter Bridge
+      meter: {
+        jockeyCm: 50.0,
+        wireOhmPerCm: 0.1, // 10 Ohm total wire
+        continuous: true,
+        jockeyPressed: false,
+        draggingJockey: false,
+        endCorr: false,
+        alpha: 0.8,
+        beta: 1.1
+      },
+
+      // Strain Gauge
+      strain: {
+        topo: 'quarter', // 'quarter' | 'half' | 'full'
+        microstrain: 0,  // -2000 to +2000
+        gf: 2.0,
+        R0: 120,
+        draggingBeam: false
+      },
+
+      // Challenge Mode
+      challenge: {
+        trueRx: 245.0,
+        solved: false,
+        peggedWarning: false,
+        seqViolation: false,
+        observations: []
+      },
+
+      // Solved physics results
+      res: {},
+      wasBalanced: false
+    };
+
+    // Galvanometer 2nd-order ODE physics
+    const galvODE = { angle: 0, vel: 0, target: 0, pegged: false };
+
+    // =========================================================================
+    // 3. EXACT 3x3 NODAL ANALYSIS & THEVENIN ENGINE
+    // =========================================================================
+    function solve3x3(A, b) {
+      // Gaussian elimination with partial pivoting
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let i = 0; i < 3; i++) {
+        let maxR = i;
+        for (let r = i + 1; r < 3; r++) {
+          if (Math.abs(M[r][i]) > Math.abs(M[maxR][i])) maxR = r;
+        }
+        [M[i], M[maxR]] = [M[maxR], M[i]];
+        const piv = M[i][i];
+        if (Math.abs(piv) < 1e-15) return [0, 0, 0];
+        for (let r = i + 1; r < 3; r++) {
+          const f = M[r][i] / piv;
+          for (let c = i; c < 4; c++) M[r][c] -= f * M[i][c];
+        }
+      }
+      const x = [0, 0, 0];
+      for (let i = 2; i >= 0; i--) {
+        let s = M[i][3];
+        for (let c = i + 1; c < 3; c++) s -= M[i][c] * x[c];
+        x[i] = s / M[i][i];
+      }
+      return x;
+    }
+
+    function getActiveTopology() {
+      const activeMode = state.mode === 'challenge' ? state.challengeBench : state.mode;
+      let R1 = state.R1, R2 = state.R2, R3 = state.R3, Rx = state.Rx;
+      let galvConnected = state.s2Closed;
+
+      if (activeMode === 'meter') {
+        const alpha = state.meter.endCorr ? (+document.getElementById('inp-alpha').value || 0) : 0;
+        const beta = state.meter.endCorr ? (+document.getElementById('inp-beta').value || 0) : 0;
+        const l1 = Math.max(0.2, state.meter.jockeyCm + alpha);
+        const l2 = Math.max(0.2, (100 - state.meter.jockeyCm) + beta);
+        // Map Meter Bridge to Diamond:
+        // Left Gap = R1 (A->B), Right Gap = Rx (A->D)? Wait:
+        // Standard Meter Bridge: A(left) --[R1]--> B(center) --[Rx]--> C(right)
+        // Wire: A(left) --[Rw1]--> D(jockey) --[Rw2]--> C(right)
+        // Balance: R1 / Rx = l1 / l2  =>  R1 * l2 = Rx * l1
+        // In our Diamond: A->B is R1, B->C is R2, A->D is R3, D->C is Rx.
+        // Balance in Diamond: R1 / R2 = R3 / Rx.
+        // So if we map: A->B = R1 (Known), B->C = Rx (Unknown), A->D = Rw1 (l1), D->C = Rw2 (l2)
+        // Then R1 / Rx = Rw1 / Rw2 = l1 / l2! Exact!
+        R1 = state.R1;
+        R2 = state.Rx;
+        R3 = l1 * state.meter.wireOhmPerCm;
+        Rx = l2 * state.meter.wireOhmPerCm;
+        galvConnected = state.s2Closed && (state.meter.continuous || state.meter.jockeyPressed);
+      } else if (activeMode === 'strain') {
+        const R0 = state.strain.R0;
+        const d = state.strain.gf * state.strain.microstrain * 1e-6;
+        if (state.strain.topo === 'quarter') {
+          R1 = R0; R2 = R0; R3 = R0; Rx = R0 * (1 + d);
+        } else if (state.strain.topo === 'half') {
+          R1 = R0; R2 = R0; R3 = R0 * (1 - d); Rx = R0 * (1 + d);
+        } else {
+          R1 = R0 * (1 + d); R2 = R0 * (1 - d); R3 = R0 * (1 - d); Rx = R0 * (1 + d);
+        }
+      }
+      return { activeMode, R1, R2, R3, Rx, galvConnected };
+    }
+
+    function solveCircuit() {
+      const { activeMode, R1, R2, R3, Rx, galvConnected } = getActiveTopology();
+      const { Vs, r_int, Rg, shunt, s1Closed } = state;
+
+      // Effective galvanometer branch resistance with shunt protection
+      const Rg_eff = Rg * shunt;
+      const rIntSafe = Math.max(0.001, r_int);
+
+      let VA = 0, VB = 0, VC = 0, VD = 0;
+      let I1 = 0, I2 = 0, I3 = 0, Ix = 0, Ig_branch = 0, Ig_coil = 0, Itotal = 0, Req = Infinity;
+
+      // Thevenin across B-D (ignoring r_int for standard textbook Vth/Rth, using actual VA)
+      let Vth = 0;
+      const Rth = (R1 * R2) / (R1 + R2) + (R3 * Rx) / (R3 + Rx);
+
+      if (s1Closed) {
+        const Gint = 1 / rIntSafe;
+        const G1 = 1 / R1, G2 = 1 / R2, G3 = 1 / R3, Gx = 1 / Rx;
+        const Gg = galvConnected ? (1 / Rg_eff) : 0;
+
+        const A = [
+          [Gint + G1 + G3, -G1, -G3],
+          [-G1, G1 + G2 + Gg, -Gg],
+          [-G3, -Gg, G3 + Gx + Gg]
+        ];
+        const b = [Gint * Vs, 0, 0];
+        [VA, VB, VD] = solve3x3(A, b);
+        VC = 0;
+
+        I1 = (VA - VB) / R1;
+        I2 = (VB - VC) / R2;
+        I3 = (VA - VD) / R3;
+        Ix = (VD - VC) / Rx;
+        Ig_branch = galvConnected ? (VB - VD) / Rg_eff : 0;
+        Ig_coil = Ig_branch * shunt; // Current division into coil
+        Itotal = I1 + I3;
+        Req = Itotal > 1e-12 ? (VA / Itotal) : Infinity;
+        Vth = VA * (R2 / (R1 + R2) - Rx / (R3 + Rx));
+      }
+
+      const VBD = VB - VD;
+      const P1 = I1 * I1 * R1;
+      const P2 = I2 * I2 * R2;
+      const P3 = I3 * I3 * R3;
+      const Px = Ix * Ix * Rx;
+
+      const isBalanced = s1Closed && galvConnected && Math.abs(Ig_coil) < 1.5e-5; // < 15 uA
+      if (isBalanced && !state.wasBalanced) SoundFX.chime();
+      state.wasBalanced = isBalanced;
+
+      state.res = {
+        activeMode, R1, R2, R3, Rx, galvConnected,
+        VA, VB, VC, VD, VBD,
+        I1, I2, I3, Ix, Ig_branch, Ig_coil, Itotal, Req,
+        P1, P2, P3, Px, Vth, Rth, isBalanced
+      };
+    }
+
+    // =========================================================================
+    // 4. EIA 4-BAND RESISTOR COLOR CODE HELPER
+    // =========================================================================
+    const EIA_COLORS = [
+      '#1e1e1e', // 0 Black
+      '#78350f', // 1 Brown
+      '#dc2626', // 2 Red
+      '#ea580c', // 3 Orange
+      '#eab308', // 4 Yellow
+      '#16a34a', // 5 Green
+      '#2563eb', // 6 Blue
+      '#7c3aed', // 7 Violet
+      '#64748b', // 8 Grey
+      '#f8fafc'  // 9 White
+    ];
+    function getResistorBands(ohms) {
+      if (ohms < 1) return [EIA_COLORS[0], EIA_COLORS[1], '#b45309', '#d97706'];
+      const exp = Math.floor(Math.log10(ohms));
+      const norm = ohms / Math.pow(10, exp - 1);
+      const rounded = Math.round(norm);
+      const d1 = Math.min(9, Math.floor(rounded / 10));
+      const d2 = rounded % 10;
+      const multIdx = Math.max(0, Math.min(9, exp - 1));
+      return [EIA_COLORS[d1], EIA_COLORS[d2], EIA_COLORS[multIdx], '#d97706']; // Gold 5%
+    }
+
+    // =========================================================================
+    // 5. FORMATTERS & DECADE BOX UI
+    // =========================================================================
+    function fmtI(a) {
+      const abs = Math.abs(a);
+      if (abs < 1e-6) return '0.000 mA';
+      if (abs < 1e-3) return (a * 1e6).toFixed(1) + ' µA';
+      if (abs < 1) return (a * 1e3).toFixed(3) + ' mA';
+      return a.toFixed(3) + ' A';
+    }
+    function fmtV(v) {
+      const abs = Math.abs(v);
+      if (abs > 0 && abs < 0.05) return (v * 1e3).toFixed(2) + ' mV';
+      return (v >= 0 ? '+' : '') + v.toFixed(3) + ' V';
+    }
+
+    const DECADE_MULTS = [1000, 100, 10, 1, 0.1];
+    const DECADE_LABELS = ['×1000', '×100', '×10', '×1', '×0.1'];
+
+    function buildDecadeBox() {
+      const container = document.getElementById('decade-dials');
+      container.innerHTML = '';
+      DECADE_LABELS.forEach((lbl, idx) => {
+        const div = document.createElement('div');
+        div.className = 'dial-unit';
+        div.innerHTML = `
+          <div class="dial-knob">
+            <div class="dial-pointer" id="dial-ptr-${idx}"></div>
+          </div>
+          <div class="dial-digit" id="dial-dig-${idx}">${state.decade[idx]}</div>
+          <div class="dial-mult">${lbl}</div>
+        `;
+        div.addEventListener('click', () => stepDecade(idx, 1));
+        div.addEventListener('contextmenu', (e) => { e.preventDefault(); stepDecade(idx, -1); });
+        div.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          stepDecade(idx, e.deltaY < 0 ? 1 : -1);
+        }, { passive: false });
+        container.appendChild(div);
+      });
+      syncDecadeVisuals();
+    }
+
+    function stepDecade(idx, delta) {
+      state.decade[idx] = (state.decade[idx] + delta + 10) % 10;
+      let val = 0;
+      for (let i = 0; i < 5; i++) val += state.decade[i] * DECADE_MULTS[i];
+      state.R3 = Math.max(0.1, Math.round(val * 10) / 10);
+      SoundFX.click(520 + idx * 70, 0.02);
+      syncDecadeVisuals();
+      updateAll();
+    }
+
+    function setDecadeFromR3(val) {
+      const clamped = Math.max(0.1, Math.min(9999.9, val));
+      const tenths = Math.round(clamped * 10);
+      state.decade[0] = Math.floor(tenths / 10000) % 10;
+      state.decade[1] = Math.floor(tenths / 1000) % 10;
+      state.decade[2] = Math.floor(tenths / 100) % 10;
+      state.decade[3] = Math.floor(tenths / 10) % 10;
+      state.decade[4] = tenths % 10;
+      syncDecadeVisuals();
+    }
+
+    function syncDecadeVisuals() {
+      for (let i = 0; i < 5; i++) {
+        const d = state.decade[i];
+        const ptr = document.getElementById(`dial-ptr-${i}`);
+        const dig = document.getElementById(`dial-dig-${i}`);
+        if (ptr) ptr.style.transform = `translateX(-50%) rotate(${d * 36 - 144}deg)`;
+        if (dig) dig.textContent = d;
+      }
+      document.getElementById('decade-total').textContent = state.R3.toFixed(1) + ' Ω';
+    }
+
+    // =========================================================================
+    // 6. UI & STATE CONTROLLERS
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      SoundFX.click(720, 0.03);
+      ['diamond', 'meter', 'strain', 'challenge'].forEach(m => {
+        document.getElementById(`tab-${m}`).classList.toggle('active', m === mode);
+      });
+
+      const activeBench = mode === 'challenge' ? state.challengeBench : mode;
+      document.getElementById('panel-challenge').classList.toggle('hidden', mode !== 'challenge');
+      document.getElementById('panel-meter').classList.toggle('hidden', activeBench !== 'meter');
+      document.getElementById('panel-strain').classList.toggle('hidden', mode !== 'strain');
+      document.getElementById('panel-decade').classList.toggle('hidden', activeBench !== 'diamond');
+      document.getElementById('diamond-res-sliders').classList.toggle('hidden', activeBench !== 'diamond');
+      document.getElementById('rx-slider-wrap').classList.toggle('hidden', mode === 'challenge');
+      document.getElementById('btn-autobal').classList.toggle('hidden', mode === 'challenge');
+
+      if (mode === 'challenge') {
+        startNewChallenge();
+      } else {
+        updateTitles();
+        updateAll();
+      }
+    }
+
+    function setChallengeBench(bench) {
+      state.challengeBench = bench;
+      document.getElementById('chal-sub-diamond').className = bench === 'diamond' ? 'btn btn-primary' : 'btn';
+      document.getElementById('chal-sub-meter').className = bench === 'meter' ? 'btn btn-primary' : 'btn';
+      document.getElementById('panel-meter').classList.toggle('hidden', bench !== 'meter');
+      document.getElementById('panel-decade').classList.toggle('hidden', bench !== 'diamond');
+      document.getElementById('diamond-res-sliders').classList.toggle('hidden', bench !== 'diamond');
+      updateTitles();
+      updateAll();
+    }
+
+    function updateTitles() {
+      const b = state.mode === 'challenge' ? state.challengeBench : state.mode;
+      const t = document.getElementById('canvas-title');
+      const h = document.getElementById('canvas-hint');
+      if (b === 'diamond') {
+        t.textContent = state.mode === 'challenge' ? 'Mystery Rx — Diamond Bridge Bench' : 'Interactive Diamond Bridge Bench';
+        h.textContent = 'Click S1/S2 • Scroll resistors • Drag Red/Black DMM probes onto nodes A,B,C,D';
+      } else if (b === 'meter') {
+        t.textContent = state.mode === 'challenge' ? 'Mystery Rx — 100 cm Meter Bridge' : '100 cm Slide-Wire Meter Bridge';
+        h.textContent = 'Drag brass Jockey along wire • Use ←/→ arrow keys for 0.1 cm fine-tuning';
+      } else {
+        t.textContent = 'Interactive Cantilever Strain Gauge Beam';
+        h.textContent = 'Grab and drag the beam tip up/down to apply mechanical microstrain';
+      }
+    }
+
+    function setParam(k, v) {
+      state[k] = v;
+      updateAll();
+    }
+
+    function toggleSwitch(sw) {
+      if (sw === 's1') {
+        state.s1Closed = !state.s1Closed;
+      } else {
+        // Check lab sequence: closing S2 while S1 is open
+        if (!state.s2Closed && !state.s1Closed && state.mode === 'challenge') {
+          state.challenge.seqViolation = true;
+        }
+        state.s2Closed = !state.s2Closed;
+      }
+      SoundFX.click(sw === 's1' ? 420 : 580, 0.035);
+      updateAll();
+    }
+
+    function setShunt(k) {
+      state.shunt = k;
+      SoundFX.click(600, 0.02);
+      document.getElementById('shunt-001').classList.toggle('active', k === 0.01);
+      document.getElementById('shunt-01').classList.toggle('active', k === 0.1);
+      document.getElementById('shunt-1').classList.toggle('active', k === 1);
+      updateAll();
+    }
+
+    function toggleFlowMode() {
+      state.conventionalFlow = !state.conventionalFlow;
+      document.getElementById('flow-txt').textContent = state.conventionalFlow ? 'Conventional (+→−)' : 'Electron (−→+)';
+      document.getElementById('flow-dot').style.background = state.conventionalFlow ? '#38bdf8' : '#a855f7';
+    }
+
+    function toggleAudio() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const btn = document.getElementById('btn-audio');
+      btn.classList.toggle('active-on', SoundFX.enabled);
+      btn.innerHTML = SoundFX.enabled ? '<span>🔊 Audio: ON</span>' : '<span>🔇 Audio: OFF</span>';
+    }
+
+    function resetProbes() {
+      state.probes.red.node = 'B';
+      state.probes.blk.node = 'D';
+      updateAll();
+    }
+
+    function autoBalance() {
+      const target = (state.R1 / state.R2) * state.Rx;
+      state.R3 = Math.max(0.1, Math.min(9999.9, Math.round(target * 10) / 10));
+      setDecadeFromR3(state.R3);
+      updateAll();
+    }
+
+    // Meter Bridge Helpers
+    function setJockeyPos(cm) {
+      state.meter.jockeyCm = Math.max(1, Math.min(99, Math.round(cm * 10) / 10));
+      document.getElementById('sl-mb-l').value = state.meter.jockeyCm;
+      updateAll();
+    }
+    function toggleJockeyTouchMode() {
+      state.meter.continuous = !state.meter.continuous;
+      document.getElementById('btn-jockey-mode').textContent = state.meter.continuous ? 'Mode: Continuous' : 'Mode: Tap-to-Touch';
+      document.getElementById('btn-jockey-tap').classList.toggle('hidden', state.meter.continuous);
+      updateAll();
+    }
+    function setJockeyPressed(p) {
+      state.meter.jockeyPressed = p;
+      if (p) SoundFX.click(700, 0.015);
+      updateAll();
+    }
+    function toggleEndCorr(checked) {
+      state.meter.endCorr = checked;
+      document.getElementById('endcorr-inputs').classList.toggle('hidden', !checked);
+      updateAll();
+    }
+
+    // Strain Gauge Helpers
+    function setStrainTopo(t) { state.strain.topo = t; updateAll(); }
+    function setStrain(v) { state.strain.microstrain = v; document.getElementById('sl-strain').value = v; updateAll(); }
+    function setGF(v) { state.strain.gf = v; updateAll(); }
+
+    // Challenge Mode Helpers
+    function startNewChallenge() {
+      const vals = [47, 68, 82.5, 120, 147.5, 180, 220, 265, 330, 390, 470, 560];
+      state.challenge.trueRx = vals[Math.floor(Math.random() * vals.length)];
+      state.Rx = state.challenge.trueRx;
+      state.challenge.solved = false;
+      state.challenge.peggedWarning = false;
+      state.challenge.seqViolation = false;
+      state.R1 = 100; state.R2 = 100; state.R3 = 50;
+      setDecadeFromR3(50);
+      document.getElementById('chal-input').value = '';
+      document.getElementById('chal-feedback').classList.add('hidden');
+      updateTitles();
+      updateAll();
+    }
+
+    function recordObservation() {
+      const r = state.res;
+      let knownStr, balStr, calcRx;
+      if (r.activeMode === 'meter') {
+        const l = state.meter.jockeyCm;
+        const alpha = state.meter.endCorr ? (+document.getElementById('inp-alpha').value || 0) : 0;
+        const beta = state.meter.endCorr ? (+document.getElementById('inp-beta').value || 0) : 0;
+        const l1 = l + alpha, l2 = (100 - l) + beta;
+        knownStr = `${state.R1} Ω`;
+        balStr = `${l.toFixed(1)} cm`;
+        calcRx = state.R1 * (l2 / l1);
+      } else {
+        knownStr = `${state.R1}/${state.R2}`;
+        balStr = `R3=${state.R3.toFixed(1)}Ω`;
+        calcRx = state.R3 * (state.R2 / state.R1);
+      }
+      state.challenge.observations.push({
+        trial: state.challenge.observations.length + 1,
+        mode: r.activeMode,
+        knownStr, balStr, calcRx
+      });
+      SoundFX.click(820, 0.03);
+      renderObservations();
+    }
+
+    function renderObservations() {
+      const tbody = document.getElementById('obs-tbody');
+      const obs = state.challenge.observations;
+      if (obs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-dim);text-align:center;">No readings recorded yet.</td></tr>';
+        document.getElementById('obs-mean').textContent = '—';
+        return;
+      }
+      tbody.innerHTML = obs.map(o => `
+        <tr><td>${o.trial}</td><td>${o.knownStr}</td><td>${o.balStr}</td><td style="color:#34d399;font-weight:700;">${o.calcRx.toFixed(2)} Ω</td></tr>
+      `).join('');
+      const mean = obs.reduce((s, o) => s + o.calcRx, 0) / obs.length;
+      document.getElementById('obs-mean').textContent = mean.toFixed(2) + ' Ω';
+    }
+
+    function clearObservations() {
+      state.challenge.observations = [];
+      renderObservations();
+    }
+
+    function exportCSV() {
+      const obs = state.challenge.observations;
+      if (!obs.length) return;
+      let csv = 'Trial,Mode,Known_Arm,Balance_Point,Calculated_Rx_Ohm\n';
+      obs.forEach(o => { csv += `${o.trial},${o.mode},"${o.knownStr}","${o.balStr}",${o.calcRx.toFixed(2)}\n`; });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'wheatstone_lab_observations.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function submitChallenge() {
+      const guess = parseFloat(document.getElementById('chal-input').value);
+      const fb = document.getElementById('chal-feedback');
+      if (isNaN(guess) || guess <= 0) {
+        fb.className = 'feedback-box feedback-err';
+        fb.textContent = 'Enter a valid positive resistance in Ohms.';
+        return;
+      }
+      const truth = state.challenge.trueRx;
+      const err = Math.abs((guess - truth) / truth) * 100;
+      state.challenge.solved = true;
+      const procOk = !state.challenge.peggedWarning && !state.challenge.seqViolation;
+      if (err <= 2.0) {
+        fb.className = 'feedback-box feedback-ok';
+        fb.innerHTML = `<strong>✓ PASS (${err.toFixed(2)}% error)</strong> — True R<sub>x</sub> = <b>${truth.toFixed(1)} Ω</b>.<br>Lab Procedure: ${procOk ? 'Exemplary (Shunt & Sequence respected)' : 'Minor deduction (Check shunt protection / S1-before-S2)'}.`;
+        SoundFX.chime();
+      } else {
+        fb.className = 'feedback-box feedback-err';
+        fb.innerHTML = `<strong>✗ Try Again (${err.toFixed(2)}% error)</strong> — True R<sub>x</sub> = <b>${truth.toFixed(1)} Ω</b>. Balance I<sub>g</sub> to exact zero using 1× Fine shunt!`;
+      }
+      updateAll();
+    }
+
+    // =========================================================================
+    // 7. MASTER UI UPDATE
+    // =========================================================================
+    function updateAll() {
+      solveCircuit();
+      const r = state.res;
+
+      // Status Bar
+      const bar = document.getElementById('status-bar');
+      const msg = document.getElementById('status-msg');
+      if (!state.s1Closed) {
+        bar.className = 'status-bar';
+        msg.textContent = 'Battery Key S1 is OPEN — Close S1 first to energize the bridge.';
+      } else if (!r.galvConnected) {
+        bar.className = 'status-bar warn';
+        msg.textContent = r.activeMode === 'meter' && !state.meter.continuous
+          ? 'Jockey lifted — Hold Spacebar or Touch button to contact the 100 cm wire.'
+          : 'Galvanometer Key S2 is OPEN — Close S2 to read bridge deflection.';
+      } else if (r.isBalanced) {
+        bar.className = 'status-bar balanced';
+        msg.textContent = 'NULL BALANCE ACHIEVED — Zero current through galvanometer (I_g = 0).';
+      } else {
+        bar.className = 'status-bar warn';
+        msg.textContent = 'Bridge Unbalanced — Adjust R3 / Jockey until galvanometer needle rests at 0.';
+      }
+
+      document.getElementById('top-vbd').textContent = fmtV(r.VBD);
+      document.getElementById('top-ig').textContent = fmtI(r.Ig_coil);
+      const anyHot = r.P1 > 0.25 || r.P2 > 0.25 || r.P3 > 0.25 || r.Px > 0.25;
+      document.getElementById('top-hot-badge').classList.toggle('hidden', !anyHot);
+
+      // Galvanometer target angle (Full-scale coil current = 1 mA)
+      const fullScaleCoil = 0.001; // 1 mA coil FSD
+      const norm = r.Ig_coil / fullScaleCoil;
+      galvODE.pegged = Math.abs(norm) > 1.0;
+      if (galvODE.pegged && state.mode === 'challenge' && state.shunt === 1) {
+        state.challenge.peggedWarning = true;
+      }
+      galvODE.target = Math.max(-1.08, Math.min(1.08, norm)) * 52;
+
+      // DMM Readout
+      const nodeV = { A: r.VA, B: r.VB, C: r.VC, D: r.VD };
+      const vDiff = (nodeV[state.probes.red.node] || 0) - (nodeV[state.probes.blk.node] || 0);
+      document.getElementById('dmm-readout').textContent = fmtV(vDiff);
+      document.getElementById('dmm-red-node').textContent = 'Node ' + state.probes.red.node;
+      document.getElementById('dmm-blk-node').textContent = 'Node ' + state.probes.blk.node;
+      document.getElementById('va-txt').textContent = r.VA.toFixed(2);
+      document.getElementById('vb-txt').textContent = r.VB.toFixed(2);
+      document.getElementById('vc-txt').textContent = r.VC.toFixed(2);
+      document.getElementById('vd-txt').textContent = r.VD.toFixed(2);
+
+      // Switches & Labels
+      document.getElementById('btn-s1').textContent = state.s1Closed ? 'S1: ON' : 'S1: OFF';
+      document.getElementById('btn-s1').className = state.s1Closed ? 'btn btn-green' : 'btn';
+      document.getElementById('btn-s2').textContent = state.s2Closed ? 'S2: ON' : 'S2: OFF';
+      document.getElementById('btn-s2').className = state.s2Closed ? 'btn btn-green' : 'btn';
+
+      document.getElementById('lbl-vs').textContent = state.Vs.toFixed(1) + ' V';
+      document.getElementById('lbl-rint').textContent = state.r_int.toFixed(1) + ' Ω';
+      document.getElementById('lbl-r1').textContent = state.R1.toFixed(0) + ' Ω';
+      document.getElementById('lbl-r2').textContent = state.R2.toFixed(0) + ' Ω';
+      document.getElementById('lbl-rx').textContent = state.Rx.toFixed(1) + ' Ω';
+      document.getElementById('lbl-rg').textContent = state.Rg.toFixed(0) + ' Ω';
+      document.getElementById('lbl-mb-r').textContent = state.R1.toFixed(0) + ' Ω';
+      document.getElementById('lbl-mb-l').textContent = state.meter.jockeyCm.toFixed(1) + ' cm';
+      document.getElementById('lbl-strain').textContent = `${state.strain.microstrain >= 0 ? '+' : ''}${state.strain.microstrain} με`;
+      document.getElementById('lbl-gf').textContent = state.strain.gf.toFixed(2);
+
+      // Strain Gauge Readouts
+      if (state.mode === 'strain') {
+        const d = state.strain.gf * state.strain.microstrain * 1e-6;
+        const mult = state.strain.topo === 'quarter' ? 0.25 : (state.strain.topo === 'half' ? 0.5 : 1.0);
+        const vLin = r.VA * mult * d;
+        const vEx = -r.VBD; // VD - VB
+        const nl = Math.abs(vLin) > 1e-9 ? Math.abs((vEx - vLin) / vLin) * 100 : 0;
+        document.getElementById('sg-vexact').textContent = (vEx * 1000).toFixed(3) + ' mV';
+        document.getElementById('sg-vlin').textContent = (vLin * 1000).toFixed(3) + ' mV';
+        document.getElementById('sg-nonlin').textContent = nl.toFixed(3) + '%';
+      }
+
+      // Procedure indicator
+      const procEl = document.getElementById('proc-status');
+      if (procEl) {
+        if (state.challenge.peggedWarning) { procEl.textContent = 'Galv Pegged!'; procEl.style.color = '#ef4444'; }
+        else if (state.challenge.seqViolation) { procEl.textContent = 'S2 before S1!'; procEl.style.color = '#f59e0b'; }
+        else { procEl.textContent = 'Clean'; procEl.style.color = '#34d399'; }
+      }
+
+      // Telemetry Table
+      document.getElementById('tel-itot').textContent = fmtI(r.Itotal);
+      document.getElementById('tel-req').textContent = isFinite(r.Req) ? r.Req.toFixed(1) + ' Ω' : '∞ Ω';
+      const rows = [
+        { n: r.activeMode === 'meter' ? 'R (Left)' : 'R1', I: r.I1, V: r.VA - r.VB, P: r.P1 },
+        { n: r.activeMode === 'meter' ? 'Rx (Right)' : 'R2', I: r.I2, V: r.VB - r.VC, P: r.P2 },
+        { n: r.activeMode === 'meter' ? 'Wire L1' : 'R3', I: r.I3, V: r.VA - r.VD, P: r.P3 },
+        { n: r.activeMode === 'meter' ? 'Wire L2' : 'Rx', I: r.Ix, V: r.VD - r.VC, P: r.Px },
+        { n: 'Galv Coil', I: r.Ig_coil, V: r.VBD, P: r.Ig_coil * r.Ig_coil * state.Rg }
+      ];
+      document.getElementById('tel-tbody').innerHTML = rows.map(row => `
+        <tr class="${row.P > 0.25 ? 'hot-row' : ''}">
+          <td>${row.n}</td>
+          <td>${fmtI(row.I)}</td>
+          <td>${fmtV(row.V)}</td>
+          <td style="text-align:right;">${(row.P * 1000).toFixed(1)} mW${row.P > 0.25 ? ' ⚠' : ''}</td>
+        </tr>
+      `).join('');
+
+      // Live Equations
+      const hideRx = state.mode === 'challenge' && !state.challenge.solved;
+      if (r.activeMode === 'meter') {
+        document.getElementById('eq-ratio-sym').textContent = 'R / Rx = l₁ / l₂';
+        document.getElementById('eq-ratio-val').textContent =
+          `${state.R1}/${hideRx ? '???' : state.Rx.toFixed(1)} vs ${state.meter.jockeyCm.toFixed(1)}/${(100 - state.meter.jockeyCm).toFixed(1)}`;
+      } else {
+        document.getElementById('eq-ratio-sym').textContent = 'R1 / R2 = R3 / Rx';
+        document.getElementById('eq-ratio-val').textContent =
+          `${(r.R1 / r.R2).toFixed(3)} vs ${hideRx ? '???' : (r.R3 / r.Rx).toFixed(3)}`;
+      }
+      document.getElementById('eq-vth').textContent = `Vth = ${fmtV(r.Vth)}`;
+      document.getElementById('eq-rth').textContent = `Rth = ${hideRx ? '???' : r.Rth.toFixed(1) + ' Ω'}`;
+      document.getElementById('eq-ig-form').textContent =
+        `Ig_coil = ${state.shunt} × Vth / (Rth + ${(state.shunt * state.Rg).toFixed(1)}) = ${fmtI(r.Ig_coil)}`;
+
+      drawCurve();
+    }
+
+    // =========================================================================
+    // 8. DIRECT-MANIPULATION BENCH CANVAS (DIAMOND, METER, STRAIN)
+    // =========================================================================
+    const benchCanvas = document.getElementById('bench-canvas');
+    const bCtx = benchCanvas.getContext('2d');
+    let hitZones = []; // Interactive hit regions updated each frame
+    let hoveredZone = null;
+    let particlePhase = 0;
+
+    function resizeCanvases() {
+      ['bench-canvas', 'galv-canvas', 'curve-canvas'].forEach(id => {
+        const c = document.getElementById(id);
+        const rect = c.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        c.width = Math.max(1, Math.floor(rect.width * dpr));
+        c.height = Math.max(1, Math.floor(rect.height * dpr));
+      });
+      drawCurve();
+    }
+
+    function drawResistorBody(ctx, x, y, angle, label, valStr, ohms, isHot, isSelected, isHidden) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      if (isHot) {
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 16;
+      } else if (isSelected) {
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 12;
+      }
+
+      // Ceramic body
+      const w = 68, h = 22;
+      ctx.fillStyle = isHidden ? '#3b0764' : '#d6c3a5';
+      ctx.strokeStyle = isHot ? '#ef4444' : (isSelected ? '#38bdf8' : '#475569');
+      ctx.lineWidth = isSelected || isHot ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      if (isHidden) {
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('???', 0, 0);
+      } else {
+        // 4-band EIA Color Code
+        const bands = getResistorBands(ohms);
+        const bx = [-20, -8, 4, 18];
+        bands.forEach((col, i) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(bx[i], -h / 2 + 1, 6, h - 2);
+        });
+      }
+      ctx.restore();
+
+      // Label outside
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y - 22);
+      ctx.fillStyle = isHidden ? '#d8b4fe' : (isHot ? '#f87171' : '#38bdf8');
+      ctx.font = '600 11px monospace';
+      ctx.fillText(isHidden ? '??? Ω' : valStr, x, y + 32);
+    }
+
+    function drawSwitch(ctx, x, y, label, closed) {
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(x - 18, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 18, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = closed ? '#10b981' : '#ef4444';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - 18, y);
+      if (closed) ctx.lineTo(x + 18, y);
+      else ctx.lineTo(x + 12, y - 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y - 20);
+      ctx.restore();
+    }
+
+    function drawParticles(ctx, x1, y1, x2, y2, current, color) {
+      const absI = Math.abs(current);
+      if (absI < 1e-5) return;
+      const dir = (current >= 0 ? 1 : -1) * (state.conventionalFlow ? 1 : -1);
+      const speed = Math.min(2.2, 0.25 + Math.log10(1 + absI * 1000) * 0.6);
+      const count = 4;
+      ctx.fillStyle = color;
+      for (let i = 0; i < count; i++) {
+        let t = ((particlePhase * speed * dir) + i / count) % 1;
+        if (t < 0) t += 1;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawDiamondBench(ctx, W, H) {
+      hitZones = [];
+      const r = state.res;
+      const cx = W * 0.56, cy = H * 0.5;
+      const dx = Math.min(W * 0.22, 155), dy = Math.min(H * 0.34, 140);
+
+      const nA = { x: cx, y: cy - dy };
+      const nB = { x: cx - dx, y: cy };
+      const nC = { x: cx, y: cy + dy };
+      const nD = { x: cx + dx, y: cy };
+      const battX = Math.max(62, cx - dx - 115);
+
+      // Store node positions for DMM probe snapping
+      const nodes = { A: nA, B: nB, C: nC, D: nD };
+
+      // Background subtle grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // Wires
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      // Battery top -> S1 -> A
+      ctx.moveTo(battX, cy - 26); ctx.lineTo(battX, nA.y); ctx.lineTo(battX + 60, nA.y);
+      ctx.moveTo(battX + 96, nA.y); ctx.lineTo(nA.x, nA.y);
+      // C -> Battery bottom
+      ctx.moveTo(nC.x, nC.y); ctx.lineTo(battX, nC.y); ctx.lineTo(battX, cy + 26);
+      // Diamond arms
+      ctx.moveTo(nA.x, nA.y); ctx.lineTo(nB.x, nB.y); ctx.lineTo(nC.x, nC.y);
+      ctx.moveTo(nA.x, nA.y); ctx.lineTo(nD.x, nD.y); ctx.lineTo(nC.x, nC.y);
+      // Center Galv branch: B -> S2 -> G -> D
+      ctx.moveTo(nB.x, nB.y); ctx.lineTo(cx - 88, cy);
+      ctx.moveTo(cx - 52, cy); ctx.lineTo(cx - 24, cy);
+      ctx.moveTo(cx + 24, cy); ctx.lineTo(nD.x, nD.y);
+      ctx.stroke();
+
+      // Animated Current Particles
+      const pCol = state.conventionalFlow ? '#38bdf8' : '#c084fc';
+      drawParticles(ctx, nA.x, nA.y, nB.x, nB.y, r.I1, pCol);
+      drawParticles(ctx, nB.x, nB.y, nC.x, nC.y, r.I2, pCol);
+      drawParticles(ctx, nA.x, nA.y, nD.x, nD.y, r.I3, pCol);
+      drawParticles(ctx, nD.x, nD.y, nC.x, nC.y, r.Ix, pCol);
+      drawParticles(ctx, nB.x + 10, nB.y, nD.x - 10, nD.y, r.Ig_branch, '#f59e0b');
+
+      // Battery Symbol
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(battX, cy, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(battX - 10, cy - 6); ctx.lineTo(battX + 10, cy - 6); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(battX - 6, cy + 7); ctx.lineTo(battX + 6, cy + 7); ctx.stroke();
+      ctx.fillStyle = '#f1f5f9'; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(state.Vs.toFixed(1) + 'V', battX, cy + 42);
+
+      // Switches S1 & S2
+      const s1x = battX + 78, s1y = nA.y;
+      drawSwitch(ctx, s1x, s1y, 'S1 (Batt)', state.s1Closed);
+      hitZones.push({ type: 'switch', id: 's1', x: s1x, y: s1y, r: 26 });
+
+      const s2x = cx - 70, s2y = cy;
+      drawSwitch(ctx, s2x, s2y, 'S2 (Galv)', state.s2Closed);
+      hitZones.push({ type: 'switch', id: 's2', x: s2x, y: s2y, r: 24 });
+
+      // Galvanometer Center Circle
+      ctx.fillStyle = '#111827';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f59e0b'; ctx.font = '800 17px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('G', cx, cy);
+      ctx.textBaseline = 'alphabetic';
+
+      // Resistors with 4-band EIA Color Codes
+      const hideRx = state.mode === 'challenge' && !state.challenge.solved;
+      const resList = [
+        { id: 'R1', x: (nA.x + nB.x) / 2, y: (nA.y + nB.y) / 2, ang: Math.atan2(nB.y - nA.y, nB.x - nA.x), val: state.R1, P: r.P1, hide: false },
+        { id: 'R2', x: (nB.x + nC.x) / 2, y: (nB.y + nC.y) / 2, ang: Math.atan2(nC.y - nB.y, nC.x - nB.x), val: state.R2, P: r.P2, hide: false },
+        { id: 'R3', x: (nA.x + nD.x) / 2, y: (nA.y + nD.y) / 2, ang: Math.atan2(nD.y - nA.y, nD.x - nA.x), val: state.R3, P: r.P3, hide: false },
+        { id: 'Rx', x: (nD.x + nC.x) / 2, y: (nD.y + nC.y) / 2, ang: Math.atan2(nC.y - nD.y, nC.x - nD.x), val: state.Rx, P: r.Px, hide: hideRx }
+      ];
+      resList.forEach(item => {
+        drawResistorBody(ctx, item.x, item.y, item.ang, item.id, item.val.toFixed(item.id === 'R3' ? 1 : 0) + ' Ω', item.val, item.P > 0.25, state.selectedResistor === item.id, item.hide);
+        hitZones.push({ type: 'resistor', id: item.id, x: item.x, y: item.y, r: 34 });
+      });
+
+      // Nodes A, B, C, D
+      Object.entries(nodes).forEach(([name, pos]) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 12px Inter, sans-serif'; ctx.textAlign = 'center';
+        const ox = name === 'B' ? -18 : (name === 'D' ? 18 : 0);
+        const oy = name === 'A' ? -14 : (name === 'C' ? 20 : -12);
+        ctx.fillText(name, pos.x + ox, pos.y + oy);
+        hitZones.push({ type: 'node', id: name, x: pos.x, y: pos.y, r: 22 });
+      });
+
+      // Draggable DMM Probes (Red & Black)
+      ['red', 'blk'].forEach(pKey => {
+        const p = state.probes[pKey];
+        if (!p.dragging) {
+          const np = nodes[p.node];
+          p.x = np.x + (pKey === 'red' ? -10 : 10);
+          p.y = np.y + 14;
+        }
+        const col = pKey === 'red' ? '#ef4444' : '#94a3b8';
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        // Probe needle tip pointing up-left/right to node
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -14); ctx.stroke();
+        // Probe handle
+        ctx.fillStyle = col;
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(-6, 0, 12, 26, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(pKey === 'red' ? '+' : '−', 0, 16);
+        ctx.restore();
+        hitZones.push({ type: 'probe', id: pKey, x: p.x, y: p.y + 10, r: 22 });
+      });
+    }
+
+    function drawMeterBridge(ctx, W, H) {
+      hitZones = [];
+      const padX = 56;
+      const wireW = W - padX * 2;
+      const wireY = H * 0.66;
+      const stripY = H * 0.28;
+
+      // Wooden Baseboard
+      ctx.fillStyle = '#291d14';
+      ctx.strokeStyle = '#4a3525';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(22, 26, W - 44, H - 52, 12); ctx.fill(); ctx.stroke();
+
+      // Heavy Brass/Copper Strips
+      ctx.fillStyle = '#b45309';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      // Left L-strip
+      ctx.fillRect(padX - 10, stripY, 16, wireY - stripY + 8);
+      ctx.fillRect(padX - 10, stripY, wireW * 0.16, 16);
+      // Center strip
+      ctx.fillRect(padX + wireW * 0.34, stripY, wireW * 0.32, 16);
+      // Right L-strip
+      ctx.fillRect(padX + wireW - 6, stripY, 16, wireY - stripY + 8);
+      ctx.fillRect(padX + wireW * 0.84, stripY, wireW * 0.16 + 10, 16);
+
+      // Left Gap Resistor (Known R) & Right Gap Resistor (Unknown Rx)
+      const hideRx = state.mode === 'challenge' && !state.challenge.solved;
+      drawResistorBody(ctx, padX + wireW * 0.25, stripY + 8, 0, 'Known R', state.R1.toFixed(0) + ' Ω', state.R1, state.res.P1 > 0.25, false, false);
+      drawResistorBody(ctx, padX + wireW * 0.75, stripY + 8, 0, 'Unknown Rx', state.Rx.toFixed(1) + ' Ω', state.Rx, state.res.P2 > 0.25, false, hideRx);
+
+      // 100 cm Ruler Scale
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(padX, wireY + 12, wireW, 28);
+      ctx.strokeStyle = '#0f172a';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '600 9px monospace';
+      ctx.textAlign = 'center';
+      for (let cm = 0; cm <= 100; cm += 2) {
+        const x = padX + (cm / 100) * wireW;
+        const h = cm % 10 === 0 ? 12 : 6;
+        ctx.beginPath(); ctx.moveTo(x, wireY + 12); ctx.lineTo(x, wireY + 12 + h); ctx.stroke();
+        if (cm % 10 === 0) ctx.fillText(cm, x, wireY + 35);
+      }
+
+      // Constantan Wire
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(padX, wireY); ctx.lineTo(padX + wireW, wireY); ctx.stroke();
+
+      // Draggable Brass Jockey
+      const jx = padX + (state.meter.jockeyCm / 100) * wireW;
+      const touched = state.meter.continuous || state.meter.jockeyPressed;
+      const jy = touched ? wireY : wireY - 14;
+
+      // Wire from Center Terminal (B) -> Galvanometer -> Jockey
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, stripY + 16);
+      ctx.quadraticCurveTo(W / 2, wireY - 60, jx, jy - 26);
+      ctx.stroke();
+
+      // Jockey Handle
+      ctx.fillStyle = touched ? '#f59e0b' : '#94a3b8';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(jx, jy);
+      ctx.lineTo(jx - 9, jy - 28);
+      ctx.lineTo(jx + 9, jy - 28);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      hitZones.push({ type: 'jockey', id: 'jockey', x: jx, y: jy - 14, r: 30, padX, wireW });
+
+      // Live Magnifying Loupe above Jockey
+      const loupeX = Math.max(84, Math.min(W - 84, jx));
+      const loupeY = wireY - 92;
+      const loupeR = 44;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(loupeX, loupeY, loupeR, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc'; ctx.fill();
+      ctx.clip();
+
+      // Zoomed mm ticks (10 px per mm)
+      const pxPerCm = 36;
+      const centerCm = state.meter.jockeyCm;
+      ctx.strokeStyle = '#0f172a';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      for (let mm = Math.floor((centerCm - 2) * 10); mm <= Math.ceil((centerCm + 2) * 10); mm++) {
+        if (mm < 0 || mm > 1000) continue;
+        const tx = loupeX + (mm / 10 - centerCm) * pxPerCm;
+        const isCm = mm % 10 === 0;
+        const isHalf = mm % 5 === 0;
+        ctx.lineWidth = isCm ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(tx, loupeY + 4);
+        ctx.lineTo(tx, loupeY + (isCm ? 24 : (isHalf ? 18 : 13)));
+        ctx.stroke();
+        if (isCm) ctx.fillText(mm / 10, tx, loupeY - 6);
+      }
+      // Red crosshair
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(loupeX, loupeY - loupeR); ctx.lineTo(loupeX, loupeY + loupeR); ctx.stroke();
+      ctx.restore();
+
+      // Loupe Rim & Readout Pill
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(loupeX, loupeY, loupeR, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(loupeX - 34, loupeY + loupeR - 10, 68, 20, 6); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(state.meter.jockeyCm.toFixed(1) + ' cm', loupeX, loupeY + loupeR + 4);
+    }
+
+    function drawStrainBeam(ctx, W, H) {
+      hitZones = [];
+      const baseX = 75, baseY = H * 0.5;
+      const beamLen = W - 180;
+      const defl = (state.strain.microstrain / 2000) * (H * 0.28);
+
+      // Fixed Wall Clamp
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.fillRect(24, baseY - 80, baseX - 24, 160);
+      ctx.strokeRect(24, baseY - 80, baseX - 24, 160);
+
+      // Cantilever Beam (Cubic Bezier deflection)
+      const tipX = baseX + beamLen;
+      const tipY = baseY + defl;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.bezierCurveTo(baseX + beamLen * 0.45, baseY, baseX + beamLen * 0.7, tipY, tipX, tipY);
+      ctx.stroke();
+
+      // Strain Gauge Foil Pad near root
+      const sgX = baseX + 58;
+      const sgY = baseY + defl * 0.06;
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(sgX - 18, sgY - 13, 36, 5);
+      if (state.strain.topo !== 'quarter') {
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(sgX - 18, sgY + 8, 36, 5);
+      }
+
+      // Draggable Tip Handle
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(tipX, tipY, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('↕', tipX, tipY);
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${state.strain.microstrain >= 0 ? '+' : ''}${state.strain.microstrain} με`, tipX, tipY - 22);
+
+      hitZones.push({ type: 'beam', id: 'beam', x: tipX, y: tipY, r: 34, baseY, H });
+    }
+
+    // Pointer Events for Direct Manipulation
+    function getCanvasPt(e) {
+      const rect = benchCanvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    benchCanvas.addEventListener('pointerdown', (e) => {
+      const pt = getCanvasPt(e);
+      benchCanvas.setPointerCapture(e.pointerId);
+      for (let i = hitZones.length - 1; i >= 0; i--) {
+        const z = hitZones[i];
+        if (Math.hypot(pt.x - z.x, pt.y - z.y) <= z.r) {
+          if (z.type === 'switch') { toggleSwitch(z.id); return; }
+          if (z.type === 'resistor') { state.selectedResistor = z.id; SoundFX.click(640, 0.02); return; }
+          if (z.type === 'probe') { state.probes[z.id].dragging = true; return; }
+          if (z.type === 'jockey') { state.meter.draggingJockey = true; return; }
+          if (z.type === 'beam') { state.strain.draggingBeam = true; return; }
+        }
+      }
+    });
+
+    benchCanvas.addEventListener('pointermove', (e) => {
+      const pt = getCanvasPt(e);
+      // Dragging DMM Probe
+      ['red', 'blk'].forEach(k => {
+        if (state.probes[k].dragging) {
+          state.probes[k].x = pt.x;
+          state.probes[k].y = pt.y;
+          // Snap to nearest node if close
+          hitZones.filter(z => z.type === 'node').forEach(n => {
+            if (Math.hypot(pt.x - n.x, pt.y - n.y) < 30) {
+              if (state.probes[k].node !== n.id) {
+                state.probes[k].node = n.id;
+                SoundFX.click(780, 0.015);
+                updateAll();
+              }
+            }
+          });
+        }
+      });
+      // Dragging Meter Bridge Jockey
+      if (state.meter.draggingJockey) {
+        const jz = hitZones.find(z => z.type === 'jockey');
+        if (jz) {
+          const cm = ((pt.x - jz.padX) / jz.wireW) * 100;
+          setJockeyPos(cm);
+        }
+      }
+      // Dragging Strain Beam Tip
+      if (state.strain.draggingBeam) {
+        const bz = hitZones.find(z => z.type === 'beam');
+        if (bz) {
+          const maxDefl = bz.H * 0.28;
+          const micro = Math.max(-2000, Math.min(2000, Math.round(((pt.y - bz.baseY) / maxDefl) * 2000 / 10) * 10));
+          setStrain(micro);
+        }
+      }
+      // Hover cursor
+      hoveredZone = null;
+      for (let i = hitZones.length - 1; i >= 0; i--) {
+        const z = hitZones[i];
+        if (Math.hypot(pt.x - z.x, pt.y - z.y) <= z.r) { hoveredZone = z; break; }
+      }
+      benchCanvas.style.cursor = hoveredZone ? 'pointer' : 'default';
+    });
+
+    benchCanvas.addEventListener('pointerup', () => {
+      state.probes.red.dragging = false;
+      state.probes.blk.dragging = false;
+      state.meter.draggingJockey = false;
+      state.strain.draggingBeam = false;
+    });
+
+    // Mouse wheel on hovered resistor adjusts value directly!
+    benchCanvas.addEventListener('wheel', (e) => {
+      if (hoveredZone && hoveredZone.type === 'resistor') {
+        if (hoveredZone.id === 'Rx' && state.mode === 'challenge') return;
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 5 : -5;
+        const k = hoveredZone.id;
+        state[k] = Math.max(10, Math.min(1000, Math.round((state[k] + step) * 10) / 10));
+        if (k === 'R3') setDecadeFromR3(state.R3);
+        const sl = document.getElementById(`sl-${k.toLowerCase()}`);
+        if (sl) sl.value = state[k];
+        SoundFX.click(620, 0.015);
+        updateAll();
+      }
+    }, { passive: false });
+
+    // Keyboard fine-tuning for Meter Bridge Jockey & Tap-to-Touch
+    window.addEventListener('keydown', (e) => {
+      const b = state.mode === 'challenge' ? state.challengeBench : state.mode;
+      if (b !== 'meter') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); setJockeyPos(state.meter.jockeyCm - 0.1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); setJockeyPos(state.meter.jockeyCm + 0.1); }
+      if (e.code === 'Space' && !state.meter.continuous) { e.preventDefault(); setJockeyPressed(true); }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' && !state.meter.continuous) setJockeyPressed(false);
+    });
+
+    // =========================================================================
+    // 9. SPRING-DAMPED ANALOG GALVANOMETER CANVAS
+    // =========================================================================
+    function drawGalvanometer() {
+      const c = document.getElementById('galv-canvas');
+      const ctx = c.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const W = c.width / dpr, H = c.height / dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H * 0.88, R = Math.min(W * 0.42, H * 0.75);
+
+      // Scale Arc
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, R, (-90 - 52) * Math.PI / 180, (-90 + 52) * Math.PI / 180); ctx.stroke();
+
+      // Null Green Zone
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx, cy, R, (-90 - 3) * Math.PI / 180, (-90 + 3) * Math.PI / 180); ctx.stroke();
+
+      // Ticks
+      for (let i = -10; i <= 10; i++) {
+        const ang = (-90 + i * 5.2) * Math.PI / 180;
+        const maj = i % 5 === 0;
+        ctx.strokeStyle = maj ? '#cbd5e1' : '#64748b';
+        ctx.lineWidth = maj ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+        ctx.lineTo(cx + Math.cos(ang) * (R - (maj ? 12 : 7)), cy + Math.sin(ang) * (R - (maj ? 12 : 7)));
+        ctx.stroke();
+      }
+
+      // Labels
+      ctx.fillStyle = '#10b981'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('0', cx, cy - R + 24);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+      ctx.fillText('−1mA', cx - R * 0.72, cy - R * 0.45);
+      ctx.fillText('+1mA', cx + R * 0.72, cy - R * 0.45);
+      ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 11px monospace';
+      ctx.fillText(fmtI(state.res.Ig_coil || 0), cx, cy - R * 0.32);
+
+      // Overload LED
+      if (galvODE.pegged) {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(W - 18, 18, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText('OVERLOAD', W - 28, 21);
+      }
+
+      // Needle
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(galvODE.angle * Math.PI / 180);
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, -R + 4); ctx.stroke();
+      ctx.restore();
+
+      // Pivot Cap
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 10. CHARACTERISTIC CURVE CANVAS
+    // =========================================================================
+    function drawCurve() {
+      const c = document.getElementById('curve-canvas');
+      const ctx = c.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const W = c.width / dpr, H = c.height / dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { l: 46, r: 16, t: 16, b: 26 };
+      const pW = W - pad.l - pad.r, pH = H - pad.t - pad.b;
+      const isStrain = state.mode === 'strain';
+
+      document.getElementById('curve-title').innerHTML = isStrain
+        ? 'Strain Output: V<sub>out</sub> vs Microstrain (ε)'
+        : 'Characteristic Curve: V<sub>BD</sub> vs R3';
+
+      const xMin = isStrain ? -2000 : 0;
+      const xMax = isStrain ? 2000 : 1000;
+      const yMax = isStrain ? (state.Vs * 0.005) : (state.Vs * 0.55);
+      const yMin = -yMax;
+
+      const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pW;
+      const toY = y => pad.t + pH - ((y - yMin) / (yMax - yMin)) * pH;
+
+      // Zero Axis
+      const y0 = toY(0);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.stroke();
+
+      // Plot Curve
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const x = xMin + (i / 100) * (xMax - xMin);
+        let y = 0;
+        if (isStrain) {
+          const d = state.strain.gf * x * 1e-6;
+          const mult = state.strain.topo === 'quarter' ? 0.25 : (state.strain.topo === 'half' ? 0.5 : 1.0);
+          y = state.Vs * mult * d;
+        } else {
+          const r3 = Math.max(1, x);
+          y = state.Vs * (state.R2 / (state.R1 + state.R2) - state.Rx / (r3 + state.Rx));
+        }
+        const cx = toX(x), cy = Math.max(pad.t, Math.min(H - pad.b, toY(y)));
+        if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      // Live Operating Dot
+      const curX = isStrain ? state.strain.microstrain : Math.min(1000, state.R3);
+      const curY = isStrain ? -(state.res.VBD || 0) : (state.res.Vth || 0);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(toX(curX), Math.max(pad.t, Math.min(H - pad.b, toY(curY))), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(isStrain ? (yMax * 1000).toFixed(1) + 'mV' : yMax.toFixed(1) + 'V', pad.l - 5, pad.t + 8);
+      ctx.fillText('0', pad.l - 5, y0 + 3);
+      ctx.textAlign = 'center';
+      ctx.fillText(isStrain ? '−2000 με' : '0 Ω', pad.l + 14, H - 8);
+      ctx.fillText(isStrain ? '+2000 με' : '1000 Ω', W - pad.r - 20, H - 8);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 11. 60 FPS ANIMATION LOOP
+    // =========================================================================
+    let lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      particlePhase += dt;
+
+      // 2nd-order ODE Galvanometer Needle Physics
+      const k = 140, c = 15;
+      const acc = (galvODE.target - galvODE.angle) * k - galvODE.vel * c;
+      galvODE.vel += acc * dt;
+      galvODE.angle += galvODE.vel * dt;
+
+      // Draw Bench Canvas
+      const dpr = window.devicePixelRatio || 1;
+      const W = benchCanvas.width / dpr, H = benchCanvas.height / dpr;
+      bCtx.save();
+      bCtx.scale(dpr, dpr);
+      bCtx.clearRect(0, 0, W, H);
+      const activeBench = state.mode === 'challenge' ? state.challengeBench : state.mode;
+      if (activeBench === 'diamond') drawDiamondBench(bCtx, W, H);
+      else if (activeBench === 'meter') drawMeterBridge(bCtx, W, H);
+      else drawStrainBeam(bCtx, W, H);
+      bCtx.restore();
+
+      // Draw Galvanometer
+      drawGalvanometer();
+
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // 12. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = function () {
+      buildDecadeBox();
+      resizeCanvases();
+      updateAll();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetroLab — Precision Micrometer Simulator</title>
+  <style>
+    :root {
+      --bg-app: #0b0f17;
+      --bg-panel: #111827;
+      --bg-card: #161f30;
+      --bg-elevated: #1e293b;
+      --border: #263349;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-blue: #3b82f6;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-panel: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: linear-gradient(180deg, #131c2e 0%, #0e1523 100%);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: #06101c;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    button, select, input[type="number"] {
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled), select:hover {
+      background: #273549;
+      border-color: #475569;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      border-color: #0ea5e9;
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #0ea5e9, #0284c7);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #059669, #047857);
+      border-color: #10b981;
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: linear-gradient(180deg, #10b981, #059669);
+    }
+
+    .btn-toggle.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-toggle.active-warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .btn-toggle.active-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    /* Main Layout */
+    .workspace {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Workbench Canvas Section */
+    .workbench-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+    }
+
+    .workbench-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .pill strong {
+      color: var(--text-primary);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+    .pill-dot.locked { background: var(--accent-rose); }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background: #0d131f;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .canvas-container:active {
+      cursor: grabbing;
+    }
+
+    #microCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      font-size: 0.72rem;
+      color: rgba(148, 163, 184, 0.78);
+      background: rgba(11, 15, 23, 0.72);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      pointer-events: none;
+    }
+
+    /* Workbench Control Strip */
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+    }
+
+    .slider-group {
+      flex: 1 1 280px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-group label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #28354b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #0b1220;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+      cursor: pointer;
+    }
+
+    .step-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-buttons button {
+      font-family: var(--font-mono);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Middle Grid: Loupe + Metrology Breakdown + Controls */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+
+    /* Optical Loupe */
+    .loupe-wrapper {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid #334155;
+      background: #0a0f18;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
+    }
+
+    #loupeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .loupe-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Metrology Readout & Formulas */
+    .digital-display {
+      background: #070b12;
+      border: 1px solid #1e293b;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .digital-value {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .digital-value.blind {
+      color: var(--accent-amber);
+      font-size: 1.25rem;
+      text-shadow: none;
+    }
+
+    .digital-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .formula-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.8rem;
+    }
+
+    .formula-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .formula-label {
+      color: var(--text-secondary);
+    }
+
+    .formula-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .formula-val.cyan { color: var(--accent-cyan); }
+    .formula-val.emerald { color: var(--accent-emerald); }
+    .formula-val.amber { color: var(--accent-amber); }
+
+    /* Form Controls in Right Panel */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+      gap: 5px;
+    }
+
+    .segmented button {
+      padding: 6px 6px;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .segmented button.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .row-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row-inline select {
+      flex: 1;
+    }
+
+    /* Bottom Grid: Quiz Mode + Lab Observation Sheet */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 16px;
+    }
+
+    .quiz-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-stats {
+      display: flex;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .stat-chip {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-chip span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .stat-chip strong {
+      font-size: 1.05rem;
+      color: var(--accent-cyan);
+    }
+
+    .quiz-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .quiz-input-row input {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      background: #0a0f18;
+    }
+
+    .quiz-feedback {
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      min-height: 54px;
+    }
+
+    .quiz-feedback.correct {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--accent-emerald);
+      color: #a7f3d0;
+    }
+
+    .quiz-feedback.incorrect {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: var(--accent-rose);
+      color: #fecdd3;
+    }
+
+    /* Observation Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #0c121e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #141d2e;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tbody tr:hover {
+      background: rgba(34, 211, 238, 0.05);
+    }
+
+    .table-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .mean-readout {
+      font-family: var(--font-mono);
+      color: var(--accent-emerald);
+      font-weight: 700;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--accent-cyan);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .dashboard-grid > .panel:first-child {
+        grid-column: 1 / -1;
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-container {
+        height: 320px;
+      }
+      .topbar {
+        padding: 10px 14px;
+      }
+      .workspace {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Top Precision Instrument Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">ML</div>
+      <div>
+        <h1>MetroLab Micrometer Simulator</h1>
+        <p>0–25 mm Precision Screw Gauge Workbench • ISO 3611</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <select id="finishSelect" title="Micrometer Finish">
+        <option value="chrome">Finish: Satin Chrome</option>
+        <option value="brass">Finish: Machined Brass</option>
+        <option value="black">Finish: Matte Black</option>
+      </select>
+      <button id="btnCallouts" class="btn-toggle" title="Toggle 10-Part Mechanical Callouts">Part Callouts</button>
+      <button id="btnGuides" class="btn-toggle active" title="Toggle MSR/CSR Alignment Guides">Reading Guides</button>
+      <button id="btnBlind" class="btn-toggle" title="Hide Digital Readouts for Manual Practice">Exam / Blind Mode</button>
+      <button id="btnSound" class="btn-toggle" title="Toggle Synthesized Mechanical Audio">Sound: Off</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 2. High-DPI Interactive Micrometer Workbench -->
+    <section class="workbench-card">
+      <div class="workbench-header">
+        <div class="status-pills">
+          <span class="pill"><span id="lockDot" class="pill-dot"></span><span id="lockStatusText">UNLOCKED</span></span>
+          <span class="pill">Mode: <strong id="pillMode">Specimen</strong></span>
+          <span class="pill">Pitch / LC: <strong id="pillLC">0.5 mm / 0.01 mm</strong></span>
+          <span class="pill">Zero Error: <strong id="pillZE">0.00 mm</strong></span>
+          <span class="pill" id="pillContact" style="display:none; border-color: var(--accent-emerald); color: var(--accent-emerald);">● Ratchet Slip / Contact</span>
+        </div>
+        <div class="row-inline">
+          <button id="btnClamp" class="btn-emerald">Ratchet Clamp</button>
+          <button id="btnLock" class="btn-toggle">Lock Lever</button>
+          <button id="btnZeroSpindle">Close Spindle (0)</button>
+        </div>
+      </div>
+
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="microCanvas"></canvas>
+        <div class="canvas-hint">Drag thimble or ratchet horizontally/vertically • Scroll wheel (1 LC) • Click Lock Lever • ← / → (1 pitch) • Shift + ← / → (1 LC)</div>
+      </div>
+
+      <div class="control-strip">
+        <div class="slider-group">
+          <label for="spindleSlider">Spindle Position</label>
+          <input type="range" id="spindleSlider" min="0" max="25000" step="10" value="7840" />
+        </div>
+        <div class="step-buttons">
+          <button id="btnStepMPitch" title="Decrease by 1 Pitch">-0.5 mm</button>
+          <button id="btnStepMLC" title="Decrease by 1 Least Count">-1 LC</button>
+          <button id="btnStepPLC" title="Increase by 1 Least Count">+1 LC</button>
+          <button id="btnStepPPitch" title="Increase by 1 Pitch">+0.5 mm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Middle 3-Column Dashboard: 5× Optical Loupe | Metrology Breakdown | Calibration & Specimens -->
+    <section class="dashboard-grid">
+      <!-- Panel 1: 5x Optical Zoom Loupe -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>5× Optical Zoom Loupe</h2>
+          <span class="badge">SLEEVE &amp; THIMBLE JUNCTION</span>
+        </div>
+        <div class="loupe-wrapper">
+          <canvas id="loupeCanvas"></canvas>
+        </div>
+        <div class="loupe-legend">
+          <div class="legend-item"><span class="swatch" style="background:#22d3ee;"></span>MSR (Sleeve Edge)</div>
+          <div class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>Datum Line</div>
+          <div class="legend-item"><span class="swatch" style="background:#10b981;"></span>Coinciding CSR (n)</div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Metrology Breakdown -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Metrology Breakdown</h2>
+          <span class="badge">EXACT 1 µm FIXED-POINT</span>
+        </div>
+
+        <div class="digital-display">
+          <div>
+            <div style="font-size:0.7rem; color:var(--text-secondary); text-transform:uppercase;">Corrected Reading</div>
+            <div id="digitalTrue" class="digital-value">7.84 mm</div>
+          </div>
+          <div class="digital-sub" id="digitalInch">0.3087 in</div>
+        </div>
+
+        <div class="formula-list">
+          <div class="formula-row">
+            <span class="formula-label">Pitch &amp; LC (Pitch / N)</span>
+            <span class="formula-val" id="valLC">0.5 / 50 = 0.01 mm</span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">Main Scale Reading (MSR)</span>
+            <span class="formula-val cyan" id="valMSR">7.50 mm (7 + 0.5)</span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">Circular Scale (n × LC)</span>
+            <span class="formula-val emerald" id="valCSR">34 × 0.01 = 0.34 mm</span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">Observed = MSR + CSR</span>
+            <span class="formula-val" id="valObs">7.84 mm</span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">Zero Error (ZE)</span>
+            <span class="formula-val amber" id="valZE">0.00 mm</span>
+          </div>
+          <div class="formula-row" style="border-color: rgba(16,185,129,0.45);">
+            <span class="formula-label" style="color:var(--text-primary); font-weight:600;">True = Observed − ZE</span>
+            <span class="formula-val emerald" id="valTrue">7.84 mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Calibration & Specimens -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Calibration &amp; Specimens</h2>
+          <span class="badge">RATCHET PHYSICS</span>
+        </div>
+
+        <div class="control-group">
+          <label>Measurement Mode</label>
+          <div class="segmented" id="modeButtons">
+            <button data-mode="freehand">Freehand</button>
+            <button data-mode="specimen" class="active">Specimen</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Machined Specimen</label>
+          <div class="row-inline">
+            <select id="specimenSelect">
+              <option value="block" selected>Steel Gauge Block</option>
+              <option value="bearing">Brass Ball Bearing</option>
+              <option value="sheet">Aluminum Sheet</option>
+              <option value="wire">Precision Wire / Pin</option>
+              <option value="washer">Steel Washer</option>
+            </select>
+            <button id="btnRandomSize">Randomize Size</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Pitch &amp; Least Count</label>
+          <div class="segmented" id="lcButtons">
+            <button data-lc="10" class="active">0.01 mm<br><span style="font-size:0.68rem;opacity:0.8;">0.5 mm / 50</span></button>
+            <button data-lc="5">0.005 mm<br><span style="font-size:0.68rem;opacity:0.8;">0.5 mm / 100</span></button>
+            <button data-lc="20">0.02 mm<br><span style="font-size:0.68rem;opacity:0.8;">1.0 mm / 50</span></button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Zero Error Calibration: <span id="zeSliderLabel" style="color:var(--accent-amber); font-family:var(--font-mono);">0.00 mm</span></label>
+          <div class="segmented" id="zePresets">
+            <button data-ze="-100">-0.10</button>
+            <button data-ze="-50">-0.05</button>
+            <button data-ze="0" class="active">0.00</button>
+            <button data-ze="50">+0.05</button>
+            <button data-ze="100">+0.10</button>
+          </div>
+          <input type="range" id="zeSlider" min="-250" max="250" step="10" value="0" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Bottom 2-Column Grid: Interactive Practice Quiz & Lab Observation Sheet -->
+    <section class="bottom-grid">
+      <!-- Panel 1: Interactive Practice Quiz -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Interactive Practice Quiz</h2>
+          <label style="font-size:0.75rem; color:var(--text-secondary); display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="quizIncludeZE" /> Include Zero Error
+          </label>
+        </div>
+
+        <div class="quiz-box">
+          <div class="quiz-stats">
+            <div class="stat-chip"><span>Score</span><strong id="quizScore">0 / 0</strong></div>
+            <div class="stat-chip"><span>Streak</span><strong id="quizStreak" style="color:var(--accent-emerald);">0 🔥</strong></div>
+          </div>
+
+          <div class="row-inline">
+            <button id="btnNewQuiz" class="btn-primary" style="flex:1;">Start New Challenge</button>
+            <button id="btnExitQuiz" style="display:none;">Exit Quiz</button>
+          </div>
+
+          <div class="quiz-input-row">
+            <input type="number" id="quizAnswerInput" step="0.005" placeholder="Enter corrected reading (mm)" disabled />
+            <button id="btnSubmitQuiz" class="btn-emerald" disabled>Submit</button>
+          </div>
+
+          <div id="quizFeedback" class="quiz-feedback">
+            Click <strong>Start New Challenge</strong> to clamp a hidden-dimension specimen and test your micrometer reading skills.
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Lab Observation Sheet -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Lab Observation Sheet</h2>
+          <div class="row-inline">
+            <button id="btnRecord" class="btn-primary">+ Record Reading</button>
+            <button id="btnExportCSV">Export CSV</button>
+            <button id="btnClearTable">Clear</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Mode</th>
+                <th>Specimen</th>
+                <th>MSR (mm)</th>
+                <th>CSR (n)</th>
+                <th>Obs (mm)</th>
+                <th>ZE (mm)</th>
+                <th>True (mm)</th>
+              </tr>
+            </thead>
+            <tbody id="obsTableBody">
+              <tr>
+                <td colspan="8" style="text-align:center; color:var(--text-muted); padding:18px;">
+                  No trials recorded yet. Position the spindle and click <strong>+ Record Reading</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span style="color:var(--text-secondary);">Trials: <strong id="trialCount" style="color:var(--text-primary);">0</strong></span>
+          <span>Mean True Reading: <span id="meanReading" class="mean-readout">—</span></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. EXACT 1 µm FIXED-POINT METROLOGY ENGINE (1 unit = 0.001 mm = 1 µm)
+       *    Range: 0 to 25000 µm (0.000 to 25.000 mm). Zero floating-point drift.
+       * ========================================================================= */
+      const MAX_U = 25000;
+
+      const LC_CONFIG = {
+        10: { lcU: 10, pitchU: 500,  N: 50,  hasHalfMm: true,  decimals: 2, pitchLabel: '0.5 mm', lcLabel: '0.01 mm' },
+        5:  { lcU: 5,  pitchU: 500,  N: 100, hasHalfMm: true,  decimals: 3, pitchLabel: '0.5 mm', lcLabel: '0.005 mm' },
+        20: { lcU: 20, pitchU: 1000, N: 50,  hasHalfMm: false, decimals: 2, pitchLabel: '1.0 mm', lcLabel: '0.02 mm' }
+      };
+
+      const SPECIMENS = {
+        block:   { name: 'Steel Gauge Block',   dimU: 7840,  color: '#94a3b8', accent: '#cbd5e1', kind: 'block' },
+        bearing: { name: 'Brass Ball Bearing',  dimU: 11420, color: '#d4af37', accent: '#f7e396', kind: 'bearing' },
+        sheet:   { name: 'Aluminum Sheet',      dimU: 1860,  color: '#cbd5e1', accent: '#f1f5f9', kind: 'sheet' },
+        wire:    { name: 'Precision Wire / Pin',dimU: 3480,  color: '#c87544', accent: '#f0a875', kind: 'wire' },
+        washer:  { name: 'Steel Washer',        dimU: 2650,  color: '#7c8ea6', accent: '#b8c7d9', kind: 'washer' }
+      };
+
+      const FINISH_PALETTES = {
+        chrome: {
+          frameDark: '#334155', frameMid: '#64748b', frameLight: '#cbd5e1',
+          gripBg: '#111827', gripBorder: '#334155',
+          metalTop: '#e8eef5', metalMid: '#bcc7d6', metalBot: '#7d8ca0',
+          thimbleTop: '#dce4ef', thimbleMid: '#aebbc9', thimbleBot: '#6b7a8e',
+          knurlDark: '#475569', knurlLight: '#cbd5e1',
+          engraving: '#0f172a', border: '#475569',
+          lockIdle: '#64748b', lockHi: '#e2e8f0'
+        },
+        brass: {
+          frameDark: '#594218', frameMid: '#94702c', frameLight: '#e0c072',
+          gripBg: '#1c160c', gripBorder: '#6b4f1d',
+          metalTop: '#f5e4b3', metalMid: '#cfa957', metalBot: '#8f6c27',
+          thimbleTop: '#ebd59b', thimbleMid: '#c49d4b', thimbleBot: '#7e5d20',
+          knurlDark: '#6b4e1a', knurlLight: '#f3e1ad',
+          engraving: '#1c1406', border: '#6b4f1d',
+          lockIdle: '#8a6623', lockHi: '#f7e7b4'
+        },
+        black: {
+          frameDark: '#0f1520', frameMid: '#1e2838', frameLight: '#3b485e',
+          gripBg: '#090d14', gripBorder: '#273449',
+          metalTop: '#475569', metalMid: '#2a3444', metalBot: '#151c27',
+          thimbleTop: '#3e4a5c', thimbleMid: '#242e3d', thimbleBot: '#131924',
+          knurlDark: '#0f172a', knurlLight: '#475569',
+          engraving: '#e2e8f0', border: '#526075',
+          lockIdle: '#475569', lockHi: '#94a3b8'
+        }
+      };
+
+      const state = {
+        trueU: 7840,        // True spindle opening in µm (0..25000)
+        lcU: 10,            // 10 (0.01mm), 5 (0.005mm), 20 (0.02mm)
+        zeU: 0,             // Zero error in µm (-250..+250)
+        locked: false,
+        mode: 'specimen',   // 'freehand' | 'specimen'
+        specimenKey: 'block',
+        finish: 'chrome',
+        showCallouts: false,
+        showGuides: true,
+        blindMode: false,
+        soundEnabled: false,
+        inContact: false,
+        ratchetAngle: 0,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragStartU: 0,
+        animTargetU: null,
+        // Quiz state
+        quizActive: false,
+        quizAnswered: false,
+        quizCorrectCount: 0,
+        quizTotalCount: 0,
+        quizStreak: 0,
+        // Observation table
+        trials: []
+      };
+
+      /* =========================================================================
+       * 2. WEB AUDIO SYNTHESIZER (Mechanical Tick, Lock Click, 3-Click Ratchet)
+       * ========================================================================= */
+      let audioCtx = null;
+      let lastTickTime = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(type) {
+        if (!state.soundEnabled) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        if (type === 'tick' && now - lastTickTime < 0.025) return;
+        if (type === 'tick') lastTickTime = now;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'tick') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1600, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.016);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+          osc.start(now);
+          osc.stop(now + 0.02);
+        } else if (type === 'ratchet') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1950, now);
+          osc.frequency.exponentialRampToValueAtTime(750, now + 0.028);
+          gain.gain.setValueAtTime(0.065, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+          osc.start(now);
+          osc.stop(now + 0.036);
+        } else if (type === 'lock') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(state.locked ? 640 : 460, now);
+          osc.frequency.exponentialRampToValueAtTime(state.locked ? 960 : 320, now + 0.05);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'contact') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        }
+      }
+
+      /* =========================================================================
+       * 3. METROLOGY COMPUTATION HELPERS
+       * ========================================================================= */
+      function quantizeU(valU, lcU = state.lcU) {
+        return Math.round(valU / lcU) * lcU;
+      }
+
+      function fmtMm(u, decimals = LC_CONFIG[state.lcU].decimals) {
+        const sign = u < 0 ? '-' : '';
+        return sign + (Math.abs(u) / 1000).toFixed(decimals);
+      }
+
+      function fmtSignedMm(u, decimals = LC_CONFIG[state.lcU].decimals) {
+        if (u === 0) return (0).toFixed(decimals);
+        return (u > 0 ? '+' : '-') + (Math.abs(u) / 1000).toFixed(decimals);
+      }
+
+      function getMetrology() {
+        const cfg = LC_CONFIG[state.lcU];
+        const obsU = state.trueU + state.zeU;
+        const pitchSteps = Math.floor(obsU / cfg.pitchU);
+        const msrU = pitchSteps * cfg.pitchU;
+        const remU = obsU - msrU;
+        const n = Math.round(remU / cfg.lcU) % cfg.N;
+        const csrU = n * cfg.lcU;
+        const wholeMm = Math.floor(msrU / 1000);
+        const hasHalf = cfg.hasHalfMm && ((msrU - wholeMm * 1000) >= 500);
+        return {
+          cfg,
+          trueU: state.trueU,
+          zeU: state.zeU,
+          obsU,
+          msrU,
+          wholeMm,
+          hasHalf,
+          n,
+          csrU
+        };
+      }
+
+      /* =========================================================================
+       * 4. COLLISION PHYSICS & RATCHET-STOP ENGINE
+       * ========================================================================= */
+      function getActiveSpecimen() {
+        return state.mode === 'specimen' ? SPECIMENS[state.specimenKey] : null;
+      }
+
+      function triggerRatchetSlip() {
+        state.ratchetAngle += 0.38;
+        playSound('ratchet');
+      }
+
+      function setTrueU(rawU, { allowSound = true } = {}) {
+        if (state.locked) return;
+        let nextU = Math.max(0, Math.min(MAX_U, quantizeU(rawU)));
+        let contact = false;
+        let pushedPast = false;
+
+        const spec = getActiveSpecimen();
+        if (spec) {
+          const qDim = quantizeU(spec.dimU);
+          if (nextU <= qDim) {
+            if (rawU < qDim - state.lcU * 0.5 && state.inContact) {
+              pushedPast = true;
+            }
+            nextU = qDim;
+            contact = true;
+          }
+        }
+
+        const prevContact = state.inContact;
+        const changed = nextU !== state.trueU;
+        state.trueU = nextU;
+        state.inContact = contact;
+
+        if (allowSound) {
+          if (pushedPast) {
+            triggerRatchetSlip();
+          } else if (contact && !prevContact) {
+            playSound('contact');
+          } else if (changed) {
+            playSound('tick');
+          }
+        }
+
+        updateUI();
+        renderAll();
+      }
+
+      function ratchetClamp() {
+        if (state.locked) {
+          showToast('Unlock the Lock Lever first.');
+          return;
+        }
+        const spec = getActiveSpecimen();
+        if (!spec) {
+          showToast('Switch to Specimen mode to use Ratchet Clamp.');
+          return;
+        }
+        state.animTargetU = quantizeU(spec.dimU);
+        requestAnimationFrame(stepClampAnim);
+      }
+
+      function stepClampAnim() {
+        if (state.animTargetU === null || state.locked) {
+          state.animTargetU = null;
+          return;
+        }
+        const diff = state.animTargetU - state.trueU;
+        if (Math.abs(diff) <= state.lcU * 2) {
+          const finalU = state.animTargetU;
+          state.animTargetU = null;
+          setTrueU(finalU, { allowSound: true });
+          // Emit 3 realistic constant-force ratchet-stop clicks
+          [110, 240, 370].forEach(delay => {
+            setTimeout(() => {
+              if (state.inContact) {
+                triggerRatchetSlip();
+                renderAll();
+              }
+            }, delay);
+          });
+          showToast('Ratchet Clamp engaged — 3 constant-force slip clicks.');
+          return;
+        }
+        setTrueU(state.trueU + diff * 0.22, { allowSound: false });
+        requestAnimationFrame(stepClampAnim);
+      }
+
+      /* =========================================================================
+       * 5. HIGH-DPI WORKBENCH CANVAS RENDERER (OUTSIDE MICROMETER)
+       * ========================================================================= */
+      const microCanvas = document.getElementById('microCanvas');
+      const ctx = microCanvas.getContext('2d');
+      const loupeCanvas = document.getElementById('loupeCanvas');
+      const lctx = loupeCanvas.getContext('2d');
+
+      let layout = {
+        w: 1000, h: 410,
+        axisY: 165,
+        anvilX: 165,
+        pxPerMm: 6.4,
+        sleeveZeroX: 430,
+        lockRect: { x: 0, y: 0, w: 0, h: 0 },
+        thimbleRect: { x: 0, y: 0, w: 0, h: 0 }
+      };
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const cRect = microCanvas.parentElement.getBoundingClientRect();
+        microCanvas.width = Math.max(300, Math.floor(cRect.width * dpr));
+        microCanvas.height = Math.max(240, Math.floor(cRect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        layout.w = cRect.width;
+        layout.h = cRect.height;
+        layout.axisY = cRect.height * 0.40;
+        const px = Math.max(3.1, Math.min(7.2, (cRect.width - 140) / 132));
+        layout.pxPerMm = px;
+        layout.anvilX = Math.max(85, cRect.width * 0.5 - 48 * px);
+        layout.sleeveZeroX = layout.anvilX + 41 * px;
+
+        const lRect = loupeCanvas.parentElement.getBoundingClientRect();
+        loupeCanvas.width = Math.max(260, Math.floor(lRect.width * dpr));
+        loupeCanvas.height = Math.max(180, Math.floor(lRect.height * dpr));
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        renderAll();
+      }
+
+      function drawWorkbenchBg(c, w, h) {
+        const bgGrad = c.createRadialGradient(w * 0.45, h * 0.42, 40, w * 0.5, h * 0.5, w * 0.85);
+        bgGrad.addColorStop(0, '#182234');
+        bgGrad.addColorStop(1, '#0b101a');
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, w, h);
+
+        c.strokeStyle = 'rgba(148, 163, 184, 0.055)';
+        c.lineWidth = 1;
+        const step = 28;
+        c.beginPath();
+        for (let x = 0; x < w; x += step) { c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, h); }
+        for (let y = 0; y < h; y += step) { c.moveTo(0, y + 0.5); c.lineTo(w, y + 0.5); }
+        c.stroke();
+      }
+
+      function drawSpecimen(c, anvilX, axisY, px) {
+        const spec = getActiveSpecimen();
+        if (!spec) return;
+        const wPx = (spec.dimU / 1000) * px;
+
+        c.save();
+        c.shadowColor = 'rgba(0,0,0,0.55)';
+        c.shadowBlur = 12;
+        c.shadowOffsetY = 5;
+
+        if (spec.kind === 'bearing') {
+          const r = wPx / 2;
+          const cx = anvilX + r;
+          const g = c.createRadialGradient(cx - r * 0.3, axisY - r * 0.3, r * 0.1, cx, axisY, r);
+          g.addColorStop(0, '#fff7d6');
+          g.addColorStop(0.35, spec.accent);
+          g.addColorStop(0.8, spec.color);
+          g.addColorStop(1, '#6b5314');
+          c.fillStyle = g;
+          c.beginPath();
+          c.arc(cx, axisY, r, 0, Math.PI * 2);
+          c.fill();
+        } else if (spec.kind === 'wire') {
+          const r = Math.max(4, wPx / 2);
+          const cx = anvilX + r;
+          const g = c.createRadialGradient(cx - r * 0.25, axisY - r * 0.25, 1, cx, axisY, r);
+          g.addColorStop(0, '#ffd8b8');
+          g.addColorStop(0.4, spec.accent);
+          g.addColorStop(1, '#6e3818');
+          c.fillStyle = g;
+          c.beginPath();
+          c.arc(cx, axisY, r, 0, Math.PI * 2);
+          c.fill();
+        } else if (spec.kind === 'sheet') {
+          const hPx = Math.max(54, px * 11);
+          const g = c.createLinearGradient(anvilX, axisY - hPx / 2, anvilX, axisY + hPx / 2);
+          g.addColorStop(0, spec.accent);
+          g.addColorStop(0.5, spec.color);
+          g.addColorStop(1, '#64748b');
+          c.fillStyle = g;
+          c.fillRect(anvilX, axisY - hPx / 2, Math.max(3, wPx), hPx);
+          c.strokeStyle = 'rgba(255,255,255,0.35)';
+          c.strokeRect(anvilX + 0.5, axisY - hPx / 2 + 0.5, Math.max(2, wPx - 1), hPx - 1);
+        } else if (spec.kind === 'washer') {
+          const hPx = Math.max(38, px * 8.5);
+          const g = c.createLinearGradient(anvilX, axisY - hPx / 2, anvilX, axisY + hPx / 2);
+          g.addColorStop(0, spec.accent);
+          g.addColorStop(0.5, spec.color);
+          g.addColorStop(1, '#334155');
+          c.fillStyle = g;
+          c.fillRect(anvilX, axisY - hPx / 2, wPx, hPx);
+          c.fillStyle = 'rgba(11, 16, 26, 0.55)';
+          c.fillRect(anvilX, axisY - hPx * 0.2, wPx, hPx * 0.4);
+          c.strokeStyle = 'rgba(255,255,255,0.25)';
+          c.strokeRect(anvilX + 0.5, axisY - hPx / 2 + 0.5, wPx - 1, hPx - 1);
+        } else {
+          const hPx = Math.max(44, px * 9.5);
+          const g = c.createLinearGradient(anvilX, axisY - hPx / 2, anvilX, axisY + hPx / 2);
+          g.addColorStop(0, spec.accent);
+          g.addColorStop(0.45, spec.color);
+          g.addColorStop(1, '#334155');
+          c.fillStyle = g;
+          c.beginPath();
+          c.roundRect(anvilX, axisY - hPx / 2, wPx, hPx, 3);
+          c.fill();
+          c.strokeStyle = 'rgba(255,255,255,0.28)';
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      function renderMicrometer() {
+        const w = layout.w;
+        const h = layout.h;
+        const ay = layout.axisY;
+        const ax = layout.anvilX;
+        const px = layout.pxPerMm;
+        const szx = layout.sleeveZeroX;
+        const pal = FINISH_PALETTES[state.finish];
+        const m = getMetrology();
+
+        drawWorkbenchBg(ctx, w, h);
+
+        const trueMm = state.trueU / 1000;
+        const obsMm = m.obsU / 1000;
+        const spindleFaceX = ax + trueMm * px;
+        const frameRightX = ax + 29 * px;
+        const sleeveH = Math.max(22, px * 4.2);
+        const thimbleH = Math.max(32, px * 6.1);
+        const spindleH = Math.max(10, px * 1.9);
+
+        drawSpecimen(ctx, ax, ay, px);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 8;
+
+        // 1. Heavy Curved C-Frame
+        const frameCenterX = (ax + frameRightX) / 2;
+        const outerRx = (frameRightX - ax) / 2 + px * 6.5;
+        const outerRy = px * 23.5;
+        const innerRy = px * 15.0;
+
+        const frameGrad = ctx.createLinearGradient(frameCenterX - outerRx, ay, frameCenterX + outerRx, ay + outerRy);
+        frameGrad.addColorStop(0, pal.frameLight);
+        frameGrad.addColorStop(0.5, pal.frameMid);
+        frameGrad.addColorStop(1, pal.frameDark);
+
+        ctx.fillStyle = frameGrad;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.4;
+
+        ctx.beginPath();
+        ctx.moveTo(ax - px * 6.5, ay - px * 3.8);
+        ctx.lineTo(ax - px * 1.2, ay - px * 3.8);
+        ctx.lineTo(ax - px * 1.2, ay + px * 3.8);
+        ctx.bezierCurveTo(
+          ax - px * 1.2, ay + innerRy * 1.15,
+          frameRightX + px * 0.5, ay + innerRy * 1.15,
+          frameRightX + px * 0.5, ay + px * 3.8
+        );
+        ctx.lineTo(frameRightX + px * 0.5, ay - px * 3.8);
+        ctx.lineTo(frameRightX + px * 6.2, ay - px * 3.8);
+        ctx.lineTo(frameRightX + px * 6.2, ay + px * 4.5);
+        ctx.bezierCurveTo(
+          frameRightX + px * 6.2, ay + outerRy * 1.22,
+          ax - px * 6.5, ay + outerRy * 1.22,
+          ax - px * 6.5, ay + px * 4.5
+        );
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Insulated Thermal Grip Pad on C-Frame
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.fillStyle = pal.gripBg;
+        ctx.strokeStyle = pal.gripBorder;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(frameCenterX, ay + outerRy * 0.78, outerRx * 0.58, px * 3.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `700 ${Math.max(9, px * 1.65)}px ${getComputedStyle(document.body).getPropertyValue('--font-mono')}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`0–25 mm   ${m.cfg.lcLabel}`, frameCenterX, ay + outerRy * 0.78);
+
+        // 2. Hardened Carbide-Tipped Anvil (left)
+        const anvilGrad = ctx.createLinearGradient(0, ay - spindleH / 2, 0, ay + spindleH / 2);
+        anvilGrad.addColorStop(0, pal.metalTop);
+        anvilGrad.addColorStop(0.5, pal.metalMid);
+        anvilGrad.addColorStop(1, pal.metalBot);
+        ctx.fillStyle = anvilGrad;
+        ctx.strokeStyle = pal.border;
+        ctx.fillRect(ax - px * 2.4, ay - spindleH / 2, px * 2.4, spindleH);
+        ctx.strokeRect(ax - px * 2.4, ay - spindleH / 2, px * 2.4, spindleH);
+        // Carbide tip highlight
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(ax - 2.5, ay - spindleH / 2, 2.5, spindleH);
+
+        // 3. Moving Cylindrical Spindle (carbide-tipped)
+        const spindleGrad = ctx.createLinearGradient(0, ay - spindleH / 2, 0, ay + spindleH / 2);
+        spindleGrad.addColorStop(0, pal.metalTop);
+        spindleGrad.addColorStop(0.5, pal.metalMid);
+        spindleGrad.addColorStop(1, pal.metalBot);
+        ctx.fillStyle = spindleGrad;
+        const spindleW = Math.max(0, (frameRightX + px * 6.2) - spindleFaceX);
+        ctx.fillRect(spindleFaceX, ay - spindleH / 2, spindleW, spindleH);
+        ctx.strokeRect(spindleFaceX, ay - spindleH / 2, spindleW, spindleH);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(spindleFaceX, ay - spindleH / 2, 2.5, spindleH);
+
+        // 4. Clickable Lock Nut / Lever on Frame Neck
+        const lockX = frameRightX + px * 6.2;
+        const lockW = px * 5.8;
+        const lockH = sleeveH + 6;
+        layout.lockRect = { x: lockX - 4, y: ay - lockH / 2 - 14, w: lockW + 8, h: lockH + 28 };
+
+        ctx.fillStyle = state.locked ? '#be123c' : pal.lockIdle;
+        ctx.strokeStyle = state.locked ? '#fda4af' : pal.lockHi;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(lockX, ay - lockH / 2, lockW, lockH, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        const leverY = state.locked ? (ay - lockH / 2 - 11) : (ay + lockH / 2 + 2);
+        ctx.fillStyle = state.locked ? '#f43f5e' : pal.lockHi;
+        ctx.beginPath();
+        ctx.roundRect(lockX + lockW * 0.22, leverY, lockW * 0.56, 9, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // 5. Graduated Cylindrical Sleeve (Barrel)
+        const sleeveStartX = lockX + lockW;
+        const sleeveEndX = szx + 28 * px;
+        const sleeveGrad = ctx.createLinearGradient(0, ay - sleeveH / 2, 0, ay + sleeveH / 2);
+        sleeveGrad.addColorStop(0, pal.metalTop);
+        sleeveGrad.addColorStop(0.45, pal.metalMid);
+        sleeveGrad.addColorStop(1, pal.metalBot);
+        ctx.fillStyle = sleeveGrad;
+        ctx.strokeStyle = pal.border;
+        ctx.fillRect(sleeveStartX, ay - sleeveH / 2, sleeveEndX - sleeveStartX, sleeveH);
+        ctx.strokeRect(sleeveStartX, ay - sleeveH / 2, sleeveEndX - sleeveStartX, sleeveH);
+
+        // Datum Line
+        ctx.strokeStyle = pal.engraving;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(szx - px * 1.5, ay);
+        ctx.lineTo(sleeveEndX, ay);
+        ctx.stroke();
+
+        // Sleeve Graduations (1 mm above, 0.5 mm below)
+        ctx.fillStyle = pal.engraving;
+        ctx.font = `600 ${Math.max(8, px * 1.45)}px ${getComputedStyle(document.body).getPropertyValue('--font-mono')}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+
+        for (let mm = 0; mm <= 25; mm++) {
+          const x = szx + mm * px;
+          const isFive = mm % 5 === 0;
+          const tickH = isFive ? sleeveH * 0.34 : sleeveH * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(x, ay);
+          ctx.lineTo(x, ay - tickH);
+          ctx.stroke();
+          if (isFive) {
+            ctx.fillText(String(mm), x, ay - tickH - 1);
+          }
+          if (m.cfg.hasHalfMm && mm < 25) {
+            const hx = szx + (mm + 0.5) * px;
+            ctx.beginPath();
+            ctx.moveTo(hx, ay);
+            ctx.lineTo(hx, ay + sleeveH * 0.24);
+            ctx.stroke();
+          }
+        }
+
+        // 6. Rotating Beveled Thimble + Knurled Grip + Ratchet Stop
+        const bevelX = szx + trueMm * px;
+        const bevelW = px * 7.5;
+        const bodyW = px * 24;
+        const ratchetW = px * 8.5;
+        const totalThimbleW = bevelW + bodyW + ratchetW;
+
+        layout.thimbleRect = {
+          x: bevelX - 8,
+          y: ay - thimbleH / 2 - 14,
+          w: totalThimbleW + 16,
+          h: thimbleH + 28
+        };
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 5;
+
+        const thimGrad = ctx.createLinearGradient(0, ay - thimbleH / 2, 0, ay + thimbleH / 2);
+        thimGrad.addColorStop(0, pal.thimbleTop);
+        thimGrad.addColorStop(0.42, pal.thimbleMid);
+        thimGrad.addColorStop(1, pal.thimbleBot);
+
+        // Beveled nose cone
+        ctx.fillStyle = thimGrad;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(bevelX, ay - sleeveH / 2 - 1);
+        ctx.lineTo(bevelX + bevelW, ay - thimbleH / 2);
+        ctx.lineTo(bevelX + bevelW, ay + thimbleH / 2);
+        ctx.lineTo(bevelX, ay + sleeveH / 2 + 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Main cylindrical thimble body
+        ctx.fillRect(bevelX + bevelW, ay - thimbleH / 2, bodyW, thimbleH);
+        ctx.strokeRect(bevelX + bevelW, ay - thimbleH / 2, bodyW, thimbleH);
+
+        // Knurled grip band
+        const knurlX = bevelX + bevelW + px * 5;
+        const knurlW = bodyW - px * 7.5;
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.fillStyle = pal.knurlDark;
+        ctx.fillRect(knurlX, ay - thimbleH / 2 + 2, knurlW, thimbleH - 4);
+        ctx.strokeStyle = pal.knurlLight;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        for (let kx = knurlX + 3; kx < knurlX + knurlW; kx += 4.5) {
+          ctx.moveTo(kx, ay - thimbleH / 2 + 2);
+          ctx.lineTo(kx, ay + thimbleH / 2 - 2);
+        }
+        ctx.stroke();
+
+        // Knurled Ratchet Stop at right end
+        const ratX = bevelX + bevelW + bodyW;
+        const ratH = thimbleH * 0.62;
+        ctx.fillStyle = thimGrad;
+        ctx.strokeStyle = pal.border;
+        ctx.beginPath();
+        ctx.roundRect(ratX, ay - ratH / 2, ratchetW, ratH, [0, 5, 5, 0]);
+        ctx.fill();
+        ctx.stroke();
+
+        const rPhase = ((obsMm * 12) + state.ratchetAngle) % 1;
+        ctx.strokeStyle = pal.engraving;
+        ctx.lineWidth = 0.9;
+        for (let i = -2; i <= 2; i++) {
+          const ry = ay + ((i + rPhase - 0.5) / 3) * (ratH * 0.42);
+          ctx.beginPath();
+          ctx.moveTo(ratX + 3, ry);
+          ctx.lineTo(ratX + ratchetW - 3, ry);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 7. 3D Foreshortened Circular Scale Graduations on Bevel
+        const N = m.cfg.N;
+        const posDiv = ((m.obsU / m.cfg.lcU) % N + N) % N;
+        const R = thimbleH * 0.46;
+
+        ctx.save();
+        ctx.font = `600 ${Math.max(7.5, px * 1.3)}px ${getComputedStyle(document.body).getPropertyValue('--font-mono')}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < N; i++) {
+          let delta = i - posDiv;
+          if (delta > N / 2) delta -= N;
+          if (delta < -N / 2) delta += N;
+          const angle = (delta / N) * Math.PI * 2;
+          if (Math.abs(angle) > 1.36) continue;
+
+          const cosA = Math.cos(angle);
+          const y = ay - Math.sin(angle) * R;
+          const isMajor = (N === 50 && i % 5 === 0) || (N === 100 && i % 10 === 0);
+          const isMid = (N === 100 && i % 5 === 0 && !isMajor);
+          const tickLen = isMajor ? bevelW * 0.62 : (isMid ? bevelW * 0.45 : bevelW * 0.32);
+
+          ctx.strokeStyle = pal.engraving;
+          ctx.globalAlpha = Math.max(0.2, cosA);
+          ctx.lineWidth = isMajor ? 1.2 : 0.8;
+          ctx.beginPath();
+          ctx.moveTo(bevelX + 1, y);
+          ctx.lineTo(bevelX + 1 + tickLen, y);
+          ctx.stroke();
+
+          if (isMajor && Math.abs(angle) < 1.05) {
+            ctx.fillStyle = pal.engraving;
+            ctx.fillText(String(i), bevelX + bevelW * 0.68, y);
+          }
+        }
+        ctx.restore();
+        ctx.restore();
+
+        // 8. Optional 10-Part Mechanical Callout Overlay
+        if (state.showCallouts) {
+          drawPartCallouts(ctx, ax, ay, px, spindleFaceX, lockX, lockW, szx, bevelX, bevelW, knurlX, knurlW, ratX, ratchetW, sleeveH, thimbleH, frameCenterX, outerRy);
+        }
+      }
+
+      function drawPartCallouts(c, ax, ay, px, spindleFaceX, lockX, lockW, szx, bevelX, bevelW, knurlX, knurlW, ratX, ratchetW, sleeveH, thimbleH, frameCenterX, outerRy) {
+        const callouts = [
+          { label: '1. Anvil',                   tx: ax - px, ty: ay,                          lx: ax - 55, ly: ay - 64 },
+          { label: '2. Spindle',                 tx: spindleFaceX + 10, ty: ay,                lx: spindleFaceX + 14, ly: ay - 82 },
+          { label: '3. C-Frame',                 tx: frameCenterX - 38, ty: ay + outerRy * 0.9,lx: frameCenterX - 95, ly: ay + outerRy * 1.18 },
+          { label: '4. Thermal Grip',            tx: frameCenterX + 12, ty: ay + outerRy * 0.78,lx: frameCenterX + 55, ly: ay + outerRy * 1.24 },
+          { label: '5. Lock Lever',              tx: lockX + lockW / 2, ty: ay - sleeveH / 2 - 6, lx: lockX + lockW / 2, ly: ay - 108 },
+          { label: '6. Sleeve / Main Scale',     tx: szx + 10 * px, ty: ay - sleeveH / 2,      lx: szx + 12 * px, ly: ay - 86 },
+          { label: '7. Datum Line',              tx: szx + 5 * px, ty: ay,                     lx: szx + 2 * px, ly: ay + 84 },
+          { label: '8. Beveled Thimble / CSR',   tx: bevelX + bevelW * 0.5, ty: ay - thimbleH * 0.35, lx: bevelX + bevelW * 1.2, ly: ay - 112 },
+          { label: '9. Knurled Grip',            tx: knurlX + knurlW * 0.5, ty: ay + thimbleH / 2, lx: knurlX + knurlW * 0.4, ly: ay + 86 },
+          { label: '10. Ratchet Stop',           tx: ratX + ratchetW * 0.5, ty: ay,            lx: ratX + ratchetW * 0.2, ly: ay + 118 }
+        ];
+
+        c.save();
+        c.font = '600 10.5px sans-serif';
+        callouts.forEach(pt => {
+          const lx = Math.max(66, Math.min(layout.w - 76, pt.lx));
+          const ly = Math.max(18, Math.min(layout.h - 16, pt.ly));
+
+          c.strokeStyle = 'rgba(34, 211, 238, 0.82)';
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(pt.tx, pt.ty);
+          c.lineTo(lx, ly);
+          c.stroke();
+
+          c.fillStyle = '#22d3ee';
+          c.beginPath();
+          c.arc(pt.tx, pt.ty, 3, 0, Math.PI * 2);
+          c.fill();
+
+          const tw = c.measureText(pt.label).width + 12;
+          c.fillStyle = 'rgba(11, 15, 23, 0.92)';
+          c.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+          c.beginPath();
+          c.roundRect(lx - tw / 2, ly - 10, tw, 20, 5);
+          c.fill();
+          c.stroke();
+
+          c.fillStyle = '#f1f5f9';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(pt.label, lx, ly);
+        });
+        c.restore();
+      }
+
+      /* =========================================================================
+       * 6. 5× OPTICAL ZOOM LOUPE RENDERER (SLEEVE + BEVELED THIMBLE JUNCTION)
+       * ========================================================================= */
+      function renderLoupe() {
+        const w = loupeCanvas.parentElement.clientWidth;
+        const h = loupeCanvas.parentElement.clientHeight;
+        const pal = FINISH_PALETTES[state.finish];
+        const m = getMetrology();
+
+        lctx.clearRect(0, 0, w, h);
+        lctx.fillStyle = '#0a0f18';
+        lctx.fillRect(0, 0, w, h);
+
+        const trueMm = state.trueU / 1000;
+        const midY = Math.floor(h * 0.5);
+        const bevelX = Math.floor(w * 0.56);
+        const pxPerMm = Math.max(26, w / 11.5);
+        const guidesOn = state.showGuides && !state.blindMode && (!state.quizActive || state.quizAnswered);
+
+        // Left: Cylindrical Sleeve
+        const sleeveH = h * 0.72;
+        const sleeveGrad = lctx.createLinearGradient(0, midY - sleeveH / 2, 0, midY + sleeveH / 2);
+        sleeveGrad.addColorStop(0, pal.metalTop);
+        sleeveGrad.addColorStop(0.45, pal.metalMid);
+        sleeveGrad.addColorStop(1, pal.metalBot);
+        lctx.fillStyle = sleeveGrad;
+        lctx.fillRect(0, midY - sleeveH / 2, bevelX, sleeveH);
+
+        // Horizontal Datum Line
+        lctx.strokeStyle = guidesOn ? '#f59e0b' : pal.engraving;
+        lctx.lineWidth = guidesOn ? 2.4 : 1.8;
+        lctx.beginPath();
+        lctx.moveTo(0, midY);
+        lctx.lineTo(bevelX, midY);
+        lctx.stroke();
+
+        // Sleeve Graduations
+        const minMm = Math.floor(trueMm - bevelX / pxPerMm) - 1;
+        const maxMm = Math.ceil(trueMm) + 1;
+        const msrMmExact = m.msrU / 1000;
+
+        lctx.font = '700 13px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+        lctx.textAlign = 'center';
+
+        for (let mm = minMm; mm <= maxMm; mm++) {
+          if (mm < 0 || mm > 25) continue;
+          const x = bevelX - (trueMm - mm) * pxPerMm;
+          if (x <= bevelX + 1) {
+            const isFive = mm % 5 === 0;
+            const isMSR = guidesOn && Math.abs(mm - msrMmExact) < 0.001;
+            const tickH = isFive ? 40 : 26;
+
+            lctx.strokeStyle = isMSR ? '#22d3ee' : pal.engraving;
+            lctx.lineWidth = isMSR ? 3.2 : (isFive ? 2.0 : 1.5);
+            lctx.beginPath();
+            lctx.moveTo(x, midY);
+            lctx.lineTo(x, midY - tickH);
+            lctx.stroke();
+
+            if (isFive || isMSR) {
+              lctx.fillStyle = isMSR ? '#22d3ee' : pal.engraving;
+              lctx.fillText(String(mm), x, midY - tickH - 8);
+            }
+          }
+
+          if (m.cfg.hasHalfMm && mm < 25) {
+            const hx = bevelX - (trueMm - (mm + 0.5)) * pxPerMm;
+            if (hx <= bevelX + 1) {
+              const isMSR = guidesOn && Math.abs((mm + 0.5) - msrMmExact) < 0.001;
+              lctx.strokeStyle = isMSR ? '#22d3ee' : pal.engraving;
+              lctx.lineWidth = isMSR ? 3.2 : 1.6;
+              lctx.beginPath();
+              lctx.moveTo(hx, midY);
+              lctx.lineTo(hx, midY + 28);
+              lctx.stroke();
+
+              if (isMSR) {
+                lctx.fillStyle = '#22d3ee';
+                lctx.font = '700 11px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+                lctx.fillText((mm + 0.5).toFixed(1), hx, midY + 44);
+                lctx.font = '700 13px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+              }
+            }
+          }
+        }
+
+        // Right: Magnified Beveled Thimble
+        const thimGrad = lctx.createLinearGradient(0, 0, 0, h);
+        thimGrad.addColorStop(0, pal.thimbleBot);
+        thimGrad.addColorStop(0.25, pal.thimbleTop);
+        thimGrad.addColorStop(0.55, pal.thimbleMid);
+        thimGrad.addColorStop(1, pal.thimbleBot);
+        lctx.fillStyle = thimGrad;
+        lctx.fillRect(bevelX, 0, w - bevelX, h);
+
+        lctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+        lctx.lineWidth = 2.4;
+        lctx.beginPath();
+        lctx.moveTo(bevelX, 0);
+        lctx.lineTo(bevelX, h);
+        lctx.stroke();
+
+        // Circular Scale Ticks
+        const N = m.cfg.N;
+        const posDiv = ((m.obsU / m.cfg.lcU) % N + N) % N;
+        const R = h * 0.92;
+
+        lctx.font = '700 13px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+        lctx.textAlign = 'left';
+        lctx.textBaseline = 'middle';
+
+        for (let i = 0; i < N; i++) {
+          let delta = i - posDiv;
+          if (delta > N / 2) delta -= N;
+          if (delta < -N / 2) delta += N;
+          const angle = (delta / N) * Math.PI * 2;
+          if (Math.abs(angle) > 0.72) continue;
+
+          const y = midY - Math.sin(angle) * R;
+          if (y < -12 || y > h + 12) continue;
+
+          const isMajor = (N === 50 && i % 5 === 0) || (N === 100 && i % 10 === 0);
+          const isMid = (N === 100 && i % 5 === 0 && !isMajor);
+          const isCoinciding = guidesOn && i === m.n;
+          const tickLen = isMajor ? 42 : (isMid ? 30 : 22);
+
+          lctx.strokeStyle = isCoinciding ? '#10b981' : pal.engraving;
+          lctx.lineWidth = isCoinciding ? 3.2 : (isMajor ? 2.0 : 1.3);
+          lctx.beginPath();
+          lctx.moveTo(bevelX + 2, y);
+          lctx.lineTo(bevelX + 2 + tickLen, y);
+          lctx.stroke();
+
+          if (isMajor || isCoinciding) {
+            lctx.fillStyle = isCoinciding ? '#10b981' : pal.engraving;
+            lctx.fillText(String(i), bevelX + 50, y);
+          }
+        }
+
+        // Glowing Emerald Highlight & Badge for Coinciding CSR n
+        if (guidesOn) {
+          lctx.save();
+          lctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+          lctx.fillRect(bevelX + 2, midY - 12, 82, 24);
+          lctx.strokeStyle = '#10b981';
+          lctx.lineWidth = 1.8;
+          lctx.strokeRect(bevelX + 2, midY - 12, 82, 24);
+
+          const bx = w - 66;
+          const by = midY - 11;
+          lctx.fillStyle = '#064e3b';
+          lctx.beginPath();
+          lctx.roundRect(bx, by, 56, 22, 11);
+          lctx.fill();
+          lctx.strokeStyle = '#10b981';
+          lctx.lineWidth = 1.2;
+          lctx.stroke();
+          lctx.fillStyle = '#a7f3d0';
+          lctx.font = '700 11px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+          lctx.textAlign = 'center';
+          lctx.textBaseline = 'middle';
+          lctx.fillText('n = ' + m.n, bx + 28, midY);
+          lctx.restore();
+        }
+
+        // Optical glass vignette
+        const vig = lctx.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, w * 0.65);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(0,0,0,0.36)');
+        lctx.fillStyle = vig;
+        lctx.fillRect(0, 0, w, h);
+      }
+
+      function renderAll() {
+        renderMicrometer();
+        renderLoupe();
+      }
+
+      /* =========================================================================
+       * 7. UI SYNCHRONIZATION
+       * ========================================================================= */
+      const el = {
+        spindleSlider: document.getElementById('spindleSlider'),
+        zeSlider: document.getElementById('zeSlider'),
+        zeSliderLabel: document.getElementById('zeSliderLabel'),
+        lockDot: document.getElementById('lockDot'),
+        lockStatusText: document.getElementById('lockStatusText'),
+        pillMode: document.getElementById('pillMode'),
+        pillLC: document.getElementById('pillLC'),
+        pillZE: document.getElementById('pillZE'),
+        pillContact: document.getElementById('pillContact'),
+        digitalTrue: document.getElementById('digitalTrue'),
+        digitalInch: document.getElementById('digitalInch'),
+        valLC: document.getElementById('valLC'),
+        valMSR: document.getElementById('valMSR'),
+        valCSR: document.getElementById('valCSR'),
+        valObs: document.getElementById('valObs'),
+        valZE: document.getElementById('valZE'),
+        valTrue: document.getElementById('valTrue'),
+        btnLock: document.getElementById('btnLock'),
+        btnCallouts: document.getElementById('btnCallouts'),
+        btnGuides: document.getElementById('btnGuides'),
+        btnBlind: document.getElementById('btnBlind'),
+        btnSound: document.getElementById('btnSound'),
+        btnStepMPitch: document.getElementById('btnStepMPitch'),
+        btnStepPPitch: document.getElementById('btnStepPPitch'),
+        specimenSelect: document.getElementById('specimenSelect'),
+        finishSelect: document.getElementById('finishSelect'),
+        obsTableBody: document.getElementById('obsTableBody'),
+        trialCount: document.getElementById('trialCount'),
+        meanReading: document.getElementById('meanReading'),
+        quizScore: document.getElementById('quizScore'),
+        quizStreak: document.getElementById('quizStreak'),
+        quizAnswerInput: document.getElementById('quizAnswerInput'),
+        btnSubmitQuiz: document.getElementById('btnSubmitQuiz'),
+        btnNewQuiz: document.getElementById('btnNewQuiz'),
+        btnExitQuiz: document.getElementById('btnExitQuiz'),
+        quizFeedback: document.getElementById('quizFeedback'),
+        quizIncludeZE: document.getElementById('quizIncludeZE'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2600);
+      }
+
+      function updateUI() {
+        const m = getMetrology();
+        const hideReadout = state.blindMode || (state.quizActive && !state.quizAnswered);
+
+        el.spindleSlider.step = state.lcU;
+        el.spindleSlider.value = state.trueU;
+        el.spindleSlider.disabled = state.locked;
+
+        el.zeSlider.step = state.lcU;
+        el.zeSlider.value = state.zeU;
+        el.zeSliderLabel.textContent = fmtSignedMm(state.zeU) + ' mm';
+
+        el.btnStepMPitch.textContent = `-${m.cfg.pitchLabel}`;
+        el.btnStepPPitch.textContent = `+${m.cfg.pitchLabel}`;
+
+        el.lockDot.className = 'pill-dot' + (state.locked ? ' locked' : '');
+        el.lockStatusText.textContent = state.locked ? 'LOCKED' : 'UNLOCKED';
+        el.btnLock.classList.toggle('active-warn', state.locked);
+        el.btnLock.textContent = state.locked ? 'Unlock Lever' : 'Lock Lever';
+
+        el.pillMode.textContent = state.mode === 'specimen' ? 'Specimen' : 'Freehand';
+        el.pillLC.textContent = `${m.cfg.pitchLabel} / ${m.cfg.lcLabel}`;
+        el.pillZE.textContent = fmtSignedMm(state.zeU) + ' mm';
+        el.pillContact.style.display = state.inContact ? 'inline-flex' : 'none';
+
+        el.valLC.textContent = `${m.cfg.pitchU / 1000} / ${m.cfg.N} = ${m.cfg.lcLabel}`;
+        el.valZE.textContent = fmtSignedMm(state.zeU) + ' mm';
+
+        if (hideReadout) {
+          el.digitalTrue.textContent = state.quizActive ? 'QUIZ ACTIVE' : 'BLIND MODE';
+          el.digitalTrue.classList.add('blind');
+          el.digitalInch.textContent = 'Read scale manually';
+          el.valMSR.textContent = '—';
+          el.valCSR.textContent = '—';
+          el.valObs.textContent = '—';
+          el.valTrue.textContent = '—';
+        } else {
+          el.digitalTrue.textContent = fmtMm(m.trueU) + ' mm';
+          el.digitalTrue.classList.remove('blind');
+          el.digitalInch.textContent = ((m.trueU / 1000) / 25.4).toFixed(4) + ' in';
+
+          const msrNote = m.cfg.hasHalfMm ? (m.hasHalf ? ` (${m.wholeMm} + 0.5)` : ` (${m.wholeMm}.0)`) : '';
+          el.valMSR.textContent = fmtMm(m.msrU) + ' mm' + msrNote;
+          el.valCSR.textContent = `${m.n} × ${m.cfg.lcU / 1000} = ${fmtMm(m.csrU)} mm`;
+          el.valObs.textContent = fmtMm(m.obsU) + ' mm';
+          el.valTrue.textContent = fmtMm(m.trueU) + ' mm';
+        }
+      }
+
+      /* =========================================================================
+       * 8. POINTER (MOUSE + TOUCH) & KEYBOARD INTERACTIONS
+       * ========================================================================= */
+      function getCanvasPoint(evt) {
+        const rect = microCanvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function onPointerDown(evt) {
+        const pt = getCanvasPoint(evt);
+
+        // Check Lock Lever click
+        const lr = layout.lockRect;
+        if (pt.x >= lr.x && pt.x <= lr.x + lr.w && pt.y >= lr.y && pt.y <= lr.y + lr.h) {
+          state.locked = !state.locked;
+          playSound('lock');
+          updateUI();
+          renderAll();
+          showToast(state.locked ? 'Lock Lever engaged — spindle fixed.' : 'Lock Lever released.');
+          return;
+        }
+
+        if (state.locked) {
+          showToast('Spindle is locked. Click the Lock Lever to unlock.');
+          return;
+        }
+
+        const tr = layout.thimbleRect;
+        if (pt.x >= layout.anvilX && pt.x <= tr.x + tr.w + 20 && pt.y >= tr.y - 20 && pt.y <= tr.y + tr.h + 20) {
+          state.dragging = true;
+          state.animTargetU = null;
+          state.dragStartX = pt.x;
+          state.dragStartY = pt.y;
+          state.dragStartU = state.trueU;
+          evt.preventDefault();
+        }
+      }
+
+      function onPointerMove(evt) {
+        if (!state.dragging || state.locked) return;
+        const pt = getCanvasPoint(evt);
+        const dx = pt.x - state.dragStartX;
+        const dy = pt.y - state.dragStartY;
+        const deltaFromX = (dx / layout.pxPerMm) * 1000;
+        const deltaFromY = dy * 4.5;
+        const useDelta = Math.abs(dy) > Math.abs(dx) * 1.4 ? deltaFromY : deltaFromX;
+        setTrueU(state.dragStartU + useDelta);
+        evt.preventDefault();
+      }
+
+      function onPointerUp() {
+        state.dragging = false;
+      }
+
+      microCanvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      microCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+
+      microCanvas.addEventListener('wheel', (evt) => {
+        evt.preventDefault();
+        if (state.locked) return;
+        const dir = evt.deltaY < 0 ? 1 : -1;
+        const stepU = evt.shiftKey ? LC_CONFIG[state.lcU].pitchU : state.lcU;
+        setTrueU(state.trueU + dir * stepU);
+      }, { passive: false });
+
+      window.addEventListener('keydown', (evt) => {
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+        if (evt.key === 'ArrowRight' || evt.key === 'ArrowLeft') {
+          evt.preventDefault();
+          if (state.locked) return;
+          const dir = evt.key === 'ArrowRight' ? 1 : -1;
+          const stepU = evt.shiftKey ? state.lcU : LC_CONFIG[state.lcU].pitchU;
+          setTrueU(state.trueU + dir * stepU);
+        }
+      });
+
+      /* =========================================================================
+       * 9. CONTROLS, PRACTICE QUIZ & LAB OBSERVATION SHEET
+       * ========================================================================= */
+      el.spindleSlider.addEventListener('input', (e) => setTrueU(Number(e.target.value)));
+      el.btnStepMPitch.addEventListener('click', () => setTrueU(state.trueU - LC_CONFIG[state.lcU].pitchU));
+      document.getElementById('btnStepMLC').addEventListener('click', () => setTrueU(state.trueU - state.lcU));
+      document.getElementById('btnStepPLC').addEventListener('click', () => setTrueU(state.trueU + state.lcU));
+      el.btnStepPPitch.addEventListener('click', () => setTrueU(state.trueU + LC_CONFIG[state.lcU].pitchU));
+
+      document.getElementById('btnClamp').addEventListener('click', ratchetClamp);
+      document.getElementById('btnZeroSpindle').addEventListener('click', () => {
+        if (state.locked) { showToast('Unlock spindle first.'); return; }
+        state.mode = 'freehand';
+        syncModeButtons();
+        setTrueU(0);
+      });
+
+      el.btnLock.addEventListener('click', () => {
+        state.locked = !state.locked;
+        playSound('lock');
+        updateUI();
+        renderAll();
+      });
+
+      el.finishSelect.addEventListener('change', (e) => {
+        state.finish = e.target.value;
+        renderAll();
+      });
+
+      el.btnCallouts.addEventListener('click', () => {
+        state.showCallouts = !state.showCallouts;
+        el.btnCallouts.classList.toggle('active', state.showCallouts);
+        renderAll();
+      });
+
+      el.btnGuides.addEventListener('click', () => {
+        state.showGuides = !state.showGuides;
+        el.btnGuides.classList.toggle('active', state.showGuides);
+        renderAll();
+      });
+
+      el.btnBlind.addEventListener('click', () => {
+        state.blindMode = !state.blindMode;
+        el.btnBlind.classList.toggle('active-warn', state.blindMode);
+        updateUI();
+        renderAll();
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.btnSound.classList.toggle('active-emerald', state.soundEnabled);
+        el.btnSound.textContent = state.soundEnabled ? 'Sound: On' : 'Sound: Off';
+        if (state.soundEnabled) playSound('tick');
+      });
+
+      function syncModeButtons() {
+        document.querySelectorAll('#modeButtons button').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === state.mode);
+        });
+      }
+
+      document.querySelectorAll('#modeButtons button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          syncModeButtons();
+          const spec = getActiveSpecimen();
+          if (spec && state.trueU < spec.dimU) {
+            setTrueU(Math.min(MAX_U, spec.dimU + 1500), { allowSound: false });
+          } else {
+            setTrueU(state.trueU, { allowSound: false });
+          }
+        });
+      });
+
+      el.specimenSelect.addEventListener('change', (e) => {
+        state.specimenKey = e.target.value;
+        if (state.mode !== 'specimen') {
+          state.mode = 'specimen';
+          syncModeButtons();
+        }
+        const spec = getActiveSpecimen();
+        if (spec && state.trueU < spec.dimU) {
+          setTrueU(Math.min(MAX_U, spec.dimU + 1500), { allowSound: false });
+        } else {
+          setTrueU(state.trueU, { allowSound: false });
+        }
+      });
+
+      document.getElementById('btnRandomSize').addEventListener('click', () => {
+        state.mode = 'specimen';
+        syncModeButtons();
+        const spec = getActiveSpecimen();
+        spec.dimU = quantizeU((0.8 + Math.random() * 20.5) * 1000);
+        showToast(`Randomized ${spec.name} size.`);
+        if (!state.locked) {
+          setTrueU(Math.min(MAX_U, spec.dimU + 2500), { allowSound: false });
+          ratchetClamp();
+        } else {
+          renderAll();
+        }
+      });
+
+      document.querySelectorAll('#lcButtons button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lcU = Number(btn.dataset.lc);
+          document.querySelectorAll('#lcButtons button').forEach(b => b.classList.toggle('active', b === btn));
+          state.zeU = quantizeU(state.zeU, state.lcU);
+          setTrueU(state.trueU, { allowSound: false });
+        });
+      });
+
+      function setZeroError(u) {
+        state.zeU = Math.max(-250, Math.min(250, quantizeU(u, state.lcU)));
+        document.querySelectorAll('#zePresets button').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.ze) === state.zeU);
+        });
+        updateUI();
+        renderAll();
+      }
+
+      document.querySelectorAll('#zePresets button').forEach(btn => {
+        btn.addEventListener('click', () => setZeroError(Number(btn.dataset.ze)));
+      });
+      el.zeSlider.addEventListener('input', (e) => setZeroError(Number(e.target.value)));
+
+      // Interactive Practice Quiz
+      el.btnNewQuiz.addEventListener('click', () => {
+        state.quizActive = true;
+        state.quizAnswered = false;
+        state.locked = false;
+        state.mode = 'specimen';
+        syncModeButtons();
+
+        const keys = Object.keys(SPECIMENS);
+        state.specimenKey = keys[Math.floor(Math.random() * keys.length)];
+        el.specimenSelect.value = state.specimenKey;
+
+        const targetU = quantizeU((1.2 + Math.random() * 20.0) * 1000);
+        SPECIMENS[state.specimenKey].dimU = targetU;
+
+        if (el.quizIncludeZE.checked) {
+          const zeOptions = [-100, -50, 0, 50, 100];
+          setZeroError(zeOptions[Math.floor(Math.random() * zeOptions.length)]);
+        } else {
+          setZeroError(0);
+        }
+
+        setTrueU(targetU, { allowSound: true });
+        el.quizAnswerInput.disabled = false;
+        el.quizAnswerInput.value = '';
+        el.quizAnswerInput.focus();
+        el.btnSubmitQuiz.disabled = false;
+        el.btnExitQuiz.style.display = 'inline-block';
+        el.quizFeedback.className = 'quiz-feedback';
+        el.quizFeedback.innerHTML = `Challenge active! Read the <strong>${getActiveSpecimen().name}</strong> on the 5× Loupe (Zero Error: <strong>${fmtSignedMm(state.zeU)} mm</strong>) and submit your corrected reading.`;
+      });
+
+      el.btnExitQuiz.addEventListener('click', () => {
+        state.quizActive = false;
+        state.quizAnswered = false;
+        el.quizAnswerInput.disabled = true;
+        el.btnSubmitQuiz.disabled = true;
+        el.btnExitQuiz.style.display = 'none';
+        el.quizFeedback.className = 'quiz-feedback';
+        el.quizFeedback.textContent = 'Quiz exited. Normal digital readouts restored.';
+        updateUI();
+        renderAll();
+      });
+
+      function submitQuizAnswer() {
+        if (!state.quizActive || state.quizAnswered) return;
+        const userVal = parseFloat(el.quizAnswerInput.value);
+        if (Number.isNaN(userVal)) {
+          showToast('Please enter a valid number in mm.');
+          return;
+        }
+        const m = getMetrology();
+        const userU = Math.round(userVal * 1000);
+        const isCorrect = Math.abs(userU - m.trueU) <= state.lcU / 2;
+
+        state.quizAnswered = true;
+        state.quizTotalCount++;
+        if (isCorrect) {
+          state.quizCorrectCount++;
+          state.quizStreak++;
+        } else {
+          state.quizStreak = 0;
+        }
+
+        el.quizScore.textContent = `${state.quizCorrectCount} / ${state.quizTotalCount}`;
+        el.quizStreak.textContent = `${state.quizStreak} 🔥`;
+        el.btnSubmitQuiz.disabled = true;
+
+        const breakdown = `MSR = ${fmtMm(m.msrU)} mm, CSR (n) = ${m.n} (${fmtMm(m.csrU)} mm) → Obs = ${fmtMm(m.obsU)} mm, ZE = ${fmtSignedMm(m.zeU)} mm → <strong>True = ${fmtMm(m.trueU)} mm</strong>.`;
+        el.quizFeedback.className = 'quiz-feedback ' + (isCorrect ? 'correct' : 'incorrect');
+        el.quizFeedback.innerHTML = (isCorrect ? '✔ Correct! ' : `✘ Not quite (you entered ${userVal.toFixed(m.cfg.decimals)} mm). `) + breakdown;
+
+        updateUI();
+        renderAll();
+      }
+
+      el.btnSubmitQuiz.addEventListener('click', submitQuizAnswer);
+      el.quizAnswerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitQuizAnswer();
+      });
+
+      // Lab Observation Sheet
+      function renderTable() {
+        if (state.trials.length === 0) {
+          el.obsTableBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:18px;">No trials recorded yet. Position the spindle and click <strong>+ Record Reading</strong>.</td></tr>`;
+          el.trialCount.textContent = '0';
+          el.meanReading.textContent = '—';
+          return;
+        }
+
+        el.obsTableBody.innerHTML = state.trials.map((t, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${t.mode}</td>
+            <td>${t.specimen}</td>
+            <td>${t.msr}</td>
+            <td>${t.csr}</td>
+            <td>${t.obs}</td>
+            <td>${t.ze}</td>
+            <td style="color:var(--accent-emerald); font-weight:700;">${t.trueMm}</td>
+          </tr>
+        `).join('');
+
+        const meanU = state.trials.reduce((acc, t) => acc + t.trueU, 0) / state.trials.length;
+        el.trialCount.textContent = String(state.trials.length);
+        el.meanReading.textContent = (meanU / 1000).toFixed(3) + ' mm';
+      }
+
+      document.getElementById('btnRecord').addEventListener('click', () => {
+        if (state.quizActive && !state.quizAnswered) {
+          showToast('Submit your quiz answer before recording to the lab sheet.');
+          return;
+        }
+        const m = getMetrology();
+        state.trials.push({
+          mode: state.mode.toUpperCase(),
+          specimen: state.mode === 'freehand' ? '—' : getActiveSpecimen().name,
+          msr: fmtMm(m.msrU),
+          csr: m.n,
+          obs: fmtMm(m.obsU),
+          ze: fmtSignedMm(m.zeU),
+          trueMm: fmtMm(m.trueU),
+          trueU: m.trueU
+        });
+        renderTable();
+        showToast(`Recorded Trial #${state.trials.length}: ${fmtMm(m.trueU)} mm`);
+      });
+
+      document.getElementById('btnClearTable').addEventListener('click', () => {
+        state.trials = [];
+        renderTable();
+      });
+
+      document.getElementById('btnExportCSV').addEventListener('click', () => {
+        if (state.trials.length === 0) {
+          showToast('No recorded trials to export.');
+          return;
+        }
+        const header = 'Trial,Mode,Specimen,MSR_mm,CSR_n,Observed_mm,ZeroError_mm,TrueReading_mm\n';
+        const rows = state.trials.map((t, i) =>
+          `${i + 1},${t.mode},"${t.specimen}",${t.msr},${t.csr},${t.obs},${t.ze},${t.trueMm}`
+        ).join('\n');
+        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'metrolab_micrometer_observations.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported CSV observation sheet.');
+      });
+
+      /* =========================================================================
+       * 10. INITIALIZATION
+       * ========================================================================= */
+      window.addEventListener('resize', resizeCanvases);
+      window.addEventListener('load', () => {
+        updateUI();
+        resizeCanvases();
+      });
+    })();
+  </script>
+</body>
+</html>

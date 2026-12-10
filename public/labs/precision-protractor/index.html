@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Precision Protractor & Geometry Measurement Simulator</title>
+<style>
+  :root {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-card: #1e293b;
+    --bg-input: #0f172a;
+    --border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --success: #22c55e;
+    --danger: #ef4444;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header Bar */
+  header {
+    min-height: 50px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 30;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  header::-webkit-scrollbar { display: none; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+
+  .seg-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .seg-btn:hover { color: var(--text-main); }
+  .seg-btn.active {
+    background: var(--accent);
+    color: #082f49;
+  }
+
+  .chip-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  .chip-btn:hover { border-color: var(--accent); }
+  .chip-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .chip-btn.warn-active {
+    background: var(--amber-soft);
+    border-color: var(--amber);
+    color: #fbbf24;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage-wrap {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  canvas#mainCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Floating Top-Left Readout HUD */
+  .hud-telemetry {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 8px 12px;
+    z-index: 10;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    max-width: calc(100% - 210px);
+    pointer-events: none;
+  }
+
+  .hud-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .hud-cell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hud-lbl {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .hud-val {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .hud-sub {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 11px;
+    color: #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Optical Loupe Card */
+  .loupe-panel {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 172px;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px;
+    padding: 8px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .loupe-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .loupe-mini-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 9.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .loupe-mini-btn.active {
+    background: var(--accent);
+    color: #082f49;
+  }
+
+  canvas#loupeCanvas {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: #090d16;
+  }
+
+  .loupe-caption {
+    margin-top: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #e2e8f0;
+    text-align: center;
+  }
+
+  /* Bottom Micro-Adjustment Bar */
+  .bottom-dock {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 12px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 15;
+    max-width: calc(100% - 20px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+  }
+  .bottom-dock::-webkit-scrollbar { display: none; }
+
+  .nudge-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nudge-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Right Sidebar */
+  aside.sidebar {
+    width: 340px;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex-shrink: 0;
+    z-index: 25;
+  }
+
+  .side-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+    padding: 4px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .side-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 7px 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .side-tab:hover { color: var(--text-main); }
+  .side-tab.active {
+    background: var(--bg-card);
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .side-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .card-hdr {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .preset-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 8px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--accent); }
+  .preset-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .primary-btn {
+    background: var(--accent);
+    color: #082f49;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+  }
+  .primary-btn:hover { background: #7dd3fc; }
+
+  .secondary-btn {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+  }
+  .secondary-btn:hover { border-color: var(--accent); }
+
+  .readout-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+
+  .hl-blue { color: var(--accent); font-weight: 700; }
+  .hl-amber { color: #fbbf24; font-weight: 700; }
+  .hl-green { color: #4ade80; font-weight: 700; }
+
+  .toggle-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  .switch {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    display: inline-block;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-input);
+    border: 1px solid #475569;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    left: 2px;
+    bottom: 2px;
+    background: #94a3b8;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  input:checked + .slider {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  input:checked + .slider::before {
+    transform: translateX(15px);
+    background: #082f49;
+  }
+
+  .quiz-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .num-input {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid #475569;
+    color: var(--text-main);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .num-input:focus { outline: none; border-color: var(--accent); }
+
+  .banner {
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .banner.ok { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #86efac; }
+  .banner.warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
+  .banner.err { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+  .toast {
+    position: fixed;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid var(--accent);
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 90;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .mobile-drawer-btn { display: none; }
+
+  @media (max-width: 880px) {
+    aside.sidebar {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 310px;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      box-shadow: -12px 0 30px rgba(0, 0, 0, 0.55);
+    }
+    aside.sidebar.open { transform: translateX(0); }
+    .mobile-drawer-btn { display: inline-flex; }
+    .loupe-panel { width: 136px; padding: 6px; }
+    canvas#loupeCanvas { width: 118px; height: 118px; }
+    .hud-telemetry { max-width: calc(100% - 160px); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 19h20"/>
+        <path d="M4 19a8 8 0 0 1 16 0"/>
+        <path d="M12 19v-5"/>
+      </svg>
+    </div>
+    <span>ProtractorLab <span style="color:#94a3b8;font-weight:400;font-size:12px;">Pro</span></span>
+  </div>
+
+  <div class="toolbar-row">
+    <div class="seg-group" id="instGroup">
+      <button class="seg-btn active" data-inst="semi">180° Semi</button>
+      <button class="seg-btn" data-inst="full">360° Full</button>
+      <button class="seg-btn" data-inst="vernier">Vernier (5')</button>
+    </div>
+
+    <div class="seg-group" id="surfaceGroup">
+      <button class="seg-btn active" data-surface="metric">Metric</button>
+      <button class="seg-btn" data-surface="blueprint">Blueprint</button>
+      <button class="seg-btn" data-surface="light">Paper</button>
+    </div>
+
+    <button class="chip-btn active" id="btnSnap" title="Toggle Magnetic Snap to Vertex & Baseline">Snap: ON</button>
+    <button class="chip-btn" id="btnLock" title="Pin Protractor in Place">Unlocked</button>
+    <button class="chip-btn active" id="btnLoupe" title="Toggle 4x Optical Magnifying Loupe">4× Loupe</button>
+    <button class="chip-btn mobile-drawer-btn" id="btnDrawer">Tools</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="mainCanvas"></canvas>
+
+    <!-- Live Readout HUD -->
+    <div class="hud-telemetry">
+      <div class="hud-grid">
+        <div class="hud-cell">
+          <span class="hud-lbl" id="lblScaleType">Outer Scale (CCW)</span>
+          <span class="hud-val" id="valScaleRead">55.0°</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">True Specimen ∠</span>
+          <span class="hud-val" id="valTrueAngle" style="color:#f8fafc;">55.0°</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">Baseline Tilt</span>
+          <span class="hud-val" id="valTilt" style="color:#94a3b8;">0.0°</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">Alignment Status</span>
+          <span class="hud-val" id="valAlignStatus" style="color:#22c55e;">ALIGNED</span>
+        </div>
+      </div>
+      <div class="hud-sub" id="hudHelperBar">
+        <span id="hudGuideMsg">0° Right Baseline → Read <strong style="color:#38bdf8;">Blue Outer Scale</strong></span>
+        <span id="hudClassBadge" style="color:#fbbf24;font-weight:700;">Acute ∠</span>
+      </div>
+    </div>
+
+    <!-- 4x Optical Magnifying Loupe -->
+    <div class="loupe-panel" id="loupePanel">
+      <div class="loupe-top">
+        <span id="loupeModeLbl">4× Ray Focus</span>
+        <div style="display:flex;gap:3px;">
+          <button class="loupe-mini-btn active" id="btnLoupeTarget" title="Switch between Active Ray and Cursor focus">RAY</button>
+          <button class="loupe-mini-btn" id="btnLoupeFreeze" title="Freeze Loupe View">FREEZE</button>
+        </div>
+      </div>
+      <canvas id="loupeCanvas" width="296" height="296"></canvas>
+      <div class="loupe-caption" id="loupeCaption">Outer: 55.0° | Inner: 125.0°</div>
+    </div>
+
+    <!-- Bottom Precision Nudge Bar -->
+    <div class="bottom-dock">
+      <span style="font-size:10.5px;color:#94a3b8;font-weight:700;">ROTATE</span>
+      <button class="nudge-btn" data-nudge="-5">-5°</button>
+      <button class="nudge-btn" data-nudge="-1">-1°</button>
+      <button class="nudge-btn" data-nudge="-0.1">-0.1°</button>
+      <input type="range" id="rotSlider" min="-180" max="180" step="0.1" value="0" style="width:110px;">
+      <button class="nudge-btn" data-nudge="0.1">+0.1°</button>
+      <button class="nudge-btn" data-nudge="1">+1°</button>
+      <button class="nudge-btn" data-nudge="5">+5°</button>
+      <div style="width:1px;height:18px;background:#334155;"></div>
+      <button class="nudge-btn" id="btnAlignNow" style="border-color:#38bdf8;color:#38bdf8;">Align to ∠</button>
+      <button class="nudge-btn" id="btnResetView">Reset</button>
+    </div>
+  </div>
+
+  <!-- Right Control Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-tabs">
+      <button class="side-tab active" data-tab="lab">Geometry</button>
+      <button class="side-tab" data-tab="workshop">Workshop</button>
+      <button class="side-tab" data-tab="carpentry">Carpentry</button>
+      <button class="side-tab" data-tab="overlay">Image/Test</button>
+    </div>
+
+    <div class="side-scroll">
+      <!-- TAB 1: GEOMETRY LAB -->
+      <div class="tab-view" id="view-lab" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="card">
+          <div class="card-hdr">
+            <span>Specimens & Rays</span>
+            <span id="activeSpecTag" style="color:var(--accent);">Single Angle</span>
+          </div>
+          <div class="grid-2">
+            <button class="preset-btn active" data-spec="single">Single Angle ∠</button>
+            <button class="preset-btn" data-spec="fan">Multi-Ray Fan</button>
+            <button class="preset-btn" data-spec="triangle">Triangle (Σ180°)</button>
+            <button class="preset-btn" data-spec="obtuse_tri">Obtuse Triangle</button>
+            <button class="preset-btn" data-spec="parallel">Parallel Transversal</button>
+            <button class="preset-btn" data-spec="pentagon">Pentagon (108°)</button>
+          </div>
+          <div class="grid-2" id="rayControlRow">
+            <button class="secondary-btn" id="btnAddRay">+ Add Ray</button>
+            <button class="secondary-btn" id="btnRandRay">Random Angle</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span>Live Geometric Theorem Check</span></div>
+          <div class="readout-box" id="theoremBox">
+            Active Angle: <span class="hl-blue">∠AOB = 55.0°</span><br>
+            Supplement (180° − θ): <span class="hl-amber">125.0°</span><br>
+            Reflex Angle (360° − θ): <span style="color:#94a3b8;">305.0°</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span>Protractor Optics & Display</span></div>
+          <div class="grid-2" id="finishGroup">
+            <button class="preset-btn active" data-finish="acrylic">Clear Acrylic</button>
+            <button class="preset-btn" data-finish="amber">Amber Tint</button>
+            <button class="preset-btn" data-finish="steel">Brushed Steel</button>
+            <button class="preset-btn" data-finish="contrast">High Contrast</button>
+          </div>
+          <div class="toggle-line">
+            <span>Show True Specimen Angle</span>
+            <label class="switch"><input type="checkbox" id="chkTruth" checked><span class="slider"></span></label>
+          </div>
+          <div class="toggle-line">
+            <span>Show Supplementary Arc</span>
+            <label class="switch"><input type="checkbox" id="chkSuppArc"><span class="slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-muted);">
+            <span>Radius:</span>
+            <input type="range" id="radiusSlider" min="150" max="300" step="5" value="215" style="flex:1;">
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: WORKSHOP (VERNIER BEVEL PROTRACTOR) -->
+      <div class="tab-view" id="view-workshop" style="display:none;flex-direction:column;gap:11px;">
+        <div class="card" style="border-color:var(--accent);">
+          <div class="card-hdr">
+            <span style="color:var(--accent);">Vernier Bevel Protractor (5' LC)</span>
+          </div>
+          <p style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            Main dial graduated in <strong>1°</strong>; Vernier plate spans <strong>23° across 12 divisions</strong> (each = 1°55'), yielding a least count of <strong>5 arc-minutes (5')</strong>.
+          </p>
+          <button class="primary-btn" id="btnEquipVernier">Equip Vernier Bevel Protractor</button>
+          <div class="readout-box" id="vernierReadoutBox">
+            Main Scale (MSR): <span class="hl-blue">42°</span><br>
+            Vernier Coincidence: <span class="hl-blue">7</span> × 5' = <span class="hl-blue">35'</span><br>
+            Total Angle: <span class="hl-green">42° 35'</span> (42.58°)<br>
+            Acute Supplement: <span class="hl-amber">137° 25'</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-muted);">
+            <span>Blade Angle:</span>
+            <input type="range" id="vernierSlider" min="0" max="180" step="0.0833333" value="42.5833333" style="flex:1;">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span>Machined Part Inspection Presets</span></div>
+          <div class="grid-2">
+            <button class="preset-btn" data-spec="dovetail">Dovetail Slide (60°)</button>
+            <button class="preset-btn" data-spec="chamfer">45° Shaft Chamfer</button>
+            <button class="preset-btn" data-spec="vblock">90° Precision V-Block</button>
+            <button class="preset-btn" data-spec="taper">Morse Taper Wedge</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CARPENTRY & DIY -->
+      <div class="tab-view" id="view-carpentry" style="display:none;flex-direction:column;gap:11px;">
+        <div class="card">
+          <div class="card-hdr"><span>Trade & Construction Scenarios</span></div>
+          <div class="grid-2">
+            <button class="preset-btn" data-spec="wall_corner">Out-of-Square Wall</button>
+            <button class="preset-btn" data-spec="rafter">Roof Rafter Pitch</button>
+            <button class="preset-btn" data-spec="stair">Stair Stringer Cut</button>
+            <button class="preset-btn" data-spec="truss">King-Post Roof Truss</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--amber);">
+          <div class="card-hdr">
+            <span style="color:#fbbf24;">Miter Saw & Pitch Calculator</span>
+          </div>
+          <div class="readout-box" id="carpentryBox">
+            Corner / Slope Angle (θ): <span class="hl-blue">55.0°</span><br>
+            Miter Saw Setting (θ ÷ 2): <span class="hl-green">27.5°</span><br>
+            Complementary Bevel: <span class="hl-amber">62.5°</span><br>
+            Roof Pitch Equivalent: <span class="hl-blue">17.1 : 12</span>
+          </div>
+          <div class="card-hdr" style="margin-top:2px;"><span>Quick Roof Pitch Presets</span></div>
+          <div class="grid-2">
+            <button class="secondary-btn" data-pitch="4">4:12 Pitch (18.4°)</button>
+            <button class="secondary-btn" data-pitch="6">6:12 Pitch (26.6°)</button>
+            <button class="secondary-btn" data-pitch="8">8:12 Pitch (33.7°)</button>
+            <button class="secondary-btn" data-pitch="12">12:12 Pitch (45.0°)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: IMAGE OVERLAY & PRACTICAL CHALLENGES -->
+      <div class="tab-view" id="view-overlay" style="display:none;flex-direction:column;gap:11px;">
+        <div class="card">
+          <div class="card-hdr"><span>Measure Any Image or Blueprint</span></div>
+          <input type="file" id="imgUploadInput" accept="image/*" style="display:none;">
+          <button class="primary-btn" id="btnUploadImg">Upload Local Photo / Diagram</button>
+          <div class="grid-3">
+            <button class="secondary-btn" data-plate="pcb">PCB Trace</button>
+            <button class="secondary-btn" data-plate="bracket">CAD Part</button>
+            <button class="secondary-btn" data-plate="nautical">Nav Map</button>
+          </div>
+          <button class="secondary-btn" id="btnClearImg">Clear Overlay Image</button>
+
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);">
+            <span style="width:52px;">Opacity:</span>
+            <input type="range" id="ovOpacity" min="0.1" max="1" step="0.05" value="0.85" style="flex:1;">
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);">
+            <span style="width:52px;">Scale:</span>
+            <input type="range" id="ovScale" min="0.3" max="2.2" step="0.05" value="1" style="flex:1;">
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);">
+            <span style="width:52px;">Rotate:</span>
+            <input type="range" id="ovRotate" min="-180" max="180" step="0.5" value="0" style="flex:1;">
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--success);">
+          <div class="card-hdr">
+            <span style="color:#4ade80;">Practical Calibration Challenges</span>
+            <span id="scoreText" style="font-family:var(--font-mono);color:#f8fafc;">0 / 0</span>
+          </div>
+          <div class="grid-2">
+            <button class="preset-btn" data-quiz="obtuse">1. Obtuse Scale Trap</button>
+            <button class="preset-btn" data-quiz="freehand">2. Freehand Align</button>
+            <button class="preset-btn" data-quiz="vernier">3. Vernier 5' Read</button>
+            <button class="preset-btn" data-quiz="miter">4. Wall Miter Cut</button>
+          </div>
+          <div id="quizBox" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
+            <div id="quizPrompt" style="font-size:11.5px;color:#e2e8f0;line-height:1.4;"></div>
+            <div class="quiz-row">
+              <input type="number" step="0.1" id="quizInput" class="num-input" placeholder="Degrees (e.g. 135.5)">
+              <button class="primary-btn" id="btnCheckQuiz" style="width:auto;padding:0 14px;">Check</button>
+            </div>
+            <div id="quizResult"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. STATE & CONSTANTS
+  // =========================================================================
+  const DEG2RAD = Math.PI / 180;
+  const RAD2DEG = 180 / Math.PI;
+
+  const state = {
+    width: 800,
+    height: 600,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+
+    instrument: 'semi',    // 'semi' | 'full' | 'vernier'
+    surface: 'metric',     // 'metric' | 'blueprint' | 'light'
+    finish: 'acrylic',     // 'acrylic' | 'amber' | 'steel' | 'contrast'
+    snap: true,
+    locked: false,
+    showLoupe: true,
+    loupeTarget: 'ray',    // 'ray' | 'cursor'
+    loupeFrozen: false,
+    showTruth: true,
+    showSuppArc: false,
+
+    protractor: {
+      x: 420,
+      y: 340,
+      radius: 215,
+      rotDeg: 0,
+      vernierDeg: 42.5833333 // 42° 35'
+    },
+
+    specimen: 'single',
+    origin: { x: 420, y: 340 },
+    rays: [
+      { id: 'A', angleDeg: 0, len: 280, color: '#38bdf8' },
+      { id: 'B', angleDeg: -55, len: 280, color: '#f59e0b' }
+    ],
+    activeRayIdx: 1,
+
+    vertices: [],
+    activeVertexIdx: 0,
+
+    // Image Overlay
+    overlayImg: null,
+    overlayOpacity: 0.85,
+    overlayScale: 1.0,
+    overlayRotDeg: 0,
+
+    // Pointer tracking
+    pointer: { x: 420, y: 240 },
+    drag: null,
+
+    // Challenge state
+    quizMode: null,
+    quizTarget: 0,
+    quizScore: 0,
+    quizTotal: 0
+  };
+
+  // =========================================================================
+  // 2. MATH HELPERS
+  // =========================================================================
+  function norm360(deg) {
+    let d = deg % 360;
+    if (d < 0) d += 360;
+    return d;
+  }
+
+  function norm180(deg) {
+    return ((deg + 180) % 360 + 360) % 360 - 180;
+  }
+
+  function dist(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+  }
+
+  function formatDMS(deg) {
+    const abs = Math.abs(deg);
+    let d = Math.floor(abs + 1e-6);
+    let m = Math.round((abs - d) * 60);
+    if (m === 60) { d += 1; m = 0; }
+    return `${d}° ${String(m).padStart(2, '0')}'`;
+  }
+
+  function getActiveGeometry() {
+    if (state.specimen === 'single' || state.specimen === 'fan' || state.specimen === 'rafter' || state.specimen === 'stair') {
+      const O = state.origin;
+      const r0 = state.rays[0];
+      const r1 = state.rays[state.activeRayIdx] || state.rays[1];
+      const diff = norm360(r0.angleDeg - r1.angleDeg);
+      const interior = diff > 180 ? 360 - diff : diff;
+      return {
+        vertex: { x: O.x, y: O.y },
+        ray1Deg: r0.angleDeg,
+        ray2Deg: r1.angleDeg,
+        trueAngle: interior,
+        label: `∠${r0.id}O${r1.id}`
+      };
+    }
+
+    if (state.vertices.length >= 3) {
+      const n = state.vertices.length;
+      const idx = state.activeVertexIdx % n;
+      const prev = state.vertices[(idx - 1 + n) % n];
+      const curr = state.vertices[idx];
+      const next = state.vertices[(idx + 1) % n];
+
+      const a1 = Math.atan2(prev.y - curr.y, prev.x - curr.x) * RAD2DEG;
+      const a2 = Math.atan2(next.y - curr.y, next.x - curr.x) * RAD2DEG;
+      const diff = norm360(a2 - a1);
+      const interior = diff > 180 ? 360 - diff : diff;
+
+      return {
+        vertex: { x: curr.x, y: curr.y },
+        ray1Deg: a1,
+        ray2Deg: a2,
+        trueAngle: interior,
+        label: `∠${prev.label}${curr.label}${next.label}`
+      };
+    }
+
+    return {
+      vertex: { x: state.width * 0.45, y: state.height * 0.55 },
+      ray1Deg: 0,
+      ray2Deg: -55,
+      trueAngle: 55,
+      label: '∠AOB'
+    };
+  }
+
+  function getMeasurement() {
+    const geom = getActiveGeometry();
+    const p = state.protractor;
+
+    const offsetPx = dist(p.x, p.y, geom.vertex.x, geom.vertex.y);
+    const offsetMm = offsetPx / 10;
+    const tiltRight0 = Math.abs(norm180(p.rotDeg - geom.ray1Deg));
+    const tiltLeft0 = Math.abs(norm180(norm180(p.rotDeg + 180) - geom.ray1Deg));
+    const tiltErr = Math.min(tiltRight0, tiltLeft0);
+    const usingLeftZero = tiltLeft0 < tiltRight0;
+
+    if (state.instrument === 'vernier') {
+      return {
+        outerRead: p.vernierDeg,
+        innerRead: 180 - p.vernierDeg,
+        activeRead: p.vernierDeg,
+        usingLeftZero: false,
+        offsetMm,
+        tiltErr,
+        relCCW: p.vernierDeg,
+        rayWorldDeg: p.rotDeg - p.vernierDeg
+      };
+    }
+
+    // Ray angle relative to protractor's actual center (models parallax error if unaligned)
+    const sampleX = geom.vertex.x + Math.cos(geom.ray2Deg * DEG2RAD) * 230;
+    const sampleY = geom.vertex.y + Math.sin(geom.ray2Deg * DEG2RAD) * 230;
+    const rayFromProtractorDeg = offsetPx < 1.5
+      ? geom.ray2Deg
+      : Math.atan2(sampleY - p.y, sampleX - p.x) * RAD2DEG;
+
+    const relCCW = norm360(p.rotDeg - rayFromProtractorDeg);
+    const outerRead = state.instrument === 'full' ? relCCW : (relCCW <= 180 ? relCCW : 360 - relCCW);
+    const innerRead = state.instrument === 'full' ? norm360(360 - relCCW) : (180 - outerRead);
+    const activeRead = usingLeftZero ? innerRead : outerRead;
+
+    return {
+      outerRead,
+      innerRead,
+      activeRead,
+      usingLeftZero,
+      offsetMm,
+      tiltErr,
+      relCCW,
+      rayWorldDeg: rayFromProtractorDeg
+    };
+  }
+
+  // =========================================================================
+  // 3. SPECIMEN PRESETS
+  // =========================================================================
+  function loadSpecimen(type) {
+    state.specimen = type;
+    const cx = Math.max(260, state.width * 0.45);
+    const cy = Math.max(220, state.height * 0.56);
+
+    document.querySelectorAll('[data-spec]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.spec === type);
+    });
+
+    const isRayMode = (type === 'single' || type === 'fan' || type === 'rafter' || type === 'stair');
+    document.getElementById('rayControlRow').style.display = isRayMode ? 'grid' : 'none';
+
+    const names = {
+      single: 'Single Angle ∠',
+      fan: 'Multi-Ray Fan',
+      triangle: 'Triangle (Σ180°)',
+      obtuse_tri: 'Obtuse Triangle',
+      parallel: 'Parallel Transversal',
+      pentagon: 'Regular Pentagon',
+      dovetail: 'Dovetail Slide (60°)',
+      chamfer: '45° Shaft Chamfer',
+      vblock: '90° V-Block',
+      taper: 'Morse Taper Wedge',
+      wall_corner: 'Out-of-Square Wall',
+      rafter: 'Roof Rafter Pitch',
+      stair: 'Stair Stringer Cut',
+      truss: 'King-Post Truss'
+    };
+    document.getElementById('activeSpecTag').textContent = names[type] || 'Specimen';
+
+    if (type === 'single') {
+      state.origin = { x: cx, y: cy + 35 };
+      state.rays = [
+        { id: 'A', angleDeg: 0, len: 280, color: '#38bdf8' },
+        { id: 'B', angleDeg: -55, len: 280, color: '#f59e0b' }
+      ];
+      state.activeRayIdx = 1;
+    } else if (type === 'fan') {
+      state.origin = { x: cx, y: cy + 45 };
+      state.rays = [
+        { id: 'A', angleDeg: 0, len: 280, color: '#38bdf8' },
+        { id: 'B', angleDeg: -35, len: 270, color: '#f59e0b' },
+        { id: 'C', angleDeg: -90, len: 270, color: '#a78bfa' },
+        { id: 'D', angleDeg: -145, len: 270, color: '#34d399' }
+      ];
+      state.activeRayIdx = 1;
+    } else if (type === 'triangle') {
+      state.vertices = [
+        { x: cx - 145, y: cy + 95, label: 'A' },
+        { x: cx + 155, y: cy + 95, label: 'B' },
+        { x: cx + 15,  y: cy - 135, label: 'C' }
+      ];
+      state.activeVertexIdx = 0;
+    } else if (type === 'obtuse_tri') {
+      state.vertices = [
+        { x: cx - 140, y: cy + 95, label: 'A' },
+        { x: cx + 155, y: cy + 95, label: 'B' },
+        { x: cx - 220, y: cy - 85, label: 'C' }
+      ];
+      state.activeVertexIdx = 0;
+    } else if (type === 'parallel') {
+      state.vertices = [
+        { x: cx - 180, y: cy - 80, label: 'A' },
+        { x: cx + 45,  y: cy - 80, label: 'B' },
+        { x: cx - 45,  y: cy + 80, label: 'C' },
+        { x: cx + 180, y: cy + 80, label: 'D' }
+      ];
+      state.activeVertexIdx = 1;
+    } else if (type === 'pentagon') {
+      const r = 145;
+      const lbls = ['A', 'B', 'C', 'D', 'E'];
+      state.vertices = Array.from({ length: 5 }, (_, i) => {
+        const a = (-90 + i * 72) * DEG2RAD;
+        return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), label: lbls[i] };
+      });
+      state.activeVertexIdx = 0;
+    } else if (type === 'dovetail') {
+      state.vertices = [
+        { x: cx - 170, y: cy + 80, label: 'A' },
+        { x: cx + 170, y: cy + 80, label: 'B' },
+        { x: cx + 105, y: cy - 32, label: 'C' },
+        { x: cx - 105, y: cy - 32, label: 'D' }
+      ];
+      state.activeVertexIdx = 0;
+    } else if (type === 'chamfer') {
+      state.vertices = [
+        { x: cx - 180, y: cy + 75, label: 'A' },
+        { x: cx + 110, y: cy + 75, label: 'B' },
+        { x: cx + 180, y: cy + 5,  label: 'C' },
+        { x: cx + 180, y: cy - 75, label: 'D' },
+        { x: cx - 180, y: cy - 75, label: 'E' }
+      ];
+      state.activeVertexIdx = 1;
+    } else if (type === 'vblock') {
+      state.vertices = [
+        { x: cx - 160, y: cy - 75, label: 'A' },
+        { x: cx - 85,  y: cy - 75, label: 'B' },
+        { x: cx,       y: cy + 10, label: 'C' },
+        { x: cx + 85,  y: cy - 75, label: 'D' },
+        { x: cx + 160, y: cy - 75, label: 'E' },
+        { x: cx + 160, y: cy + 95, label: 'F' },
+        { x: cx - 160, y: cy + 95, label: 'G' }
+      ];
+      state.activeVertexIdx = 2;
+    } else if (type === 'taper') {
+      state.vertices = [
+        { x: cx - 190, y: cy + 60, label: 'A' },
+        { x: cx + 190, y: cy + 60, label: 'B' },
+        { x: cx + 190, y: cy + 15, label: 'C' },
+        { x: cx - 190, y: cy - 50, label: 'D' }
+      ];
+      state.activeVertexIdx = 0;
+    } else if (type === 'wall_corner') {
+      const rad = 94 * DEG2RAD;
+      state.vertices = [
+        { x: cx + 200, y: cy + 85, label: 'A' },
+        { x: cx - 50,  y: cy + 85, label: 'O' },
+        { x: cx - 50 + Math.cos(-rad) * 220, y: cy + 85 + Math.sin(-rad) * 220, label: 'B' }
+      ];
+      state.activeVertexIdx = 1;
+    } else if (type === 'rafter') {
+      const pitchDeg = Math.atan(6 / 12) * RAD2DEG;
+      state.origin = { x: cx - 130, y: cy + 75 };
+      state.rays = [
+        { id: 'Run', angleDeg: 0, len: 280, color: '#94a3b8' },
+        { id: 'Rafter', angleDeg: -pitchDeg, len: 290, color: '#f59e0b' }
+      ];
+      state.activeRayIdx = 1;
+    } else if (type === 'stair') {
+      const stairDeg = Math.atan(7.5 / 10) * RAD2DEG;
+      state.origin = { x: cx - 130, y: cy + 85 };
+      state.rays = [
+        { id: 'Tread', angleDeg: 0, len: 280, color: '#38bdf8' },
+        { id: 'Stringer', angleDeg: -stairDeg, len: 290, color: '#22c55e' }
+      ];
+      state.activeRayIdx = 1;
+    } else if (type === 'truss') {
+      state.vertices = [
+        { x: cx - 180, y: cy + 85, label: 'A' },
+        { x: cx + 180, y: cy + 85, label: 'B' },
+        { x: cx + 180, y: cy + 30, label: 'C' },
+        { x: cx,       y: cy - 110, label: 'D' },
+        { x: cx - 180, y: cy + 30, label: 'E' }
+      ];
+      state.activeVertexIdx = 3;
+    }
+
+    if (state.snap && !state.locked && !state.quizMode) {
+      alignProtractorToActive();
+    }
+    syncUI();
+  }
+
+  function alignProtractorToActive() {
+    const geom = getActiveGeometry();
+    state.protractor.x = geom.vertex.x;
+    state.protractor.y = geom.vertex.y;
+    state.protractor.rotDeg = Number(norm180(geom.ray1Deg).toFixed(1));
+    document.getElementById('rotSlider').value = state.protractor.rotDeg;
+    syncUI();
+  }
+
+  // =========================================================================
+  // 4. CANVAS SETUP & BULLETPROOF RESIZING
+  // =========================================================================
+  const stageWrap = document.getElementById('stageWrap');
+  const mainCanvas = document.getElementById('mainCanvas');
+  const ctx = mainCanvas.getContext('2d');
+  const loupeCanvas = document.getElementById('loupeCanvas');
+  const lctx = loupeCanvas.getContext('2d');
+
+  function resizeStage() {
+    const rect = stageWrap.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width || window.innerWidth - 340));
+    const h = Math.max(300, Math.floor(rect.height || window.innerHeight - 50));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    state.width = w;
+    state.height = h;
+    state.dpr = dpr;
+
+    mainCanvas.width = Math.floor(w * dpr);
+    mainCanvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeStage());
+    ro.observe(stageWrap);
+  }
+  window.addEventListener('resize', resizeStage);
+
+  // =========================================================================
+  // 5. DRAWING ENGINE
+  // =========================================================================
+  function getSurfaceColors() {
+    if (state.surface === 'blueprint') {
+      return {
+        bg: '#0c2d48',
+        minor: 'rgba(125, 211, 252, 0.11)',
+        major: 'rgba(125, 211, 252, 0.28)',
+        stroke: '#f8fafc',
+        fill: 'rgba(56, 189, 248, 0.12)',
+        label: '#e0f2fe'
+      };
+    }
+    if (state.surface === 'light') {
+      return {
+        bg: '#f8fafc',
+        minor: 'rgba(148, 163, 184, 0.22)',
+        major: 'rgba(100, 116, 139, 0.38)',
+        stroke: '#0f172a',
+        fill: 'rgba(2, 132, 199, 0.08)',
+        label: '#0f172a'
+      };
+    }
+    return {
+      bg: '#0f172a',
+      minor: 'rgba(148, 163, 184, 0.08)',
+      major: 'rgba(148, 163, 184, 0.22)',
+      stroke: '#f8fafc',
+      fill: 'rgba(56, 189, 248, 0.10)',
+      label: '#f1f5f9'
+    };
+  }
+
+  function drawBackground(c, w, h) {
+    const pal = getSurfaceColors();
+    c.fillStyle = pal.bg;
+    c.fillRect(0, 0, w, h);
+
+    // Grid
+    const step = 20;
+    c.lineWidth = 1;
+    c.strokeStyle = pal.minor;
+    c.beginPath();
+    for (let x = 0; x <= w; x += step) {
+      if ((x / step) % 5 !== 0) { c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, h); }
+    }
+    for (let y = 0; y <= h; y += step) {
+      if ((y / step) % 5 !== 0) { c.moveTo(0, y + 0.5); c.lineTo(w, y + 0.5); }
+    }
+    c.stroke();
+
+    c.strokeStyle = pal.major;
+    c.beginPath();
+    for (let x = 0; x <= w; x += step * 5) { c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, h); }
+    for (let y = 0; y <= h; y += step * 5) { c.moveTo(0, y + 0.5); c.lineTo(w, y + 0.5); }
+    c.stroke();
+
+    // Uploaded Image / Technical Calibration Plate
+    if (state.overlayImg) {
+      c.save();
+      c.globalAlpha = state.overlayOpacity;
+      c.translate(w * 0.45, h * 0.54);
+      c.rotate(state.overlayRotDeg * DEG2RAD);
+      c.scale(state.overlayScale, state.overlayScale);
+      c.drawImage(state.overlayImg, -state.overlayImg.width / 2, -state.overlayImg.height / 2);
+      c.restore();
+    }
+  }
+
+  function drawSpecimens(c) {
+    const pal = getSurfaceColors();
+    const geom = getActiveGeometry();
+
+    // Draw interior angle wedge highlight
+    c.save();
+    const a1 = geom.ray1Deg * DEG2RAD;
+    const a2 = geom.ray2Deg * DEG2RAD;
+    const diffCCW = norm360(geom.ray1Deg - geom.ray2Deg);
+    const anticlockwise = diffCCW <= 180;
+
+    c.beginPath();
+    c.moveTo(geom.vertex.x, geom.vertex.y);
+    c.arc(geom.vertex.x, geom.vertex.y, 44, a1, a2, anticlockwise);
+    c.closePath();
+    c.fillStyle = 'rgba(56, 189, 248, 0.22)';
+    c.fill();
+    c.strokeStyle = '#38bdf8';
+    c.lineWidth = 1.8;
+    c.stroke();
+
+    // Optional Supplementary Arc (180° - θ)
+    if (state.showSuppArc) {
+      const oppRay1 = (geom.ray1Deg + 180) * DEG2RAD;
+      c.beginPath();
+      c.moveTo(geom.vertex.x, geom.vertex.y);
+      c.arc(geom.vertex.x, geom.vertex.y, 34, a2, oppRay1, anticlockwise);
+      c.closePath();
+      c.fillStyle = 'rgba(245, 158, 11, 0.16)';
+      c.fill();
+      c.strokeStyle = '#f59e0b';
+      c.setLineDash([4, 3]);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    c.restore();
+
+    const isRayMode = (state.specimen === 'single' || state.specimen === 'fan' || state.specimen === 'rafter' || state.specimen === 'stair');
+
+    if (isRayMode) {
+      const O = state.origin;
+      state.rays.forEach((ray, idx) => {
+        const rad = ray.angleDeg * DEG2RAD;
+        const ex = O.x + Math.cos(rad) * ray.len;
+        const ey = O.y + Math.sin(rad) * ray.len;
+        const isActive = (idx === 0 || idx === state.activeRayIdx);
+
+        // Ray Shaft
+        c.beginPath();
+        c.moveTo(O.x, O.y);
+        c.lineTo(ex, ey);
+        c.strokeStyle = isActive ? ray.color : 'rgba(148, 163, 184, 0.55)';
+        c.lineWidth = isActive ? 3 : 2;
+        c.stroke();
+
+        // Arrowhead
+        const headLen = 11;
+        c.beginPath();
+        c.moveTo(ex, ey);
+        c.lineTo(ex - headLen * Math.cos(rad - 0.35), ey - headLen * Math.sin(rad - 0.35));
+        c.lineTo(ex - headLen * Math.cos(rad + 0.35), ey - headLen * Math.sin(rad + 0.35));
+        c.closePath();
+        c.fillStyle = ray.color;
+        c.fill();
+
+        // Interactive Ray Drag Handle
+        const hx = O.x + Math.cos(rad) * (ray.len - 40);
+        const hy = O.y + Math.sin(rad) * (ray.len - 40);
+        c.beginPath();
+        c.arc(hx, hy, 8, 0, Math.PI * 2);
+        c.fillStyle = ray.color;
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = '#0f172a';
+        c.stroke();
+
+        // Ray Label
+        c.font = '700 13px sans-serif';
+        c.fillStyle = pal.label;
+        c.fillText(ray.id, ex + Math.cos(rad) * 14 - 5, ey + Math.sin(rad) * 14 + 4);
+      });
+
+      // Origin Point O
+      c.beginPath();
+      c.arc(O.x, O.y, 6, 0, Math.PI * 2);
+      c.fillStyle = '#f8fafc';
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = '#0284c7';
+      c.stroke();
+      c.font = '700 13px sans-serif';
+      c.fillStyle = pal.label;
+      c.fillText('O', O.x - 18, O.y + 18);
+    } else if (state.vertices.length >= 3) {
+      // Polygon / Machined Part / Roof Truss
+      c.save();
+      c.beginPath();
+      state.vertices.forEach((v, i) => {
+        if (i === 0) c.moveTo(v.x, v.y);
+        else c.lineTo(v.x, v.y);
+      });
+      if (state.specimen !== 'parallel' && state.specimen !== 'wall_corner') {
+        c.closePath();
+        c.fillStyle = pal.fill;
+        c.fill();
+      }
+      c.lineWidth = 2.6;
+      c.strokeStyle = pal.stroke;
+      c.stroke();
+
+      // Parallel line arrows if transversal specimen
+      if (state.specimen === 'parallel') {
+        c.strokeStyle = '#38bdf8';
+        c.setLineDash([6, 4]);
+        c.beginPath();
+        c.moveTo(state.vertices[0].x - 60, state.vertices[0].y);
+        c.lineTo(state.vertices[1].x + 140, state.vertices[1].y);
+        c.moveTo(state.vertices[2].x - 140, state.vertices[2].y);
+        c.lineTo(state.vertices[3].x + 60, state.vertices[3].y);
+        c.stroke();
+        c.setLineDash([]);
+      }
+
+      // Draw Vertex Handles
+      state.vertices.forEach((v, idx) => {
+        const isSel = idx === state.activeVertexIdx;
+        c.beginPath();
+        c.arc(v.x, v.y, isSel ? 9 : 6.5, 0, Math.PI * 2);
+        c.fillStyle = isSel ? '#38bdf8' : '#f59e0b';
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = '#0f172a';
+        c.stroke();
+
+        c.font = '700 13px sans-serif';
+        c.fillStyle = pal.label;
+        c.fillText(v.label, v.x + 11, v.y - 10);
+      });
+      c.restore();
+    }
+  }
+
+  function getFinishPalette() {
+    const isLight = state.surface === 'light';
+    if (state.finish === 'amber') {
+      return {
+        body: 'rgba(245, 158, 11, 0.22)',
+        edge: 'rgba(251, 191, 36, 0.9)',
+        cutout: 'rgba(254, 243, 199, 0.08)',
+        tickMajor: '#fef3c7',
+        tickMinor: 'rgba(254, 243, 199, 0.72)',
+        outerNum: '#7dd3fc',
+        innerNum: '#fde047',
+        crosshair: '#ef4444'
+      };
+    }
+    if (state.finish === 'steel') {
+      return {
+        body: 'rgba(203, 213, 225, 0.88)',
+        edge: '#475569',
+        cutout: 'rgba(15, 23, 42, 0.14)',
+        tickMajor: '#0f172a',
+        tickMinor: '#334155',
+        outerNum: '#0369a1',
+        innerNum: '#b45309',
+        crosshair: '#dc2626'
+      };
+    }
+    if (state.finish === 'contrast') {
+      return {
+        body: 'rgba(9, 13, 22, 0.86)',
+        edge: '#38bdf8',
+        cutout: 'rgba(56, 189, 248, 0.06)',
+        tickMajor: '#ffffff',
+        tickMinor: '#94a3b8',
+        outerNum: '#38bdf8',
+        innerNum: '#fbbf24',
+        crosshair: '#22c55e'
+      };
+    }
+    return {
+      body: isLight ? 'rgba(224, 242, 254, 0.62)' : 'rgba(186, 230, 253, 0.16)',
+      edge: isLight ? 'rgba(2, 132, 199, 0.82)' : 'rgba(125, 211, 252, 0.82)',
+      cutout: isLight ? 'rgba(255, 255, 255, 0.4)' : 'rgba(255, 255, 255, 0.05)',
+      tickMajor: isLight ? '#0f172a' : '#f8fafc',
+      tickMinor: isLight ? 'rgba(15, 23, 42, 0.65)' : 'rgba(241, 245, 249, 0.68)',
+      outerNum: isLight ? '#0369a1' : '#38bdf8',
+      innerNum: isLight ? '#b45309' : '#fbbf24',
+      crosshair: '#ef4444'
+    };
+  }
+
+  function drawProtractorInstrument(c, isLoupe = false) {
+    const p = state.protractor;
+    const R = p.radius;
+    const pal = getFinishPalette();
+
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(p.rotDeg * DEG2RAD);
+
+    if (state.instrument === 'vernier') {
+      drawVernierInstrument(c, R);
+      c.restore();
+      return;
+    }
+
+    const isFull = state.instrument === 'full';
+
+    // Body Shape
+    c.beginPath();
+    if (isFull) {
+      c.arc(0, 0, R, 0, Math.PI * 2);
+    } else {
+      c.arc(0, 0, R, Math.PI, Math.PI * 2, false);
+      c.lineTo(R, 26);
+      c.lineTo(-R, 26);
+      c.closePath();
+    }
+    c.fillStyle = pal.body;
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = pal.edge;
+    c.stroke();
+
+    // Inner D-window or inner circle
+    const innerR = R * 0.56;
+    c.beginPath();
+    if (isFull) {
+      c.arc(0, 0, innerR, 0, Math.PI * 2);
+    } else {
+      c.arc(0, -12, innerR * 0.84, Math.PI, Math.PI * 2, false);
+      c.closePath();
+    }
+    c.fillStyle = pal.cutout;
+    c.fill();
+    c.lineWidth = 1.2;
+    c.strokeStyle = pal.edge;
+    c.stroke();
+
+    // 0° - 180° Baseline Reference
+    c.beginPath();
+    c.moveTo(-R + 6, 0);
+    c.lineTo(R - 6, 0);
+    c.strokeStyle = pal.crosshair;
+    c.lineWidth = 1.4;
+    c.stroke();
+
+    // 90° Vertical Reference
+    c.beginPath();
+    c.moveTo(0, isFull ? R - 16 : 16);
+    c.lineTo(0, -R + 16);
+    c.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    c.lineWidth = 1;
+    c.stroke();
+
+    // Degree Ticks & Dual Numbers
+    const maxDeg = isFull ? 360 : 180;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+
+    for (let deg = 0; deg <= maxDeg; deg++) {
+      if (isFull && deg === 360) continue;
+      const rad = -deg * DEG2RAD;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const is10 = deg % 10 === 0;
+      const is5 = deg % 5 === 0;
+      const tickLen = is10 ? 18 : (is5 ? 12 : 7);
+
+      c.beginPath();
+      c.moveTo(cos * (R - 2), sin * (R - 2));
+      c.lineTo(cos * (R - 2 - tickLen), sin * (R - 2 - tickLen));
+      c.strokeStyle = is10 ? pal.tickMajor : pal.tickMinor;
+      c.lineWidth = is10 ? 1.5 : (is5 ? 1.1 : 0.75);
+      c.stroke();
+
+      if (is10) {
+        // Outer CCW Scale (Blue)
+        const rOut = R - 29;
+        c.save();
+        c.translate(cos * rOut, sin * rOut);
+        c.rotate(rad + Math.PI / 2);
+        c.font = '700 11px sans-serif';
+        c.fillStyle = pal.outerNum;
+        c.fillText(String(deg), 0, 0);
+        c.restore();
+
+        // Inner CW Scale (Amber)
+        const innerVal = isFull ? (360 - deg) % 360 : (180 - deg);
+        if (isFull || deg !== 90) {
+          const rIn = R - 46;
+          c.save();
+          c.translate(cos * rIn, sin * rIn);
+          c.rotate(rad + Math.PI / 2);
+          c.font = '600 9.5px sans-serif';
+          c.fillStyle = pal.innerNum;
+          c.fillText(String(innerVal), 0, 0);
+          c.restore();
+        }
+      }
+    }
+
+    // Active Ray Intersection Reticle
+    if (!state.quizMode) {
+      const meas = getMeasurement();
+      const rayRad = -meas.relCCW * DEG2RAD;
+      const rx = Math.cos(rayRad) * (R - 2);
+      const ry = Math.sin(rayRad) * (R - 2);
+
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(rx, ry);
+      c.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+      c.setLineDash([4, 4]);
+      c.lineWidth = 1.5;
+      c.stroke();
+      c.setLineDash([]);
+
+      c.beginPath();
+      c.arc(rx, ry, 4.5, 0, Math.PI * 2);
+      c.fillStyle = '#38bdf8';
+      c.fill();
+    }
+
+    // Center Origin Crosshair Hub (O)
+    c.beginPath();
+    c.arc(0, 0, 9, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,255,255,0.18)';
+    c.fill();
+    c.lineWidth = 1.6;
+    c.strokeStyle = pal.crosshair;
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(-13, 0); c.lineTo(13, 0);
+    c.moveTo(0, -13); c.lineTo(0, 13);
+    c.stroke();
+
+    // Dedicated Protruding Knurled Rotation Handle (R) on Right 0° Edge
+    if (!isLoupe) {
+      const hx = R + 22;
+      c.beginPath();
+      c.moveTo(R, 0);
+      c.lineTo(hx, 0);
+      c.strokeStyle = '#38bdf8';
+      c.lineWidth = 2.5;
+      c.stroke();
+
+      c.beginPath();
+      c.arc(hx, 0, 11, 0, Math.PI * 2);
+      c.fillStyle = '#0284c7';
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = '#ffffff';
+      c.stroke();
+
+      c.font = '700 10px sans-serif';
+      c.fillStyle = '#ffffff';
+      c.fillText('R', hx, 0.5);
+    }
+
+    c.restore();
+  }
+
+  function drawVernierInstrument(c, R) {
+    const vAng = state.protractor.vernierDeg;
+
+    // Base Stock Bar
+    c.fillStyle = '#334155';
+    c.strokeStyle = '#94a3b8';
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.roundRect(-R * 1.25, -9, R * 2.5, 20, 4);
+    c.fill();
+    c.stroke();
+
+    // Main Circular Dial
+    c.beginPath();
+    c.arc(0, 0, R, 0, Math.PI * 2);
+    c.fillStyle = '#cbd5e1';
+    c.fill();
+    c.lineWidth = 2.4;
+    c.strokeStyle = '#475569';
+    c.stroke();
+
+    // Main Scale Ticks (0-90-0-90)
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    for (let deg = 0; deg < 360; deg++) {
+      const rad = -deg * DEG2RAD;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const is10 = deg % 10 === 0;
+      const is5 = deg % 5 === 0;
+      const len = is10 ? 15 : (is5 ? 10 : 6);
+
+      c.beginPath();
+      c.moveTo(cos * (R - 2), sin * (R - 2));
+      c.lineTo(cos * (R - 2 - len), sin * (R - 2 - len));
+      c.strokeStyle = '#0f172a';
+      c.lineWidth = is10 ? 1.5 : 0.8;
+      c.stroke();
+
+      if (is10) {
+        const q = deg % 180;
+        const lbl = q <= 90 ? q : 180 - q;
+        c.save();
+        c.translate(cos * (R - 26), sin * (R - 26));
+        c.rotate(rad + Math.PI / 2);
+        c.font = '700 10.5px sans-serif';
+        c.fillStyle = '#0f172a';
+        c.fillText(String(lbl), 0, 0);
+        c.restore();
+      }
+    }
+
+    // Rotating Vernier Turret & Blade
+    c.save();
+    c.rotate(-vAng * DEG2RAD);
+
+    c.fillStyle = '#1e293b';
+    c.strokeStyle = '#38bdf8';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.roundRect(-R * 1.32, -7, R * 2.64, 14, 3);
+    c.fill();
+    c.stroke();
+
+    // Blade Grab Handle
+    c.beginPath();
+    c.arc(R * 1.24, 0, 9, 0, Math.PI * 2);
+    c.fillStyle = '#38bdf8';
+    c.fill();
+    c.lineWidth = 1.8;
+    c.strokeStyle = '#ffffff';
+    c.stroke();
+
+    const vR = R - 38;
+    c.beginPath();
+    c.arc(0, 0, vR, 0, Math.PI * 2);
+    c.fillStyle = '#e2e8f0';
+    c.fill();
+    c.lineWidth = 1.8;
+    c.strokeStyle = '#334155';
+    c.stroke();
+
+    // 12-Division Bilateral Vernier Scale (23° / 12 = 1.91667°)
+    for (let i = -12; i <= 12; i++) {
+      const offsetDeg = i * (23 / 12);
+      const rad = -(90 - offsetDeg) * DEG2RAD;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const isMajor = i % 3 === 0;
+      const tLen = isMajor ? 13 : 8;
+
+      c.beginPath();
+      c.moveTo(cos * vR, sin * vR);
+      c.lineTo(cos * (vR - tLen), sin * (vR - tLen));
+      c.strokeStyle = i === 0 ? '#dc2626' : '#0f172a';
+      c.lineWidth = i === 0 ? 2 : 1;
+      c.stroke();
+
+      if (isMajor) {
+        c.save();
+        c.translate(cos * (vR - 22), sin * (vR - 22));
+        c.rotate(rad + Math.PI / 2);
+        c.font = '700 8.5px monospace';
+        c.fillStyle = i === 0 ? '#dc2626' : '#1e293b';
+        c.fillText(String(Math.abs(i) * 5), 0, 0);
+        c.restore();
+      }
+    }
+
+    // Center Locking Nut
+    c.beginPath();
+    c.arc(0, 0, 15, 0, Math.PI * 2);
+    c.fillStyle = '#475569';
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = '#ffffff';
+    c.stroke();
+
+    c.restore();
+  }
+
+  function drawLoupe() {
+    if (!state.showLoupe || state.loupeFrozen) return;
+
+    const lw = loupeCanvas.width;
+    const lh = loupeCanvas.height;
+    const p = state.protractor;
+    const meas = getMeasurement();
+
+    let fx, fy;
+    if (state.loupeTarget === 'cursor') {
+      fx = state.pointer.x;
+      fy = state.pointer.y;
+    } else if (state.instrument === 'vernier') {
+      const rad = (p.rotDeg - p.vernierDeg - 90) * DEG2RAD;
+      fx = p.x + Math.cos(rad) * (p.radius - 35);
+      fy = p.y + Math.sin(rad) * (p.radius - 35);
+    } else {
+      const rad = meas.rayWorldDeg * DEG2RAD;
+      fx = p.x + Math.cos(rad) * (p.radius - 20);
+      fy = p.y + Math.sin(rad) * (p.radius - 20);
+    }
+
+    const zoom = 3.8;
+    lctx.save();
+    lctx.clearRect(0, 0, lw, lh);
+    lctx.beginPath();
+    lctx.arc(lw / 2, lh / 2, lw / 2, 0, Math.PI * 2);
+    lctx.clip();
+
+    lctx.translate(lw / 2, lh / 2);
+    lctx.scale(zoom, zoom);
+    lctx.translate(-fx, -fy);
+
+    drawBackground(lctx, state.width, state.height);
+    drawSpecimens(lctx);
+    drawProtractorInstrument(lctx, true);
+    lctx.restore();
+
+    // Hairline Reticle
+    lctx.save();
+    lctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    lctx.lineWidth = 1;
+    lctx.beginPath();
+    lctx.moveTo(lw / 2 - 16, lh / 2); lctx.lineTo(lw / 2 + 16, lh / 2);
+    lctx.moveTo(lw / 2, lh / 2 - 16); lctx.lineTo(lw / 2, lh / 2 + 16);
+    lctx.stroke();
+    lctx.restore();
+  }
+
+  function renderLoop() {
+    drawBackground(ctx, state.width, state.height);
+    drawSpecimens(ctx);
+    drawProtractorInstrument(ctx, false);
+    drawLoupe();
+    requestAnimationFrame(renderLoop);
+  }
+
+  // =========================================================================
+  // 6. POINTER INTERACTION (Pointer Events + setPointerCapture)
+  // =========================================================================
+  function getCanvasCoords(e) {
+    const rect = mainCanvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  function hitTest(pos) {
+    const p = state.protractor;
+    const rotRad = p.rotDeg * DEG2RAD;
+
+    // 1. Protruding Rotation Handle (R) on right 0° edge
+    if (!state.locked) {
+      const hx = p.x + Math.cos(rotRad) * (p.radius + 22);
+      const hy = p.y + Math.sin(rotRad) * (p.radius + 22);
+      if (dist(pos.x, pos.y, hx, hy) <= 22) {
+        return { type: 'rot_handle' };
+      }
+    }
+
+    // 2. Vernier Blade Tip Handle
+    if (state.instrument === 'vernier') {
+      const bRad = (p.rotDeg - p.vernierDeg) * DEG2RAD;
+      const bx = p.x + Math.cos(bRad) * (p.radius * 1.24);
+      const by = p.y + Math.sin(bRad) * (p.radius * 1.24);
+      if (dist(pos.x, pos.y, bx, by) <= 24) {
+        return { type: 'vernier_blade' };
+      }
+    }
+
+    // 3. Specimen Ray Handles or Polygon Vertices
+    const isRayMode = (state.specimen === 'single' || state.specimen === 'fan' || state.specimen === 'rafter' || state.specimen === 'stair');
+    if (isRayMode) {
+      const O = state.origin;
+      for (let i = 0; i < state.rays.length; i++) {
+        const r = state.rays[i];
+        const rad = r.angleDeg * DEG2RAD;
+        const rx = O.x + Math.cos(rad) * (r.len - 40);
+        const ry = O.y + Math.sin(rad) * (r.len - 40);
+        if (dist(pos.x, pos.y, rx, ry) <= 20) {
+          return { type: 'ray', index: i };
+        }
+      }
+      if (dist(pos.x, pos.y, O.x, O.y) <= 16) {
+        return { type: 'origin', ox: pos.x - O.x, oy: pos.y - O.y };
+      }
+    } else {
+      for (let i = 0; i < state.vertices.length; i++) {
+        const v = state.vertices[i];
+        if (dist(pos.x, pos.y, v.x, v.y) <= 20) {
+          return { type: 'vertex', index: i };
+        }
+      }
+    }
+
+    // 4. Protractor Outer Rim (rotate) or Body (translate)
+    if (!state.locked) {
+      const dx = pos.x - p.x;
+      const dy = pos.y - p.y;
+      const d = Math.hypot(dx, dy);
+      const ly = dx * Math.sin(-rotRad) + dy * Math.cos(-rotRad);
+      const inside = (state.instrument === 'full' || state.instrument === 'vernier')
+        ? d <= p.radius + 6
+        : (d <= p.radius + 6 && ly <= 28);
+
+      if (inside) {
+        if (d >= p.radius - 20) return { type: 'rot_handle' };
+        return { type: 'body', ox: pos.x - p.x, oy: pos.y - p.y };
+      }
+    }
+
+    return null;
+  }
+
+  mainCanvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const pos = getCanvasCoords(e);
+    state.pointer = pos;
+    const hit = hitTest(pos);
+    if (!hit) return;
+
+    mainCanvas.setPointerCapture(e.pointerId);
+    state.drag = hit;
+
+    if (hit.type === 'ray') {
+      state.activeRayIdx = hit.index;
+      syncUI();
+    } else if (hit.type === 'vertex') {
+      state.activeVertexIdx = hit.index;
+      if (state.snap && !state.quizMode) alignProtractorToActive();
+      syncUI();
+    } else if (hit.type === 'rot_handle') {
+      state.drag.startPtrAng = Math.atan2(pos.y - state.protractor.y, pos.x - state.protractor.x) * RAD2DEG;
+      state.drag.startRot = state.protractor.rotDeg;
+    }
+  });
+
+  mainCanvas.addEventListener('pointermove', (e) => {
+    const pos = getCanvasCoords(e);
+    state.pointer = pos;
+
+    if (!state.drag) {
+      const h = hitTest(pos);
+      if (!h) mainCanvas.style.cursor = 'default';
+      else if (h.type === 'body' || h.type === 'origin' || h.type === 'vertex') mainCanvas.style.cursor = 'grab';
+      else mainCanvas.style.cursor = 'pointer';
+      return;
+    }
+
+    mainCanvas.style.cursor = 'grabbing';
+    const d = state.drag;
+
+    if (d.type === 'body') {
+      let nx = pos.x - d.ox;
+      let ny = pos.y - d.oy;
+      if (state.snap) {
+        const geom = getActiveGeometry();
+        if (dist(nx, ny, geom.vertex.x, geom.vertex.y) < 22) {
+          nx = geom.vertex.x;
+          ny = geom.vertex.y;
+        }
+        if (state.vertices.length >= 3) {
+          state.vertices.forEach((v, idx) => {
+            if (dist(nx, ny, v.x, v.y) < 22) {
+              nx = v.x;
+              ny = v.y;
+              state.activeVertexIdx = idx;
+            }
+          });
+        }
+      }
+      state.protractor.x = nx;
+      state.protractor.y = ny;
+      syncUI();
+    } else if (d.type === 'rot_handle') {
+      const curAng = Math.atan2(pos.y - state.protractor.y, pos.x - state.protractor.x) * RAD2DEG;
+      let nextRot = norm180(d.startRot + (curAng - d.startPtrAng));
+      if (e.shiftKey) nextRot = Math.round(nextRot / 5) * 5;
+      else if (state.snap) {
+        const geom = getActiveGeometry();
+        if (Math.abs(norm180(nextRot - geom.ray1Deg)) < 1.8) {
+          nextRot = norm180(geom.ray1Deg);
+        }
+      }
+      state.protractor.rotDeg = Number(nextRot.toFixed(1));
+      document.getElementById('rotSlider').value = state.protractor.rotDeg;
+      syncUI();
+    } else if (d.type === 'vernier_blade') {
+      const ptrDeg = Math.atan2(pos.y - state.protractor.y, pos.x - state.protractor.x) * RAD2DEG;
+      let rel = norm360(state.protractor.rotDeg - ptrDeg);
+      if (rel > 180) rel = rel > 270 ? 0 : 180;
+      rel = Math.round(rel * 12) / 12; // 5 arcminute step
+      state.protractor.vernierDeg = rel;
+      document.getElementById('vernierSlider').value = rel;
+      syncUI();
+    } else if (d.type === 'ray') {
+      let ang = Math.atan2(pos.y - state.origin.y, pos.x - state.origin.x) * RAD2DEG;
+      ang = e.shiftKey ? Math.round(ang / 5) * 5 : Math.round(ang * 2) / 2;
+      state.rays[d.index].angleDeg = ang;
+      syncUI();
+    } else if (d.type === 'origin') {
+      const oldX = state.origin.x;
+      const oldY = state.origin.y;
+      state.origin.x = pos.x - d.ox;
+      state.origin.y = pos.y - d.oy;
+      if (state.snap && dist(oldX, oldY, state.protractor.x, state.protractor.y) < 5) {
+        state.protractor.x = state.origin.x;
+        state.protractor.y = state.origin.y;
+      }
+      syncUI();
+    } else if (d.type === 'vertex') {
+      state.vertices[d.index].x = pos.x;
+      state.vertices[d.index].y = pos.y;
+      if (state.snap && d.index === state.activeVertexIdx && !state.quizMode) {
+        alignProtractorToActive();
+      }
+      syncUI();
+    }
+  });
+
+  mainCanvas.addEventListener('pointerup', (e) => {
+    if (state.drag) {
+      try { mainCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      state.drag = null;
+      mainCanvas.style.cursor = 'default';
+    }
+  });
+
+  mainCanvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    nudgeRotation(e.deltaY > 0 ? (e.shiftKey ? 0.1 : 1) : (e.shiftKey ? -0.1 : -1));
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'q' || e.key === 'Q' || e.key === 'ArrowLeft') nudgeRotation(e.shiftKey ? -0.1 : -1);
+    if (e.key === 'e' || e.key === 'E' || e.key === 'ArrowRight') nudgeRotation(e.shiftKey ? 0.1 : 1);
+  });
+
+  function nudgeRotation(delta) {
+    if (state.locked) {
+      showToast('Protractor is Locked');
+      return;
+    }
+    state.protractor.rotDeg = Number(norm180(state.protractor.rotDeg + delta).toFixed(1));
+    document.getElementById('rotSlider').value = state.protractor.rotDeg;
+    syncUI();
+  }
+
+  // =========================================================================
+  // 7. UI SYNCHRONIZATION
+  // =========================================================================
+  function syncUI() {
+    const geom = getActiveGeometry();
+    const meas = getMeasurement();
+
+    document.getElementById('valTilt').textContent = `${state.protractor.rotDeg.toFixed(1)}°`;
+
+    const alignEl = document.getElementById('valAlignStatus');
+    const aligned = meas.offsetMm < 0.3 && meas.tiltErr < 0.3;
+    alignEl.textContent = aligned ? 'ALIGNED' : `${meas.offsetMm.toFixed(1)}mm / ${meas.tiltErr.toFixed(1)}°`;
+    alignEl.style.color = aligned ? '#22c55e' : '#f59e0b';
+
+    const aClass = geom.trueAngle < 89.95 ? 'Acute ∠' : (geom.trueAngle <= 90.05 ? 'Right ∠ (90°)' : 'Obtuse ∠');
+    document.getElementById('hudClassBadge').textContent = aClass;
+    document.getElementById('hudGuideMsg').innerHTML = meas.usingLeftZero
+      ? '0° Left Baseline → Read <strong style="color:#fbbf24;">Amber Inner Scale</strong>'
+      : '0° Right Baseline → Read <strong style="color:#38bdf8;">Blue Outer Scale</strong>';
+
+    if (state.instrument === 'vernier') {
+      const v = state.protractor.vernierDeg;
+      const d = Math.floor(v + 1e-6);
+      const mins = Math.round((v - d) * 60);
+      const vDiv = Math.round(mins / 5);
+      document.getElementById('lblScaleType').textContent = 'Vernier Read';
+      document.getElementById('valScaleRead').textContent = formatDMS(v);
+      document.getElementById('valTrueAngle').textContent = `${v.toFixed(2)}°`;
+      document.getElementById('loupeCaption').textContent = `Main: ${d}° | Vernier: +${mins}'`;
+      document.getElementById('vernierReadoutBox').innerHTML =
+        `Main Scale (MSR): <span class="hl-blue">${d}°</span><br>` +
+        `Vernier Coincidence: <span class="hl-blue">${vDiv}</span> × 5' = <span class="hl-blue">${mins}'</span><br>` +
+        `Total Angle: <span class="hl-green">${d}° ${String(mins).padStart(2, '0')}'</span> (${v.toFixed(2)}°)<br>` +
+        `Acute Supplement: <span class="hl-amber">${formatDMS(180 - v)}</span>`;
+    } else {
+      document.getElementById('lblScaleType').textContent = meas.usingLeftZero ? 'Inner Scale (CW)' : 'Outer Scale (CCW)';
+      document.getElementById('valScaleRead').textContent = `${meas.activeRead.toFixed(1)}°`;
+      document.getElementById('valTrueAngle').textContent = state.showTruth ? `${geom.trueAngle.toFixed(1)}°` : 'HIDDEN';
+      document.getElementById('loupeCaption').textContent = `Outer: ${meas.outerRead.toFixed(1)}° | Inner: ${meas.innerRead.toFixed(1)}°`;
+    }
+
+    // Theorem Box
+    const supp = 180 - geom.trueAngle;
+    const reflex = 360 - geom.trueAngle;
+    let polyLine = `Reflex Angle (360° − θ): <span style="color:#94a3b8;">${state.showTruth ? reflex.toFixed(1) + '°' : '?'}</span>`;
+    if (state.vertices.length >= 3 && state.specimen !== 'parallel' && state.specimen !== 'wall_corner') {
+      const n = state.vertices.length;
+      polyLine = `${n}-gon Interior Sum: <span class="hl-green">${(n - 2) * 180}°</span>`;
+    }
+    document.getElementById('theoremBox').innerHTML =
+      `Active Angle: <span class="hl-blue">${geom.label} = ${state.showTruth ? geom.trueAngle.toFixed(1) + '°' : '?'}</span><br>` +
+      `Supplement (180° − θ): <span class="hl-amber">${state.showTruth ? supp.toFixed(1) + '°' : '?'}</span><br>` +
+      polyLine;
+
+    // Carpentry Box
+    const theta = geom.trueAngle;
+    const miter = Math.abs((180 - theta) / 2);
+    const bevel = Math.max(0, 90 - miter);
+    const pitch = Math.tan(Math.min(theta, 85) * DEG2RAD) * 12;
+    document.getElementById('carpentryBox').innerHTML =
+      `Corner / Slope Angle (θ): <span class="hl-blue">${theta.toFixed(1)}°</span><br>` +
+      `Miter Saw Setting: <span class="hl-green">${miter.toFixed(1)}°</span><br>` +
+      `Complementary Bevel: <span class="hl-amber">${bevel.toFixed(1)}°</span><br>` +
+      `Roof Pitch Equivalent: <span class="hl-blue">${pitch.toFixed(1)} : 12</span>`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._id);
+    t._id = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // =========================================================================
+  // 8. EVENT WIRING
+  // =========================================================================
+  document.querySelectorAll('#instGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#instGroup .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.instrument = btn.dataset.inst;
+      if (state.instrument === 'vernier' && state.finish === 'acrylic') {
+        setFinish('steel');
+      }
+      syncUI();
+    });
+  });
+
+  document.querySelectorAll('#surfaceGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#surfaceGroup .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.surface = btn.dataset.surface;
+    });
+  });
+
+  function setFinish(fin) {
+    state.finish = fin;
+    document.querySelectorAll('#finishGroup .preset-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.finish === fin);
+    });
+  }
+  document.querySelectorAll('#finishGroup .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => setFinish(btn.dataset.finish));
+  });
+
+  document.getElementById('btnSnap').addEventListener('click', function () {
+    state.snap = !state.snap;
+    this.classList.toggle('active', state.snap);
+    this.textContent = state.snap ? 'Snap: ON' : 'Freehand';
+    showToast(state.snap ? 'Magnetic Snap Enabled' : 'Freehand Mode Enabled');
+  });
+
+  document.getElementById('btnLock').addEventListener('click', function () {
+    state.locked = !state.locked;
+    this.classList.toggle('warn-active', state.locked);
+    this.textContent = state.locked ? 'Locked' : 'Unlocked';
+  });
+
+  document.getElementById('btnLoupe').addEventListener('click', function () {
+    state.showLoupe = !state.showLoupe;
+    this.classList.toggle('active', state.showLoupe);
+    document.getElementById('loupePanel').style.display = state.showLoupe ? 'flex' : 'none';
+  });
+
+  document.getElementById('btnLoupeTarget').addEventListener('click', function () {
+    state.loupeTarget = state.loupeTarget === 'ray' ? 'cursor' : 'ray';
+    this.textContent = state.loupeTarget.toUpperCase();
+    document.getElementById('loupeModeLbl').textContent = state.loupeTarget === 'ray' ? '4× Ray Focus' : '4× Cursor Focus';
+  });
+
+  document.getElementById('btnLoupeFreeze').addEventListener('click', function () {
+    state.loupeFrozen = !state.loupeFrozen;
+    this.classList.toggle('active', state.loupeFrozen);
+    this.textContent = state.loupeFrozen ? 'FROZEN' : 'FREEZE';
+  });
+
+  document.getElementById('btnDrawer').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  document.querySelectorAll('[data-nudge]').forEach(btn => {
+    btn.addEventListener('click', () => nudgeRotation(parseFloat(btn.dataset.nudge)));
+  });
+
+  document.getElementById('rotSlider').addEventListener('input', (e) => {
+    state.protractor.rotDeg = parseFloat(e.target.value);
+    syncUI();
+  });
+
+  document.getElementById('btnAlignNow').addEventListener('click', () => {
+    alignProtractorToActive();
+    showToast('Aligned Protractor to Active Vertex & Ray');
+  });
+
+  document.getElementById('btnResetView').addEventListener('click', () => {
+    state.protractor.x = state.width * 0.45;
+    state.protractor.y = state.height * 0.56;
+    state.protractor.rotDeg = 0;
+    document.getElementById('rotSlider').value = 0;
+    syncUI();
+  });
+
+  // Sidebar Tabs
+  document.querySelectorAll('.side-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.tab-view').forEach(v => {
+        v.style.display = v.id === `view-${target}` ? 'flex' : 'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-spec]').forEach(btn => {
+    btn.addEventListener('click', () => loadSpecimen(btn.dataset.spec));
+  });
+
+  document.getElementById('btnAddRay').addEventListener('click', () => {
+    const ids = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const cols = ['#38bdf8', '#f59e0b', '#a78bfa', '#34d399', '#fb7185', '#60a5fa'];
+    const i = state.rays.length;
+    if (i >= ids.length) return showToast('Max 6 rays');
+    state.rays.push({ id: ids[i], angleDeg: -((i * 34) % 170), len: 270, color: cols[i] });
+    state.activeRayIdx = i;
+    syncUI();
+  });
+
+  document.getElementById('btnRandRay').addEventListener('click', () => {
+    state.rays[1].angleDeg = -(Math.floor(Math.random() * 160) + 12);
+    state.activeRayIdx = 1;
+    if (state.snap) alignProtractorToActive();
+    syncUI();
+  });
+
+  document.getElementById('chkTruth').addEventListener('change', (e) => {
+    state.showTruth = e.target.checked;
+    syncUI();
+  });
+
+  document.getElementById('chkSuppArc').addEventListener('change', (e) => {
+    state.showSuppArc = e.target.checked;
+  });
+
+  document.getElementById('radiusSlider').addEventListener('input', (e) => {
+    state.protractor.radius = parseFloat(e.target.value);
+  });
+
+  document.getElementById('btnEquipVernier').addEventListener('click', () => {
+    document.querySelector('[data-inst="vernier"]').click();
+    showToast('Equipped Vernier Bevel Protractor (5\' LC)');
+  });
+
+  document.getElementById('vernierSlider').addEventListener('input', (e) => {
+    state.protractor.vernierDeg = parseFloat(e.target.value);
+    syncUI();
+  });
+
+  document.querySelectorAll('[data-pitch]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rise = parseFloat(btn.dataset.pitch);
+      const deg = Math.atan(rise / 12) * RAD2DEG;
+      loadSpecimen('rafter');
+      state.rays[1].angleDeg = -deg;
+      if (state.snap) alignProtractorToActive();
+      syncUI();
+      showToast(`Loaded ${rise}:12 Roof Pitch (${deg.toFixed(1)}°)`);
+    });
+  });
+
+  // Image Upload & Built-in Technical Calibration Plates
+  function loadCalibrationPlate(kind) {
+    const off = document.createElement('canvas');
+    off.width = 620;
+    off.height = 420;
+    const c = off.getContext('2d');
+
+    if (kind === 'pcb') {
+      c.fillStyle = '#064e3b';
+      c.fillRect(0, 0, 620, 420);
+      c.strokeStyle = '#fbbf24';
+      c.lineWidth = 6;
+      c.beginPath();
+      c.moveTo(110, 290); c.lineTo(310, 290); c.lineTo(460, 140);
+      c.stroke();
+      [[110, 290], [310, 290], [460, 140]].forEach(([x, y]) => {
+        c.beginPath(); c.arc(x, y, 11, 0, Math.PI * 2); c.fillStyle = '#f59e0b'; c.fill();
+      });
+      c.fillStyle = '#a7f3d0'; c.font = 'bold 13px monospace';
+      c.fillText('PCB TRACE MITER ANGLE INSPECTION', 24, 32);
+    } else if (kind === 'bracket') {
+      c.fillStyle = '#1e293b';
+      c.fillRect(0, 0, 620, 420);
+      c.strokeStyle = '#38bdf8'; c.lineWidth = 2.5;
+      c.strokeRect(16, 16, 588, 388);
+      c.fillStyle = 'rgba(148,163,184,0.24)';
+      c.beginPath();
+      c.moveTo(130, 310); c.lineTo(480, 310); c.lineTo(480, 230); c.lineTo(310, 105); c.lineTo(130, 105);
+      c.closePath(); c.fill(); c.strokeStyle = '#f8fafc'; c.stroke();
+      c.fillStyle = '#bae6fd'; c.font = 'bold 13px monospace';
+      c.fillText('CAD GUSSET BRACKET BEVEL CHECK', 32, 42);
+    } else {
+      c.fillStyle = '#fef3c7';
+      c.fillRect(0, 0, 620, 420);
+      c.strokeStyle = '#92400e'; c.lineWidth = 2;
+      c.beginPath(); c.arc(310, 210, 155, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(310, 35); c.lineTo(310, 385); c.moveTo(135, 210); c.lineTo(485, 210);
+      c.strokeStyle = 'rgba(146,64,14,0.35)'; c.stroke();
+      c.beginPath(); c.moveTo(310, 210); c.lineTo(455, 110);
+      c.strokeStyle = '#dc2626'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#78350f'; c.font = 'bold 13px sans-serif';
+      c.fillText('NAUTICAL COURSE LEG BEARING', 24, 30);
+    }
+
+    const img = new Image();
+    img.onload = () => {
+      state.overlayImg = img;
+      state.snap = false;
+      document.getElementById('btnSnap').classList.remove('active');
+      document.getElementById('btnSnap').textContent = 'Freehand';
+      showToast('Calibration Plate Loaded — Drag Protractor Over Diagram');
+    };
+    img.src = off.toDataURL();
+  }
+
+  document.querySelectorAll('[data-plate]').forEach(btn => {
+    btn.addEventListener('click', () => loadCalibrationPlate(btn.dataset.plate));
+  });
+
+  document.getElementById('btnUploadImg').addEventListener('click', () => {
+    document.getElementById('imgUploadInput').click();
+  });
+
+  document.getElementById('imgUploadInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        state.overlayImg = img;
+        const maxD = Math.max(img.width, img.height);
+        state.overlayScale = maxD > 650 ? Number((600 / maxD).toFixed(2)) : 1.0;
+        document.getElementById('ovScale').value = state.overlayScale;
+        state.snap = false;
+        document.getElementById('btnSnap').classList.remove('active');
+        document.getElementById('btnSnap').textContent = 'Freehand';
+        showToast('Image Loaded! Align Crosshair Over Any Angle');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('btnClearImg').addEventListener('click', () => {
+    state.overlayImg = null;
+    showToast('Overlay Cleared');
+  });
+
+  document.getElementById('ovOpacity').addEventListener('input', (e) => state.overlayOpacity = parseFloat(e.target.value));
+  document.getElementById('ovScale').addEventListener('input', (e) => state.overlayScale = parseFloat(e.target.value));
+  document.getElementById('ovRotate').addEventListener('input', (e) => state.overlayRotDeg = parseFloat(e.target.value));
+
+  // Practical Challenge Mode
+  document.querySelectorAll('[data-quiz]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.quiz;
+      state.quizMode = mode;
+      state.showTruth = false;
+      document.getElementById('chkTruth').checked = false;
+
+      const box = document.getElementById('quizBox');
+      const prompt = document.getElementById('quizPrompt');
+      const res = document.getElementById('quizResult');
+      box.style.display = 'flex';
+      res.innerHTML = '';
+      document.getElementById('quizInput').value = '';
+
+      if (mode === 'vernier') {
+        document.querySelector('[data-inst="vernier"]').click();
+        const d = Math.floor(Math.random() * 65) + 15;
+        const m = (Math.floor(Math.random() * 11) + 1) * 5;
+        const val = d + m / 60;
+        state.protractor.vernierDeg = val;
+        document.getElementById('vernierSlider').value = val;
+        state.quizTarget = Number(val.toFixed(2));
+        prompt.innerHTML = 'Read the Vernier Loupe (Main Scale + coinciding Vernier mark × 5\') and enter decimal degrees (e.g. 42° 30\' = <strong>42.5</strong>):';
+      } else if (mode === 'miter') {
+        document.querySelector('[data-inst="semi"]').click();
+        loadSpecimen('single');
+        const wall = Math.floor(Math.random() * 36) + 76;
+        state.rays[0].angleDeg = 0;
+        state.rays[1].angleDeg = -wall;
+        state.quizTarget = Number(((180 - wall) / 2).toFixed(1));
+        prompt.innerHTML = 'Measure the wall corner angle θ, then enter the <strong>miter saw cut angle</strong> = (180° − θ) ÷ 2:';
+      } else if (mode === 'obtuse') {
+        document.querySelector('[data-inst="semi"]').click();
+        loadSpecimen('single');
+        const ang = Math.floor(Math.random() * 50) + 115;
+        state.rays[0].angleDeg = 0;
+        state.rays[1].angleDeg = -ang;
+        state.quizTarget = ang;
+        prompt.innerHTML = 'Read the obtuse angle carefully from the <strong>0° baseline</strong> (avoid the supplementary scale trap!):';
+      } else {
+        document.querySelector('[data-inst="semi"]').click();
+        state.snap = false;
+        document.getElementById('btnSnap').classList.remove('active');
+        document.getElementById('btnSnap').textContent = 'Freehand';
+        loadSpecimen('single');
+        const tilt = Math.floor(Math.random() * 40) - 20;
+        const ang = Math.floor(Math.random() * 130) + 25;
+        state.rays[0].angleDeg = tilt;
+        state.rays[1].angleDeg = tilt - ang;
+        state.protractor.x = state.origin.x + 85;
+        state.protractor.y = state.origin.y - 65;
+        state.protractor.rotDeg = 15;
+        document.getElementById('rotSlider').value = 15;
+        state.quizTarget = ang;
+        prompt.innerHTML = 'Drag the crosshair <strong>+</strong> onto vertex O, rotate the baseline onto Ray OA using handle <strong>R</strong>, and enter ∠AOB:';
+      }
+      syncUI();
+    });
+  });
+
+  document.getElementById('btnCheckQuiz').addEventListener('click', () => {
+    const guess = parseFloat(document.getElementById('quizInput').value);
+    const res = document.getElementById('quizResult');
+    if (isNaN(guess)) {
+      res.innerHTML = '<div class="banner warn">Enter a numeric degree value first.</div>';
+      return;
+    }
+
+    state.quizTotal++;
+    const err = Math.abs(guess - state.quizTarget);
+    const suppErr = Math.abs(guess - (180 - state.quizTarget));
+
+    if (err <= 0.6) {
+      state.quizScore++;
+      state.showTruth = true;
+      document.getElementById('chkTruth').checked = true;
+      res.innerHTML = `<div class="banner ok"><strong>Correct!</strong> Exact angle is <strong>${state.quizTarget.toFixed(2)}°</strong> (Δ = ${err.toFixed(2)}°).</div>`;
+    } else if (state.quizMode !== 'miter' && suppErr <= 1.2) {
+      res.innerHTML = `<div class="banner warn"><strong>Scale Trap!</strong> ${guess.toFixed(1)}° is the supplement (180° − ${state.quizTarget.toFixed(1)}°). Follow the scale that starts at <strong>0°</strong> on your baseline ray.</div>`;
+    } else {
+      res.innerHTML = `<div class="banner err"><strong>Not quite.</strong> You entered ${guess.toFixed(2)}°, target is <strong>${state.quizTarget.toFixed(2)}°</strong>. Check origin alignment and baseline tilt.</div>`;
+    }
+
+    document.getElementById('scoreText').textContent = `${state.quizScore} / ${state.quizTotal}`;
+    syncUI();
+  });
+
+  // =========================================================================
+  // 9. BOOTSTRAP
+  // =========================================================================
+  resizeStage();
+  loadSpecimen('single');
+  requestAnimationFrame(renderLoop);
+})();
+</script>
+</body>
+</html>

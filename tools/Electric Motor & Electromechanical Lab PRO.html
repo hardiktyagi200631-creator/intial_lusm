@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electric Motor &amp; Electromechanical Lab PRO</title>
+<style>
+  :root {
+    --bg-0: #060a12;
+    --bg-1: #0c1322;
+    --bg-2: #131d31;
+    --bg-3: #1b2842;
+    --border: #25344f;
+    --border-hi: #3a5178;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --cyan: #38bdf8;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --coral: #fb7185;
+    --violet: #a78bfa;
+    --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-0);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.4;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* SCROLLBARS */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-0); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hi); }
+
+  /* TOP HEADER BAR */
+  .topbar {
+    min-height: 50px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .brand-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+    display: grid; place-items: center;
+    box-shadow: 0 0 12px rgba(56,189,248,0.35);
+  }
+  .brand-sub {
+    display: block;
+    font-size: 9px;
+    font-family: var(--mono);
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    line-height: 1;
+  }
+
+  .arch-pills {
+    display: flex;
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .arch-pill {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.15s;
+  }
+  .arch-pill:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .arch-pill.active {
+    background: var(--bg-3);
+    color: var(--cyan);
+    box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--bg-3);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--border-hi); background: #233352; }
+  .btn.cyan { background: rgba(56,189,248,0.16); border-color: var(--cyan); color: var(--cyan); }
+  .btn.emerald { background: rgba(52,211,153,0.15); border-color: var(--emerald); color: var(--emerald); }
+  .btn.amber { background: rgba(251,191,36,0.16); border-color: var(--amber); color: var(--amber); }
+  .btn.coral { background: rgba(251,113,133,0.16); border-color: var(--coral); color: var(--coral); }
+
+  select.sel {
+    background: var(--bg-3);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-family: var(--sans);
+    cursor: pointer;
+  }
+  select.sel.fault-active {
+    border-color: var(--coral);
+    color: #fecdd3;
+    background: rgba(251,113,133,0.14);
+  }
+
+  /* 3-COLUMN ENGINEERING BENCH */
+  .bench {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr 375px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* LEFT PANEL */
+  .panel-left {
+    background: var(--bg-1);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 10px;
+  }
+  .card-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sl-row { margin-bottom: 8px; }
+  .sl-row:last-child { margin-bottom: 0; }
+  .sl-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+  .sl-val {
+    font-family: var(--mono);
+    color: var(--cyan);
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--bg-0);
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid var(--bg-0);
+    box-shadow: 0 0 6px rgba(56,189,248,0.55);
+  }
+
+  .seg-row { display: flex; gap: 4px; margin-bottom: 6px; }
+  .seg-row:last-child { margin-bottom: 0; }
+  .seg-btn {
+    flex: 1;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 5px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .seg-btn.active {
+    background: rgba(56,189,248,0.18);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .tog-btn {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 5px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tog-btn.on {
+    background: rgba(56,189,248,0.16);
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+
+  /* CENTER INTERACTIVE CANVAS STAGE */
+  .stage {
+    position: relative;
+    background: radial-gradient(circle at 46% 52%, #131e33 0%, #060a12 78%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .hud-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    padding: 7px 9px;
+    background: rgba(12, 19, 34, 0.9);
+    border-bottom: 1px solid var(--border);
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .hud-box {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 7px;
+  }
+  .hud-lbl {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .hud-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 1px;
+    white-space: nowrap;
+  }
+  .hud-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--dim);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  #motorCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  .badge-stack {
+    position: absolute;
+    top: 10px; left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: none;
+  }
+  .status-badge {
+    display: none;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: var(--mono);
+    width: fit-content;
+    backdrop-filter: blur(4px);
+  }
+  .status-badge.coral { background: rgba(251,113,133,0.2); border: 1px solid var(--coral); color: #fecdd3; }
+  .status-badge.emerald { background: rgba(52,211,153,0.2); border: 1px solid var(--emerald); color: #a7f3d0; }
+  .status-badge.amber { background: rgba(251,191,36,0.2); border: 1px solid var(--amber); color: #fde68a; }
+
+  .hint-bar {
+    position: absolute;
+    bottom: 8px; left: 10px; right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .hint-pill {
+    background: rgba(12,19,34,0.84);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+
+  /* RIGHT ANALYTICS & LAB DOCK */
+  .panel-right {
+    background: var(--bg-1);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .dock-tabs {
+    display: flex;
+    background: var(--bg-0);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .dock-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 8px 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dock-tab:hover { color: var(--text); }
+  .dock-tab.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+    background: var(--bg-1);
+  }
+
+  .dock-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 9px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dock-body.active { display: flex; }
+
+  .plot-card {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .plot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .scope-cv { width: 100%; height: 220px; display: block; }
+  .curve-cv { width: 100%; height: 175px; display: block; }
+  .schem-cv { width: 100%; height: 310px; display: block; }
+
+  .legend-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* POWER STACKED BAR */
+  .pbar-wrap {
+    height: 22px;
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+  }
+  .pbar-seg { height: 100%; transition: width 0.1s; }
+  .loss-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 7px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+  .loss-item {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* DATA TABLE */
+  .tbl-wrap {
+    flex: 1;
+    min-height: 160px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-0);
+  }
+  table.dtbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+  table.dtbl th {
+    text-align: left;
+    padding: 5px;
+    color: var(--muted);
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+  }
+  table.dtbl td {
+    padding: 4px 5px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  /* GUIDED LABS */
+  .lab-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .lab-card.done {
+    border-color: var(--emerald);
+    background: rgba(52,211,153,0.08);
+  }
+  .lab-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .lab-title { font-weight: 700; font-size: 11.5px; }
+  .lab-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 9px;
+    background: var(--bg-3);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .lab-card.done .lab-badge { background: rgba(52,211,153,0.2); color: var(--emerald); }
+  .lab-desc { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .lab-hint { font-size: 10px; font-family: var(--mono); color: var(--cyan); }
+
+  @media (max-width: 1160px) {
+    body { height: auto; overflow-y: auto; }
+    .bench { display: flex; flex-direction: column; overflow: visible; }
+    .stage { height: 500px; }
+    .hud-strip { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER BAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/>
+      </svg>
+    </div>
+    <div>Electric Motor Lab <span style="color:var(--cyan)">PRO</span><span class="brand-sub">Electromechanical Bench</span></div>
+  </div>
+
+  <nav class="arch-pills" id="archPills">
+    <button class="arch-pill active" data-mode="dc">DC Motor</button>
+    <button class="arch-pill" data-mode="ac">3-Phase AC Induction</button>
+    <button class="arch-pill" data-mode="bldc">BLDC / FOC</button>
+    <button class="arch-pill" data-mode="gen">Generator</button>
+  </nav>
+
+  <div class="toolbar">
+    <button class="btn cyan" id="btnView">2D Cross-Section</button>
+    <button class="btn emerald" id="btnPlay">Pause</button>
+    <button class="btn" id="btnSlow">Slow-Mo 0.2x</button>
+    <button class="btn" id="btnStep">Step</button>
+    <button class="btn" id="btnReset">Reset</button>
+    <button class="btn" id="btnAudio">Audio: Off</button>
+    <select class="sel" id="selFault" title="Fault Injector">
+      <option value="none">Fault: Healthy</option>
+      <option value="single_phase">Fault: Single-Phasing (Open C)</option>
+      <option value="worn_brushes">Fault: Worn/Arcing Brushes</option>
+      <option value="weak_field">Fault: Weak Field / Demag</option>
+      <option value="seized">Fault: Seized Bearing</option>
+    </select>
+  </div>
+</header>
+
+<!-- 3-COLUMN BENCH -->
+<main class="bench">
+
+  <!-- LEFT CONTROL PANEL -->
+  <aside class="panel-left">
+
+    <!-- DC MOTOR CONTROLS -->
+    <div class="card" id="ctrl-dc">
+      <div class="card-title">DC Motor Architecture</div>
+      <div class="seg-row" id="dcTopoSeg">
+        <button class="seg-btn active" data-topo="pmdc">PMDC</button>
+        <button class="seg-btn" data-topo="shunt">Shunt</button>
+        <button class="seg-btn" data-topo="series">Series</button>
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Supply Voltage (Vs)</span><span class="sl-val" id="vDcV">+24.0 V</span></div>
+        <input type="range" id="slDcV" min="-48" max="48" step="1" value="24">
+      </div>
+      <div style="margin-bottom:8px;">
+        <button class="btn amber" id="btnRevPol" style="width:100%; justify-content:center;">Reverse Polarity (±Vs)</button>
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Armature Loops</span><span class="sl-val" id="vDcLoops">2 Loops</span></div>
+        <div class="seg-row" id="dcLoopSeg">
+          <button class="seg-btn" data-loops="1">1-Loop</button>
+          <button class="seg-btn active" data-loops="2">2-Loop</button>
+          <button class="seg-btn" data-loops="4">4-Loop</button>
+        </div>
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Magnetic Field (B)</span><span class="sl-val" id="vDcB">0.90 T</span></div>
+        <input type="range" id="slDcB" min="0.2" max="1.5" step="0.05" value="0.90">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Armature Resistance (Ra)</span><span class="sl-val" id="vDcRa">1.8 Ω</span></div>
+        <input type="range" id="slDcRa" min="0.4" max="8.0" step="0.1" value="1.8">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Brush Axis Angle</span><span class="sl-val" id="vDcBrush">0°</span></div>
+        <input type="range" id="slDcBrush" min="-45" max="45" step="1" value="0">
+      </div>
+      <div class="toggle-grid">
+        <button class="tog-btn on" data-ov="flux">Flux Lines</button>
+        <button class="tog-btn" data-ov="reaction">Arm. Reaction</button>
+        <button class="tog-btn on" data-ov="force">Force Vectors</button>
+        <button class="tog-btn on" data-ov="current">Current ⊙/⊗</button>
+      </div>
+    </div>
+
+    <!-- 3-PHASE AC INDUCTION CONTROLS -->
+    <div class="card" id="ctrl-ac" style="display:none;">
+      <div class="card-title">3-Phase AC Induction</div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Line Voltage (Vrms)</span><span class="sl-val" id="vAcV">230 V</span></div>
+        <input type="range" id="slAcV" min="50" max="400" step="5" value="230">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Supply Frequency (f)</span><span class="sl-val" id="vAcF">50 Hz</span></div>
+        <input type="range" id="slAcF" min="10" max="100" step="1" value="50">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Stator Poles</span><span class="sl-val" id="vAcPoles">4 Poles</span></div>
+        <div class="seg-row" id="acPoleSeg">
+          <button class="seg-btn" data-poles="2">2 Poles</button>
+          <button class="seg-btn active" data-poles="4">4 Poles</button>
+          <button class="seg-btn" data-poles="6">6 Poles</button>
+        </div>
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Rotor Resistance (R2')</span><span class="sl-val" id="vAcR2">1.20 Ω</span></div>
+        <input type="range" id="slAcR2" min="0.3" max="4.5" step="0.1" value="1.2">
+      </div>
+      <div style="display:flex; gap:5px; margin-top:6px;">
+        <button class="btn" id="btnVfd" style="flex:1; justify-content:center;">Constant V/f: OFF</button>
+        <button class="btn amber" id="btnSwapBC" style="flex:1; justify-content:center;">Swap B↔C</button>
+      </div>
+    </div>
+
+    <!-- BLDC / FOC CONTROLS -->
+    <div class="card" id="ctrl-bldc" style="display:none;">
+      <div class="card-title">BLDC / PMSM Drive</div>
+      <div class="seg-row" id="bldcModeSeg">
+        <button class="seg-btn active" data-bmode="trap">6-Step Trap</button>
+        <button class="seg-btn" data-bmode="foc">Sinusoidal FOC</button>
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>DC Bus Voltage</span><span class="sl-val" id="vBldcV">24.0 V</span></div>
+        <input type="range" id="slBldcV" min="12" max="48" step="1" value="24">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Advance Timing Angle</span><span class="sl-val" id="vBldcAdv">0°</span></div>
+        <input type="range" id="slBldcAdv" min="-15" max="30" step="1" value="0">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Rotor Poles</span><span class="sl-val" id="vBldcPoles">2 Poles</span></div>
+        <div class="seg-row" id="bldcPoleSeg">
+          <button class="seg-btn active" data-bpoles="2">2 Poles</button>
+          <button class="seg-btn" data-bpoles="4">4 Poles</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GENERATOR CONTROLS -->
+    <div class="card" id="ctrl-gen" style="display:none;">
+      <div class="card-title">Generator Architecture</div>
+      <div class="seg-row" id="genCommSeg">
+        <button class="seg-btn active" data-gcomm="ac">Slip Rings (AC)</button>
+        <button class="seg-btn" data-gcomm="dc">Split-Ring (DC)</button>
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Electrical Load</span></div>
+        <select class="sel" id="selGenLoad" style="width:100%;">
+          <option value="open">Open Circuit (∞ Ω)</option>
+          <option value="lamp" selected>Resistive Lamp (10 Ω)</option>
+          <option value="heavy">Heavy Load (2 Ω)</option>
+          <option value="short">Short Circuit Fault (0.2 Ω)</option>
+        </select>
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Field Strength (B)</span><span class="sl-val" id="vGenB">1.00 T</span></div>
+        <input type="range" id="slGenB" min="0.2" max="1.5" step="0.05" value="1.0">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Mech Drive Torque</span><span class="sl-val" id="vGenDrive">0.60 N·m</span></div>
+        <input type="range" id="slGenDrive" min="0" max="2.5" step="0.05" value="0.60">
+      </div>
+      <div style="font-size:10.5px; color:var(--muted);">Tip: Set Drive Torque to 0 and hand-crank the rotor on canvas!</div>
+    </div>
+
+    <!-- MECHANICAL & LOAD CARD -->
+    <div class="card">
+      <div class="card-title">Mechanical &amp; Load</div>
+      <div class="sl-row" id="rowShaftLoad">
+        <div class="sl-head"><span>Shaft Load (τL / Brake)</span><span class="sl-val" id="vLoad">0.30 N·m</span></div>
+        <input type="range" id="slLoad" min="0" max="3.0" step="0.02" value="0.30">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Rotor Inertia (J)</span><span class="sl-val" id="vJ">0.008 kg·m²</span></div>
+        <input type="range" id="slJ" min="0.002" max="0.030" step="0.001" value="0.008">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>Viscous Friction (b)</span><span class="sl-val" id="vBfric">0.0020</span></div>
+        <input type="range" id="slBfric" min="0.0005" max="0.0100" step="0.0005" value="0.0020">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Direct Canvas Controls</div>
+      <div style="font-size:10.5px; color:var(--muted); display:flex; flex-direction:column; gap:3px;">
+        <div>• <b style="color:var(--text)">Rotor:</b> Drag to spin, stall, or crank</div>
+        <div>• <b style="color:var(--amber)">Prony Brake:</b> Drag lever on right</div>
+        <div>• <b style="color:var(--cyan)">HALL Probe:</b> Drag anywhere for |B|</div>
+        <div>• <b style="color:var(--coral)">DC Brushes:</b> Drag around commutator</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER INTERACTIVE CANVAS STAGE -->
+  <section class="stage">
+    <div class="hud-strip">
+      <div class="hud-box">
+        <div class="hud-lbl">Speed</div>
+        <div class="hud-val" style="color:var(--cyan)" id="hRpm">0 RPM</div>
+        <div class="hud-sub" id="hRad">0.0 rad/s</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-lbl">Torque</div>
+        <div class="hud-val" style="color:var(--emerald)" id="hTau">0.00 N·m</div>
+        <div class="hud-sub" id="hSlip">Load: 0.30</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-lbl">Current</div>
+        <div class="hud-val" style="color:var(--amber)" id="hI">0.00 A</div>
+        <div class="hud-sub" id="hPwrIn">Pin: 0 W</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-lbl" id="hEbLbl">Back-EMF</div>
+        <div class="hud-val" style="color:var(--violet)" id="hEb">0.0 V</div>
+        <div class="hud-sub" id="hPwrOut">Pout: 0 W</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-lbl">Efficiency</div>
+        <div class="hud-val" style="color:var(--emerald)" id="hEff">0.0 %</div>
+        <div class="hud-sub" id="hPf">Mode: DC</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-lbl">Coil Temp</div>
+        <div class="hud-val" style="color:var(--coral)" id="hTemp">25 °C</div>
+        <div class="hud-sub" id="hCool">Fan: Normal</div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="motorCanvas"></canvas>
+
+      <div class="badge-stack">
+        <div class="status-badge coral" id="bStall">STALL: Locked Rotor Current Spike</div>
+        <div class="status-badge emerald" id="bRegen">REGEN: Regenerative Braking Active</div>
+        <div class="status-badge coral" id="bHeat">OVERHEAT: Winding &gt; 110°C</div>
+        <div class="status-badge amber" id="bRunaway">RUNAWAY: Unloaded Series DC Overspeed!</div>
+        <div class="status-badge coral" id="bSingle">SINGLE-PHASE FAULT: Open Phase C</div>
+      </div>
+
+      <div class="hint-bar">
+        <div class="hint-pill" id="hintText">Drag rotor, Prony brake lever, HALL probe, or DC brushes</div>
+        <div class="hint-pill" id="viewHint">2D Cross-Section • RK4 1kHz</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT ANALYTICS & LAB DOCK -->
+  <aside class="panel-right">
+    <div class="dock-tabs" id="dockTabs">
+      <button class="dock-tab active" data-tab="scope">Oscilloscope</button>
+      <button class="dock-tab" data-tab="curves">Curves</button>
+      <button class="dock-tab" data-tab="circuit">Circuit</button>
+      <button class="dock-tab" data-tab="power">Power/Data</button>
+      <button class="dock-tab" data-tab="labs">Labs (6)</button>
+    </div>
+
+    <!-- TAB 1: OSCILLOSCOPE -->
+    <div class="dock-body active" id="tab-scope">
+      <div class="plot-card">
+        <div class="plot-head">
+          <span>4-Channel Live Oscilloscope</span>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <button class="btn" id="btnFreeze" style="padding:2px 7px; font-size:10px;">Freeze</button>
+          </div>
+        </div>
+        <canvas id="scopeCanvas" class="scope-cv"></canvas>
+        <div class="legend-row" id="scopeLegend"></div>
+      </div>
+      <div class="card">
+        <div class="sl-row">
+          <div class="sl-head"><span>Timebase (Window)</span><span class="sl-val" id="vTimebase">1.0x</span></div>
+          <input type="range" id="slTimebase" min="0.25" max="4.0" step="0.25" value="1.0">
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CURVES -->
+    <div class="dock-body" id="tab-curves">
+      <div class="plot-card">
+        <div class="plot-head">
+          <span id="c1Title">Torque-Speed Characteristic</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn cyan" id="btnPinGhost" style="padding:2px 6px; font-size:10px;">Pin Ghost</button>
+            <button class="btn" id="btnClrGhost" style="padding:2px 6px; font-size:10px;">Clear</button>
+          </div>
+        </div>
+        <canvas id="curve1Canvas" class="curve-cv"></canvas>
+      </div>
+      <div class="plot-card">
+        <div class="plot-head"><span>Efficiency (%) &amp; Output Power vs Torque</span></div>
+        <canvas id="curve2Canvas" class="curve-cv"></canvas>
+      </div>
+    </div>
+
+    <!-- TAB 3: CIRCUIT & LIVE SCHEMATIC -->
+    <div class="dock-body" id="tab-circuit">
+      <div class="plot-card">
+        <div class="plot-head"><span id="schemTitle">Live Equivalent Circuit &amp; Phasors</span></div>
+        <canvas id="schemCanvas" class="schem-cv"></canvas>
+      </div>
+      <div class="card" style="font-family:var(--mono); font-size:10.5px; color:var(--cyan);" id="schemEq">
+        KVL: V = Eb + Ia·Ra + La·(dIa/dt)
+      </div>
+    </div>
+
+    <!-- TAB 4: POWER & DATA -->
+    <div class="dock-body" id="tab-power">
+      <div class="card">
+        <div class="card-title">Power Flow &amp; Loss Breakdown</div>
+        <div class="pbar-wrap">
+          <div class="pbar-seg" id="pbOut" style="background:var(--emerald); width:70%"></div>
+          <div class="pbar-seg" id="pbCu" style="background:var(--amber); width:15%"></div>
+          <div class="pbar-seg" id="pbCore" style="background:var(--violet); width:8%"></div>
+          <div class="pbar-seg" id="pbMech" style="background:var(--coral); width:7%"></div>
+        </div>
+        <div class="loss-grid">
+          <div class="loss-item"><span style="color:var(--emerald)">P_out</span><span id="lOut">0.0 W</span></div>
+          <div class="loss-item"><span style="color:var(--amber)">P_Cu</span><span id="lCu">0.0 W</span></div>
+          <div class="loss-item"><span style="color:var(--violet)">P_core</span><span id="lCore">0.0 W</span></div>
+          <div class="loss-item"><span style="color:var(--coral)">P_mech</span><span id="lMech">0.0 W</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn" id="btnLogPt">Log Point</button>
+        <button class="btn emerald" id="btnSweep">Auto-Sweep (0→Stall)</button>
+        <button class="btn cyan" id="btnCsv">Export CSV</button>
+        <button class="btn" id="btnClrLog">Clear</button>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="dtbl">
+          <thead>
+            <tr><th>#</th><th>Mode</th><th>Load</th><th>RPM</th><th>I(A)</th><th>Eb(V)</th><th>Eff%</th></tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: GUIDED LABS (6) -->
+    <div class="dock-body" id="tab-labs">
+      <div class="lab-card" id="lab1">
+        <div class="lab-top"><span class="lab-title">1. Stall Current &amp; Back-EMF</span><span class="lab-badge" id="lb1">Pending</span></div>
+        <div class="lab-desc">Stall the DC rotor manually or via Prony brake (RPM &lt; 10) to verify Eb → 0 and Ia → Vs/Ra.</div>
+        <div class="lab-hint" id="lh1">Hint: Hold rotor or drag brake to max in DC mode.</div>
+      </div>
+      <div class="lab-card" id="lab2">
+        <div class="lab-top"><span class="lab-title">2. Series Motor Runaway</span><span class="lab-badge" id="lb2">Pending</span></div>
+        <div class="lab-desc">Switch DC to Series-Wound at zero load to trigger the Runaway warning, then tame it with the Prony brake.</div>
+        <div class="lab-hint" id="lh2">Hint: Select Series, set Load = 0, then apply load &gt; 0.6 N·m.</div>
+      </div>
+      <div class="lab-card" id="lab3">
+        <div class="lab-top"><span class="lab-title">3. 3-Phase Slip &amp; V/f Control</span><span class="lab-badge" id="lb3">Pending</span></div>
+        <div class="lab-desc">Run 3-Phase Induction in Constant V/f mode at 30 Hz and observe slip between 2% and 12% under load.</div>
+        <div class="lab-hint" id="lh3">Hint: Switch to AC, enable Constant V/f, set f = 30 Hz.</div>
+      </div>
+      <div class="lab-card" id="lab4">
+        <div class="lab-top"><span class="lab-title">4. Brush Neutral Plane</span><span class="lab-badge" id="lb4">Pending</span></div>
+        <div class="lab-desc">Drag DC brushes off-axis (&gt; 25°) to induce heavy sparking, then align back to 0° (±3°) for peak efficiency.</div>
+        <div class="lab-hint" id="lh4">Hint: Drag the brush holders on the DC commutator.</div>
+      </div>
+      <div class="lab-card" id="lab5">
+        <div class="lab-top"><span class="lab-title">5. Fault Diagnosis (Single-Phase)</span><span class="lab-badge" id="lb5">Pending</span></div>
+        <div class="lab-desc">Inject Single-Phasing (Open Phase C) in 3-Phase AC mode and observe the pulsating torque &amp; zero starting torque.</div>
+        <div class="lab-hint" id="lh5">Hint: Use the Fault Injector dropdown in AC mode.</div>
+      </div>
+      <div class="lab-card" id="lab6">
+        <div class="lab-top"><span class="lab-title">6. AC vs. DC Generation</span><span class="lab-badge" id="lb6">Pending</span></div>
+        <div class="lab-desc">In Generator mode, spin the rotor with Slip Rings (AC) and then switch to Split-Ring (DC) to verify rectification.</div>
+        <div class="lab-hint" id="lh6">Hint: Generate &gt; 5V in both Slip Ring and Split-Ring modes.</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. GLOBAL SIMULATION STATE
+   * ========================================================================= */
+  const st = {
+    mode: 'dc',          // 'dc' | 'ac' | 'bldc' | 'gen'
+    view: '2d',          // '2d' | '3d'
+    playing: true,
+    slowMo: false,
+    audioOn: false,
+    fault: 'none',       // 'none' | 'single_phase' | 'worn_brushes' | 'weak_field' | 'seized'
+
+    // DC params
+    dcTopo: 'pmdc',      // 'pmdc' | 'shunt' | 'series'
+    dcV: 24.0,
+    dcLoops: 2,
+    dcB: 0.90,
+    dcRa: 1.8,
+    dcLa: 0.018,
+    dcBrush: 0,          // radians
+    ov: { flux: true, reaction: false, force: true, current: true },
+
+    // AC Induction params
+    acV: 230,
+    acF: 50,
+    acPoles: 4,
+    acR2: 1.2,
+    acVfd: false,
+    acSeq: 1,            // +1 (ABC) or -1 (ACB)
+
+    // BLDC / FOC params
+    bldcMode: 'trap',    // 'trap' | 'foc'
+    bldcV: 24,
+    bldcAdv: 0,          // radians
+    bldcPoles: 2,
+
+    // Generator params
+    genComm: 'ac',       // 'ac' (slip rings) | 'dc' (split ring)
+    genLoad: 'lamp',     // 'open' | 'lamp' | 'heavy' | 'short'
+    genB: 1.0,
+    genDrive: 0.60,
+
+    // Mechanical params
+    tauLoad: 0.30,
+    J: 0.008,
+    bFric: 0.0020,
+
+    // Dynamic states
+    theta: 0.2,
+    omega: 45.0,
+    ia: 2.0,
+    eb: 0,
+    tauEm: 0,
+    rmfAngle: 0,
+    elecAngle: 0,
+    slip: 0.04,
+    syncRpm: 1500,
+    hallStep: 0,
+    temp: 25.0,
+    phI: [0, 0, 0],      // 3-phase currents
+    genV: 0,
+    pf: 0.88,
+
+    // Telemetry & Power
+    rpm: 0,
+    pIn: 0, pOut: 0, pCu: 0, pCore: 0, pMech: 0, eff: 0,
+    isStall: false, isRegen: false, isHeat: false, isRunaway: false,
+
+    // Canvas Interactive Objects
+    probe: { nx: 0.0, ny: -0.62 },
+    camYaw: -0.55, camPitch: 0.38,
+    dragTarget: null,    // null | 'rotor' | 'brake' | 'probe' | 'brush' | 'orbit'
+    hoverTarget: null,
+    lastX: 0, lastY: 0,
+    grabAng: 0,
+    userOmega: null,
+    handTorqueVis: 0,
+
+    // Scope & Curves
+    scopeFreeze: false,
+    timebase: 1.0,
+    ghostCurve: null,    // { pts: [{x,y}], label }
+
+    // Guided Labs progress
+    labs: { l1: false, l2Run: false, l2: false, l3: false, l4Shift: false, l4: false, l5: false, l6Ac: false, l6Dc: false, l6: false }
+  };
+
+  const SCOPE_N = 280;
+  const scope = {
+    c0: new Float32Array(SCOPE_N),
+    c1: new Float32Array(SCOPE_N),
+    c2: new Float32Array(SCOPE_N),
+    c3: new Float32Array(SCOPE_N),
+    idx: 0,
+    accum: 0
+  };
+  const sparks = [];
+  const smokes = [];
+  const logRows = [];
+
+  /* =========================================================================
+   * 2. DOM REFERENCES & EVENT BINDINGS
+   * ========================================================================= */
+  const $ = id => document.getElementById(id);
+  const motorCanvas = $('motorCanvas'), mctx = motorCanvas.getContext('2d');
+  const scopeCanvas = $('scopeCanvas'), sctx = scopeCanvas.getContext('2d');
+  const curve1Canvas = $('curve1Canvas'), c1ctx = curve1Canvas.getContext('2d');
+  const curve2Canvas = $('curve2Canvas'), c2ctx = curve2Canvas.getContext('2d');
+  const schemCanvas = $('schemCanvas'), shctx = schemCanvas.getContext('2d');
+
+  // Architecture selector
+  document.querySelectorAll('.arch-pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.arch-pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    st.mode = b.dataset.mode;
+    ['dc', 'ac', 'bldc', 'gen'].forEach(m => $('ctrl-' + m).style.display = (m === st.mode ? 'block' : 'none'));
+    $('rowShaftLoad').style.display = st.mode === 'gen' ? 'none' : 'block';
+    $('hEbLbl').textContent = st.mode === 'gen' ? 'Gen Voltage' : 'Back-EMF';
+    updateScopeLegend();
+  }));
+
+  // Toolbar controls
+  $('btnView').addEventListener('click', () => {
+    st.view = st.view === '2d' ? '3d' : '2d';
+    $('btnView').textContent = st.view === '2d' ? '2D Cross-Section' : '3D Isometric Orbit';
+    $('viewHint').textContent = st.view === '2d' ? '2D Cross-Section • RK4 1kHz' : '3D Orbit (Drag to rotate) • RK4 1kHz';
+  });
+  $('btnPlay').addEventListener('click', () => {
+    st.playing = !st.playing;
+    $('btnPlay').textContent = st.playing ? 'Pause' : 'Play';
+    $('btnPlay').className = st.playing ? 'btn emerald' : 'btn amber';
+  });
+  $('btnSlow').addEventListener('click', () => {
+    st.slowMo = !st.slowMo;
+    $('btnSlow').classList.toggle('cyan', st.slowMo);
+  });
+  $('btnStep').addEventListener('click', () => {
+    st.playing = false;
+    $('btnPlay').textContent = 'Play'; $('btnPlay').className = 'btn amber';
+    stepPhysics(0.016);
+    pushScope();
+  });
+  $('btnReset').addEventListener('click', () => {
+    st.omega = 40; st.ia = 2; st.temp = 25; st.tauLoad = 0.30; st.dcBrush = 0; st.fault = 'none';
+    $('slLoad').value = 0.30; $('vLoad').textContent = '0.30 N·m';
+    $('slDcBrush').value = 0; $('vDcBrush').textContent = '0°';
+    $('selFault').value = 'none'; $('selFault').classList.remove('fault-active');
+  });
+  $('selFault').addEventListener('change', e => {
+    st.fault = e.target.value;
+    e.target.classList.toggle('fault-active', st.fault !== 'none');
+  });
+
+  // Sliders helper
+  const bindSl = (id, prop, vid, fmt, sc = 1) => {
+    $(id).addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      st[prop] = v * sc;
+      $(vid).textContent = fmt(v);
+    });
+  };
+  bindSl('slDcV', 'dcV', 'vDcV', v => (v >= 0 ? '+' : '') + v.toFixed(1) + ' V');
+  bindSl('slDcB', 'dcB', 'vDcB', v => v.toFixed(2) + ' T');
+  bindSl('slDcRa', 'dcRa', 'vDcRa', v => v.toFixed(1) + ' Ω');
+  bindSl('slDcBrush', 'dcBrush', 'vDcBrush', v => Math.round(v) + '°', Math.PI / 180);
+  bindSl('slAcV', 'acV', 'vAcV', v => Math.round(v) + ' V');
+  bindSl('slAcF', 'acF', 'vAcF', v => Math.round(v) + ' Hz');
+  bindSl('slAcR2', 'acR2', 'vAcR2', v => v.toFixed(2) + ' Ω');
+  bindSl('slBldcV', 'bldcV', 'vBldcV', v => v.toFixed(1) + ' V');
+  bindSl('slBldcAdv', 'bldcAdv', 'vBldcAdv', v => Math.round(v) + '°', Math.PI / 180);
+  bindSl('slGenB', 'genB', 'vGenB', v => v.toFixed(2) + ' T');
+  bindSl('slGenDrive', 'genDrive', 'vGenDrive', v => v.toFixed(2) + ' N·m');
+  bindSl('slLoad', 'tauLoad', 'vLoad', v => v.toFixed(2) + ' N·m');
+  bindSl('slJ', 'J', 'vJ', v => v.toFixed(3) + ' kg·m²');
+  bindSl('slBfric', 'bFric', 'vBfric', v => v.toFixed(4));
+  bindSl('slTimebase', 'timebase', 'vTimebase', v => v.toFixed(2) + 'x');
+
+  // DC specific buttons
+  $('btnRevPol').addEventListener('click', () => {
+    st.dcV = -st.dcV;
+    $('slDcV').value = st.dcV;
+    $('vDcV').textContent = (st.dcV >= 0 ? '+' : '') + st.dcV.toFixed(1) + ' V';
+  });
+  document.querySelectorAll('#dcTopoSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#dcTopoSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); st.dcTopo = b.dataset.topo;
+  }));
+  document.querySelectorAll('#dcLoopSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#dcLoopSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); st.dcLoops = parseInt(b.dataset.loops, 10);
+    $('vDcLoops').textContent = st.dcLoops + (st.dcLoops === 1 ? ' Loop' : ' Loops');
+  }));
+  document.querySelectorAll('.tog-btn').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.ov; st.ov[k] = !st.ov[k]; b.classList.toggle('on', st.ov[k]);
+  }));
+
+  // AC specific buttons
+  document.querySelectorAll('#acPoleSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#acPoleSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); st.acPoles = parseInt(b.dataset.poles, 10);
+    $('vAcPoles').textContent = st.acPoles + ' Poles';
+  }));
+  $('btnVfd').addEventListener('click', () => {
+    st.acVfd = !st.acVfd;
+    $('btnVfd').textContent = st.acVfd ? 'Constant V/f: ON' : 'Constant V/f: OFF';
+    $('btnVfd').classList.toggle('cyan', st.acVfd);
+  });
+  $('btnSwapBC').addEventListener('click', () => {
+    st.acSeq *= -1;
+    $('btnSwapBC').textContent = st.acSeq > 0 ? 'Seq: ABC (Swap)' : 'Seq: ACB (Rev)';
+  });
+
+  // BLDC & Gen buttons
+  document.querySelectorAll('#bldcModeSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#bldcModeSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); st.bldcMode = b.dataset.bmode;
+    updateScopeLegend();
+  }));
+  document.querySelectorAll('#bldcPoleSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#bldcPoleSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); st.bldcPoles = parseInt(b.dataset.bpoles, 10);
+    $('vBldcPoles').textContent = st.bldcPoles + ' Poles';
+  }));
+  document.querySelectorAll('#genCommSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#genCommSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); st.genComm = b.dataset.gcomm;
+  }));
+  $('selGenLoad').addEventListener('change', e => st.genLoad = e.target.value);
+
+  // Right Dock Tabs
+  document.querySelectorAll('.dock-tab').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.dock-tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.dock-body').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    $('tab-' + b.dataset.tab).classList.add('active');
+    resizeAll();
+  }));
+  $('btnFreeze').addEventListener('click', () => {
+    st.scopeFreeze = !st.scopeFreeze;
+    $('btnFreeze').classList.toggle('amber', st.scopeFreeze);
+    $('btnFreeze').textContent = st.scopeFreeze ? 'Frozen' : 'Freeze';
+  });
+
+  /* =========================================================================
+   * 3. WEB AUDIO SYNTHESIZER (Muted by default)
+   * ========================================================================= */
+  let actx = null, humOsc = null, humGain = null, pwmOsc = null, pwmGain = null, buzzOsc = null, buzzGain = null, sparkGain = null;
+  function initAudio() {
+    if (actx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = new AC();
+    // Main motor hum
+    humOsc = actx.createOscillator(); humOsc.type = 'sawtooth';
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
+    humGain = actx.createGain(); humGain.gain.value = 0;
+    humOsc.connect(lp); lp.connect(humGain); humGain.connect(actx.destination); humOsc.start();
+    // PWM whine (FOC / VFD)
+    pwmOsc = actx.createOscillator(); pwmOsc.type = 'sine'; pwmOsc.frequency.value = 1850;
+    pwmGain = actx.createGain(); pwmGain.gain.value = 0;
+    pwmOsc.connect(pwmGain); pwmGain.connect(actx.destination); pwmOsc.start();
+    // Single-phasing 100Hz/120Hz rough buzz
+    buzzOsc = actx.createOscillator(); buzzOsc.type = 'square'; buzzOsc.frequency.value = 100;
+    const bp = actx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 260;
+    buzzGain = actx.createGain(); buzzGain.gain.value = 0;
+    buzzOsc.connect(bp); bp.connect(buzzGain); buzzGain.connect(actx.destination); buzzOsc.start();
+    // Brush crackle noise
+    const buf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * 0.6;
+    const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const hp = actx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2600;
+    sparkGain = actx.createGain(); sparkGain.gain.value = 0;
+    src.connect(hp); hp.connect(sparkGain); sparkGain.connect(actx.destination); src.start();
+  }
+  $('btnAudio').addEventListener('click', () => {
+    st.audioOn = !st.audioOn;
+    if (st.audioOn) { initAudio(); if (actx && actx.state === 'suspended') actx.resume(); }
+    $('btnAudio').textContent = st.audioOn ? 'Audio: On' : 'Audio: Off';
+    $('btnAudio').classList.toggle('amber', st.audioOn);
+    if (!st.audioOn && actx) {
+      [humGain, pwmGain, buzzGain, sparkGain].forEach(g => g.gain.setTargetAtTime(0, actx.currentTime, 0.04));
+    }
+  });
+  function updateAudio() {
+    if (!st.audioOn || !actx) return;
+    const t = actx.currentTime, arpm = Math.abs(st.rpm);
+    humOsc.frequency.setTargetAtTime(Math.max(42, 48 + arpm * 0.09), t, 0.05);
+    humGain.gain.setTargetAtTime(Math.min(0.08, Math.abs(st.ia) * 0.006 + arpm * 0.00002), t, 0.05);
+    const pwmOn = (st.mode === 'bldc' && st.bldcMode === 'foc') || (st.mode === 'ac' && st.acVfd);
+    pwmGain.gain.setTargetAtTime(pwmOn ? 0.014 : 0, t, 0.05);
+    const spFault = st.mode === 'ac' && st.fault === 'single_phase';
+    buzzOsc.frequency.setTargetAtTime(st.acF * 2, t, 0.05);
+    buzzGain.gain.setTargetAtTime(spFault ? 0.055 : 0, t, 0.05);
+    sparkGain.gain.setTargetAtTime(Math.min(0.05, sparks.length * 0.004), t, 0.04);
+  }
+
+  /* =========================================================================
+   * 4. COUPLED RK4 ELECTROMECHANICAL PHYSICS ENGINE (dt = 0.001s substeps)
+   * ========================================================================= */
+  function fieldFactor() { return st.fault === 'weak_field' ? 0.35 : 1.0; }
+  function bearingLoad() { return st.fault === 'seized' ? 4.5 : 0.0; }
+
+  function dcRipple(th) {
+    const eff = th - st.dcBrush;
+    const brushCos = Math.max(0.12, Math.cos(st.dcBrush));
+    if (st.dcLoops === 1) return Math.abs(Math.cos(eff)) * brushCos;
+    if (st.dcLoops === 2) return 0.72 * (Math.abs(Math.cos(eff)) + Math.abs(Math.sin(eff))) * brushCos;
+    let s = 0; for (let k = 0; k < 4; k++) s += Math.abs(Math.cos(eff + k * Math.PI / 4));
+    return 0.38 * s * brushCos;
+  }
+
+  function dcFlux(ia) {
+    const Bbase = st.dcB * fieldFactor();
+    if (st.dcTopo === 'pmdc') return Bbase * 0.14;
+    if (st.dcTopo === 'shunt') {
+      const Rf = 45;
+      const If = Math.abs(st.dcV) / Rf;
+      return (0.015 + Bbase * 0.24 * Math.tanh(If * 1.4));
+    }
+    // Series-wound: flux proportional to |Ia| with saturation + tiny residual magnetism
+    return (0.012 + Bbase * 0.22 * Math.tanh(Math.abs(ia) * 0.22));
+  }
+
+  function steinmetzTorque(omega, Vrms, f, poles, R2, singlePhase, elecAng) {
+    const Ns = (120 * f) / poles;
+    const ws = (Ns * 2 * Math.PI) / 60 * st.acSeq;
+    const Vph = (Vrms / Math.sqrt(3)) * (st.acVfd ? (f / 50) : 1.0) * fieldFactor();
+    const Rth = 0.7, Xth = 1.6 * (f / 50), X2 = 1.8 * (f / 50);
+    const s = (ws - omega) / ws;
+    const sSafe = Math.abs(s) < 1e-4 ? (s >= 0 ? 1e-4 : -1e-4) : s;
+
+    const calcT = (sl) => {
+      const num = 3 * Vph * Vph * (R2 / sl);
+      const den = Math.pow(Rth + R2 / sl, 2) + Math.pow(Xth + X2, 2);
+      return (num / den) / ws;
+    };
+
+    let tau = calcT(sSafe);
+    if (singlePhase) {
+      // Forward + backward rotating fields -> zero net starting torque + 2f pulsation
+      const tFwd = 0.5 * calcT(sSafe);
+      const tBwd = -0.5 * calcT(2 - sSafe);
+      tau = (tFwd + tBwd) * 0.85 + 0.55 * Math.sin(2 * elecAng) * (Vph / 130);
+    }
+    const Z = Math.hypot(Rth + R2 / sSafe, Xth + X2);
+    const iPhase = Vph / Math.max(0.5, Z);
+    const pf = (Rth + R2 / sSafe) / Math.max(0.5, Z);
+    return { tau, s, Ns, ws, iPhase, pf: Math.max(0.1, Math.min(0.99, Math.abs(pf))) };
+  }
+
+  function genLoadR() {
+    if (st.genLoad === 'open') return 1e6;
+    if (st.genLoad === 'lamp') return 10.0;
+    if (st.genLoad === 'heavy') return 2.0;
+    return 0.2; // short circuit
+  }
+
+  function stepPhysics(dtTotal) {
+    const h = 0.001; // fixed 1kHz RK4 substep
+    const steps = Math.max(1, Math.min(40, Math.round(dtTotal / h)));
+    const bLoad = bearingLoad();
+
+    for (let k = 0; k < steps; k++) {
+      if (st.mode === 'dc') {
+        const RaEff = st.dcRa + (st.fault === 'worn_brushes' ? 0.65 : 0);
+        const deriv = (th, w, ia) => {
+          const ke = dcFlux(ia);
+          const rip = dcRipple(th);
+          const eb = ke * w * rip;
+          const di = (st.dcV - ia * RaEff - eb) / st.dcLa;
+          const tEm = ke * ia * rip;
+          const tLoadTot = (st.tauLoad + bLoad) * Math.tanh(w * 6);
+          const dw = (tEm - tLoadTot - st.bFric * w) / st.J;
+          return { dth: w, dw, di };
+        };
+        const k1 = deriv(st.theta, st.omega, st.ia);
+        const k2 = deriv(st.theta + 0.5 * h * k1.dth, st.omega + 0.5 * h * k1.dw, st.ia + 0.5 * h * k1.di);
+        const k3 = deriv(st.theta + 0.5 * h * k2.dth, st.omega + 0.5 * h * k2.dw, st.ia + 0.5 * h * k2.di);
+        const k4 = deriv(st.theta + h * k3.dth, st.omega + h * k3.dw, st.ia + h * k3.di);
+        st.theta = ((st.theta + (h / 6) * (k1.dth + 2 * k2.dth + 2 * k3.dth + k4.dth)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        st.omega += (h / 6) * (k1.dw + 2 * k2.dw + 2 * k3.dw + k4.dw);
+        st.ia    += (h / 6) * (k1.di + 2 * k2.di + 2 * k3.di + k4.di);
+        const ke = dcFlux(st.ia), rip = dcRipple(st.theta);
+        st.eb = ke * st.omega * rip;
+        st.tauEm = ke * st.ia * rip;
+        if (Math.abs(st.omega) < 0.05 && Math.abs(st.tauEm) <= st.tauLoad + bLoad) st.omega = 0;
+
+      } else if (st.mode === 'ac') {
+        const sp = st.fault === 'single_phase';
+        const we = 2 * Math.PI * st.acF;
+        st.elecAngle = (st.elecAngle + we * h) % (Math.PI * 2);
+        const r0 = steinmetzTorque(st.omega, st.acV, st.acF, st.acPoles, st.acR2, sp, st.elecAngle);
+        st.rmfAngle = ((st.rmfAngle + r0.ws * h) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+
+        const dw = w => {
+          const t = steinmetzTorque(w, st.acV, st.acF, st.acPoles, st.acR2, sp, st.elecAngle).tau;
+          return (t - (st.tauLoad + bLoad) * Math.tanh(w * 6) - st.bFric * w) / st.J;
+        };
+        const k1 = dw(st.omega), k2 = dw(st.omega + 0.5 * h * k1), k3 = dw(st.omega + 0.5 * h * k2), k4 = dw(st.omega + h * k3);
+        st.omega += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+        st.theta = ((st.theta + st.omega * h) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const fin = steinmetzTorque(st.omega, st.acV, st.acF, st.acPoles, st.acR2, sp, st.elecAngle);
+        st.tauEm = fin.tau; st.slip = fin.s; st.syncRpm = fin.Ns; st.ia = fin.iPhase; st.pf = fin.pf;
+        st.eb = st.acV * (1 - Math.min(1, Math.abs(fin.s)));
+        const pk = fin.iPhase * Math.SQRT2;
+        st.phI[0] = pk * Math.sin(st.elecAngle);
+        st.phI[1] = pk * Math.sin(st.elecAngle - st.acSeq * 2 * Math.PI / 3);
+        st.phI[2] = sp ? 0 : pk * Math.sin(st.elecAngle + st.acSeq * 2 * Math.PI / 3);
+
+      } else if (st.mode === 'bldc') {
+        const ke = 0.13 * fieldFactor() * Math.cos(st.bldcAdv * 0.7);
+        const R = 1.2, L = 0.012;
+        const elecTh = (st.theta * (st.bldcPoles / 2)) % (Math.PI * 2);
+        st.hallStep = Math.floor(((elecTh + st.bldcAdv + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 3)) % 6;
+        const rip = st.bldcMode === 'foc' ? 1.0 : (0.91 + 0.11 * Math.sin((elecTh % (Math.PI / 3)) * 3));
+        const deriv = (th, w, ia) => {
+          const eb = ke * w * rip;
+          const di = (st.bldcV - ia * R - eb) / L;
+          const tEm = ke * ia * rip;
+          const dw = (tEm - (st.tauLoad + bLoad) * Math.tanh(w * 6) - st.bFric * w) / st.J;
+          return { dth: w, dw, di };
+        };
+        const k1 = deriv(st.theta, st.omega, st.ia);
+        const k2 = deriv(st.theta + 0.5 * h * k1.dth, st.omega + 0.5 * h * k1.dw, st.ia + 0.5 * h * k1.di);
+        const k3 = deriv(st.theta + 0.5 * h * k2.dth, st.omega + 0.5 * h * k2.dw, st.ia + 0.5 * h * k2.di);
+        const k4 = deriv(st.theta + h * k3.dth, st.omega + h * k3.dw, st.ia + h * k3.di);
+        st.theta = ((st.theta + (h / 6) * (k1.dth + 2 * k2.dth + 2 * k3.dth + k4.dth)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        st.omega += (h / 6) * (k1.dw + 2 * k2.dw + 2 * k3.dw + k4.dw);
+        st.ia    += (h / 6) * (k1.di + 2 * k2.di + 2 * k3.di + k4.di);
+        st.eb = ke * st.omega * rip; st.tauEm = ke * st.ia * rip;
+        st.phI[0] = st.ia * Math.sin(elecTh);
+        st.phI[1] = st.ia * Math.sin(elecTh - 2 * Math.PI / 3);
+        st.phI[2] = st.ia * Math.sin(elecTh + 2 * Math.PI / 3);
+
+      } else { // Generator mode
+        const ke = st.genB * fieldFactor() * 0.16;
+        const Rint = 1.2, Rl = genLoadR(), Rtot = Rint + Rl;
+        const wave = st.genComm === 'ac' ? Math.cos(st.theta) : Math.abs(Math.cos(st.theta));
+        const emf = ke * st.omega * wave;
+        const cur = emf / Rtot;
+        const tLenz = ke * cur * wave; // opposes rotation
+        const dw = (st.genDrive - tLenz - bLoad * Math.tanh(st.omega * 6) - st.bFric * st.omega) / st.J;
+        st.omega += dw * h;
+        st.theta = ((st.theta + st.omega * h) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        st.ia = cur;
+        st.genV = cur * Rl;
+        st.eb = emf;
+        st.tauEm = tLenz;
+      }
+
+      if (st.dragTarget === 'rotor' && st.userOmega !== null) {
+        st.handTorqueVis = (st.userOmega - st.omega) * 0.15;
+        st.omega += (st.userOmega - st.omega) * 0.35;
+      } else {
+        st.handTorqueVis *= 0.85;
+      }
+    }
+
+    // Telemetry & Power Breakdown
+    st.rpm = (st.omega * 60) / (2 * Math.PI);
+    const Rcu = st.mode === 'ac' ? st.acR2 : (st.mode === 'dc' ? st.dcRa : 1.2);
+    st.pCu = st.ia * st.ia * Rcu * (st.mode === 'ac' ? 3 : 1);
+    st.pCore = 0.00018 * st.omega * st.omega + 0.08 * Math.abs(st.omega);
+    st.pMech = st.bFric * st.omega * st.omega + bLoad * Math.abs(st.omega);
+
+    if (st.mode === 'gen') {
+      st.pOut = st.ia * st.ia * genLoadR();
+      st.pIn = Math.max(st.pOut, st.pOut + st.pCu + st.pCore + st.pMech);
+    } else {
+      st.pOut = Math.max(0, st.tauLoad * Math.abs(st.omega));
+      st.pIn = st.pOut + st.pCu + st.pCore + st.pMech;
+    }
+    st.eff = st.pIn > 0.1 ? Math.min(99, (st.pOut / st.pIn) * 100) : 0;
+
+    // Thermal ODE with speed-dependent cooling fan convection
+    const coolK = 0.12 + Math.min(0.45, Math.abs(st.rpm) * 0.00025);
+    st.temp = Math.max(25, Math.min(185, st.temp + (st.pCu * 0.22 - (st.temp - 25) * coolK) * dtTotal));
+
+    // Status flags
+    st.isStall = st.mode !== 'gen' && Math.abs(st.rpm) < 12 && Math.abs(st.ia) > 4.0;
+    st.isRegen = (st.mode === 'dc' || st.mode === 'bldc') && ((st.mode === 'dc' ? st.dcV : st.bldcV) * st.ia < -0.5);
+    st.isHeat = st.temp > 110;
+    st.isRunaway = st.mode === 'dc' && st.dcTopo === 'series' && Math.abs(st.rpm) > 2600;
+
+    // Sparks & Heat Smoke particles
+    const sparkRate = (st.mode === 'dc' ? (Math.abs(st.dcBrush) > 0.3 ? 0.5 : 0.12) : 0) + (st.fault === 'worn_brushes' ? 0.55 : 0);
+    if (st.mode === 'dc' && Math.abs(st.ia) > 1.5 && Math.random() < sparkRate) {
+      sparks.push({ s: Math.random() < 0.5 ? -1 : 1, x: 0, y: 0, vx: (Math.random() - 0.5) * 3.5, vy: (Math.random() - 0.5) * 3.5, life: 1 });
+    }
+    for (let k = sparks.length - 1; k >= 0; k--) {
+      sparks[k].x += sparks[k].vx; sparks[k].y += sparks[k].vy; sparks[k].life -= 0.06;
+      if (sparks[k].life <= 0) sparks.splice(k, 1);
+    }
+    if (st.isHeat && Math.random() < 0.25) {
+      smokes.push({ x: (Math.random() - 0.5) * 30, y: 0, vy: -0.9 - Math.random(), r: 5, life: 1 });
+    }
+    for (let k = smokes.length - 1; k >= 0; k--) {
+      smokes[k].y += smokes[k].vy; smokes[k].r += 0.25; smokes[k].life -= 0.025;
+      if (smokes[k].life <= 0) smokes.splice(k, 1);
+    }
+
+    checkLabs();
+  }
+
+  /* =========================================================================
+   * 5. DIRECT ON-CANVAS INTERACTIVITY (POINTER EVENTS)
+   * ========================================================================= */
+  function getLayout() {
+    const r = motorCanvas.getBoundingClientRect();
+    const W = r.width, H = r.height;
+    const cx = W * 0.45, cy = H * 0.51;
+    const R = Math.min(W * 0.32, H * 0.39);
+    const brakeX = cx + R * 1.44;
+    const brakeTop = cy - R * 0.72, brakeBot = cy + R * 0.72;
+    const brakeY = brakeBot - (st.tauLoad / 3.0) * (brakeBot - brakeTop);
+    const probeX = cx + st.probe.nx * R, probeY = cy + st.probe.ny * R;
+    const rComm = R * 0.22;
+    const b1x = cx + Math.cos(st.dcBrush) * (rComm + 12), b1y = cy + Math.sin(st.dcBrush) * (rComm + 12);
+    const b2x = cx - Math.cos(st.dcBrush) * (rComm + 12), b2y = cy - Math.sin(st.dcBrush) * (rComm + 12);
+    return { W, H, cx, cy, R, brakeX, brakeTop, brakeBot, brakeY, probeX, probeY, b1x, b1y, b2x, b2y };
+  }
+
+  function sampleB(nx, ny) {
+    const rad = Math.hypot(nx, ny);
+    const fall = rad < 1.05 ? 1.0 : Math.exp(-(rad - 1.05) * 2.4);
+    let bx = 0, by = 0;
+    if (st.mode === 'ac') {
+      const m = (st.acV / 230) * 0.95 * fieldFactor() * fall;
+      bx = Math.cos(st.rmfAngle) * m; by = Math.sin(st.rmfAngle) * m;
+    } else if (st.mode === 'bldc') {
+      const m = 0.95 * fieldFactor() * fall;
+      bx = Math.cos(st.theta) * m; by = Math.sin(st.theta) * m;
+    } else {
+      const B = (st.mode === 'gen' ? st.genB : st.dcB) * fieldFactor();
+      bx = B * fall;
+      by = (st.ov.reaction ? 0.08 : 0.02) * st.ia * fall;
+    }
+    return { bx, by, mag: Math.hypot(bx, by), ang: Math.atan2(by, bx) * 180 / Math.PI };
+  }
+
+  function hitTest(x, y) {
+    const L = getLayout();
+    if (st.view === '2d') {
+      if (Math.hypot(x - L.probeX, y - L.probeY) < 18) return 'probe';
+      if (st.mode !== 'gen' && Math.hypot(x - L.brakeX, y - L.brakeY) < 22) return 'brake';
+      if (st.mode === 'dc' && (Math.hypot(x - L.b1x, y - L.b1y) < 18 || Math.hypot(x - L.b2x, y - L.b2y) < 18)) return 'brush';
+      if (Math.hypot(x - L.cx, y - L.cy) < L.R * 0.62) return 'rotor';
+    } else {
+      if (Math.hypot(x - L.cx, y - L.cy) < L.R * 0.42) return 'rotor';
+      return 'orbit';
+    }
+    return null;
+  }
+
+  motorCanvas.addEventListener('pointerdown', e => {
+    motorCanvas.setPointerCapture(e.pointerId);
+    const r = motorCanvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    st.dragTarget = hitTest(x, y);
+    st.lastX = x; st.lastY = y;
+    const L = getLayout();
+    if (st.dragTarget === 'rotor') { st.userOmega = 0; st.grabAng = Math.atan2(y - L.cy, x - L.cx); }
+    updateCursor();
+  });
+
+  motorCanvas.addEventListener('pointermove', e => {
+    const r = motorCanvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const L = getLayout();
+    if (!st.dragTarget) { st.hoverTarget = hitTest(x, y); updateCursor(); return; }
+
+    if (st.dragTarget === 'rotor') {
+      const a = Math.atan2(y - L.cy, x - L.cx);
+      let da = a - st.grabAng;
+      if (da > Math.PI) da -= Math.PI * 2;
+      if (da < -Math.PI) da += Math.PI * 2;
+      st.grabAng = a;
+      st.userOmega = Math.max(-220, Math.min(220, da * 60));
+    } else if (st.dragTarget === 'brake') {
+      const f = Math.max(0, Math.min(1, (L.brakeBot - y) / (L.brakeBot - L.brakeTop)));
+      st.tauLoad = +(f * 3.0).toFixed(2);
+      $('slLoad').value = st.tauLoad; $('vLoad').textContent = st.tauLoad.toFixed(2) + ' N·m';
+    } else if (st.dragTarget === 'probe') {
+      st.probe.nx = Math.max(-1.2, Math.min(1.2, (x - L.cx) / L.R));
+      st.probe.ny = Math.max(-1.1, Math.min(1.1, (y - L.cy) / L.R));
+    } else if (st.dragTarget === 'brush') {
+      let a = Math.atan2(y - L.cy, x - L.cx);
+      if (a > Math.PI / 2) a -= Math.PI;
+      if (a < -Math.PI / 2) a += Math.PI;
+      st.dcBrush = Math.max(-Math.PI / 4, Math.min(Math.PI / 4, a));
+      const deg = Math.round(st.dcBrush * 180 / Math.PI);
+      $('slDcBrush').value = deg; $('vDcBrush').textContent = deg + '°';
+    } else if (st.dragTarget === 'orbit') {
+      st.camYaw += (x - st.lastX) * 0.009;
+      st.camPitch = Math.max(-1.2, Math.min(1.2, st.camPitch + (y - st.lastY) * 0.009));
+    }
+    st.lastX = x; st.lastY = y;
+  });
+
+  function endDrag() { st.dragTarget = null; st.userOmega = null; updateCursor(); }
+  motorCanvas.addEventListener('pointerup', endDrag);
+  motorCanvas.addEventListener('pointercancel', endDrag);
+
+  function updateCursor() {
+    const t = st.dragTarget || st.hoverTarget;
+    motorCanvas.style.cursor = st.dragTarget ? 'grabbing' : (t ? 'grab' : 'default');
+    const msgs = {
+      rotor: 'Rotor: Drag to spin, stall, overspeed, or hand-crank',
+      brake: `Prony Brake: ${st.tauLoad.toFixed(2)} N·m (drag up/down)`,
+      probe: 'Hall-Effect Probe: Drag anywhere to sample |B|',
+      brush: `DC Brush Axis: ${Math.round(st.dcBrush * 180 / Math.PI)}° (drag to shift)`,
+      orbit: '3D Orbit: Drag to rotate camera'
+    };
+    $('hintText').textContent = msgs[t] || 'Drag rotor, Prony brake lever, HALL probe, or DC brushes';
+  }
+
+  /* =========================================================================
+   * 6. 2D & 3D CANVAS RENDERERS
+   * ========================================================================= */
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw = 2.2, hd = 7) {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hd * Math.cos(a - 0.45), y2 - hd * Math.sin(a - 0.45));
+    ctx.lineTo(x2 - hd * Math.cos(a + 0.45), y2 - hd * Math.sin(a + 0.45));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  function render2D(ctx, L) {
+    const { W, H, cx, cy, R } = L;
+    // Engineering grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.04)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = cx % 32; x < W; x += 32) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = cy % 32; y < H; y += 32) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+
+    // Laminated stator outer ring
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.14, 0, Math.PI * 2);
+    ctx.fillStyle = '#111a2e'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#2d3f5e'; ctx.stroke();
+
+    if (st.mode === 'dc' || st.mode === 'gen') drawDC2D(ctx, L);
+    else if (st.mode === 'ac') drawAC2D(ctx, L);
+    else drawBLDC2D(ctx, L);
+
+    // Hand-torque circular indicator when grabbing rotor
+    if (st.dragTarget === 'rotor' && Math.abs(st.handTorqueVis) > 0.2) {
+      ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      const dir = st.handTorqueVis > 0 ? 1 : -1;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.68, st.grabAng - 0.4 * dir, st.grabAng + 0.4 * dir, dir < 0); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Heat smoke particles
+    smokes.forEach(s => {
+      ctx.fillStyle = `rgba(251,113,133,${s.life * 0.35})`;
+      ctx.beginPath(); ctx.arc(cx + s.x, cy + s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Prony Brake Lever (Non-generator modes)
+    if (st.mode !== 'gen') {
+      ctx.save();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(L.brakeX, L.brakeTop); ctx.lineTo(L.brakeX, L.brakeBot); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(L.brakeX, L.brakeBot); ctx.lineTo(L.brakeX, L.brakeY); ctx.stroke();
+      ctx.beginPath(); ctx.arc(L.brakeX, L.brakeY, st.dragTarget === 'brake' ? 13 : 11, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('PRONY BRAKE', L.brakeX, L.brakeTop - 14);
+      ctx.fillText(st.tauLoad.toFixed(2) + ' N·m', L.brakeX, L.brakeBot + 17);
+      ctx.restore();
+    }
+
+    // Draggable Hall-Effect Probe + floating readout
+    const bf = sampleB(st.probe.nx, st.probe.ny);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(L.probeX, L.probeY, st.dragTarget === 'probe' ? 12 : 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(L.probeX, L.probeY, 3, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    if (bf.mag > 0.02) {
+      const len = Math.min(32, bf.mag * 28), a = Math.atan2(bf.by, bf.bx);
+      drawArrow(ctx, L.probeX, L.probeY, L.probeX + Math.cos(a) * len, L.probeY + Math.sin(a) * len, '#38bdf8', 2, 6);
+    }
+    // Floating readout card
+    const rx = L.probeX + 14, ry = L.probeY - 22;
+    ctx.fillStyle = 'rgba(6,10,18,0.88)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(rx, ry, 108, 36, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 9.5px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`HALL: ${(bf.mag * 1000).toFixed(0)} mT`, rx + 6, ry + 13);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '9px monospace';
+    ctx.fillText(`θ:${bf.ang.toFixed(0)}° Bx:${bf.bx.toFixed(2)}`, rx + 6, ry + 27);
+    ctx.restore();
+  }
+
+  function drawDC2D(ctx, L) {
+    const { cx, cy, R } = L;
+    // Flux lines
+    if (st.ov.flux) {
+      const twist = st.ov.reaction ? Math.max(-0.55, Math.min(0.55, st.ia * 0.055)) : 0;
+      ctx.save(); ctx.strokeStyle = 'rgba(56,189,248,0.26)'; ctx.lineWidth = 1.4;
+      for (let k = -3; k <= 3; k++) {
+        const y0 = k * R * 0.21;
+        ctx.beginPath(); ctx.moveTo(cx - R * 0.76, cy + y0);
+        ctx.quadraticCurveTo(cx, cy + y0 + twist * R * 0.65, cx + R * 0.76, cy + y0); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // N & S Stator Poles
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.07, Math.PI * 0.72, Math.PI * 1.28); ctx.arc(cx, cy, R * 0.75, Math.PI * 1.28, Math.PI * 0.72, true); ctx.closePath();
+    ctx.fillStyle = 'rgba(225,29,72,0.85)'; ctx.fill(); ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.07, -Math.PI * 0.28, Math.PI * 0.28); ctx.arc(cx, cy, R * 0.75, Math.PI * 0.28, -Math.PI * 0.28, true); ctx.closePath();
+    ctx.fillStyle = 'rgba(2,132,199,0.85)'; ctx.fill(); ctx.strokeStyle = '#7dd3fc'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('N', cx - R * 0.91, cy); ctx.fillText('S', cx + R * 0.91, cy);
+
+    // Rotor core with thermal color
+    const rCore = R * 0.56;
+    const heat = Math.min(1, Math.max(0, (st.temp - 40) / 85));
+    ctx.beginPath(); ctx.arc(cx, cy, rCore, 0, Math.PI * 2);
+    ctx.fillStyle = `rgb(${Math.round(28 + heat * 155)},${Math.round(39 - heat * 14)},${Math.round(58 - heat * 35)})`;
+    ctx.fill(); ctx.strokeStyle = heat > 0.35 ? '#fb7185' : '#475569'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Coils
+    const nLoops = st.mode === 'gen' ? 1 : st.dcLoops;
+    for (let c = 0; c < nLoops; c++) {
+      const ang = st.theta + (c * Math.PI) / nLoops;
+      const x1 = cx + Math.cos(ang) * rCore * 0.82, y1 = cy + Math.sin(ang) * rCore * 0.82;
+      const x2 = cx - Math.cos(ang) * rCore * 0.82, y2 = cy - Math.sin(ang) * rCore * 0.82;
+      ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      const commSgn = (st.mode === 'gen' && st.genComm === 'ac') ? 1 : (Math.cos(ang - st.dcBrush) >= 0 ? 1 : -1);
+      const effI = st.ia * commSgn;
+      [[x1, y1, 1], [x2, y2, -1]].forEach(([x, y, sgn]) => {
+        ctx.beginPath(); ctx.arc(x, y, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#d97706'; ctx.fill(); ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5; ctx.stroke();
+        if (st.ov.current && Math.abs(effI) > 0.08) {
+          ctx.fillStyle = '#060a12'; ctx.strokeStyle = '#060a12'; ctx.lineWidth = 2;
+          if (effI * sgn > 0) { ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill(); }
+          else { ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke(); }
+        }
+        if (st.ov.force && Math.abs(effI) > 0.08) {
+          const fLen = Math.max(-50, Math.min(50, effI * sgn * 10));
+          drawArrow(ctx, x, y, x, y - fLen, '#34d399', 2.3, 7);
+        }
+      });
+    }
+
+    // Commutator or Slip Rings
+    const rComm = R * 0.22;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(st.theta);
+    ctx.lineWidth = 7; ctx.strokeStyle = '#fbbf24';
+    if (st.mode === 'gen' && st.genComm === 'ac') {
+      ctx.beginPath(); ctx.arc(0, 0, rComm, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, rComm, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, rComm, Math.PI * 0.56, Math.PI * 1.44); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Carbon Brushes
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(st.mode === 'dc' ? st.dcBrush : 0);
+    ctx.fillStyle = (st.hoverTarget === 'brush' || st.dragTarget === 'brush') ? '#fb7185' : '#475569';
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+    ctx.fillRect(-rComm - 15, -7, 12, 14); ctx.strokeRect(-rComm - 15, -7, 12, 14);
+    ctx.fillRect(rComm + 3, -7, 12, 14); ctx.strokeRect(rComm + 3, -7, 12, 14);
+    sparks.forEach(s => {
+      ctx.fillStyle = `rgba(253,224,71,${s.life})`;
+      ctx.beginPath(); ctx.arc(s.s * (rComm + 3) + s.x, s.y, 2.4, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    // Shaft
+    ctx.beginPath(); ctx.arc(cx, cy, rComm * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = st.dragTarget === 'rotor' ? '#38bdf8' : '#94a3b8'; ctx.fill();
+
+    // Generator Load Bulb
+    if (st.mode === 'gen') {
+      const bx = L.brakeX, by = cy;
+      const glow = Math.min(1, st.pOut / 20);
+      if (glow > 0.02) {
+        const g = ctx.createRadialGradient(bx, by, 4, bx, by, 46);
+        g.addColorStop(0, `rgba(251,191,36,${0.95 * glow})`); g.addColorStop(1, 'rgba(251,191,36,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 46, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(bx, by, 18, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(254,240,138,${0.12 + 0.88 * glow})`; ctx.fill();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(st.pOut.toFixed(1) + ' W', bx, by + 32);
+      ctx.fillText(st.genComm === 'ac' ? 'AC BULB' : 'DC BULB', bx, by - 26);
+    }
+  }
+
+  function drawAC2D(ctx, L) {
+    const { cx, cy, R } = L;
+    const ph = [{ n: 'A', a: 0, c: '#fb7185' }, { n: 'B', a: 2 * Math.PI / 3, c: '#fbbf24' }, { n: 'C', a: 4 * Math.PI / 3, c: '#38bdf8' }];
+    ph.forEach((p, idx) => {
+      const openC = (idx === 2 && st.fault === 'single_phase');
+      const mag = openC ? 0 : Math.min(1, Math.abs(st.phI[idx]) / 12);
+      [0, Math.PI].forEach(s => {
+        const x = cx + Math.cos(p.a + s) * R * 0.91, y = cy + Math.sin(p.a + s) * R * 0.91;
+        ctx.save(); ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+        ctx.fillStyle = openC ? '#1e293b' : p.c; ctx.globalAlpha = openC ? 0.4 : (0.25 + 0.75 * mag); ctx.fill();
+        ctx.globalAlpha = 1; ctx.strokeStyle = openC ? '#64748b' : p.c; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(openC ? 'OPEN' : p.n + (s === 0 ? '+' : '-'), x, y); ctx.restore();
+      });
+    });
+
+    // Rotating Magnetic Field Vector Bs
+    const rx = cx + Math.cos(st.rmfAngle) * R * 0.74, ry = cy + Math.sin(st.rmfAngle) * R * 0.74;
+    drawArrow(ctx, cx, cy, rx, ry, '#38bdf8', 3.4, 10);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 10.5px monospace'; ctx.fillText('Bs (RMF)', rx + 8, ry - 6);
+
+    // Squirrel-cage rotor
+    const rRot = R * 0.56;
+    ctx.beginPath(); ctx.arc(cx, cy, rRot, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+    for (let k = 0; k < 16; k++) {
+      const a = st.theta + (k * Math.PI * 2) / 16;
+      const bx = cx + Math.cos(a) * rRot * 0.82, by = cy + Math.sin(a) * rRot * 0.82;
+      const iBar = st.slip * Math.cos(a - st.rmfAngle) * 4;
+      ctx.beginPath(); ctx.arc(bx, by, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = iBar >= 0 ? 'rgba(56,189,248,0.88)' : 'rgba(251,191,36,0.88)'; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.11, 0, Math.PI * 2);
+    ctx.fillStyle = st.dragTarget === 'rotor' ? '#38bdf8' : '#94a3b8'; ctx.fill();
+  }
+
+  function drawBLDC2D(ctx, L) {
+    const { cx, cy, R } = L;
+    const steps = [[1,-1,0],[1,0,-1],[0,1,-1],[-1,1,0],[-1,0,1],[0,-1,1]];
+    const act = steps[st.hallStep % 6];
+    const names = ['A', 'B', 'C'], angs = [0, 2 * Math.PI / 3, 4 * Math.PI / 3];
+    for (let k = 0; k < 3; k++) {
+      const x = cx + Math.cos(angs[k]) * R * 0.88, y = cy + Math.sin(angs[k]) * R * 0.88;
+      const v = st.bldcMode === 'foc' ? Math.sin(st.theta * (st.bldcPoles / 2) - angs[k]) : act[k];
+      ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2);
+      ctx.fillStyle = v > 0.1 ? `rgba(251,113,133,${0.3 + 0.7 * Math.abs(v)})` : v < -0.1 ? `rgba(56,189,248,${0.3 + 0.7 * Math.abs(v)})` : '#1e293b';
+      ctx.fill(); ctx.strokeStyle = Math.abs(v) > 0.1 ? '#fff' : '#475569'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(names[k] + (v > 0.1 ? '+' : v < -0.1 ? '-' : '0'), x, y);
+    }
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(st.theta);
+    const rPM = R * 0.52;
+    ctx.beginPath(); ctx.arc(0, 0, rPM, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = '#e11d48'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, rPM, Math.PI / 2, 1.5 * Math.PI); ctx.fillStyle = '#0284c7'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('N', rPM * 0.48, 0); ctx.fillText('S', -rPM * 0.48, 0);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.1, 0, Math.PI * 2); ctx.fillStyle = '#cbd5e1'; ctx.fill();
+  }
+
+  function proj3D(x, y, z, cx, cy, sc) {
+    const cyw = Math.cos(st.camYaw), syw = Math.sin(st.camYaw);
+    const cp = Math.cos(st.camPitch), sp = Math.sin(st.camPitch);
+    const x1 = x * cyw - z * syw, z1 = x * syw + z * cyw;
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const p = 5.5 / (5.5 + z2);
+    return { x: cx + x1 * sc * p, y: cy + y2 * sc * p };
+  }
+
+  function render3D(ctx, L) {
+    const { cx, cy, R } = L, sc = R * 0.72;
+    const line3 = (a, b, col, lw = 2.5) => {
+      const p1 = proj3D(a[0], a[1], a[2], cx, cy, sc), p2 = proj3D(b[0], b[1], b[2], cx, cy, sc);
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    };
+    const box3 = (x0, x1, y0, y1, z0, z1, fill, stroke, lbl) => {
+      const pts = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(p => proj3D(p[0],p[1],p[2],cx,cy,sc));
+      ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.2;
+      [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]].forEach(f => {
+        ctx.beginPath(); ctx.moveTo(pts[f[0]].x, pts[f[0]].y);
+        for (let k = 1; k < 4; k++) ctx.lineTo(pts[f[k]].x, pts[f[k]].y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      const m = proj3D((x0+x1)/2, (y0+y1)/2, (z0+z1)/2, cx, cy, sc);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lbl, m.x, m.y);
+    };
+    box3(-1.6, -1.08, -0.55, 0.55, -0.75, 0.75, 'rgba(225,29,72,0.35)', '#fda4af', 'N');
+    box3(1.08, 1.6, -0.55, 0.55, -0.75, 0.75, 'rgba(2,132,199,0.35)', '#7dd3fc', 'S');
+    line3([0, 0, -1.35], [0, 0, 1.45], '#64748b', 3);
+    // 3D magnetic field arrows
+    for (let z = -0.5; z <= 0.5; z += 0.5) {
+      const p1 = proj3D(-0.9, 0, z, cx, cy, sc), p2 = proj3D(0.9, 0, z, cx, cy, sc);
+      drawArrow(ctx, p1.x, p1.y, p2.x, p2.y, 'rgba(56,189,248,0.45)', 1.5, 6);
+    }
+    const nL = st.mode === 'ac' ? 6 : (st.mode === 'dc' ? st.dcLoops : 3);
+    for (let c = 0; c < nL; c++) {
+      const a = st.theta + (c * Math.PI) / nL;
+      const x1 = Math.cos(a) * 0.76, y1 = Math.sin(a) * 0.76;
+      line3([x1, y1, -0.72], [x1, y1, 0.72], '#fbbf24', 3.0);
+      line3([-x1, -y1, -0.72], [-x1, -y1, 0.72], '#fbbf24', 3.0);
+      line3([x1, y1, -0.72], [-x1, -y1, -0.72], '#f59e0b', 2.4);
+    }
+  }
+
+  /* =========================================================================
+   * 7. ANALYTICS DOCK: OSCILLOSCOPE, CURVES, CIRCUIT SCHEMATIC, POWER/DATA
+   * ========================================================================= */
+  function updateScopeLegend() {
+    const sets = {
+      dc: [['Vs', '#38bdf8'], ['Ia', '#fbbf24'], ['Eb', '#a78bfa'], ['τ', '#34d399']],
+      ac: [['Ia', '#fb7185'], ['Ib', '#fbbf24'], ['Ic', '#38bdf8'], ['τ', '#34d399']],
+      bldc: [['Ia', '#fb7185'], ['Ib', '#fbbf24'], ['Ic', '#38bdf8'], ['τ', '#34d399']],
+      gen: [['Vout', '#38bdf8'], ['Iload', '#fbbf24'], ['EMF', '#a78bfa'], ['τ_Lenz', '#34d399']]
+    };
+    $('scopeLegend').innerHTML = sets[st.mode].map(([n, c]) =>
+      `<span class="leg-item"><span class="leg-dot" style="background:${c}"></span>${n}</span>`).join('');
+  }
+
+  function pushScope() {
+    if (st.scopeFreeze) return;
+    if (st.mode === 'dc') {
+      scope.c0[scope.idx] = st.dcV / 48;
+      scope.c1[scope.idx] = st.ia / 18;
+      scope.c2[scope.idx] = st.eb / 48;
+      scope.c3[scope.idx] = st.tauEm / 3.0;
+    } else if (st.mode === 'ac' || st.mode === 'bldc') {
+      const div = st.mode === 'ac' ? 28 : 18;
+      scope.c0[scope.idx] = st.phI[0] / div;
+      scope.c1[scope.idx] = st.phI[1] / div;
+      scope.c2[scope.idx] = st.phI[2] / div;
+      scope.c3[scope.idx] = st.tauEm / 4.0;
+    } else {
+      scope.c0[scope.idx] = st.genV / 30;
+      scope.c1[scope.idx] = st.ia / 8;
+      scope.c2[scope.idx] = st.eb / 30;
+      scope.c3[scope.idx] = st.tauEm / 2.0;
+    }
+    scope.idx = (scope.idx + 1) % SCOPE_N;
+  }
+
+  function renderScope() {
+    const dpr = window.devicePixelRatio || 1;
+    const W = scopeCanvas.width / dpr, H = scopeCanvas.height / dpr;
+    sctx.clearRect(0, 0, W, H);
+    sctx.strokeStyle = 'rgba(148,163,184,0.08)'; sctx.lineWidth = 1; sctx.beginPath();
+    for (let x = 0; x < W; x += 35) { sctx.moveTo(x, 0); sctx.lineTo(x, H); }
+    for (let y = 0; y < H; y += 28) { sctx.moveTo(0, y); sctx.lineTo(W, y); }
+    sctx.stroke();
+    const mid = H * 0.5;
+    sctx.strokeStyle = 'rgba(148,163,184,0.28)'; sctx.beginPath(); sctx.moveTo(0, mid); sctx.lineTo(W, mid); sctx.stroke();
+
+    const cols = st.mode === 'dc' || st.mode === 'gen'
+      ? ['#38bdf8', '#fbbf24', '#a78bfa', '#34d399']
+      : ['#fb7185', '#fbbf24', '#38bdf8', '#34d399'];
+    const bufs = [scope.c0, scope.c1, scope.c2, scope.c3];
+    const visN = Math.max(40, Math.min(SCOPE_N, Math.round(SCOPE_N / st.timebase)));
+
+    bufs.forEach((b, bi) => {
+      sctx.strokeStyle = cols[bi]; sctx.lineWidth = 1.7; sctx.beginPath();
+      for (let k = 0; k < visN; k++) {
+        const idx = (scope.idx - visN + k + SCOPE_N) % SCOPE_N;
+        const x = (k / (visN - 1)) * W;
+        const y = mid - Math.max(-0.95, Math.min(0.95, b[idx])) * (H * 0.44);
+        if (k === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      }
+      sctx.stroke();
+    });
+  }
+
+  function computeTorqueSpeedCurve() {
+    const pts = [];
+    const maxRpm = st.mode === 'ac' ? st.syncRpm * 1.05 : 2200;
+    for (let k = 0; k <= 50; k++) {
+      const rpm = (k / 50) * maxRpm;
+      const w = (rpm * 2 * Math.PI) / 60;
+      let tau = 0;
+      if (st.mode === 'ac') {
+        tau = Math.max(0, steinmetzTorque(w, st.acV, st.acF, st.acPoles, st.acR2, st.fault === 'single_phase', 0).tau);
+      } else {
+        const ke = st.mode === 'dc' ? dcFlux(5) : 0.13 * fieldFactor();
+        const V = st.mode === 'dc' ? Math.abs(st.dcV) : st.bldcV;
+        const R = st.mode === 'dc' ? st.dcRa : 1.2;
+        if (st.mode === 'dc' && st.dcTopo === 'series') {
+          tau = Math.min(5.0, (V * V) / Math.pow(R + 0.03 * w, 2) * 0.04);
+        } else {
+          tau = Math.max(0, ke * (V - ke * w) / R);
+        }
+      }
+      pts.push({ x: rpm / maxRpm, y: tau });
+    }
+    return { pts, maxRpm };
+  }
+
+  $('btnPinGhost').addEventListener('click', () => { st.ghostCurve = computeTorqueSpeedCurve(); });
+  $('btnClrGhost').addEventListener('click', () => { st.ghostCurve = null; });
+
+  function renderCurves() {
+    const dpr = window.devicePixelRatio || 1;
+    // Curve 1: Torque-Speed
+    const W1 = curve1Canvas.width / dpr, H1 = curve1Canvas.height / dpr;
+    c1ctx.clearRect(0, 0, W1, H1);
+    const padL = 32, padB = 20, padT = 14, padR = 12, pw = W1 - padL - padR, ph = H1 - padT - padB;
+    c1ctx.strokeStyle = '#334155'; c1ctx.lineWidth = 1;
+    c1ctx.beginPath(); c1ctx.moveTo(padL, padT); c1ctx.lineTo(padL, padT + ph); c1ctx.lineTo(padL + pw, padT + ph); c1ctx.stroke();
+
+    const cur = computeTorqueSpeedCurve();
+    const maxT = Math.max(2.5, ...cur.pts.map(p => p.y)) * 1.1;
+
+    // Ghost curve if pinned
+    if (st.ghostCurve) {
+      c1ctx.save(); c1ctx.setLineDash([4, 4]); c1ctx.strokeStyle = 'rgba(148,163,184,0.55)'; c1ctx.lineWidth = 1.6;
+      c1ctx.beginPath();
+      st.ghostCurve.pts.forEach((p, i) => {
+        const x = padL + p.x * pw, y = padT + ph - Math.min(1, p.y / maxT) * ph;
+        if (i === 0) c1ctx.moveTo(x, y); else c1ctx.lineTo(x, y);
+      });
+      c1ctx.stroke(); c1ctx.restore();
+    }
+
+    // Active curve
+    c1ctx.strokeStyle = '#34d399'; c1ctx.lineWidth = 2.2; c1ctx.beginPath();
+    cur.pts.forEach((p, i) => {
+      const x = padL + p.x * pw, y = padT + ph - Math.min(1, p.y / maxT) * ph;
+      if (i === 0) c1ctx.moveTo(x, y); else c1ctx.lineTo(x, y);
+    });
+    c1ctx.stroke();
+
+    // Operating point
+    const ox = padL + Math.max(0, Math.min(1, Math.abs(st.rpm) / cur.maxRpm)) * pw;
+    const oy = padT + ph - Math.max(0, Math.min(1, Math.abs(st.tauEm) / maxT)) * ph;
+    c1ctx.fillStyle = '#fb7185'; c1ctx.beginPath(); c1ctx.arc(ox, oy, 5, 0, Math.PI * 2); c1ctx.fill();
+    c1ctx.strokeStyle = '#fff'; c1ctx.lineWidth = 1.5; c1ctx.stroke();
+    c1ctx.fillStyle = '#94a3b8'; c1ctx.font = '9.5px monospace';
+    c1ctx.fillText('τ(N·m)', 2, padT + 6); c1ctx.fillText('RPM', padL + pw - 22, H1 - 4);
+
+    // Curve 2: Efficiency & Output Power vs Torque
+    const W2 = curve2Canvas.width / dpr, H2 = curve2Canvas.height / dpr;
+    c2ctx.clearRect(0, 0, W2, H2);
+    c2ctx.strokeStyle = '#334155'; c2ctx.lineWidth = 1;
+    c2ctx.beginPath(); c2ctx.moveTo(padL, padT); c2ctx.lineTo(padL, padT + ph); c2ctx.lineTo(padL + pw, padT + ph); c2ctx.stroke();
+    c2ctx.strokeStyle = '#38bdf8'; c2ctx.lineWidth = 2; c2ctx.beginPath();
+    for (let k = 0; k <= 40; k++) {
+      const f = k / 40, eff = 4 * f * (1 - f) * 0.88;
+      const x = padL + f * pw, y = padT + ph - eff * ph;
+      if (k === 0) c2ctx.moveTo(x, y); else c2ctx.lineTo(x, y);
+    }
+    c2ctx.stroke();
+    const ox2 = padL + Math.min(1, st.tauLoad / 3.0) * pw;
+    const oy2 = padT + ph - Math.min(1, st.eff / 100) * ph;
+    c2ctx.fillStyle = '#fbbf24'; c2ctx.beginPath(); c2ctx.arc(ox2, oy2, 5, 0, Math.PI * 2); c2ctx.fill();
+    c2ctx.fillStyle = '#94a3b8'; c2ctx.font = '9.5px monospace';
+    c2ctx.fillText('Eff %', 2, padT + 6); c2ctx.fillText('Load τ', padL + pw - 34, H2 - 4);
+  }
+
+  function renderSchematic() {
+    const dpr = window.devicePixelRatio || 1;
+    const W = schemCanvas.width / dpr, H = schemCanvas.height / dpr;
+    shctx.clearRect(0, 0, W, H);
+    shctx.strokeStyle = '#94a3b8'; shctx.fillStyle = '#f1f5f9'; shctx.lineWidth = 2; shctx.font = '11px monospace';
+
+    if (st.mode === 'dc') {
+      $('schemTitle').textContent = `DC ${st.dcTopo.toUpperCase()} Equivalent Circuit`;
+      $('schemEq').textContent = `KVL: ${st.dcV.toFixed(1)}V = ${st.eb.toFixed(1)}V + (${st.ia.toFixed(2)}A)·(${st.dcRa.toFixed(1)}Ω)`;
+      // Loop box
+      shctx.strokeRect(45, 55, W - 90, 150);
+      // Voltage source left
+      shctx.fillStyle = '#060a12'; shctx.beginPath(); shctx.arc(45, 130, 22, 0, Math.PI * 2); shctx.fill(); shctx.stroke();
+      shctx.fillStyle = '#38bdf8'; shctx.textAlign = 'center'; shctx.fillText(`Vs`, 45, 126); shctx.fillText(`${st.dcV.toFixed(0)}V`, 45, 140);
+      // Resistor Ra top
+      shctx.fillStyle = '#060a12'; shctx.fillRect(W * 0.35, 43, 66, 24); shctx.strokeStyle = '#fbbf24'; shctx.strokeRect(W * 0.35, 43, 66, 24);
+      shctx.fillStyle = '#fbbf24'; shctx.fillText(`Ra ${st.dcRa}Ω`, W * 0.35 + 33, 59);
+      // Back-EMF motor circle right
+      shctx.fillStyle = '#060a12'; shctx.beginPath(); shctx.arc(W - 45, 130, 24, 0, Math.PI * 2); shctx.fill(); shctx.strokeStyle = '#a78bfa'; shctx.stroke();
+      shctx.fillStyle = '#a78bfa'; shctx.fillText(`Eb`, W - 45, 126); shctx.fillText(`${st.eb.toFixed(1)}V`, W - 45, 140);
+      // Live current arrow
+      drawArrow(shctx, 85, 36, 150, 36, '#34d399', 2, 7);
+      shctx.fillStyle = '#34d399'; shctx.fillText(`Ia = ${st.ia.toFixed(2)} A`, 118, 25);
+
+    } else if (st.mode === 'ac') {
+      $('schemTitle').textContent = '3-Phase AC Steinmetz & Live Phasor Diagram';
+      $('schemEq').textContent = `Ns=${st.syncRpm.toFixed(0)} RPM | Slip s=${(st.slip * 100).toFixed(1)}% | PF cosφ=${st.pf.toFixed(2)}`;
+      const cx = W * 0.5, cy = H * 0.52, r = 82;
+      shctx.strokeStyle = 'rgba(148,163,184,0.22)'; shctx.beginPath(); shctx.arc(cx, cy, r, 0, Math.PI * 2); shctx.stroke();
+      const phi = Math.acos(st.pf);
+      drawArrow(shctx, cx, cy, cx + Math.cos(st.elecAngle) * r, cy + Math.sin(st.elecAngle) * r, '#38bdf8', 2.5, 8);
+      drawArrow(shctx, cx, cy, cx + Math.cos(st.elecAngle - phi) * r * 0.78, cy + Math.sin(st.elecAngle - phi) * r * 0.78, '#fbbf24', 2.5, 8);
+      shctx.fillStyle = '#38bdf8'; shctx.textAlign = 'left'; shctx.fillText('V1 (Stator Voltage)', 14, 24);
+      shctx.fillStyle = '#fbbf24'; shctx.fillText(`I1 (Lagging φ=${(phi * 180 / Math.PI).toFixed(0)}°)`, 14, 42);
+
+    } else if (st.mode === 'bldc') {
+      $('schemTitle').textContent = '6-MOSFET 3-Phase Inverter Bridge (Q1–Q6)';
+      const steps = [[1,-1,0],[1,0,-1],[0,1,-1],[-1,1,0],[-1,0,1],[0,-1,1]];
+      const act = steps[st.hallStep % 6];
+      $('schemEq').textContent = st.bldcMode === 'foc' ? 'Sinusoidal FOC: Id=0, Iq tracks Torque smoothly' : `6-Step Commutation State #${st.hallStep + 1}`;
+      for (let col = 0; col < 3; col++) {
+        const x = 65 + col * ((W - 130) / 2);
+        const hiOn = act[col] > 0, loOn = act[col] < 0;
+        // High-side MOSFET
+        shctx.fillStyle = hiOn ? 'rgba(52,211,153,0.28)' : '#0c1322';
+        shctx.strokeStyle = hiOn ? '#34d399' : '#334155';
+        shctx.fillRect(x - 24, 45, 48, 36); shctx.strokeRect(x - 24, 45, 48, 36);
+        shctx.fillStyle = '#fff'; shctx.textAlign = 'center'; shctx.fillText(`Q${col * 2 + 1}`, x, 67);
+        // Low-side MOSFET
+        shctx.fillStyle = loOn ? 'rgba(56,189,248,0.28)' : '#0c1322';
+        shctx.strokeStyle = loOn ? '#38bdf8' : '#334155';
+        shctx.fillRect(x - 24, 145, 48, 36); shctx.strokeRect(x - 24, 145, 48, 36);
+        shctx.fillStyle = '#fff'; shctx.fillText(`Q${col * 2 + 2}`, x, 167);
+        shctx.fillStyle = '#fbbf24'; shctx.fillText(`Phase ${['A','B','C'][col]}`, x, 118);
+      }
+    } else {
+      $('schemTitle').textContent = 'Generator Load Circuit & Faraday Law';
+      $('schemEq').textContent = `ε = -N(dΦ/dt) = ${st.eb.toFixed(1)} V | P_load = ${st.pOut.toFixed(1)} W`;
+      shctx.strokeRect(50, 65, W - 100, 140);
+      shctx.fillStyle = '#060a12'; shctx.beginPath(); shctx.arc(50, 135, 22, 0, Math.PI * 2); shctx.fill(); shctx.stroke();
+      shctx.fillStyle = '#38bdf8'; shctx.textAlign = 'center'; shctx.fillText('GEN', 50, 139);
+      const glow = Math.min(1, st.pOut / 20);
+      shctx.fillStyle = `rgba(254,240,138,${0.15 + 0.85 * glow})`;
+      shctx.beginPath(); shctx.arc(W - 50, 135, 22, 0, Math.PI * 2); shctx.fill(); shctx.strokeStyle = '#fbbf24'; shctx.stroke();
+      shctx.fillStyle = '#060a12'; shctx.fillText(`${st.pOut.toFixed(0)}W`, W - 50, 139);
+    }
+  }
+
+  // Data Logger & CSV
+  function logPoint() {
+    const r = { n: logRows.length + 1, m: st.mode.toUpperCase(), l: st.tauLoad.toFixed(2), rpm: st.rpm.toFixed(0), i: st.ia.toFixed(2), eb: st.eb.toFixed(1), e: st.eff.toFixed(1) };
+    logRows.push(r);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.n}</td><td>${r.m}</td><td>${r.l}</td><td>${r.rpm}</td><td>${r.i}</td><td>${r.eb}</td><td>${r.e}%</td>`;
+    $('logBody').appendChild(tr);
+  }
+  $('btnLogPt').addEventListener('click', logPoint);
+  $('btnClrLog').addEventListener('click', () => { logRows.length = 0; $('logBody').innerHTML = ''; });
+  $('btnSweep').addEventListener('click', () => {
+    const orig = st.tauLoad;
+    for (let k = 0; k <= 10; k++) {
+      st.tauLoad = +(k * 0.30).toFixed(2);
+      for (let s = 0; s < 25; s++) stepPhysics(0.02);
+      logPoint();
+    }
+    st.tauLoad = orig; $('slLoad').value = orig; $('vLoad').textContent = orig.toFixed(2) + ' N·m';
+  });
+  $('btnCsv').addEventListener('click', () => {
+    const csv = 'Index,Mode,Load_Nm,RPM,Current_A,BackEMF_V,Eff_Pct\n' + logRows.map(r => `${r.n},${r.m},${r.l},${r.rpm},${r.i},${r.eb},${r.e}`).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `electric_motor_pro_${st.mode}.csv`; a.click();
+  });
+
+  /* =========================================================================
+   * 8. GUIDED LABS (6 AUTO-VERIFIED CHALLENGES)
+   * ========================================================================= */
+  function markLab(num, msg) {
+    $('lab' + num).classList.add('done');
+    $('lb' + num).textContent = 'Verified ✓';
+    $('lh' + num).textContent = msg;
+  }
+  function checkLabs() {
+    if (!st.labs.l1 && st.mode === 'dc' && Math.abs(st.dcV) >= 8 && Math.abs(st.rpm) < 10 && Math.abs(st.ia) > 0.7 * (Math.abs(st.dcV) / st.dcRa)) {
+      st.labs.l1 = true; markLab(1, `Verified: Ia=${st.ia.toFixed(1)}A, Eb≈0V`);
+    }
+    if (!st.labs.l2 && st.mode === 'dc' && st.dcTopo === 'series') {
+      if (st.isRunaway) { st.labs.l2Run = true; $('lh2').textContent = 'Runaway triggered! Now apply Prony brake > 0.6 N·m.'; }
+      if (st.labs.l2Run && st.tauLoad > 0.6 && Math.abs(st.rpm) < 2200) { st.labs.l2 = true; markLab(2, 'Verified: Series runaway tamed under load!'); }
+    }
+    if (!st.labs.l3 && st.mode === 'ac' && st.acVfd && Math.abs(st.acF - 30) <= 2 && st.slip * 100 >= 2 && st.slip * 100 <= 12) {
+      st.labs.l3 = true; markLab(3, `Verified: 30Hz V/f Slip = ${(st.slip * 100).toFixed(1)}%`);
+    }
+    if (!st.labs.l4 && st.mode === 'dc') {
+      const deg = Math.abs(st.dcBrush * 180 / Math.PI);
+      if (deg >= 25) { st.labs.l4Shift = true; $('lh4').textContent = 'Sparking induced! Now align brushes back to 0° (±3°).'; }
+      if (st.labs.l4Shift && deg <= 3) { st.labs.l4 = true; markLab(4, 'Verified: Brush neutral plane aligned!'); }
+    }
+    if (!st.labs.l5 && st.mode === 'ac' && st.fault === 'single_phase') {
+      st.labs.l5 = true; markLab(5, 'Verified: Single-phasing fault diagnosed!');
+    }
+    if (!st.labs.l6 && st.mode === 'gen' && Math.abs(st.eb) > 5) {
+      if (st.genComm === 'ac') st.labs.l6Ac = true;
+      if (st.genComm === 'dc') st.labs.l6Dc = true;
+      if (st.labs.l6Ac && st.labs.l6Dc) { st.labs.l6 = true; markLab(6, 'Verified: AC Slip-Ring & DC Split-Ring!'); }
+    }
+  }
+
+  /* =========================================================================
+   * 9. HUD SYNC, RESIZE & MAIN ANIMATION LOOP
+   * ========================================================================= */
+  function syncUI() {
+    $('hRpm').textContent = `${st.rpm.toFixed(0)} RPM`;
+    $('hRad').textContent = `${st.omega.toFixed(1)} rad/s`;
+    $('hTau').textContent = `${st.tauEm.toFixed(2)} N·m`;
+    $('hSlip').textContent = st.mode === 'ac' ? `Slip: ${(st.slip * 100).toFixed(1)}%` : `Load: ${st.tauLoad.toFixed(2)}`;
+    $('hI').textContent = `${st.ia.toFixed(2)} A`;
+    $('hPwrIn').textContent = `Pin: ${st.pIn.toFixed(1)} W`;
+    $('hEb').textContent = `${(st.mode === 'gen' ? st.genV : st.eb).toFixed(1)} V`;
+    $('hPwrOut').textContent = `Pout: ${st.pOut.toFixed(1)} W`;
+    $('hEff').textContent = `${st.eff.toFixed(1)} %`;
+    $('hPf').textContent = st.mode === 'ac' ? `PF: ${st.pf.toFixed(2)}` : `Mode: ${st.mode.toUpperCase()}`;
+    $('hTemp').textContent = `${st.temp.toFixed(0)} °C`;
+    $('hCool').textContent = st.isHeat ? 'OVERHEAT!' : (Math.abs(st.rpm) > 800 ? 'Fan: High' : 'Fan: Normal');
+
+    $('bStall').style.display = st.isStall ? 'block' : 'none';
+    $('bRegen').style.display = st.isRegen ? 'block' : 'none';
+    $('bHeat').style.display = st.isHeat ? 'block' : 'none';
+    $('bRunaway').style.display = st.isRunaway ? 'block' : 'none';
+    $('bSingle').style.display = (st.mode === 'ac' && st.fault === 'single_phase') ? 'block' : 'none';
+
+    // Power stacked bar
+    const tot = Math.max(0.1, st.pOut + st.pCu + st.pCore + st.pMech);
+    $('pbOut').style.width = `${(st.pOut / tot) * 100}%`;
+    $('pbCu').style.width = `${(st.pCu / tot) * 100}%`;
+    $('pbCore').style.width = `${(st.pCore / tot) * 100}%`;
+    $('pbMech').style.width = `${(st.pMech / tot) * 100}%`;
+    $('lOut').textContent = `${st.pOut.toFixed(1)} W`;
+    $('lCu').textContent = `${st.pCu.toFixed(1)} W`;
+    $('lCore').textContent = `${st.pCore.toFixed(1)} W`;
+    $('lMech').textContent = `${st.pMech.toFixed(1)} W`;
+  }
+
+  function resizeCv(cv) {
+    const dpr = window.devicePixelRatio || 1;
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function resizeAll() {
+    [motorCanvas, scopeCanvas, curve1Canvas, curve2Canvas, schemCanvas].forEach(resizeCv);
+  }
+  window.addEventListener('resize', resizeAll);
+
+  let lastTs = performance.now(), tick = 0;
+  function loop(ts) {
+    const dt = Math.min(0.04, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (st.playing) {
+      stepPhysics(dt * (st.slowMo ? 0.2 : 1.0));
+      pushScope();
+    }
+    updateAudio();
+
+    const L = getLayout();
+    mctx.clearRect(0, 0, L.W, L.H);
+    if (st.view === '2d') render2D(mctx, L); else render3D(mctx, L);
+
+    if ($('tab-scope').classList.contains('active')) renderScope();
+    if ($('tab-curves').classList.contains('active')) renderCurves();
+    if ($('tab-circuit').classList.contains('active')) renderSchematic();
+    if (++tick % 3 === 0) syncUI();
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('load', () => {
+    updateScopeLegend();
+    resizeAll();
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>

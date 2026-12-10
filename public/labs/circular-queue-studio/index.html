@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circular Queue Studio Ultimate — DSA, Systems &amp; Concurrency Flagship Edition</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & IDE THEMING (DARK DEFAULT + LIGHT MODE)
+       ========================================================================= */
+    :root {
+      --bg-app: #090d16;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --bg-input: #0b1120;
+      --bg-code: #020617;
+      --bg-code-bar: #0f172a;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+
+      --indigo: #6366f1;
+      --indigo-hover: #4f46e5;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --indigo-border: rgba(99, 102, 241, 0.42);
+
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-border: rgba(16, 185, 129, 0.4);
+
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(245, 158, 11, 0.4);
+
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --rose-border: rgba(244, 63, 94, 0.42);
+
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+      --purple-border: rgba(168, 85, 247, 0.42);
+
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.15);
+      --cyan-border: rgba(56, 189, 248, 0.42);
+
+      --svg-bg-1: #111827;
+      --svg-bg-2: #0b1120;
+      --svg-ring: #334155;
+      --svg-node-empty: #0f172a;
+      --svg-node-occ: rgba(16, 185, 129, 0.2);
+      --svg-node-text: #f8fafc;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.65);
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-code: #0f172a;
+      --bg-code-bar: #1e293b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-hover: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --purple: #9333ea;
+      --purple-soft: #faf5ff;
+      --purple-border: #e9d5ff;
+
+      --cyan: #0284c7;
+      --cyan-soft: #f0f9ff;
+      --cyan-border: #bae6fd;
+
+      --svg-bg-1: #ffffff;
+      --svg-bg-2: #f8fafc;
+      --svg-ring: #cbd5e1;
+      --svg-node-empty: #ffffff;
+      --svg-node-occ: #ecfdf5;
+      --svg-node-text: #0f172a;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background 0.2s, color 0.2s;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    code, .mono { font-family: var(--font-mono); }
+
+    /* =========================================================================
+       2. TOP NAVIGATION HEADER
+       ========================================================================= */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+    .edition-badge {
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 2px 6px; border-radius: 5px; background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border);
+    }
+    .brand p { margin: 0; font-size: 11px; color: var(--text-soft); font-weight: 600; }
+
+    .mode-nav {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      background: var(--bg-subtle); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 7px; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--text-main); background: var(--bg-card); }
+    .mode-btn.active { background: var(--indigo); color: #fff; box-shadow: var(--shadow-sm); }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* =========================================================================
+       3. BUTTONS, INPUTS & BADGES
+       ========================================================================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid transparent; border-radius: 8px; padding: 6px 11px;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-hover); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: var(--amber-hover); }
+    .btn-cyan { background: var(--cyan); color: #0f172a; font-weight: 700; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn-soft-indigo { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+    .btn-soft-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .btn-soft-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .btn-soft-purple { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
+    .btn-soft-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+    .btn-icon { padding: 6px 8px; }
+
+    .styled-input, .styled-select {
+      border: 1px solid var(--border-strong); border-radius: 7px; padding: 5px 8px;
+      font-size: 12px; font-weight: 600; background: var(--bg-input); color: var(--text-main);
+    }
+    .badge-pill { display: inline-block; font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+
+    /* =========================================================================
+       4. LAYOUT, CARDS & SUB-TABS
+       ========================================================================= */
+    .workspace { max-width: 1520px; width: 100%; margin: 0 auto; padding: 14px 14px 28px; flex: 1; }
+    .mode-panel { display: none; flex-direction: column; gap: 14px; }
+    .mode-panel.active { display: flex; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-header {
+      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg-subtle);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-title { font-size: 13px; font-weight: 700; margin: 0; }
+    .card-subtitle { font-size: 11px; color: var(--text-soft); margin: 0; }
+    .card-body { padding: 14px; }
+
+    .main-grid { display: grid; grid-template-columns: 1.38fr 1fr; gap: 14px; align-items: start; }
+    .two-col-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 1080px) { .main-grid, .two-col-eq { grid-template-columns: 1fr; } }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+
+    .model-tabs {
+      display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg-app);
+      padding: 4px; border-radius: 9px; border: 1px solid var(--border);
+    }
+    .model-tab {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 6px;
+      cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+    .model-tab.active { background: var(--bg-card); color: var(--indigo); box-shadow: var(--shadow-sm); }
+    .model-tab .tag { font-size: 9px; padding: 1px 5px; border-radius: 4px; background: var(--bg-subtle); color: var(--text-soft); }
+    .model-tab.active .tag { background: var(--indigo-soft); color: var(--indigo); }
+
+    /* =========================================================================
+       5. STATUS BAR, CONTROLS & DRAGGABLE TOKEN
+       ========================================================================= */
+    .status-bar {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; box-shadow: var(--shadow-sm); transition: background 0.2s, border-color 0.2s;
+    }
+    .status-bar.type-success { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .status-bar.type-error { background: var(--rose-soft); border-color: var(--rose-border); animation: shake 0.32s ease; }
+    .status-bar.type-warning { background: var(--amber-soft); border-color: var(--amber-border); }
+    .status-bar.type-wrap { background: var(--purple-soft); border-color: var(--purple-border); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%,75%{transform:translateX(-5px)} 50%{transform:translateX(5px)} }
+
+    .status-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
+    .status-pill {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 4px 8px;
+      border-radius: 6px; background: var(--bg-subtle); color: var(--text-muted); flex-shrink: 0;
+    }
+    .status-bar.type-success .status-pill { background: var(--emerald); color: #fff; }
+    .status-bar.type-error .status-pill { background: var(--rose); color: #fff; }
+    .status-bar.type-warning .status-pill { background: var(--amber); color: #fff; }
+    .status-bar.type-wrap .status-pill { background: var(--purple); color: #fff; }
+    .status-text h2 { margin: 0; font-size: 13.5px; font-weight: 700; }
+    .status-text p { margin: 1px 0 0; font-size: 12px; color: var(--text-muted); }
+
+    .playback-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .step-counter {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-soft);
+      background: var(--bg-subtle); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px;
+    }
+
+    .sub-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .toggle-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; }
+    .toggle-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; color: var(--text-muted); }
+    .toggle-label input { accent-color: var(--indigo); width: 15px; height: 15px; cursor: pointer; }
+
+    .ops-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .input-group {
+      display: flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 8px;
+      background: var(--bg-input); overflow: hidden; width: 130px;
+    }
+    .input-group input {
+      border: none; background: transparent; padding: 6px 8px; width: 100%;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text-main); outline: none;
+    }
+    .input-group button {
+      border: none; background: transparent; color: var(--text-soft); font-size: 11px; font-weight: 700; padding: 6px 8px; cursor: pointer;
+    }
+    .input-group button:hover { color: var(--indigo); background: var(--indigo-soft); }
+
+    .drag-token {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--indigo), var(--purple)); color: #fff;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; cursor: grab;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.45); user-select: none;
+    }
+    .drag-token:active { cursor: grabbing; transform: scale(0.95); }
+
+    .capacity-box {
+      display: flex; align-items: center; gap: 7px; background: var(--bg-subtle);
+      border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    }
+    .capacity-box input[type="range"] { width: 72px; accent-color: var(--indigo); cursor: pointer; }
+
+    .batch-row, .scenarios-row {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .batch-row input { flex: 1; min-width: 210px; font-family: var(--font-mono); font-size: 12px; }
+    .scenarios-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft); }
+
+    /* =========================================================================
+       6. SVG STAGE, MEMORY INSPECTOR & CACHE LOCALITY
+       ========================================================================= */
+    .svg-stage {
+      position: relative; padding: 8px; display: flex; justify-content: center; align-items: center;
+      background: radial-gradient(circle at center, var(--svg-bg-1) 0%, var(--svg-bg-2) 100%);
+      min-height: 360px; transition: box-shadow 0.2s;
+    }
+    .svg-stage.drop-active { box-shadow: inset 0 0 0 3px var(--indigo); }
+    .svg-stage svg { width: 100%; max-width: 560px; height: auto; user-select: none; touch-action: none; }
+
+    .slot-tooltip {
+      position: fixed; pointer-events: none; z-index: 220;
+      background: #020617; color: #f8fafc; border: 1px solid #334155; border-radius: 9px;
+      padding: 8px 11px; font-size: 11.5px; font-family: var(--font-mono);
+      box-shadow: var(--shadow-md); display: none; max-width: 260px; line-height: 1.5;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .memory-panel { border-top: 1px solid var(--border); background: var(--bg-subtle); padding: 12px 14px; }
+    .memory-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+
+    .cache-meter-box {
+      margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px;
+    }
+    .meter-track { flex: 1; height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease, background 0.35s ease; }
+
+    .array-grid { display: grid; gap: 6px; }
+    .arr-col { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .arr-addr { font-family: var(--font-mono); font-size: 9px; color: var(--text-soft); }
+    .arr-idx { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--text-muted); }
+    .arr-cell {
+      width: 100%; height: 36px; border-radius: 8px; border: 2px solid var(--border-strong);
+      background: var(--bg-card); display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-soft); transition: all 0.2s ease;
+    }
+    .arr-cell.occupied { background: var(--emerald-soft); border-color: var(--emerald); color: var(--text-main); }
+    .arr-cell.stale { background: var(--bg-subtle); border-style: dotted; color: var(--text-soft); opacity: 0.72; text-decoration: line-through; }
+    .arr-cell.reserved {
+      background: repeating-linear-gradient(-45deg, var(--amber-soft), var(--amber-soft) 5px, transparent 5px, transparent 10px);
+      border-color: var(--amber); border-style: dashed; color: var(--amber); font-size: 10px;
+    }
+    .arr-cell.wasted {
+      background: repeating-linear-gradient(-45deg, var(--rose-soft), var(--rose-soft) 5px, transparent 5px, transparent 10px);
+      border-color: var(--rose); color: var(--rose); font-size: 10px;
+    }
+    .arr-cell.hl-enqueue { background: var(--indigo-soft); border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(99,102,241,0.25); color: var(--indigo); }
+    .arr-cell.hl-dequeue { background: var(--amber-soft); border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.25); color: var(--amber); }
+    .arr-cell.hl-peek { background: var(--emerald-soft); border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(16,185,129,0.25); }
+    .arr-cell.hl-cursor { background: var(--cyan-soft); border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56,189,248,0.25); }
+
+    .arr-ptrs { height: 18px; display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .ptr-badge { font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; color: #fff; }
+    .ptr-f { background: var(--emerald); }
+    .ptr-r { background: var(--amber); }
+    .ptr-i { background: var(--cyan); color: #0f172a; }
+
+    .heap-table, .compare-table {
+      width: 100%; border-collapse: collapse; font-size: 11.5px; background: var(--bg-card);
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .heap-table th, .compare-table th {
+      background: var(--bg-subtle); color: var(--text-muted); font-size: 10.5px; font-weight: 800;
+      text-transform: uppercase; padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .heap-table td, .compare-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+    /* =========================================================================
+       7. MONITOR, CODE TRACER, LOG & SYSTEMS WIDGETS
+       ========================================================================= */
+    .vars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .var-box { border-radius: 10px; padding: 7px 6px; text-align: center; border: 1px solid var(--border); background: var(--bg-subtle); }
+    .var-box.v-front { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .var-box.v-rear { background: var(--amber-soft); border-color: var(--amber-border); }
+    .var-box.v-count { background: var(--indigo-soft); border-color: var(--indigo-border); }
+    .var-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-soft); }
+    .var-val { font-family: var(--font-mono); font-size: 16.5px; font-weight: 800; margin-top: 2px; }
+
+    .formula-list { display: flex; flex-direction: column; gap: 7px; }
+    .formula-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px;
+    }
+    .formula-label { font-size: 10.5px; font-weight: 700; color: var(--text-soft); }
+    .formula-expr { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+    .bool-pill { font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+    .bool-true-green { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .bool-true-red { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .bool-false { background: var(--bg-app); color: var(--text-soft); border: 1px solid var(--border); }
+
+    .code-header { background: var(--bg-code-bar); padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .lang-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .lang-tab { border: none; background: transparent; color: #94a3b8; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+    .lang-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .lang-tab.active { background: var(--indigo); color: #fff; }
+    .op-badge-code { font-family: var(--font-mono); font-size: 11px; color: #a5b4fc; font-weight: 700; }
+
+    .code-body { background: var(--bg-code); color: #cbd5e1; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.58; padding: 8px 0; overflow-x: auto; max-height: 235px; }
+    .code-line { display: flex; gap: 10px; padding: 1px 12px; border-left: 3px solid transparent; white-space: pre; }
+    .code-line.active { background: rgba(99, 102, 241, 0.34); border-left-color: #818cf8; color: #ffffff; font-weight: 700; }
+    .line-num { color: #475569; width: 18px; text-align: right; user-select: none; flex-shrink: 0; }
+
+    .log-list { max-height: 165px; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .log-item { display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 7px; font-size: 11.5px; background: var(--bg-subtle); border: 1px solid var(--border); }
+    .log-tag { font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; flex-shrink: 0; }
+
+    .gantt-bar { display: flex; flex-wrap: wrap; gap: 3px; padding: 8px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; min-height: 52px; align-items: center; }
+    .gantt-block { padding: 5px 9px; border-radius: 6px; color: #fff; font-family: var(--font-mono); font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; min-width: 44px; }
+    .gantt-block small { font-size: 9px; opacity: 0.9; font-weight: 600; }
+
+    .cache-line-box {
+      padding: 10px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--bg-subtle);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .cache-line-box.bouncing { border-color: var(--rose); background: var(--rose-soft); }
+    .cache-line-box.clean { border-color: var(--emerald); background: var(--emerald-soft); }
+
+    /* =========================================================================
+       8. MODALS & QUIZ
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px);
+      z-index: 150; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 900px; max-height: 90vh;
+      display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--bg-subtle); }
+    .modal-header h2 { margin: 0; font-size: 15px; font-weight: 800; }
+    .modal-close { border: none; background: transparent; font-size: 22px; color: var(--text-soft); cursor: pointer; padding: 2px 8px; border-radius: 6px; }
+    .modal-close:hover { background: var(--border); color: var(--text-main); }
+    .modal-body { padding: 18px; overflow-y: auto; }
+
+    .quiz-progress-bar { height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--emerald)); transition: width 0.25s ease; }
+    .quiz-opt {
+      text-align: left; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: var(--bg-card); color: var(--text-main); font-size: 13px; font-weight: 500; cursor: pointer; width: 100%; margin-bottom: 8px;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+
+    kbd { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2px 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Memory Inspector Tooltip -->
+  <div id="slotTooltip" class="slot-tooltip"></div>
+
+  <!-- =========================================================================
+       TOP HEADER BAR
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </div>
+        <div>
+          <h1>Circular Queue Studio <span class="edition-badge">Ultimate Flagship</span></h1>
+          <p>DSA, Algorithms, Lock-Free Systems &amp; Bug-Hunter Lab</p>
+        </div>
+      </div>
+
+      <!-- 6 Workspace Modes -->
+      <nav class="mode-nav" aria-label="Workspace Modes">
+        <button class="mode-btn active" data-mode="core">1. Core Simulator</button>
+        <button class="mode-btn" data-mode="algo">2. Algorithm Lab</button>
+        <button class="mode-btn" data-mode="concurrency">3. Concurrency &amp; OS</button>
+        <button class="mode-btn" data-mode="bughunter">4. Bug-Hunter</button>
+        <button class="mode-btn" data-mode="practice">5. Practice &amp; Sandbox</button>
+        <button class="mode-btn" data-mode="race">6. Linear vs Circular</button>
+      </nav>
+
+      <!-- Utility & Quick Modals -->
+      <div class="header-actions">
+        <button id="openQuizBtn" class="btn btn-primary btn-sm" type="button">🎓 Quiz (15)</button>
+        <button id="openCheatBtn" class="btn btn-outline btn-sm" type="button">📋 Cheat Sheet</button>
+        <button id="openExportBtn" class="btn btn-outline btn-sm" type="button">💻 Export</button>
+        <button id="openKbdBtn" class="btn btn-outline btn-sm" type="button">⌨ Shortcuts</button>
+        <button id="soundToggleBtn" class="btn btn-outline btn-sm btn-icon" type="button" title="Toggle Web Audio Sound FX">🔊</button>
+        <button id="themeToggleBtn" class="btn btn-outline btn-sm btn-icon" type="button" title="Toggle Dark / Light Theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- =======================================================================
+         MODE 1: CORE SIMULATOR (DIRECT MANIPULATION + 4 MODELS + MEMORY INSPECTOR)
+         ======================================================================= -->
+    <section id="panel-core" class="mode-panel active">
+      <div id="statusBar" class="status-bar">
+        <div class="status-left">
+          <span id="statusPill" class="status-pill">READY</span>
+          <div class="status-text">
+            <h2 id="statusTitle">Circular Queue Studio Initialized</h2>
+            <p id="statusMsg">Drag the purple Value Token onto the ring to Enqueue, drag FRONT outward to Dequeue, or use controls below.</p>
+          </div>
+        </div>
+        <div class="playback-controls">
+          <span id="stepCounter" class="step-counter">Step 0 / 0</span>
+          <button id="btnStepBack" class="btn btn-outline btn-sm" type="button" disabled>⏮ Back</button>
+          <button id="btnPlayPause" class="btn btn-primary btn-sm" type="button" disabled>▶ Play</button>
+          <button id="btnStepFwd" class="btn btn-outline btn-sm" type="button" disabled>Next ⏭</button>
+          <select id="speedSelect" class="styled-select" aria-label="Playback Speed">
+            <option value="slow">Slow</option>
+            <option value="normal" selected>Normal</option>
+            <option value="fast">Fast</option>
+            <option value="instant">Instant</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <!-- LEFT COLUMN -->
+        <div class="col">
+          <div class="card">
+            <div class="card-body">
+              <div class="sub-toolbar">
+                <div class="model-tabs" role="tablist">
+                  <button class="model-tab active" data-model="sentinel">-1 Sentinel <span class="tag">Textbook</span></button>
+                  <button class="model-tab" data-model="reserved">N-1 Reserved <span class="tag">GATE</span></button>
+                  <button class="model-tab" data-model="counter">Size Counter <span class="tag">LC 622</span></button>
+                  <button class="model-tab" data-model="cll">Circular LL <span class="tag">Heap</span></button>
+                </div>
+                <div class="toggle-group">
+                  <label class="toggle-label" title="Switches capacity to power-of-2 (4, 8, 16) and replaces % N with & (N-1)">
+                    <input id="bitmaskToggle" type="checkbox" /> Bitmask <code>&amp;(N-1)</code>
+                  </label>
+                  <label class="toggle-label" title="Retains ghosted old values in dequeued RAM slots">
+                    <input id="staleToggle" type="checkbox" checked /> Stale RAM
+                  </label>
+                </div>
+              </div>
+
+              <div class="ops-row">
+                <div class="input-group">
+                  <input id="valInput" type="text" maxlength="5" value="10" placeholder="Val" aria-label="Value to enqueue" />
+                  <button id="randBtn" type="button">Rand</button>
+                </div>
+                <div id="dragToken" class="drag-token" draggable="true" title="Drag me onto the circular ring to Enqueue!">
+                  ⊕ Drag <span id="dragTokenVal">10</span>
+                </div>
+                <button id="btnEnqueue" class="btn btn-primary" type="button">+ Enqueue</button>
+                <button id="btnDequeue" class="btn btn-amber" type="button">− Dequeue</button>
+                <button id="btnPeekFront" class="btn btn-emerald" type="button">Peek Front</button>
+                <button id="btnPeekRear" class="btn btn-outline" type="button">Peek Rear</button>
+                <button id="btnTraverse" class="btn btn-cyan" type="button">Traverse</button>
+                <button id="btnResize" class="btn btn-purple" type="button">Resize 2×</button>
+                <button id="btnRandFill" class="btn btn-soft-emerald btn-sm" type="button">Random Fill</button>
+                <button id="btnClear" class="btn btn-outline" type="button">Clear</button>
+
+                <div id="capacityBox" class="capacity-box">
+                  <label for="capSlider">N = <strong id="capVal" class="mono">8</strong></label>
+                  <input id="capSlider" type="range" min="4" max="16" value="8" />
+                </div>
+              </div>
+
+              <div class="batch-row">
+                <span class="scenarios-label">Batch Script:</span>
+                <input id="batchInput" class="styled-input" type="text" value="E 10, E 20, E 30, D, E 40, RESIZE" placeholder="E 10, E 20, D, RESIZE" />
+                <button id="btnRunBatch" class="btn btn-soft-indigo btn-sm" type="button">▶ Run Script</button>
+              </div>
+
+              <div class="scenarios-row">
+                <span class="scenarios-label">Guided Scenarios:</span>
+                <button id="scWrap" class="btn btn-soft-indigo btn-sm" type="button">↻ Wrap-Around</button>
+                <button id="scOverflow" class="btn btn-soft-rose btn-sm" type="button">⚠ Overflow / N-1 Trap</button>
+                <button id="scReset" class="btn btn-soft-amber btn-sm" type="button">↺ Last-Element Reset</button>
+                <button id="scTraverseTrap" class="btn btn-soft-emerald btn-sm" type="button">🔍 Off-by-One Trap</button>
+                <button id="scResize" class="btn btn-soft-purple btn-sm" type="button">⤢ Wrapped 2× Resize</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">1. Interactive Logical Ring (Direct Manipulation)</h2>
+                <p class="card-subtitle">Drop token on ring to Enqueue • Drag FRONT node outward to Dequeue • Hover for Memory Inspector</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="dot" style="background:var(--emerald)"></span>FRONT</span>
+                <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>REAR</span>
+                <span class="legend-item"><span class="dot" style="background:var(--cyan)"></span>Cursor i</span>
+                <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>Wrap</span>
+              </div>
+            </div>
+
+            <div id="coreSvgStage" class="svg-stage">
+              <svg id="mainSvg" viewBox="0 0 560 390" aria-label="Interactive Circular Queue Ring"></svg>
+            </div>
+
+            <div class="memory-panel">
+              <div class="memory-header">
+                <div>
+                  <h3 id="memTitle" class="card-title">2. Physical RAM (Contiguous arr[0..N-1])</h3>
+                  <p class="card-subtitle">Base <code>0x7FF0</code> • 4-byte ints • 64-byte L1 Cache Lines</p>
+                </div>
+                <span id="memBadge" class="badge-pill" style="display:none; background:var(--purple-soft); color:var(--purple); border:1px solid var(--purple-border);">WRAPPED: rear &lt; front</span>
+              </div>
+              <div id="memoryContainer"></div>
+              <div class="cache-meter-box">
+                <strong style="white-space:nowrap;">⚡ L1 Cache Locality:</strong>
+                <div class="meter-track"><div id="cacheMeterFill" class="meter-fill" style="width:96%; background:var(--emerald);"></div></div>
+                <span id="cacheMeterText" class="mono" style="font-weight:700; color:var(--emerald);">96% Hit (Contiguous Array)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Modulo Math &amp; Condition Monitor</h2>
+                <p id="modelRuleHint" class="card-subtitle">Textbook -1 Sentinel Convention</p>
+              </div>
+              <span id="capBadge" class="badge-pill" style="background:var(--indigo-soft); color:var(--indigo);">Max Cap: 8</span>
+            </div>
+            <div class="card-body">
+              <div class="vars-grid">
+                <div class="var-box v-front"><div class="var-label">Front</div><div id="vFront" class="var-val">-1</div></div>
+                <div class="var-box v-rear"><div class="var-label">Rear</div><div id="vRear" class="var-val">-1</div></div>
+                <div class="var-box v-count"><div class="var-label">Count</div><div id="vCount" class="var-val">0</div></div>
+                <div class="var-box"><div class="var-label">Array N</div><div id="vCap" class="var-val">8</div></div>
+              </div>
+              <div class="formula-list">
+                <div class="formula-row">
+                  <div><div class="formula-label">isEmpty()</div><div id="exprEmpty" class="formula-expr">-1 == -1</div></div>
+                  <span id="pillEmpty" class="bool-pill bool-true-green">TRUE</span>
+                </div>
+                <div class="formula-row">
+                  <div><div class="formula-label">isFull()</div><div id="exprFull" class="formula-expr">(-1 + 1) % 8 == -1</div></div>
+                  <span id="pillFull" class="bool-pill bool-false">FALSE</span>
+                </div>
+                <div class="formula-row">
+                  <div><div class="formula-label">Element Count Formula</div><div id="exprCountFormula" class="formula-expr">0</div></div>
+                </div>
+                <div class="formula-row">
+                  <div><div class="formula-label">Next Pointer Arithmetic</div><div id="exprNextMod" class="formula-expr">nextRear = 0 | nextFront = 0</div></div>
+                </div>
+                <div id="bitmaskRow" class="formula-row" style="display:none; background:var(--indigo-soft); border-color:var(--indigo-border);">
+                  <div><div class="formula-label" style="color:var(--indigo);">⚡ Power-of-2 Bitmask: (idx + 1) &amp; (N - 1)</div><div id="exprBitmask" class="formula-expr"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="code-header">
+              <div class="lang-tabs" role="tablist">
+                <button class="lang-tab active" data-lang="pseudo">Pseudocode</button>
+                <button class="lang-tab" data-lang="c">C</button>
+                <button class="lang-tab" data-lang="cpp">C++</button>
+                <button class="lang-tab" data-lang="java">Java</button>
+                <button class="lang-tab" data-lang="python">Python</button>
+              </div>
+              <span id="codeOpLabel" class="op-badge-code">enqueue()</span>
+            </div>
+            <div id="codeBody" class="code-body"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Operation &amp; Edge-Case Log</h2>
+              <button id="clearLogBtn" class="btn btn-outline btn-sm" type="button">Clear</button>
+            </div>
+            <div id="logList" class="log-list">
+              <div style="text-align:center; color:var(--text-soft); font-size:12px; padding:14px;">No operations executed yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE 2: ALGORITHM LAB (JOSEPHUS, MOVING AVERAGE LC 346, GAS STATION LC 134)
+         ======================================================================= -->
+    <section id="panel-algo" class="mode-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="model-tabs">
+            <button class="model-tab active" data-algotab="josephus">⚔️ Josephus Problem</button>
+            <button class="model-tab" data-algotab="mavg">📈 Moving Average (LC 346)</button>
+            <button class="model-tab" data-algotab="gas">⛽ Gas Station Tour (LC 134)</button>
+          </div>
+          <span class="card-subtitle">Classic interview &amp; exam algorithms powered by Circular Queues</span>
+        </div>
+
+        <!-- 2A. JOSEPHUS PROBLEM -->
+        <div id="algo-josephus" class="card-body">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <label style="font-size:12px; font-weight:700;">People (n): <strong id="josNVal" class="mono">7</strong>
+                <input id="josN" type="range" min="3" max="12" value="7" style="width:80px; accent-color:var(--indigo);" />
+              </label>
+              <label style="font-size:12px; font-weight:700;">Step (k): <strong id="josKVal" class="mono">3</strong>
+                <input id="josK" type="range" min="1" max="6" value="3" style="width:70px; accent-color:var(--amber);" />
+              </label>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="josPlayBtn" class="btn btn-primary btn-sm" type="button">▶ Play</button>
+              <button id="josStepBtn" class="btn btn-emerald btn-sm" type="button">Step</button>
+              <button id="josResetBtn" class="btn btn-outline btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="two-col-eq">
+            <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px; min-height:330px;">
+              <svg id="josSvg" viewBox="0 0 540 360"></svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div id="josStatus" style="padding:12px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border); font-size:13px; font-weight:600;">
+                Click Play or Step to rotate k-1 times (`enqueue(dequeue())`) and eliminate the k-th person.
+              </div>
+              <div class="formula-row">
+                <div><div class="formula-label">Recurrence Relation (0-indexed)</div><div id="josFormula" class="formula-expr">J(n, k) = (J(n-1, k) + k) % n</div></div>
+              </div>
+              <div class="formula-row">
+                <div><div class="formula-label">Elimination Order</div><div id="josElims" class="formula-expr">—</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2B. MOVING AVERAGE FROM DATA STREAM (LC 346) -->
+        <div id="algo-mavg" class="card-body" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label style="font-size:12px; font-weight:700;">Window W: <strong id="maWVal" class="mono">4</strong>
+                <input id="maW" type="range" min="2" max="6" value="4" style="width:75px; accent-color:var(--indigo);" />
+              </label>
+              <input id="maValInput" class="styled-input mono" style="width:72px;" type="number" value="25" />
+              <button id="maPushBtn" class="btn btn-primary btn-sm" type="button">+ Push Sensor Value</button>
+              <button id="maAutoBtn" class="btn btn-emerald btn-sm" type="button">▶ Auto-Stream</button>
+              <button id="maResetBtn" class="btn btn-outline btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="two-col-eq">
+            <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px; min-height:310px;">
+              <svg id="maSvg" viewBox="0 0 540 350"></svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="vars-grid" style="grid-template-columns:repeat(3,1fr);">
+                <div class="var-box v-count"><div class="var-label">Running Sum</div><div id="maSum" class="var-val">0</div></div>
+                <div class="var-box v-front"><div class="var-label">Moving Avg</div><div id="maAvg" class="var-val">0.00</div></div>
+                <div class="var-box v-rear"><div class="var-label">Evicted</div><div id="maEvicted" class="var-val">—</div></div>
+              </div>
+              <div class="formula-row">
+                <div><div class="formula-label">O(1) Update Formula</div><div id="maFormula" class="formula-expr">sum = sum - old + new; avg = sum / count</div></div>
+              </div>
+              <div style="padding:10px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border);">
+                <div class="scenarios-label" style="margin-bottom:6px;">Live Stream Sparkline (Blue = Raw, Green = Moving Avg)</div>
+                <svg id="maSpark" viewBox="0 0 420 110" style="width:100%; height:110px;"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2C. GAS STATION / CIRCULAR TOUR (LC 134) -->
+        <div id="algo-gas" class="card-body" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+            <span style="font-size:12.5px; font-weight:700;">Stations: <code>gas = [1, 2, 3, 4, 5]</code>, <code>cost = [3, 4, 5, 1, 2]</code></span>
+            <div style="display:flex; gap:6px;">
+              <button id="gasPlayBtn" class="btn btn-primary btn-sm" type="button">▶ Play Tour</button>
+              <button id="gasStepBtn" class="btn btn-emerald btn-sm" type="button">Step Station</button>
+              <button id="gasResetBtn" class="btn btn-outline btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="two-col-eq">
+            <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px; min-height:320px;">
+              <svg id="gasSvg" viewBox="0 0 540 350"></svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="vars-grid" style="grid-template-columns:repeat(3,1fr);">
+                <div class="var-box v-front"><div class="var-label">Start Idx</div><div id="gasStart" class="var-val">0</div></div>
+                <div class="var-box v-count"><div class="var-label">Current Tank</div><div id="gasTank" class="var-val">0</div></div>
+                <div class="var-box v-rear"><div class="var-label">Total Surplus</div><div id="gasTotal" class="var-val">0</div></div>
+              </div>
+              <div id="gasLog" style="padding:12px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border); font-size:12.5px;">
+                Greedy O(N) insight: If <code>tank &lt; 0</code> at station <code>i</code>, no station in <code>[start..i]</code> can be the answer, so reset <code>start = i + 1</code> and <code>tank = 0</code>!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE 3: CONCURRENCY & LOCK-FREE SYSTEMS LAB
+         ======================================================================= -->
+    <section id="panel-concurrency" class="mode-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="model-tabs">
+            <button class="model-tab active" data-contab="spsc">⚡ SPSC Lock-Free Ring Buffer &amp; False Sharing</button>
+            <button class="model-tab" data-contab="rr">⚙️ CPU Round-Robin Scheduler</button>
+          </div>
+          <span class="card-subtitle">Real-world OS kernels, C++ atomics &amp; hardware cache architecture</span>
+        </div>
+
+        <!-- 3A. SPSC RING BUFFER & FALSE SHARING -->
+        <div id="con-spsc" class="card-body">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <select id="spscMode" class="styled-select">
+                <option value="race">Unsynchronized (Data Race)</option>
+                <option value="mutex">Mutex Lock (Blocking)</option>
+                <option value="atomic" selected>Lock-Free Atomic (acquire/release)</option>
+              </select>
+              <label class="toggle-label">
+                <input id="spscPadToggle" type="checkbox" /> 64-Byte Cache Line Padding (Fix False Sharing)
+              </label>
+              <label style="font-size:12px; font-weight:700;">Prod: <input id="spscProdSpd" type="range" min="1" max="5" value="4" style="width:60px; accent-color:var(--indigo);" /></label>
+              <label style="font-size:12px; font-weight:700;">Cons: <input id="spscConsSpd" type="range" min="1" max="5" value="4" style="width:60px; accent-color:var(--emerald);" /></label>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="spscStartBtn" class="btn btn-primary btn-sm" type="button">▶ Start Threads</button>
+              <button id="spscResetBtn" class="btn btn-outline btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="two-col-eq">
+            <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px; min-height:310px;">
+              <svg id="spscSvg" viewBox="0 0 540 350"></svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="vars-grid">
+                <div class="var-box v-front"><div class="var-label">Throughput</div><div id="spscTput" class="var-val">0/s</div></div>
+                <div class="var-box v-rear"><div class="var-label">Cache Bounces</div><div id="spscBounces" class="var-val">0</div></div>
+                <div class="var-box" style="background:var(--rose-soft);border-color:var(--rose-border);"><div class="var-label">Corrupted</div><div id="spscCorrupt" class="var-val">0</div></div>
+                <div class="var-box v-count"><div class="var-label">Transferred</div><div id="spscDone" class="var-val">0</div></div>
+              </div>
+
+              <!-- Visual L1 Cache Line Diagram -->
+              <div id="cacheLineDiagram" class="cache-line-box bouncing">
+                <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800;">
+                  <span id="clTitle">⚠️ L1 Cache Line 0 (64 Bytes) — FALSE SHARING!</span>
+                  <span id="clStatus" class="mono">PING-PONG</span>
+                </div>
+                <div id="clVisual" class="mono" style="font-size:11.5px; line-height:1.6;"></div>
+              </div>
+
+              <div id="spscLog" style="padding:10px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border); font-size:12px;">
+                Toggle <strong>64-Byte Cache Line Padding</strong> while running to see how separating <code>head</code> and <code>tail</code> eliminates L1 cache-line invalidation bounces!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B. CPU ROUND-ROBIN SCHEDULER -->
+        <div id="con-rr" class="card-body" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label style="font-size:12px; font-weight:700;">Quantum (q): <strong id="rrQVal" class="mono">2</strong></label>
+              <input id="rrQSlider" type="range" min="1" max="5" value="2" style="width:80px; accent-color:var(--indigo);" />
+              <span style="font-size:12px; color:var(--text-muted);">Bursts:</span>
+              <input id="rrB0" class="styled-input mono" style="width:44px;" type="number" min="1" max="12" value="5" />
+              <input id="rrB1" class="styled-input mono" style="width:44px;" type="number" min="1" max="12" value="3" />
+              <input id="rrB2" class="styled-input mono" style="width:44px;" type="number" min="1" max="12" value="6" />
+              <input id="rrB3" class="styled-input mono" style="width:44px;" type="number" min="1" max="12" value="2" />
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="rrPlayBtn" class="btn btn-primary btn-sm" type="button">▶ Play</button>
+              <button id="rrStepBtn" class="btn btn-emerald btn-sm" type="button">Step</button>
+              <button id="rrResetBtn" class="btn btn-outline btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="two-col-eq">
+            <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px; min-height:300px;">
+              <svg id="rrSvg" viewBox="0 0 540 350"></svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="padding:10px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border); display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+                <span>CPU Clock: <strong id="rrClock" class="mono">t = 0</strong></span>
+                <span id="rrMetrics" class="mono" style="color:var(--indigo);">Avg WT: — | Avg TAT: —</span>
+              </div>
+              <div id="rrGantt" class="gantt-bar"></div>
+              <table class="heap-table">
+                <thead><tr><th>Proc</th><th>Burst</th><th>Rem</th><th>TAT</th><th>WT</th></tr></thead>
+                <tbody id="rrTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE 4: BUG-HUNTER DEBUGGER (5 CLASSIC EXAM BUGS)
+         ======================================================================= -->
+    <section id="panel-bughunter" class="mode-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🐛 Bug-Hunter Debugger — Fix 5 Classic Circular Queue Exam Bugs</h2>
+            <p class="card-subtitle">Run the failing test case to watch the bug break the queue, select the fix, and re-run the test suite</p>
+          </div>
+          <div class="model-tabs" id="bugTabs">
+            <button class="model-tab active" data-bug="0">Bug 1: Missing %N</button>
+            <button class="model-tab" data-bug="1">Bug 2: Display Loop</button>
+            <button class="model-tab" data-bug="2">Bug 3: Reset -1</button>
+            <button class="model-tab" data-bug="3">Bug 4: N-1 Full</button>
+            <button class="model-tab" data-bug="4">Bug 5: Naive Resize</button>
+          </div>
+        </div>
+        <div class="card-body two-col-eq">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="background:var(--bg-code); border-radius:10px; overflow:hidden; border:1px solid var(--border);">
+              <div class="code-header"><span id="bugTitle" class="op-badge-code">Bug 1</span><span id="bugBadge" class="badge-pill" style="background:var(--rose); color:#fff;">FAILING</span></div>
+              <pre id="bugCode" style="margin:0; padding:12px; font-family:var(--font-mono); font-size:12px; color:#e2e8f0; overflow-x:auto;"></pre>
+            </div>
+
+            <div>
+              <div class="scenarios-label" style="margin-bottom:6px;">Select the Correct Fix:</div>
+              <div id="bugOptions"></div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="bugRunFailBtn" class="btn btn-rose btn-sm" type="button">▶ Run Failing Test Case</button>
+              <button id="bugApplyFixBtn" class="btn btn-emerald btn-sm" type="button">✓ Apply Fix &amp; Re-Test</button>
+            </div>
+            <div id="bugResult" style="display:none; padding:12px; border-radius:10px; font-size:12.5px; border:1px solid var(--border);"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px; min-height:330px;">
+              <svg id="bugSvg" viewBox="0 0 560 390"></svg>
+            </div>
+            <div id="bugVizNote" style="padding:10px; border-radius:8px; background:var(--bg-subtle); border:1px solid var(--border); font-size:12px; text-align:center;">
+              Click <strong>Run Failing Test Case</strong> to visualize the bug.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE 5: INTERACTIVE EXAM PRACTICE & DRAGGABLE POINTER SANDBOX
+         ======================================================================= -->
+    <section id="panel-practice" class="mode-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="model-tabs">
+            <button class="model-tab active" data-practab="diy">🎯 Hands-On DIY Drill</button>
+            <button class="model-tab" data-practab="sandbox">🧮 Draggable GATE Pointer Sandbox</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="diyScoreBadge" class="badge-pill" style="background:var(--emerald-soft); color:var(--emerald); padding:4px 10px;">Score: 0</span>
+            <span id="diyStreakBadge" class="badge-pill" style="background:var(--amber-soft); color:var(--amber); padding:4px 10px;">🔥 Streak: 0</span>
+          </div>
+        </div>
+
+        <!-- 5A. DIY DRILL -->
+        <div id="prac-diy" class="card-body two-col-eq">
+          <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px;">
+            <svg id="diySvg" viewBox="0 0 560 390"></svg>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="padding:14px; border-radius:12px; background:var(--indigo-soft); border:1px solid var(--indigo-border);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="diyModelTag" class="badge-pill" style="background:var(--indigo); color:#fff;">-1 SENTINEL</span>
+                <button id="diyNextBtn" class="btn btn-primary btn-sm" type="button">New Challenge →</button>
+              </div>
+              <h3 id="diyPromptText" style="margin:8px 0 4px; font-size:15px;">Loading...</h3>
+              <p id="diySubHint" style="margin:0; font-size:12.5px; color:var(--text-muted);"></p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-soft-rose diy-special" data-ans="OVERFLOW" type="button">⚠ Overflow (Full)</button>
+              <button class="btn btn-soft-amber diy-special" data-ans="UNDERFLOW" type="button">⚠ Underflow (Empty)</button>
+              <button class="btn btn-soft-purple diy-special" data-ans="RESET" type="button">↺ Reset front=-1, rear=-1</button>
+            </div>
+            <div id="diyFeedback" style="display:none; padding:14px; border-radius:12px; border:1px solid var(--border); font-size:13px;"></div>
+          </div>
+        </div>
+
+        <!-- 5B. DRAGGABLE GATE POINTER SANDBOX -->
+        <div id="prac-sandbox" class="card-body two-col-eq" style="display:none;">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+              <div>
+                <label class="formula-label">Array Size N (4–16)</label>
+                <input id="sbN" class="styled-input mono" style="width:100%; margin-top:4px;" type="number" min="4" max="16" value="8" />
+              </div>
+              <div>
+                <label class="formula-label">Front Pointer</label>
+                <input id="sbFront" class="styled-input mono" style="width:100%; margin-top:4px;" type="number" min="0" max="15" value="5" />
+              </div>
+              <div>
+                <label class="formula-label">Rear Pointer</label>
+                <input id="sbRear" class="styled-input mono" style="width:100%; margin-top:4px;" type="number" min="0" max="15" value="2" />
+              </div>
+            </div>
+            <p style="margin:0; font-size:12px; color:var(--text-soft);">💡 Tip: Drag the green <strong>F</strong> or amber <strong>R</strong> handle directly around the SVG ring!</p>
+            <div id="sbResults" class="formula-list"></div>
+          </div>
+          <div class="svg-stage" style="border:1px solid var(--border); border-radius:12px;">
+            <svg id="sbSvg" viewBox="0 0 560 390"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE 6: LINEAR VS CIRCULAR SIDE-BY-SIDE RACE
+         ======================================================================= -->
+    <section id="panel-race" class="mode-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🏁 Linear Queue vs Circular Queue — False Overflow Proof (N = 5)</h2>
+            <p class="card-subtitle">Execute identical operations on both queues simultaneously to see how Linear Queues waste freed front slots</p>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button id="raceDemoBtn" class="btn btn-purple btn-sm" type="button">▶ Run False Overflow Demo</button>
+            <button id="raceEnqBtn" class="btn btn-primary btn-sm" type="button">+ Enqueue Both</button>
+            <button id="raceDeqBtn" class="btn btn-amber btn-sm" type="button">− Dequeue Both</button>
+            <button id="raceResetBtn" class="btn btn-outline btn-sm" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="card-body" style="display:flex; flex-direction:column; gap:14px;">
+          <div id="raceBanner" style="padding:10px 14px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border); font-size:13px; font-weight:600;">
+            Click <strong>Run False Overflow Demo</strong> to fill both queues, dequeue 2 items, and attempt a 6th enqueue.
+          </div>
+          <div style="padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--bg-subtle);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div><strong>A. Standard Linear Array Queue (N = 5)</strong> <span id="linStatus" class="badge-pill" style="margin-left:8px; background:var(--bg-card); color:var(--text-muted);">READY</span></div>
+              <span id="linMeta" class="mono" style="font-size:12px; font-weight:700;"></span>
+            </div>
+            <div id="linGrid" class="array-grid" style="grid-template-columns:repeat(5, minmax(0,1fr));"></div>
+          </div>
+          <div style="padding:14px; border-radius:12px; border:1px solid var(--emerald-border); background:var(--emerald-soft);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div><strong>B. Circular Array Queue (N = 5)</strong> <span id="circStatus" class="badge-pill" style="margin-left:8px; background:var(--emerald); color:#fff;">READY</span></div>
+              <span id="circMeta" class="mono" style="font-size:12px; font-weight:700;"></span>
+            </div>
+            <div id="circGrid" class="array-grid" style="grid-template-columns:repeat(5, minmax(0,1fr));"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MODALS: QUIZ (15 Qs), CHEAT SHEET, CODE EXPORTER, SHORTCUTS
+       ========================================================================= -->
+  <div id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-header"><h2>🎓 15-Question Exam &amp; Interview Quiz</h2><button class="modal-close" data-close="quizModal">&times;</button></div>
+      <div class="modal-body" id="quizBody"></div>
+    </div>
+  </div>
+
+  <div id="cheatModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h2>📋 Circular Queue Master Cheat Sheet</h2><button class="modal-close" data-close="cheatModal">&times;</button></div>
+      <div class="modal-body">
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead><tr><th>Property</th><th>-1 Sentinel (Textbook)</th><th>N-1 Reserved (GATE)</th><th>Size Counter (LC 622)</th><th>Circular Linked List</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Init</strong></td><td><code>front=-1, rear=-1</code></td><td><code>front=0, rear=0</code></td><td><code>front=0, count=0</code></td><td><code>front=rear=NULL</code></td></tr>
+              <tr><td><strong>isEmpty()</strong></td><td><code>front == -1</code></td><td><code>front == rear</code></td><td><code>count == 0</code></td><td><code>front == NULL</code></td></tr>
+              <tr><td><strong>isFull()</strong></td><td><code>(rear+1)%N == front</code></td><td><code>(rear+1)%N == front</code></td><td><code>count == N</code></td><td>Heap limit only</td></tr>
+              <tr><td><strong>Max Items</strong></td><td><code>N</code></td><td><code>N - 1</code></td><td><code>N</code></td><td>Unbounded</td></tr>
+              <tr><td><strong>Count</strong></td><td><code>((R-F+N)%N)+1</code></td><td><code>(R-F+N)%N</code></td><td><code>count</code></td><td><code>nodeCount</code></td></tr>
+              <tr><td><strong>Bitmask</strong></td><td colspan="3">When <code>N = 2^k</code>, replace <code>(i+1)%N</code> with <code>(i+1)&amp;(N-1)</code> (1 CPU cycle).</td><td>N/A</td></tr>
+              <tr><td><strong>Complexity</strong></td><td colspan="4"><code>enqueue</code>, <code>dequeue</code>, <code>Front</code>, <code>Rear</code>: <strong>O(1)</strong> | <code>display</code>, <code>resize2x</code>: <strong>O(N)</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h2 id="exportTitle">💻 Runnable Code Exporter</h2><button class="modal-close" data-close="exportModal">&times;</button></div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div class="lang-tabs" style="background:var(--bg-code-bar); padding:4px; border-radius:8px;">
+            <button class="lang-tab export-lang active" data-elang="cpp">C++</button>
+            <button class="lang-tab export-lang" data-elang="c">C</button>
+            <button class="lang-tab export-lang" data-elang="java">Java</button>
+            <button class="lang-tab export-lang" data-elang="python">Python</button>
+          </div>
+          <button id="copyExportBtn" class="btn btn-emerald btn-sm" type="button">📋 Copy Code</button>
+        </div>
+        <pre id="exportPre" style="margin:0; background:var(--bg-code); color:#e2e8f0; padding:14px; border-radius:10px; font-family:var(--font-mono); font-size:12px; overflow:auto; max-height:55vh;"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="kbdModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header"><h2>⌨ Keyboard Shortcuts</h2><button class="modal-close" data-close="kbdModal">&times;</button></div>
+      <div class="modal-body">
+        <div class="formula-list">
+          <div class="formula-row"><span>Play / Pause Playback</span><kbd>Space</kbd></div>
+          <div class="formula-row"><span>Step Backward / Forward</span><span><kbd>←</kbd> / <kbd>→</kbd></span></div>
+          <div class="formula-row"><span>Quick Enqueue</span><kbd>E</kbd></div>
+          <div class="formula-row"><span>Quick Dequeue</span><kbd>D</kbd></div>
+          <div class="formula-row"><span>Reset Current Queue</span><kbd>R</kbd></div>
+        </div>
+        <p style="font-size:11.5px; color:var(--text-soft); margin:12px 0 0;">Shortcuts are automatically disabled while typing in any input field.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER & CORE UTILITIES
+       ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const mod = (a, n) => ((a % n) + n) % n;
+    const isPow2 = (n) => n > 0 && (n & (n - 1)) === 0;
+    const toBin = (n, bits = 8) => (n < 0 || isNaN(n) ? '—' : (Number(n) >>> 0).toString(2).padStart(bits, '0').slice(-bits));
+    const hexAddr = (i) => '0x' + (0x7FF0 + i * 4).toString(16).toUpperCase();
+
+    const sound = {
+      enabled: true, ctx: null,
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          const t = this.ctx.currentTime;
+          if (type === 'enqueue') { osc.frequency.setValueAtTime(440, t); osc.frequency.exponentialRampToValueAtTime(660, t + 0.07); }
+          else if (type === 'dequeue') { osc.frequency.setValueAtTime(520, t); osc.frequency.exponentialRampToValueAtTime(320, t + 0.08); }
+          else if (type === 'error') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(165, t); osc.frequency.linearRampToValueAtTime(115, t + 0.13); }
+          else if (type === 'wrap') { osc.type = 'triangle'; osc.frequency.setValueAtTime(587, t); osc.frequency.exponentialRampToValueAtTime(880, t + 0.1); }
+          else { osc.frequency.setValueAtTime(500, t); }
+          gain.gain.setValueAtTime(0.055, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.start(t); osc.stop(t + 0.14);
+        } catch (_) {}
+      }
+    };
+
+    /* =========================================================================
+       2. GLOBAL STATE & MODEL HELPERS (MODE 1: CORE SIMULATOR)
+       ========================================================================= */
+    const state = {
+      mode: 'core', model: 'sentinel', capacity: 8,
+      arr: new Array(8).fill(null), staleArr: new Array(8).fill(null),
+      front: -1, rear: -1, count: 0, nodes: [], nextAddr: 0x104,
+      bitmask: false, showStale: true, lang: 'pseudo', activeOp: 'enqueue', autoVal: 10,
+      frames: [], frameIdx: -1, isPlaying: false, timerId: null, speed: 'normal', emittedLogs: new Set()
+    };
+    const SPEED_MS = { slow: 780, normal: 360, fast: 150, instant: 0 };
+
+    const isEmptyState = (s) => s.model === 'sentinel' ? s.front === -1 : s.model === 'reserved' ? s.front === s.rear : s.model === 'counter' ? s.count === 0 : s.nodes.length === 0;
+    const isFullState = (s) => s.model === 'sentinel' || s.model === 'reserved' ? mod(s.rear + 1, s.capacity) === s.front : s.model === 'counter' ? s.count === s.capacity : false;
+    const getActualRearIdx = (s) => isEmptyState(s) ? -1 : s.model === 'sentinel' ? s.rear : s.model === 'reserved' ? mod(s.rear - 1, s.capacity) : s.model === 'counter' ? mod(s.front + s.count - 1, s.capacity) : s.nodes.length - 1;
+    const getCountState = (s) => s.model === 'sentinel' ? (s.front === -1 ? 0 : mod(s.rear - s.front, s.capacity) + 1) : s.model === 'reserved' ? mod(s.rear - s.front, s.capacity) : s.model === 'counter' ? s.count : s.nodes.length;
+
+    const cloneSim = (s) => ({
+      model: s.model, capacity: s.capacity, arr: [...s.arr], staleArr: [...s.staleArr],
+      front: s.front, rear: s.rear, count: s.count, nodes: s.nodes.map((n) => ({ ...n })), nextAddr: s.nextAddr
+    });
+
+    const makeFrame = (sim, m) => ({
+      sim: cloneSim(sim), op: m.op || state.activeOp, line: m.line ?? -1,
+      statusType: m.statusType || 'info', statusTitle: m.statusTitle || '', statusMsg: m.statusMsg || '',
+      badge: m.badge || 'STEP', hlIdx: m.hlIdx ?? -1, hlType: m.hlType || null,
+      wrapArc: !!m.wrapArc, cursorIdx: m.cursorIdx ?? -1, log: m.log || null, sfx: m.sfx || null
+    });
+
+    const CODE_DB = {
+      sentinel: {
+        enqueue: {
+          pseudo: ['function enqueue(val):', '  if (rear + 1) % N == front: return OVERFLOW', '  if front == -1: front = 0; rear = 0', '  else: rear = (rear + 1) % N', '  arr[rear] = val'],
+          c: ['int enqueue(CQ* q, int val) {', '  if ((q->rear + 1) % q->N == q->front) return 0;', '  if (q->front == -1) q->front = q->rear = 0;', '  else q->rear = (q->rear + 1) % q->N;', '  q->arr[q->rear] = val; return 1; }'],
+          cpp: ['bool enqueue(int val) {', '  if ((rear + 1) % N == front) return false;', '  if (front == -1) front = rear = 0;', '  else rear = (rear + 1) % N;', '  arr[rear] = val; return true; }'],
+          java: ['boolean enqueue(int val) {', '  if ((rear + 1) % N == front) return false;', '  if (front == -1) { front = 0; rear = 0; }', '  else rear = (rear + 1) % N;', '  arr[rear] = val; return true; }'],
+          python: ['def enqueue(self, val):', '  if (self.rear + 1) % self.N == self.front: return False', '  if self.front == -1: self.front = self.rear = 0', '  else: self.rear = (self.rear + 1) % self.N', '  self.arr[self.rear] = val; return True']
+        },
+        dequeue: {
+          pseudo: ['function dequeue():', '  if front == -1: return UNDERFLOW', '  val = arr[front]', '  if front == rear: front = rear = -1', '  else: front = (front + 1) % N; return val'],
+          c: ['int dequeue(CQ* q) {', '  if (q->front == -1) return -1;', '  int val = q->arr[q->front];', '  if (q->front == q->rear) q->front = q->rear = -1;', '  else q->front = (q->front + 1) % q->N; return val; }'],
+          cpp: ['int dequeue() {', '  if (front == -1) return -1;', '  int val = arr[front];', '  if (front == rear) front = rear = -1;', '  else front = (front + 1) % N; return val; }'],
+          java: ['int dequeue() {', '  if (front == -1) return -1;', '  int val = arr[front];', '  if (front == rear) { front = -1; rear = -1; }', '  else front = (front + 1) % N; return val; }'],
+          python: ['def dequeue(self):', '  if self.front == -1: return None', '  val = self.arr[self.front]', '  if self.front == self.rear: self.front = self.rear = -1', '  else: self.front = (self.front + 1) % self.N; return val']
+        }
+      },
+      reserved: {
+        enqueue: {
+          pseudo: ['function enqueue(val): // Max = N - 1', '  if (rear + 1) % N == front: return OVERFLOW', '  arr[rear] = val; rear = (rear + 1) % N'],
+          c: ['int enqueue(CQ* q, int val) {', '  if ((q->rear + 1) % q->N == q->front) return 0;', '  q->arr[q->rear] = val; q->rear = (q->rear + 1) % q->N; return 1; }'],
+          cpp: ['bool enqueue(int val) {', '  if ((rear + 1) % N == front) return false;', '  arr[rear] = val; rear = (rear + 1) % N; return true; }'],
+          java: ['boolean enqueue(int val) {', '  if ((rear + 1) % N == front) return false;', '  arr[rear] = val; rear = (rear + 1) % N; return true; }'],
+          python: ['def enqueue(self, val):', '  if (self.rear + 1) % self.N == self.front: return False', '  self.arr[self.rear] = val; self.rear = (self.rear + 1) % self.N; return True']
+        },
+        dequeue: {
+          pseudo: ['function dequeue():', '  if front == rear: return UNDERFLOW', '  val = arr[front]; front = (front + 1) % N; return val'],
+          c: ['int dequeue(CQ* q) {', '  if (q->front == q->rear) return -1;', '  int val = q->arr[q->front]; q->front = (q->front + 1) % q->N; return val; }'],
+          cpp: ['int dequeue() {', '  if (front == rear) return -1;', '  int val = arr[front]; front = (front + 1) % N; return val; }'],
+          java: ['int dequeue() {', '  if (front == rear) return -1;', '  int val = arr[front]; front = (front + 1) % N; return val; }'],
+          python: ['def dequeue(self):', '  if self.front == self.rear: return None', '  val = self.arr[self.front]; self.front = (self.front + 1) % self.N; return val']
+        }
+      },
+      counter: {
+        enqueue: {
+          pseudo: ['function enQueue(val): // LeetCode 622', '  if count == N: return OVERFLOW', '  arr[(front + count) % N] = val; count += 1'],
+          c: ['int enQueue(CQ* q, int val) {', '  if (q->count == q->N) return 0;', '  q->arr[(q->front + q->count) % q->N] = val; q->count++; return 1; }'],
+          cpp: ['bool enQueue(int val) {', '  if (count == N) return false;', '  arr[(front + count) % N] = val; count++; return true; }'],
+          java: ['boolean enQueue(int val) {', '  if (count == N) return false;', '  arr[(front + count) % N] = val; count++; return true; }'],
+          python: ['def enQueue(self, val):', '  if self.count == self.N: return False', '  self.arr[(self.front + self.count) % self.N] = val; self.count += 1; return True']
+        },
+        dequeue: {
+          pseudo: ['function deQueue(): // LeetCode 622', '  if count == 0: return UNDERFLOW', '  front = (front + 1) % N; count -= 1'],
+          c: ['int deQueue(CQ* q) {', '  if (q->count == 0) return 0;', '  q->front = (q->front + 1) % q->N; q->count--; return 1; }'],
+          cpp: ['bool deQueue() {', '  if (count == 0) return false;', '  front = (front + 1) % N; count--; return true; }'],
+          java: ['boolean deQueue() {', '  if (count == 0) return false;', '  front = (front + 1) % N; count--; return true; }'],
+          python: ['def deQueue(self):', '  if self.count == 0: return False', '  self.front = (self.front + 1) % self.N; self.count -= 1; return True']
+        }
+      },
+      cll: {
+        enqueue: {
+          pseudo: ['function enqueue(val):', '  node = new Node(val)', '  if front == NULL: front = rear = node; rear.next = front', '  else: rear.next = node; rear = node; rear.next = front'],
+          c: ['void enqueue(int val) {', '  Node* n = malloc(sizeof(Node)); n->data = val;', '  if (!front) { front = rear = n; rear->next = front; }', '  else { rear->next = n; rear = n; rear->next = front; } }'],
+          cpp: ['void enqueue(int val) {', '  Node* n = new Node(val);', '  if (!front) { front = rear = n; rear->next = front; }', '  else { rear->next = n; rear = n; rear->next = front; } }'],
+          java: ['void enqueue(int val) {', '  Node n = new Node(val);', '  if (front == null) { front = rear = n; rear.next = front; }', '  else { rear.next = n; rear = n; rear.next = front; } }'],
+          python: ['def enqueue(self, val):', '  n = Node(val)', '  if not self.front: self.front = self.rear = n; self.rear.next = self.front', '  else: self.rear.next = n; self.rear = n; self.rear.next = self.front']
+        },
+        dequeue: {
+          pseudo: ['function dequeue():', '  if front == NULL: return UNDERFLOW', '  if front == rear: free(front); front = rear = NULL', '  else: front = front.next; rear.next = front'],
+          c: ['int dequeue() {', '  if (!front) return -1;', '  if (front == rear) { free(front); front = rear = NULL; }', '  else { Node* t = front; front = front->next; rear->next = front; free(t); } }'],
+          cpp: ['int dequeue() {', '  if (!front) return -1;', '  if (front == rear) { delete front; front = rear = nullptr; }', '  else { Node* t = front; front = front->next; rear->next = front; delete t; } }'],
+          java: ['int dequeue() {', '  if (front == null) return -1;', '  if (front == rear) front = rear = null;', '  else { front = front.next; rear.next = front; } }'],
+          python: ['def dequeue(self):', '  if not self.front: return None', '  if self.front == self.rear: self.front = self.rear = None', '  else: self.front = self.front.next; self.rear.next = self.front']
+        }
+      },
+      common: {
+        peekFront: { pseudo: ['function Front():', '  if isEmpty(): return -1', '  return arr[front]'], c: ['int Front(CQ* q) { return isEmpty(q) ? -1 : q->arr[q->front]; }'], cpp: ['int Front() { return isEmpty() ? -1 : arr[front]; }'], java: ['int Front() { return isEmpty() ? -1 : arr[front]; }'], python: ['def Front(self): return -1 if self.isEmpty() else self.arr[self.front]'] },
+        peekRear: { pseudo: ['function Rear():', '  if isEmpty(): return -1', '  return arr[rearIdx]'], c: ['int Rear(CQ* q) { return isEmpty(q) ? -1 : q->arr[rearIdx(q)]; }'], cpp: ['int Rear() { return isEmpty() ? -1 : arr[rearIdx]; }'], java: ['int Rear() { return isEmpty() ? -1 : arr[rearIdx]; }'], python: ['def Rear(self): return -1 if self.isEmpty() else self.arr[self.rearIdx]'] },
+        traverse: { pseudo: ['function display():', '  if isEmpty(): return', '  i = front', '  do: visit(arr[i]); i = (i + 1) % N', '  while i != (rear + 1) % N'], c: ['void display(CQ* q) { int i = q->front; do { printf("%d ", q->arr[i]); i=(i+1)%q->N; } while (i != end); }'], cpp: ['void display() { int i = front; do { cout << arr[i] << " "; i=(i+1)%N; } while (i != end); }'], java: ['void display() { int i = front; do { System.out.print(arr[i]+" "); i=(i+1)%N; } while (i != end); }'], python: ['def display(self):', '  for k in range(self.size()): print(self.arr[(self.front + k) % self.N])'] },
+        resize2x: { pseudo: ['function resize2x(): // Unwrap FIFO', '  newArr = new Array[2 * N]', '  for k = 0 to count - 1: newArr[k] = arr[(front + k) % N]', '  arr = newArr; N = 2 * N; front = 0; rear = count - 1'], c: ['void resize2x(CQ* q) { int* nxt = malloc(sizeof(int)*2*q->N); for(int k=0;k<cnt;k++) nxt[k]=q->arr[(q->front+k)%q->N]; free(q->arr); q->arr=nxt; q->N*=2; q->front=0; }'], cpp: ['void resize2x() { vector<int> nxt(2*N); for(int k=0;k<cnt;k++) nxt[k]=arr[(front+k)%N]; arr=move(nxt); N*=2; front=0; }'], java: ['void resize2x() { int[] nxt = new int[2*N]; for(int k=0;k<cnt;k++) nxt[k]=arr[(front+k)%N]; arr=nxt; N*=2; front=0; }'], python: ['def resize2x(self):', '  nxt = [None]*(2*self.N)', '  for k in range(self.count): nxt[k] = self.arr[(self.front+k)%self.N]', '  self.arr = nxt; self.N *= 2; self.front = 0'] }
+      }
+    };
+
+    /* =========================================================================
+       3. CORE FRAME GENERATORS & PLAYBACK ENGINE
+       ========================================================================= */
+    function buildEnqueueFrames(sim, rawVal) {
+      const frames = [], val = String(rawVal).trim(), N = sim.capacity;
+      if (sim.model === 'sentinel') {
+        frames.push(makeFrame(sim, { op: 'enqueue', line: 1, statusTitle: 'Checking Overflow', statusMsg: `(${sim.rear} + 1) % ${N} == ${sim.front}`, badge: 'CHECK' }));
+        if (isFullState(sim)) {
+          frames.push(makeFrame(sim, { op: 'enqueue', line: 1, statusType: 'error', statusTitle: 'Queue Overflow!', statusMsg: `Cannot enqueue <strong>${val}</strong>: queue is full.`, badge: 'OVERFLOW', sfx: 'error', log: { tag: 'OVERFLOW', style: 'background:var(--rose-soft);color:var(--rose);', text: `Enqueue(${val}) rejected.` } }));
+          return frames;
+        }
+        const prevR = sim.rear; let wrapped = false;
+        if (sim.front === -1) { sim.front = 0; sim.rear = 0; }
+        else { sim.rear = mod(sim.rear + 1, N); wrapped = (prevR === N - 1 && sim.rear === 0); }
+        sim.arr[sim.rear] = val; sim.staleArr[sim.rear] = val; sim.count = getCountState(sim);
+        frames.push(makeFrame(sim, { op: 'enqueue', line: 4, statusType: wrapped ? 'wrap' : 'success', statusTitle: wrapped ? `Wrapped Enqueue(${val})` : `Enqueued ${val}`, statusMsg: `Stored <strong>${val}</strong> at <code>arr[${sim.rear}]</code> (${hexAddr(sim.rear)}).`, badge: wrapped ? 'WRAP-ENQ' : 'ENQUEUE', hlIdx: sim.rear, hlType: 'enqueue', wrapArc: wrapped, sfx: wrapped ? 'wrap' : 'enqueue', log: { tag: wrapped ? 'WRAP-ENQ' : 'ENQUEUE', style: 'background:var(--indigo-soft);color:var(--indigo);', text: `Enqueued <strong>${val}</strong> at [${sim.rear}].` } }));
+      } else if (sim.model === 'reserved') {
+        if (isFullState(sim)) {
+          frames.push(makeFrame(sim, { op: 'enqueue', line: 1, statusType: 'error', statusTitle: 'Overflow (N-1 Reserved Trap!)', statusMsg: `Slot [${sim.rear}] is reserved. Max items = ${N - 1}.`, badge: 'OVERFLOW', sfx: 'error', log: { tag: 'N-1 FULL', style: 'background:var(--rose-soft);color:var(--rose);', text: `Enqueue(${val}) rejected.` } }));
+          return frames;
+        }
+        const w = sim.rear; sim.arr[w] = val; sim.staleArr[w] = val; sim.rear = mod(sim.rear + 1, N);
+        const wrapped = (w === N - 1 && sim.rear === 0); sim.count = getCountState(sim);
+        frames.push(makeFrame(sim, { op: 'enqueue', line: 2, statusType: wrapped ? 'wrap' : 'success', statusTitle: `Enqueued ${val}`, statusMsg: `Wrote <strong>${val}</strong> at [${w}], rear → ${sim.rear}.`, badge: 'ENQUEUE', hlIdx: w, hlType: 'enqueue', wrapArc: wrapped, sfx: wrapped ? 'wrap' : 'enqueue', log: { tag: 'ENQUEUE', style: 'background:var(--indigo-soft);color:var(--indigo);', text: `Wrote <strong>${val}</strong> at [${w}].` } }));
+      } else if (sim.model === 'counter') {
+        if (isFullState(sim)) {
+          frames.push(makeFrame(sim, { op: 'enqueue', line: 1, statusType: 'error', statusTitle: 'Queue Overflow!', statusMsg: `count == N (${sim.count} == ${N}).`, badge: 'OVERFLOW', sfx: 'error', log: { tag: 'OVERFLOW', style: 'background:var(--rose-soft);color:var(--rose);', text: `Enqueue(${val}) rejected.` } }));
+          return frames;
+        }
+        const idx = mod(sim.front + sim.count, N), wrapped = (sim.front + sim.count >= N && idx === 0);
+        sim.arr[idx] = val; sim.staleArr[idx] = val; sim.count++; sim.rear = idx;
+        frames.push(makeFrame(sim, { op: 'enqueue', line: 2, statusType: wrapped ? 'wrap' : 'success', statusTitle: `Enqueued ${val}`, statusMsg: `Stored at (front+count)%N = [${idx}], count = ${sim.count}.`, badge: 'ENQUEUE', hlIdx: idx, hlType: 'enqueue', wrapArc: wrapped, sfx: wrapped ? 'wrap' : 'enqueue', log: { tag: 'ENQUEUE', style: 'background:var(--indigo-soft);color:var(--indigo);', text: `Enqueued <strong>${val}</strong> at [${idx}].` } }));
+      } else {
+        const addr = '0x' + sim.nextAddr.toString(16).toUpperCase(); sim.nextAddr += 16;
+        sim.nodes.push({ addr, val }); sim.front = 0; sim.rear = sim.nodes.length - 1; sim.count = sim.nodes.length;
+        frames.push(makeFrame(sim, { op: 'enqueue', line: 3, statusType: 'success', statusTitle: `Heap Node Allocated (${addr})`, statusMsg: `Appended <strong>${val}</strong>, linked <code>rear-&gt;next = front</code>.`, badge: 'ALLOC', hlIdx: sim.nodes.length - 1, hlType: 'enqueue', wrapArc: true, sfx: 'enqueue', log: { tag: 'ALLOC', style: 'background:var(--indigo-soft);color:var(--indigo);', text: `Allocated Node(${val}) at ${addr}.` } }));
+      }
+      return frames;
+    }
+
+    function buildDequeueFrames(sim) {
+      const frames = [], N = sim.capacity;
+      if (isEmptyState(sim)) {
+        frames.push(makeFrame(sim, { op: 'dequeue', line: 1, statusType: 'error', statusTitle: 'Queue Underflow!', statusMsg: 'Queue is empty.', badge: 'UNDERFLOW', sfx: 'error', log: { tag: 'UNDERFLOW', style: 'background:var(--rose-soft);color:var(--rose);', text: 'Dequeue() rejected.' } }));
+        return frames;
+      }
+      if (sim.model === 'sentinel') {
+        const prevF = sim.front, val = sim.arr[prevF]; sim.arr[prevF] = null;
+        if (sim.front === sim.rear) {
+          sim.front = -1; sim.rear = -1; sim.count = 0;
+          frames.push(makeFrame(sim, { op: 'dequeue', line: 3, statusType: 'warning', statusTitle: 'Last-Element Reset (-1)!', statusMsg: `Removed <strong>${val}</strong> (front == rear). Reset both to -1.`, badge: 'RESET -1', sfx: 'dequeue', log: { tag: 'RESET -1', style: 'background:var(--amber-soft);color:var(--amber);', text: `Dequeued ${val} → front=rear=-1.` } }));
+        } else {
+          sim.front = mod(sim.front + 1, N); sim.count = getCountState(sim);
+          const wrapped = (prevF === N - 1 && sim.front === 0);
+          frames.push(makeFrame(sim, { op: 'dequeue', line: 4, statusType: wrapped ? 'wrap' : 'success', statusTitle: `Dequeued ${val}`, statusMsg: `front → ${sim.front}. (Old value remains stale in RAM until overwritten.)`, badge: 'DEQUEUE', wrapArc: wrapped, sfx: 'dequeue', log: { tag: 'DEQUEUE', style: 'background:var(--amber-soft);color:var(--amber);', text: `Dequeued <strong>${val}</strong> from [${prevF}].` } }));
+        }
+      } else if (sim.model === 'reserved') {
+        const prevF = sim.front, val = sim.arr[prevF]; sim.arr[prevF] = null; sim.front = mod(sim.front + 1, N); sim.count = getCountState(sim);
+        frames.push(makeFrame(sim, { op: 'dequeue', line: 2, statusType: 'success', statusTitle: `Dequeued ${val}`, statusMsg: `Removed ${val} from [${prevF}], front → ${sim.front}.`, badge: 'DEQUEUE', sfx: 'dequeue', log: { tag: 'DEQUEUE', style: 'background:var(--amber-soft);color:var(--amber);', text: `Dequeued <strong>${val}</strong>.` } }));
+      } else if (sim.model === 'counter') {
+        const prevF = sim.front, val = sim.arr[prevF]; sim.arr[prevF] = null; sim.front = mod(sim.front + 1, N); sim.count--;
+        sim.rear = sim.count === 0 ? -1 : mod(sim.front + sim.count - 1, N);
+        frames.push(makeFrame(sim, { op: 'dequeue', line: 2, statusType: 'success', statusTitle: `Dequeued ${val}`, statusMsg: `Removed ${val}, front → ${sim.front}, count = ${sim.count}.`, badge: 'DEQUEUE', sfx: 'dequeue', log: { tag: 'DEQUEUE', style: 'background:var(--amber-soft);color:var(--amber);', text: `Dequeued <strong>${val}</strong>.` } }));
+      } else {
+        const rem = sim.nodes.shift(), empty = sim.nodes.length === 0;
+        sim.front = empty ? -1 : 0; sim.rear = empty ? -1 : sim.nodes.length - 1; sim.count = sim.nodes.length;
+        frames.push(makeFrame(sim, { op: 'dequeue', line: empty ? 2 : 3, statusType: empty ? 'warning' : 'success', statusTitle: empty ? 'Freed Last Node (NULL)' : `Freed ${rem.addr}`, statusMsg: empty ? `Freed ${rem.val}; front = rear = NULL.` : `Freed ${rem.val}; relinked rear->next.`, badge: 'FREE', sfx: 'dequeue', log: { tag: 'FREE', style: 'background:var(--amber-soft);color:var(--amber);', text: `Freed Node(${rem.val}).` } }));
+      }
+      return frames;
+    }
+
+    function buildPeekFrames(sim, which) {
+      const op = which === 'front' ? 'peekFront' : 'peekRear';
+      if (isEmptyState(sim)) return [makeFrame(sim, { op, line: 1, statusType: 'warning', statusTitle: 'Queue Empty', statusMsg: `Peek ${which} returns -1.`, badge: 'EMPTY', sfx: 'error' })];
+      const idx = which === 'front' ? sim.front : getActualRearIdx(sim);
+      const val = sim.model === 'cll' ? sim.nodes[idx].val : sim.arr[idx];
+      return [makeFrame(sim, { op, line: 2, statusType: 'success', statusTitle: `Peek ${which}: ${val}`, statusMsg: `O(1) read at index ${idx}.`, badge: 'PEEK', hlIdx: idx, hlType: 'peek', sfx: 'peek' })];
+    }
+
+    function buildTraverseFrames(sim, trapNote = false) {
+      if (isEmptyState(sim)) return [makeFrame(sim, { op: 'traverse', line: 1, statusType: 'warning', statusTitle: 'Empty Queue', statusMsg: 'Nothing to traverse.', badge: 'EMPTY' })];
+      const frames = [], cnt = getCountState(sim), visited = []; let curr = sim.front;
+      for (let step = 0; step < cnt; step++) {
+        const val = sim.model === 'cll' ? sim.nodes[curr].val : sim.arr[curr]; visited.push(val);
+        const isLast = step === cnt - 1;
+        frames.push(makeFrame(sim, {
+          op: 'traverse', line: 3, statusType: (isLast && trapNote) ? 'warning' : 'info',
+          statusTitle: (isLast && trapNote) ? `Off-by-One Avoided! Visited rear = ${val}` : `Visiting [${curr}] → ${val}`,
+          statusMsg: (isLast && trapNote) ? `Buggy <code>while(i != rear)</code> skips <strong>${val}</strong>! <code>do-while</code> prints all: [ ${visited.join(' → ')} ].` : `Sequence: [ <strong>${visited.join(' → ')}</strong> ]`,
+          badge: `${step + 1}/${cnt}`, cursorIdx: curr
+        }));
+        curr = sim.model === 'cll' ? curr + 1 : mod(curr + 1, sim.capacity);
+      }
+      return frames;
+    }
+
+    function buildResizeFrames(sim) {
+      if (sim.model === 'cll' || sim.capacity >= 16) return [];
+      const oldN = sim.capacity, newN = Math.min(16, oldN * 2), cnt = getCountState(sim);
+      const oldArr = [...sim.arr], oldFront = sim.front;
+      const frames = [makeFrame(sim, { op: 'resize2x', line: 1, statusType: 'wrap', statusTitle: `Resizing N = ${oldN} → ${newN}`, statusMsg: `Unwrapping ${cnt} elements sequentially into [0..${Math.max(0, cnt - 1)}].`, badge: 'RESIZE' })];
+      const newArr = new Array(newN).fill(null);
+      for (let k = 0; k < cnt; k++) newArr[k] = oldArr[mod(oldFront + k, oldN)];
+      sim.capacity = newN; sim.arr = newArr; sim.staleArr = [...newArr];
+      if (cnt === 0) { sim.front = sim.model === 'sentinel' ? -1 : 0; sim.rear = sim.front; }
+      else { sim.front = 0; sim.rear = sim.model === 'reserved' ? cnt : cnt - 1; }
+      frames.push(makeFrame(sim, { op: 'resize2x', line: 3, statusType: 'success', statusTitle: `Unwrapped into N = ${newN}!`, statusMsg: `FIFO order preserved cleanly at [0..${Math.max(0, cnt - 1)}].`, badge: 'UNWRAPPED', sfx: 'wrap', log: { tag: 'RESIZE 2×', style: 'background:var(--purple-soft);color:var(--purple);', text: `Resized N=${oldN}→${newN}.` } }));
+      return frames;
+    }
+
+    function stopPlayback() { state.isPlaying = false; if (state.timerId) { clearTimeout(state.timerId); state.timerId = null; } updatePlaybackUI(); }
+    function loadAndPlay(frames) {
+      if (!frames.length) return;
+      stopPlayback(); state.frames = frames; state.frameIdx = -1; state.emittedLogs.clear();
+      if (state.speed === 'instant') goToFrame(frames.length - 1);
+      else { state.isPlaying = true; stepAuto(); }
+    }
+    function stepAuto() {
+      if (!state.isPlaying) return;
+      if (state.frameIdx < state.frames.length - 1) {
+        goToFrame(state.frameIdx + 1);
+        if (state.frameIdx < state.frames.length - 1) state.timerId = setTimeout(stepAuto, SPEED_MS[state.speed]);
+        else stopPlayback();
+      } else stopPlayback();
+    }
+    function goToFrame(idx) {
+      if (idx < 0 || idx >= state.frames.length) return;
+      state.frameIdx = idx; const f = state.frames[idx];
+      Object.assign(state, cloneSim(f.sim)); state.activeOp = f.op;
+      if (f.sfx) sound.play(f.sfx);
+      if (f.log && !state.emittedLogs.has(idx)) { state.emittedLogs.add(idx); appendLog(f.log.tag, f.log.style, f.log.text); }
+      renderCore(f); updatePlaybackUI();
+    }
+    function updatePlaybackUI() {
+      const t = state.frames.length, c = state.frameIdx + 1;
+      $('stepCounter').textContent = `Step ${t ? c : 0} / ${t}`;
+      $('btnStepBack').disabled = t === 0 || state.frameIdx <= 0;
+      $('btnStepFwd').disabled = t === 0 || state.frameIdx >= t - 1;
+      $('btnPlayPause').disabled = t === 0;
+      $('btnPlayPause').textContent = state.isPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    /* =========================================================================
+       4. CORE RENDERING + DIRECT MANIPULATION SVG
+       ========================================================================= */
+    function renderCore(frame = null) {
+      const f = frame || makeFrame(state, { statusTitle: 'Circular Queue Ready', statusMsg: 'Drag the purple Value Token onto the ring to Enqueue, or drag FRONT outward to Dequeue.', badge: 'READY' });
+      $('statusBar').className = `status-bar type-${f.statusType}`;
+      $('statusPill').textContent = f.badge; $('statusTitle').textContent = f.statusTitle; $('statusMsg').innerHTML = f.statusMsg;
+      const isCLL = state.model === 'cll';
+      $('capacityBox').style.display = isCLL ? 'none' : 'flex';
+      $('btnResize').disabled = isCLL || state.capacity >= 16;
+      $('capSlider').value = state.capacity; $('capVal').textContent = state.capacity;
+      $('dragTokenVal').textContent = $('valInput').value.trim() || '10';
+
+      // L1 Cache Locality Meter
+      if (isCLL) {
+        $('cacheMeterFill').style.width = '34%'; $('cacheMeterFill').style.background = 'var(--amber)';
+        $('cacheMeterText').style.color = 'var(--amber)'; $('cacheMeterText').textContent = '34% Hit (Heap Pointer-Chasing)';
+      } else {
+        $('cacheMeterFill').style.width = '96%'; $('cacheMeterFill').style.background = 'var(--emerald)';
+        $('cacheMeterText').style.color = 'var(--emerald)'; $('cacheMeterText').textContent = '96% Hit (Contiguous Array)';
+      }
+
+      renderRingSVG($('mainSvg'), state, f, true);
+      renderPhysicalMemory(f);
+      renderMonitor();
+      renderCode(f.op, f.line);
+    }
+
+    function renderRingSVG(svg, sim, f = {}, interactive = false, onSlotClick = null) {
+      if (sim.model === 'cll') { renderCLLSvg(svg, sim, f); return; }
+      const N = sim.capacity, cx = 280, cy = 195, ringR = 122;
+      const nodeR = N <= 6 ? 26 : N <= 8 ? 22 : N <= 12 ? 17 : 14;
+      const rearDisp = sim.model === 'counter' ? getActualRearIdx(sim) : sim.rear;
+
+      let out = `<defs>
+        <pattern id="hatchPat" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#f59e0b" stroke-width="2" opacity="0.5"/></pattern>
+        <marker id="mGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#64748b"/></marker>
+        <marker id="mPurp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#a855f7"/></marker>
+      </defs>`;
+      out += `<circle cx="${cx}" cy="${cy}" r="${ringR}" fill="none" stroke="var(--svg-ring)" stroke-width="3" stroke-dasharray="6 6"/>`;
+
+      const aLast = -Math.PI / 2 + ((N - 1) * 2 * Math.PI) / N, aZero = -Math.PI / 2, pad = (nodeR + 6) / ringR;
+      const x1 = cx + ringR * Math.cos(aLast + pad), y1 = cy + ringR * Math.sin(aLast + pad);
+      const x2 = cx + ringR * Math.cos(aZero - pad), y2 = cy + ringR * Math.sin(aZero - pad);
+      out += `<path d="M ${x1} ${y1} A ${ringR} ${ringR} 0 0 1 ${x2} ${y2}" fill="none" stroke="${f.wrapArc ? '#a855f7' : '#64748b'}" stroke-width="${f.wrapArc ? 4 : 2}" marker-end="url(#${f.wrapArc ? 'mPurp' : 'mGray'})"/>`;
+
+      const cnt = getCountState(sim), maxC = sim.model === 'reserved' ? N - 1 : N;
+      out += `<circle cx="${cx}" cy="${cy}" r="36" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="2"/>
+        <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="${isFullState(sim) ? 'var(--rose)' : 'var(--emerald)'}" font-family="var(--font-mono)" font-weight="800" font-size="13">${isEmptyState(sim) ? 'EMPTY' : isFullState(sim) ? 'FULL' : `${cnt}/${maxC}`}</text>
+        <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="var(--text-soft)" font-size="9" font-weight="700">COUNT / MAX</text>`;
+
+      for (let i = 0; i < N; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+        const x = cx + ringR * Math.cos(ang), y = cy + ringR * Math.sin(ang);
+        const val = sim.arr[i], occ = val !== null;
+        const stale = !occ && state.showStale && sim.staleArr && sim.staleArr[i] !== null;
+        const isRes = sim.model === 'reserved' && i === sim.rear && !occ;
+        const isF = sim.front === i && !(sim.model === 'sentinel' && sim.front === -1);
+        const isR = rearDisp === i;
+        const isCur = f.cursorIdx === i;
+
+        let fill = occ ? 'var(--svg-node-occ)' : isRes ? 'url(#hatchPat)' : 'var(--svg-node-empty)';
+        let stroke = occ ? '#10b981' : isRes ? '#f59e0b' : 'var(--border-strong)';
+        let sw = occ ? 2.5 : 2;
+        if (f.hlIdx === i) { stroke = f.hlType === 'enqueue' ? '#6366f1' : '#f59e0b'; sw = 3.5; }
+        if (isCur) { stroke = '#38bdf8'; sw = 3.5; }
+
+        out += `<g class="svg-slot ${isF && occ && interactive ? 'front-draggable' : ''}" data-idx="${i}" style="cursor:${isF && occ && interactive ? 'grab' : interactive || onSlotClick ? 'pointer' : 'default'}">
+          <circle cx="${x}" cy="${y}" r="${nodeR}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${isRes ? 'stroke-dasharray="4 2"' : ''}/>
+          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="${occ ? 'var(--svg-node-text)' : isRes ? '#f59e0b' : 'var(--text-soft)'}" opacity="${stale ? 0.45 : 1}" font-family="var(--font-mono)" font-weight="800" font-size="${occ ? (N > 10 ? 10 : 12.5) : 9.5}">${occ ? esc(val) : isRes ? 'RES' : stale ? esc(sim.staleArr[i]) : '—'}</text>
+        </g>`;
+
+        const ix = cx + (ringR - nodeR - 11) * Math.cos(ang), iy = cy + (ringR - nodeR - 11) * Math.sin(ang);
+        out += `<text x="${ix}" y="${iy + 3}" text-anchor="middle" fill="var(--text-soft)" font-family="var(--font-mono)" font-weight="700" font-size="10">${i}</text>`;
+
+        const br = ringR + nodeR + 24, bx = cx + br * Math.cos(ang), by = cy + br * Math.sin(ang);
+        if (isF && isR) {
+          out += `<g transform="translate(${bx - 28},${by - 9})"><rect width="26" height="18" rx="4" fill="#10b981"/><text x="13" y="12.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="9" font-weight="800">F</text><rect x="29" width="26" height="18" rx="4" fill="#f59e0b"/><text x="42" y="12.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="9" font-weight="800">R</text></g>`;
+        } else if (isF) {
+          out += `<g transform="translate(${bx - 21},${by - 9})"><rect width="42" height="18" rx="4" fill="#10b981"/><text x="21" y="12.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="9" font-weight="800">FRONT</text></g>`;
+        } else if (isR) {
+          out += `<g transform="translate(${bx - 19},${by - 9})"><rect width="38" height="18" rx="4" fill="#f59e0b"/><text x="19" y="12.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="9" font-weight="800">REAR</text></g>`;
+        }
+      }
+      svg.innerHTML = out;
+
+      if (interactive || onSlotClick) {
+        svg.querySelectorAll('.svg-slot').forEach((g) => {
+          const idx = Number(g.dataset.idx);
+          if (interactive) {
+            g.addEventListener('mousemove', (e) => showSlotTooltip(e, idx));
+            g.addEventListener('mouseleave', () => { $('slotTooltip').style.display = 'none'; });
+            // Drag FRONT outward to Dequeue
+            if (g.classList.contains('front-draggable')) {
+              g.addEventListener('pointerdown', (e) => {
+                const startX = e.clientX, startY = e.clientY;
+                const onMove = (ev) => {
+                  const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+                  if (dist > 42) {
+                    window.removeEventListener('pointermove', onMove);
+                    window.removeEventListener('pointerup', onUp);
+                    $('btnDequeue').click();
+                  }
+                };
+                const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onUp);
+              });
+            }
+          }
+          if (onSlotClick) g.addEventListener('click', () => onSlotClick(idx));
+        });
+      }
+    }
+
+    function showSlotTooltip(e, idx) {
+      const tip = $('slotTooltip');
+      const val = state.arr[idx], occ = val !== null;
+      const dist = isEmptyState(state) ? '—' : mod(idx - state.front, state.capacity);
+      const cacheLine = Math.floor((idx * 4) / 64);
+      tip.innerHTML = `<strong>arr[${idx}]</strong> @ ${hexAddr(idx)}<br>Value: ${occ ? esc(val) : 'NULL'} (Bin: ${occ && !isNaN(Number(val)) ? toBin(Number(val)) : '—'})<br>FIFO Rank: ${occ ? `#${dist + 1}` : 'Empty'} | L1 Line #${cacheLine}`;
+      tip.style.left = (e.clientX + 14) + 'px';
+      tip.style.top = (e.clientY + 14) + 'px';
+      tip.style.display = 'block';
+    }
+
+    function renderCLLSvg(svg, sim, f) {
+      const nodes = sim.nodes;
+      let out = `<defs><marker id="cArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#64748b"/></marker><marker id="cWrap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#a855f7"/></marker></defs>`;
+      if (!nodes.length) {
+        out += `<rect x="180" y="160" width="200" height="66" rx="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-dasharray="5 4"/><text x="280" y="190" text-anchor="middle" fill="var(--text-soft)" font-family="var(--font-mono)" font-weight="800" font-size="13">front = NULL</text><text x="280" y="210" text-anchor="middle" fill="var(--text-soft)" font-family="var(--font-mono)" font-weight="800" font-size="13">rear = NULL</text>`;
+        svg.innerHTML = out; return;
+      }
+      if (nodes.length === 1) {
+        const n = nodes[0];
+        out += `<path d="M 325 180 C 375 130, 375 260, 325 210" fill="none" stroke="#a855f7" stroke-width="3" marker-end="url(#cWrap)"/>
+          <rect x="225" y="168" width="100" height="52" rx="10" fill="var(--svg-node-occ)" stroke="#10b981" stroke-width="2.5"/>
+          <text x="275" y="199" text-anchor="middle" fill="var(--svg-node-text)" font-family="var(--font-mono)" font-weight="800" font-size="15">${esc(n.val)}</text>
+          <text x="275" y="158" text-anchor="middle" fill="var(--text-soft)" font-family="var(--font-mono)" font-size="10">${n.addr}</text>`;
+        svg.innerHTML = out; return;
+      }
+      const cx = 280, cy = 195, R = 118;
+      const pts = nodes.map((_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / nodes.length; return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) }; });
+      for (let i = 0; i < nodes.length; i++) {
+        const p1 = pts[i], p2 = pts[(i + 1) % nodes.length], isW = i === nodes.length - 1;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+        out += `<line x1="${p1.x + (dx / len) * 32}" y1="${p1.y + (dy / len) * 32}" x2="${p2.x - (dx / len) * 32}" y2="${p2.y - (dy / len) * 32}" stroke="${isW ? '#a855f7' : '#64748b'}" stroke-width="${isW ? 3 : 2}" marker-end="url(#${isW ? 'cWrap' : 'cArr'})"/>`;
+      }
+      nodes.forEach((n, i) => {
+        const p = pts[i];
+        out += `<g transform="translate(${p.x - 30},${p.y - 19})"><rect width="60" height="38" rx="8" fill="var(--svg-node-occ)" stroke="${f.cursorIdx === i ? '#38bdf8' : '#10b981'}" stroke-width="2"/><text x="30" y="23" text-anchor="middle" fill="var(--svg-node-text)" font-family="var(--font-mono)" font-weight="800" font-size="13">${esc(n.val)}</text><text x="30" y="-5" text-anchor="middle" fill="var(--text-soft)" font-family="var(--font-mono)" font-size="9">${n.addr}</text></g>`;
+      });
+      svg.innerHTML = out;
+    }
+
+    function renderPhysicalMemory(f) {
+      if (state.model === 'cll') {
+        $('memTitle').textContent = '2. Simulated Heap Memory Table'; $('memBadge').style.display = 'none';
+        if (!state.nodes.length) { $('memoryContainer').innerHTML = '<div style="text-align:center;color:var(--text-soft);font-size:12px;padding:10px;">Heap empty.</div>'; return; }
+        $('memoryContainer').innerHTML = `<table class="heap-table"><thead><tr><th>Addr</th><th>Data</th><th>Next</th><th>Role</th></tr></thead><tbody>${state.nodes.map((n, i) => `<tr><td>${n.addr}</td><td><strong>${esc(n.val)}</strong></td><td>${state.nodes[(i + 1) % state.nodes.length].addr}</td><td>${i === 0 ? '<span class="ptr-badge ptr-f">F</span> ' : ''}${i === state.nodes.length - 1 ? '<span class="ptr-badge ptr-r">R</span>' : ''}</td></tr>`).join('')}</tbody></table>`;
+        return;
+      }
+      const N = state.capacity, rearIdx = getActualRearIdx(state), rearM = state.model === 'counter' ? rearIdx : state.rear;
+      $('memTitle').textContent = `2. Physical RAM (Contiguous arr[0..${N - 1}])`;
+      $('memBadge').style.display = (!isEmptyState(state) && rearIdx < state.front) ? 'inline-block' : 'none';
+      let html = `<div class="array-grid" style="grid-template-columns:repeat(${Math.min(N, 8)}, minmax(0,1fr));">`;
+      for (let i = 0; i < N; i++) {
+        const val = state.arr[i], occ = val !== null, stale = !occ && state.showStale && state.staleArr[i] !== null;
+        const isRes = state.model === 'reserved' && i === state.rear && !occ;
+        let cls = occ ? 'occupied' : isRes ? 'reserved' : stale ? 'stale' : '';
+        if (f.hlIdx === i) cls += ` hl-${f.hlType}`;
+        if (f.cursorIdx === i) cls += ' hl-cursor';
+        const isF = state.front === i && !(state.model === 'sentinel' && state.front === -1), isR = rearM === i;
+        html += `<div class="arr-col" data-idx="${i}"><span class="arr-addr">${hexAddr(i)}</span><span class="arr-idx">[${i}]</span><div class="arr-cell ${cls}">${occ ? esc(val) : isRes ? 'RES' : stale ? esc(state.staleArr[i]) : '—'}</div><div class="arr-ptrs">${isF ? '<span class="ptr-badge ptr-f">F</span>' : ''}${isR ? '<span class="ptr-badge ptr-r">R</span>' : ''}${f.cursorIdx === i ? '<span class="ptr-badge ptr-i">i</span>' : ''}</div></div>`;
+      }
+      html += '</div>';
+      $('memoryContainer').innerHTML = html;
+      $('memoryContainer').querySelectorAll('.arr-col').forEach((col) => {
+        const i = Number(col.dataset.idx);
+        col.addEventListener('mousemove', (e) => showSlotTooltip(e, i));
+        col.addEventListener('mouseleave', () => { $('slotTooltip').style.display = 'none'; });
+      });
+    }
+
+    function renderMonitor() {
+      const N = state.capacity, cnt = getCountState(state), empty = isEmptyState(state), full = isFullState(state);
+      $('vCount').textContent = cnt;
+      if (state.model === 'cll') {
+        $('vFront').textContent = empty ? 'NULL' : state.nodes[0].addr;
+        $('vRear').textContent = empty ? 'NULL' : state.nodes[state.nodes.length - 1].addr;
+        $('vCap').textContent = '∞'; $('capBadge').textContent = 'Dynamic';
+        $('exprEmpty').textContent = empty ? 'NULL == NULL' : `${state.nodes[0].addr} == NULL`;
+        $('exprFull').textContent = 'Heap limit only';
+        $('exprCountFormula').textContent = `Active Nodes = ${cnt}`;
+        $('exprNextMod').textContent = 'front = rear->next in O(1)';
+        $('bitmaskRow').style.display = 'none';
+      } else {
+        $('vFront').textContent = state.front;
+        $('vRear').textContent = state.model === 'counter' ? (empty ? -1 : getActualRearIdx(state)) : state.rear;
+        $('vCap').textContent = N; $('capBadge').textContent = `Max Cap: ${state.model === 'reserved' ? N - 1 : N}`;
+        const opStr = state.bitmask ? `& ${N - 1}` : `% ${N}`;
+        $('exprEmpty').textContent = state.model === 'sentinel' ? `${state.front} == -1` : state.model === 'reserved' ? `${state.front} == ${state.rear}` : `${cnt} == 0`;
+        $('exprFull').textContent = state.model === 'counter' ? `${cnt} == ${N}` : `(${state.rear} + 1) ${opStr} == ${state.front}`;
+        $('exprCountFormula').textContent = state.model === 'sentinel' ? (empty ? '0' : `((${state.rear}-${state.front}+${N})%${N})+1 = ${cnt}`) : state.model === 'reserved' ? `(${state.rear}-${state.front}+${N})%${N} = ${cnt}` : `count = ${cnt}`;
+        $('exprNextMod').textContent = `nextRear = ${mod(Math.max(0, state.rear) + 1, N)} | nextFront = ${mod(Math.max(0, state.front) + 1, N)}`;
+        if (state.bitmask && isPow2(N)) {
+          const r = Math.max(0, state.rear), res = (r + 1) & (N - 1);
+          $('bitmaskRow').style.display = 'flex';
+          $('exprBitmask').textContent = `(${r}+1) & ${N - 1} → ${toBin(r + 1, 5)} & ${toBin(N - 1, 5)} = ${toBin(res, 5)} (${res})`;
+        } else $('bitmaskRow').style.display = 'none';
+      }
+      $('pillEmpty').textContent = empty ? 'TRUE' : 'FALSE'; $('pillEmpty').className = `bool-pill ${empty ? 'bool-true-green' : 'bool-false'}`;
+      $('pillFull').textContent = full ? 'TRUE' : 'FALSE'; $('pillFull').className = `bool-pill ${full ? 'bool-true-red' : 'bool-false'}`;
+    }
+
+    function renderCode(op, line) {
+      $('codeOpLabel').textContent = `${op}()`;
+      const src = (CODE_DB[state.model] && CODE_DB[state.model][op]) ? CODE_DB[state.model][op] : CODE_DB.common[op];
+      const lines = (src && src[state.lang]) ? src[state.lang] : ['// Ready'];
+      $('codeBody').innerHTML = lines.map((l, i) => `<div class="code-line ${i === line ? 'active' : ''}"><span class="line-num">${i + 1}</span><span>${esc(l)}</span></div>`).join('');
+    }
+
+    function appendLog(tag, style, text) {
+      if ($('logList').firstElementChild && !$('logList').firstElementChild.classList.contains('log-item')) $('logList').innerHTML = '';
+      const d = document.createElement('div'); d.className = 'log-item';
+      d.innerHTML = `<span class="log-tag" style="${style}">${tag}</span><span>${text}</span>`;
+      $('logList').prepend(d);
+    }
+
+    function resetCore(model = state.model, cap = state.capacity) {
+      stopPlayback(); state.model = model; state.capacity = cap;
+      state.arr = new Array(cap).fill(null); state.staleArr = new Array(cap).fill(null);
+      state.nodes = []; state.nextAddr = 0x104; state.frames = []; state.frameIdx = -1;
+      state.front = model === 'sentinel' || model === 'cll' ? -1 : 0;
+      state.rear = model === 'reserved' ? 0 : -1; state.count = 0;
+      document.querySelectorAll('.model-tab[data-model]').forEach((t) => t.classList.toggle('active', t.dataset.model === model));
+      updatePlaybackUI(); renderCore();
+    }
+
+    /* =========================================================================
+       5. MODE 2: ALGORITHM LAB (JOSEPHUS, MOVING AVG LC 346, GAS STATION LC 134)
+       ========================================================================= */
+    const jos = { n: 7, k: 3, q: [], elims: [], stepCount: 0, timer: null };
+    function resetJos() {
+      if (jos.timer) { clearInterval(jos.timer); jos.timer = null; $('josPlayBtn').textContent = '▶ Play'; }
+      jos.n = Number($('josN').value); jos.k = Number($('josK').value);
+      jos.q = Array.from({ length: jos.n }, (_, i) => i + 1); jos.elims = []; jos.stepCount = 0;
+      $('josStatus').textContent = `Initialized ${jos.n} people. Every ${jos.k}-th person is eliminated.`;
+      $('josElims').textContent = '—'; renderJos();
+    }
+    function stepJos() {
+      if (jos.q.length <= 1) {
+        if (jos.timer) { clearInterval(jos.timer); jos.timer = null; $('josPlayBtn').textContent = '▶ Play'; }
+        $('josStatus').innerHTML = `🏆 <strong>Survivor: Person #${jos.q[0]}</strong>!`; return;
+      }
+      jos.stepCount++;
+      if (jos.stepCount < jos.k) {
+        const p = jos.q.shift(); jos.q.push(p);
+        $('josStatus').textContent = `Count ${jos.stepCount}/${jos.k}: Rotated Person #${p} (enqueue(dequeue())).`;
+      } else {
+        const dead = jos.q.shift(); jos.elims.push(dead); jos.stepCount = 0;
+        $('josStatus').innerHTML = `💥 Count ${jos.k}/${jos.k}: <strong>Eliminated Person #${dead}</strong>!`;
+        $('josElims').textContent = jos.elims.join(' → ');
+        sound.play('dequeue');
+      }
+      renderJos();
+    }
+    function renderJos() {
+      const N = jos.q.length, cx = 270, cy = 180, R = 115;
+      let out = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--svg-ring)" stroke-width="2" stroke-dasharray="5 5"/>`;
+      out += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--text-main)" font-family="var(--font-mono)" font-weight="800" font-size="14">${N === 1 ? `WINNER #${jos.q[0]}` : `Alive: ${N}`}</text>`;
+      jos.q.forEach((p, i) => {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / N, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+        const isFront = i === 0;
+        out += `<circle cx="${x}" cy="${y}" r="20" fill="${isFront ? 'var(--amber-soft)' : 'var(--svg-node-occ)'}" stroke="${isFront ? '#f59e0b' : '#10b981'}" stroke-width="${isFront ? 3 : 2}"/>
+          <text x="${x}" y="${y + 5}" text-anchor="middle" fill="var(--svg-node-text)" font-family="var(--font-mono)" font-weight="800" font-size="13">P${p}</text>`;
+      });
+      $('josSvg').innerHTML = out;
+    }
+
+    const ma = { W: 4, buf: [], head: 0, count: 0, sum: 0, rawHist: [], avgHist: [], timer: null };
+    function resetMA() {
+      if (ma.timer) { clearInterval(ma.timer); ma.timer = null; $('maAutoBtn').textContent = '▶ Auto-Stream'; }
+      ma.W = Number($('maW').value); ma.buf = new Array(ma.W).fill(null); ma.head = 0; ma.count = 0; ma.sum = 0; ma.rawHist = []; ma.avgHist = [];
+      $('maSum').textContent = '0'; $('maAvg').textContent = '0.00'; $('maEvicted').textContent = '—'; renderMA();
+    }
+    function pushMA(val) {
+      const old = ma.buf[ma.head] ?? 0;
+      const evicted = ma.count === ma.W ? old : '—';
+      ma.sum = ma.sum - old + val; ma.buf[ma.head] = val; ma.head = (ma.head + 1) % ma.W;
+      if (ma.count < ma.W) ma.count++;
+      const avg = ma.sum / ma.count;
+      ma.rawHist.push(val); ma.avgHist.push(avg);
+      if (ma.rawHist.length > 20) { ma.rawHist.shift(); ma.avgHist.shift(); }
+      $('maSum').textContent = ma.sum; $('maAvg').textContent = avg.toFixed(2); $('maEvicted').textContent = evicted;
+      $('maFormula').textContent = `sum = sum - ${old} + ${val} = ${ma.sum} → avg = ${avg.toFixed(2)}`;
+      sound.play('enqueue'); renderMA();
+    }
+    function renderMA() {
+      renderRingSVG($('maSvg'), { model: 'counter', capacity: ma.W, arr: ma.buf, staleArr: [], front: ma.head, rear: mod(ma.head - 1, ma.W), count: ma.count, nodes: [] });
+      const sp = $('maSpark');
+      if (ma.rawHist.length < 2) { sp.innerHTML = '<text x="210" y="60" text-anchor="middle" fill="var(--text-soft)" font-size="12">Push 2+ values to plot sparkline</text>'; return; }
+      const maxV = Math.max(50, ...ma.rawHist), minV = 0;
+      const pts = (arr) => arr.map((v, i) => `${(i / (arr.length - 1)) * 400 + 10},${100 - ((v - minV) / (maxV - minV)) * 85}`).join(' ');
+      sp.innerHTML = `<polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${pts(ma.rawHist)}"/><polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${pts(ma.avgHist)}"/>`;
+    }
+
+    const gas = { g: [1, 2, 3, 4, 5], c: [3, 4, 5, 1, 2], i: 0, start: 0, tank: 0, total: 0, done: false, timer: null };
+    function resetGas() {
+      if (gas.timer) { clearInterval(gas.timer); gas.timer = null; $('gasPlayBtn').textContent = '▶ Play Tour'; }
+      gas.i = 0; gas.start = 0; gas.tank = 0; gas.total = 0; gas.done = false;
+      $('gasStart').textContent = '0'; $('gasTank').textContent = '0'; $('gasTotal').textContent = '0';
+      $('gasLog').textContent = 'Ready. Click Play Tour or Step Station.'; renderGas();
+    }
+    function stepGas() {
+      if (gas.done) { if (gas.timer) { clearInterval(gas.timer); gas.timer = null; $('gasPlayBtn').textContent = '▶ Play Tour'; } return; }
+      const diff = gas.g[gas.i] - gas.c[gas.i];
+      gas.total += diff; gas.tank += diff;
+      if (gas.tank < 0) {
+        $('gasLog').innerHTML = `❌ At Station ${gas.i}: diff=${diff}, tank=${gas.tank} &lt; 0! Reset <strong>start = ${gas.i + 1}</strong>, tank = 0.`;
+        gas.start = (gas.i + 1) % gas.g.length; gas.tank = 0; sound.play('error');
+      } else {
+        $('gasLog').innerHTML = `✅ Station ${gas.i}: +${gas.g[gas.i]} gas, -${gas.c[gas.i]} cost → tank = <strong>${gas.tank}</strong>.`;
+        sound.play('enqueue');
+      }
+      gas.i++;
+      if (gas.i >= gas.g.length) {
+        gas.done = true;
+        $('gasLog').innerHTML = gas.total >= 0 ? `🏆 <strong>Valid Circular Tour Starts at Station #${gas.start}</strong> (Total Surplus = ${gas.total})!` : '❌ Impossible tour (Total gas < Total cost).';
+      }
+      $('gasStart').textContent = gas.start; $('gasTank').textContent = gas.tank; $('gasTotal').textContent = gas.total;
+      renderGas();
+    }
+    function renderGas() {
+      const N = gas.g.length, cx = 270, cy = 175, R = 112;
+      let out = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--svg-ring)" stroke-width="3"/>`;
+      gas.g.forEach((gv, idx) => {
+        const a = -Math.PI / 2 + (idx * 2 * Math.PI) / N, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+        const cur = idx === Math.min(gas.i, N - 1), st = idx === gas.start;
+        out += `<circle cx="${x}" cy="${y}" r="26" fill="${st ? 'var(--emerald-soft)' : 'var(--bg-card)'}" stroke="${cur ? '#6366f1' : st ? '#10b981' : 'var(--border-strong)'}" stroke-width="${cur || st ? 3 : 2}"/>
+          <text x="${x}" y="${y - 3}" text-anchor="middle" fill="var(--text-main)" font-family="var(--font-mono)" font-weight="800" font-size="11">S${idx}</text>
+          <text x="${x}" y="${y + 11}" text-anchor="middle" fill="var(--text-soft)" font-family="var(--font-mono)" font-size="9.5">+${gv}/-${gas.c[idx]}</text>`;
+      });
+      $('gasSvg').innerHTML = out;
+    }
+
+    /* =========================================================================
+       6. MODE 3: CONCURRENCY & OS SYSTEMS LAB (SPSC FALSE SHARING + ROUND-ROBIN)
+       ========================================================================= */
+    const spsc = { N: 8, arr: new Array(8).fill(null), head: 0, tail: 0, count: 0, bounces: 0, corrupt: 0, done: 0, seq: 1, timer: null };
+    function resetSPSC() {
+      if (spsc.timer) { clearInterval(spsc.timer); spsc.timer = null; $('spscStartBtn').textContent = '▶ Start Threads'; }
+      spsc.arr = new Array(8).fill(null); spsc.head = 0; spsc.tail = 0; spsc.count = 0; spsc.bounces = 0; spsc.corrupt = 0; spsc.done = 0; spsc.seq = 1;
+      renderSPSC();
+    }
+    function tickSPSC() {
+      const mode = $('spscMode').value, padded = $('spscPadToggle').checked;
+      const pSpd = Number($('spscProdSpd').value), cSpd = Number($('spscConsSpd').value);
+      const pRun = Math.random() < pSpd / 5, cRun = Math.random() < cSpd / 5;
+      if (pRun && spsc.count < spsc.N) {
+        spsc.arr[spsc.tail] = `M${spsc.seq++}`; spsc.tail = (spsc.tail + 1) % spsc.N; spsc.count++;
+        if (!padded) spsc.bounces += 2;
+      }
+      if (cRun && spsc.count > 0) {
+        if (mode === 'race' && pRun && Math.random() < 0.35) spsc.corrupt++;
+        spsc.arr[spsc.head] = null; spsc.head = (spsc.head + 1) % spsc.N; spsc.count--; spsc.done++;
+        if (!padded) spsc.bounces += 2;
+      }
+      renderSPSC();
+    }
+    function renderSPSC() {
+      const mode = $('spscMode').value, padded = $('spscPadToggle').checked;
+      const baseTput = mode === 'atomic' ? (padded ? 4200 : 1450) : mode === 'mutex' ? 680 : 3100;
+      $('spscTput').textContent = spsc.timer ? `${baseTput + Math.floor(Math.random() * 120)}k/s` : '0/s';
+      $('spscBounces').textContent = spsc.bounces; $('spscCorrupt').textContent = spsc.corrupt; $('spscDone').textContent = spsc.done;
+      const cl = $('cacheLineDiagram');
+      cl.className = `cache-line-box ${padded ? 'clean' : 'bouncing'}`;
+      $('clTitle').textContent = padded ? '✅ Padded 64-Byte Cache Lines — ZERO FALSE SHARING' : '⚠️ L1 Cache Line 0 (64 Bytes) — FALSE SHARING!';
+      $('clStatus').textContent = padded ? 'ISOLATED' : 'PING-PONG';
+      $('clVisual').innerHTML = padded
+        ? `Line 0 [0..63B] : [ head = ${spsc.head} | char pad[60] ]  ← Core 1 (Consumer)<br>Line 1 [64..127B]: [ tail = ${spsc.tail} | char pad[60] ]  ← Core 0 (Producer)`
+        : `Line 0 [0..63B] : [ head = ${spsc.head} | tail = ${spsc.tail} | ... ] ← BOTH CORES INVALIDATE EACH OTHER!`;
+      renderRingSVG($('spscSvg'), { model: 'counter', capacity: spsc.N, arr: spsc.arr, staleArr: [], front: spsc.head, rear: spsc.tail, count: spsc.count, nodes: [] });
+    }
+
+    const rr = { procs: [], queue: [], clock: 0, q: 2, gantt: [], timer: null, colors: ['#6366f1', '#10b981', '#f59e0b', '#a855f7'] };
+    function resetRR() {
+      if (rr.timer) { clearInterval(rr.timer); rr.timer = null; $('rrPlayBtn').textContent = '▶ Play'; }
+      rr.q = Number($('rrQSlider').value);
+      const bursts = [Number($('rrB0').value) || 5, Number($('rrB1').value) || 3, Number($('rrB2').value) || 6, Number($('rrB3').value) || 2];
+      rr.procs = bursts.map((b, i) => ({ id: `P${i + 1}`, burst: b, rem: b, finish: null, color: rr.colors[i] }));
+      rr.queue = [0, 1, 2, 3]; rr.clock = 0; rr.gantt = []; renderRR();
+    }
+    function stepRR() {
+      if (!rr.queue.length) { if (rr.timer) { clearInterval(rr.timer); rr.timer = null; $('rrPlayBtn').textContent = '▶ Play'; } return; }
+      const pIdx = rr.queue.shift(), p = rr.procs[pIdx], run = Math.min(rr.q, p.rem), start = rr.clock;
+      rr.clock += run; p.rem -= run; rr.gantt.push({ id: p.id, start, end: rr.clock, color: p.color });
+      if (p.rem > 0) rr.queue.push(pIdx); else p.finish = rr.clock;
+      sound.play('enqueue'); renderRR();
+    }
+    function renderRR() {
+      $('rrClock').textContent = `t = ${rr.clock}`;
+      const done = rr.procs.filter((p) => p.finish !== null);
+      $('rrMetrics').textContent = done.length === rr.procs.length ? `Avg WT: ${(done.reduce((a, p) => a + (p.finish - p.burst), 0) / done.length).toFixed(2)} | Avg TAT: ${(done.reduce((a, p) => a + p.finish, 0) / done.length).toFixed(2)}` : 'Avg WT: — | Avg TAT: —';
+      $('rrGantt').innerHTML = rr.gantt.map((g) => `<div class="gantt-block" style="background:${g.color}">${g.id}<small>${g.start}–${g.end}</small></div>`).join('') || '<span style="font-size:12px;color:var(--text-soft);">Gantt chart...</span>';
+      $('rrTableBody').innerHTML = rr.procs.map((p) => `<tr><td><strong style="color:${p.color}">${p.id}</strong></td><td>${p.burst}</td><td>${p.rem}</td><td>${p.finish ?? '—'}</td><td>${p.finish !== null ? p.finish - p.burst : '—'}</td></tr>`).join('');
+      const simArr = new Array(4).fill(null); rr.queue.forEach((pIdx, i) => { simArr[i] = `${rr.procs[pIdx].id}(${rr.procs[pIdx].rem})`; });
+      renderRingSVG($('rrSvg'), { model: 'sentinel', capacity: 4, arr: simArr, staleArr: [], front: rr.queue.length ? 0 : -1, rear: rr.queue.length ? rr.queue.length - 1 : -1, count: rr.queue.length, nodes: [] });
+    }
+
+    /* =========================================================================
+       7. MODE 4: BUG-HUNTER DEBUGGER (5 CLASSIC EXAM BUGS)
+       ========================================================================= */
+    const BUGS = [
+      {
+        title: 'Bug 1: Missing % N Wrap-Around on Enqueue',
+        code: `void enqueue(int val) {\n  if ((rear + 1) % N == front) return;\n  if (front == -1) front = 0;\n  rear = rear + 1;  // <-- BUG!\n  arr[rear] = val;\n}`,
+        opts: ['rear = (rear + 1) % N;', 'rear = (rear - 1) % N;', 'front = (front + 1) % N;'], ans: 0,
+        failSim: { model: 'sentinel', capacity: 5, arr: [null, null, 10, 20, 30], staleArr: [], front: 2, rear: 4, count: 3, nodes: [] },
+        failNote: '❌ CRASH: rear=4 → rear+1 = 5 (ArrayIndexOutOfBounds)! Index 0 is free but never wrapped.',
+        passNote: '✅ PASS: rear = (4 + 1) % 5 = 0. Value safely wraps to arr[0]!'
+      },
+      {
+        title: 'Bug 2: Display Loop Off-by-One Trap',
+        code: `void display() {\n  int i = front;\n  while (i != rear) {  // <-- BUG!\n    print(arr[i]);\n    i = (i + 1) % N;\n  }\n}`,
+        opts: ['Use while (i <= rear)', 'Use do { print(arr[i]); i=(i+1)%N; } while (i != (rear+1)%N);', 'Start i = rear'], ans: 1,
+        failSim: { model: 'sentinel', capacity: 5, arr: [30, null, null, 10, 20], staleArr: [], front: 3, rear: 0, count: 3, nodes: [] },
+        failNote: '❌ FAIL: Printed [10, 20] — completely skipped arr[rear] (30)!',
+        passNote: '✅ PASS: Printed all 3 elements [10, 20, 30] including arr[rear]!'
+      },
+      {
+        title: 'Bug 3: Missing Last-Element Reset to -1',
+        code: `int dequeue() {\n  if (front == -1) return -1;\n  int val = arr[front];\n  front = (front + 1) % N;  // <-- BUG when front == rear!\n  return val;\n}`,
+        opts: ['if (front == rear) front = rear = -1; else front = (front + 1) % N;', 'rear = -1;', 'front = 0;'], ans: 0,
+        failSim: { model: 'sentinel', capacity: 5, arr: [null, null, 42, null, null], staleArr: [], front: 2, rear: 2, count: 1, nodes: [] },
+        failNote: '❌ FAIL: After dequeuing 42, front=3, rear=2 → isEmpty() returns FALSE on an empty queue!',
+        passNote: '✅ PASS: Detected front == rear and reset both front = -1, rear = -1!'
+      },
+      {
+        title: 'Bug 4: N-1 Reserved Slot Full/Empty Confusion',
+        code: `bool isFull() {\n  return front == rear;  // <-- BUG in N-1 Reserved mode!\n}`,
+        opts: ['return (rear + 1) % N == front;', 'return rear == N - 1;', 'return front == -1;'], ans: 0,
+        failSim: { model: 'reserved', capacity: 5, arr: [null, null, null, null, null], staleArr: [], front: 0, rear: 0, count: 0, nodes: [] },
+        failNote: '❌ FAIL: Newly initialized empty queue (front=0, rear=0) reports isFull() == TRUE!',
+        passNote: '✅ PASS: front == rear is Empty; (rear + 1) % N == front is Full!'
+      },
+      {
+        title: 'Bug 5: Naive Copy During Resize 2×',
+        code: `void resize2x() {\n  int[] next = new int[2 * N];\n  for (int i = 0; i < N; i++) next[i] = arr[i]; // <-- BUG!\n  arr = next; N *= 2;\n}`,
+        opts: ['Copy backwards from N-1 to 0', 'for (int k = 0; k < count; k++) next[k] = arr[(front + k) % N]; front = 0; rear = count - 1;', 'Set front = N'], ans: 1,
+        failSim: { model: 'sentinel', capacity: 4, arr: [30, 40, 10, 20], staleArr: [], front: 2, rear: 1, count: 4, nodes: [] },
+        failNote: '❌ FAIL: Raw copy leaves empty gap between rear(1) and front(2), breaking FIFO order!',
+        passNote: '✅ PASS: Unwrapped cleanly into [10, 20, 30, 40] at indices 0..3!'
+      }
+    ];
+    let curBug = 0, selectedBugOpt = -1;
+    function loadBug(idx) {
+      curBug = idx; selectedBugOpt = -1;
+      const b = BUGS[idx];
+      document.querySelectorAll('#bugTabs .model-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      $('bugTitle').textContent = b.title; $('bugCode').textContent = b.code;
+      $('bugBadge').textContent = 'FAILING'; $('bugBadge').style.background = 'var(--rose)';
+      $('bugResult').style.display = 'none';
+      $('bugOptions').innerHTML = b.opts.map((o, i) => `<button class="quiz-opt bug-opt" data-i="${i}" type="button">${String.fromCharCode(65 + i)}. <code>${esc(o)}</code></button>`).join('');
+      $('bugOptions').querySelectorAll('.bug-opt').forEach((btn) => {
+        btn.onclick = () => {
+          selectedBugOpt = Number(btn.dataset.i);
+          $('bugOptions').querySelectorAll('.bug-opt').forEach((x, i) => x.style.borderColor = i === selectedBugOpt ? 'var(--indigo)' : 'var(--border-strong)');
+        };
+      });
+      renderRingSVG($('bugSvg'), b.failSim);
+      $('bugVizNote').textContent = 'Click "Run Failing Test Case" to visualize the bug.';
+    }
+
+    /* =========================================================================
+       8. MODE 5: DIY DRILL & DRAGGABLE GATE POINTER SANDBOX
+       ========================================================================= */
+    const diy = { score: 0, streak: 0, current: null, answered: false };
+    function generateDIY() {
+      diy.answered = false; $('diyFeedback').style.display = 'none';
+      const pool = [
+        { model: 'sentinel', N: 6, front: 4, rear: 5, arr: [null, null, null, null, 10, 20], op: 'Enqueue(77)', ans: 0, exp: '(5 + 1) % 6 = 0. Rear wraps to index 0!' },
+        { model: 'sentinel', N: 6, front: 3, rear: 3, arr: [null, null, null, 45, null, null], op: 'Dequeue()', ans: 'RESET', exp: 'front == rear (3 == 3) → reset both to -1!' },
+        { model: 'reserved', N: 6, front: 2, rear: 1, arr: [50, null, 10, 20, 30, 40], op: 'Enqueue(99)', ans: 'OVERFLOW', exp: '(1 + 1) % 6 == 2 == front → OVERFLOW!' },
+        { model: 'sentinel', N: 6, front: -1, rear: -1, arr: [null, null, null, null, null, null], op: 'Dequeue()', ans: 'UNDERFLOW', exp: 'front == -1 → UNDERFLOW!' },
+        { model: 'counter', N: 6, front: 4, rear: 1, count: 4, arr: [30, 40, null, null, 10, 20], op: 'Enqueue(88)', ans: 2, exp: '(front + count) % N = (4 + 4) % 6 = 2!' }
+      ];
+      diy.current = pool[Math.floor(Math.random() * pool.length)];
+      const c = diy.current;
+      $('diyModelTag').textContent = `${c.model.toUpperCase()} (N=${c.N})`;
+      $('diyPromptText').textContent = `Operation: ${c.op}`;
+      $('diySubHint').textContent = `Current: front = ${c.front}, rear = ${c.rear}. Click the target slot on the ring OR an edge-case button.`;
+      renderRingSVG($('diySvg'), { model: c.model, capacity: c.N, arr: c.arr, staleArr: [], front: c.front, rear: c.rear, count: c.count || 0, nodes: [] }, {}, false, (idx) => checkDIY(idx));
+    }
+    function checkDIY(choice) {
+      if (diy.answered) return; diy.answered = true;
+      const ok = choice === diy.current.ans;
+      if (ok) { diy.score += 10; diy.streak++; sound.play('wrap'); } else { diy.streak = 0; sound.play('error'); }
+      $('diyScoreBadge').textContent = `Score: ${diy.score}`; $('diyStreakBadge').textContent = `🔥 Streak: ${diy.streak}`;
+      const fb = $('diyFeedback'); fb.style.display = 'block';
+      fb.style.background = ok ? 'var(--emerald-soft)' : 'var(--rose-soft)'; fb.style.borderColor = ok ? 'var(--emerald-border)' : 'var(--rose-border)';
+      fb.innerHTML = `<strong>${ok ? '✓ Correct!' : `✗ Incorrect (Expected: ${diy.current.ans})`}</strong><br>${diy.current.exp}`;
+    }
+
+    // Draggable GATE Pointer Sandbox
+    function renderSandbox() {
+      const N = Math.max(4, Math.min(16, Number($('sbN').value) || 8));
+      const f = mod(Number($('sbFront').value) || 0, N), r = mod(Number($('sbRear').value) || 0, N);
+      const cntSent = mod(r - f, N) + 1, cntRes = mod(r - f, N);
+      const arr = new Array(N).fill(null);
+      for (let k = 0; k < cntSent; k++) arr[mod(f + k, N)] = `E${k + 1}`;
+      $('sbResults').innerHTML = `
+        <div class="formula-row"><div><div class="formula-label">-1 Sentinel Model (Max N=${N})</div><div class="formula-expr">Count = ((${r}-${f}+${N})%${N})+1 = ${cntSent} | Full: ${mod(r + 1, N) === f}</div></div><span class="bool-pill bool-true-green">${cntSent}/${N}</span></div>
+        <div class="formula-row"><div><div class="formula-label">N-1 Reserved Slot (Max N-1=${N - 1})</div><div class="formula-expr">Count = (${r}-${f}+${N})%${N} = ${cntRes} | Empty: ${f === r} | Full: ${mod(r + 1, N) === f}</div></div><span class="bool-pill bool-true-green">${cntRes}/${N - 1}</span></div>
+        <div class="formula-row"><div><div class="formula-label">Next Wrap Indices</div><div class="formula-expr">nextFront = ${mod(f + 1, N)} | nextRear = ${mod(r + 1, N)}</div></div></div>
+      `;
+      renderRingSVG($('sbSvg'), { model: 'sentinel', capacity: N, arr, staleArr: [], front: f, rear: r, count: cntSent, nodes: [] }, {}, false, (idx) => {
+        // Clicking a slot moves rear (Shift+click moves front)
+        $('sbRear').value = idx; renderSandbox();
+      });
+    }
+
+    /* =========================================================================
+       9. MODE 6: LINEAR VS CIRCULAR RACE
+       ========================================================================= */
+    const race = { N: 5, lin: { arr: [], f: -1, r: -1 }, circ: { arr: [], f: -1, r: -1 }, val: 10, demoTimer: null };
+    function resetRace() {
+      if (race.demoTimer) clearInterval(race.demoTimer);
+      race.lin = { arr: new Array(5).fill(null), f: -1, r: -1 }; race.circ = { arr: new Array(5).fill(null), f: -1, r: -1 }; race.val = 10;
+      $('linStatus').textContent = 'READY'; $('circStatus').textContent = 'READY';
+      $('raceBanner').textContent = 'Ready. Enqueue 5 items, Dequeue 2, then Enqueue again to witness False Overflow!'; renderRace();
+    }
+    function raceEnqueue() {
+      const v = race.val; race.val += 10;
+      if (race.lin.r === race.N - 1) { $('linStatus').textContent = 'FALSE OVERFLOW!'; $('linStatus').style.background = 'var(--rose)'; $('linStatus').style.color = '#fff'; sound.play('error'); }
+      else { if (race.lin.f === -1) race.lin.f = 0; race.lin.r++; race.lin.arr[race.lin.r] = v; $('linStatus').textContent = `ENQUEUED ${v}`; }
+      if (mod(race.circ.r + 1, race.N) === race.circ.f) $('circStatus').textContent = 'TRUE OVERFLOW';
+      else { if (race.circ.f === -1) { race.circ.f = 0; race.circ.r = 0; } else race.circ.r = mod(race.circ.r + 1, race.N); race.circ.arr[race.circ.r] = v; $('circStatus').textContent = race.circ.r < race.circ.f ? `WRAPPED TO [${race.circ.r}]!` : `ENQUEUED ${v}`; sound.play('enqueue'); }
+      renderRace();
+    }
+    function raceDequeue() {
+      if (race.lin.f !== -1) { race.lin.arr[race.lin.f] = null; if (race.lin.f === race.lin.r) { race.lin.f = -1; race.lin.r = -1; } else race.lin.f++; }
+      if (race.circ.f !== -1) { race.circ.arr[race.circ.f] = null; if (race.circ.f === race.circ.r) { race.circ.f = -1; race.circ.r = -1; } else race.circ.f = mod(race.circ.f + 1, race.N); }
+      sound.play('dequeue'); renderRace();
+    }
+    function renderRace() {
+      $('linMeta').textContent = `front=${race.lin.f}, rear=${race.lin.r} | Wasted: ${race.lin.f > 0 ? race.lin.f : 0}`;
+      $('circMeta').textContent = `front=${race.circ.f}, rear=${race.circ.r} | Wasted: 0`;
+      $('linGrid').innerHTML = race.lin.arr.map((v, i) => { const w = v === null && race.lin.f > i; return `<div class="arr-col"><span class="arr-idx">[${i}]</span><div class="arr-cell ${v !== null ? 'occupied' : w ? 'wasted' : ''}">${v !== null ? v : w ? 'WASTED' : '—'}</div><div class="arr-ptrs">${race.lin.f === i ? '<span class="ptr-badge ptr-f">F</span>' : ''}${race.lin.r === i ? '<span class="ptr-badge ptr-r">R</span>' : ''}</div></div>`; }).join('');
+      $('circGrid').innerHTML = race.circ.arr.map((v, i) => `<div class="arr-col"><span class="arr-idx">[${i}]</span><div class="arr-cell ${v !== null ? 'occupied' : ''}">${v !== null ? v : '—'}</div><div class="arr-ptrs">${race.circ.f === i ? '<span class="ptr-badge ptr-f">F</span>' : ''}${race.circ.r === i ? '<span class="ptr-badge ptr-r">R</span>' : ''}</div></div>`).join('');
+    }
+
+    /* =========================================================================
+       10. 15-QUESTION QUIZ & MODEL-AWARE CODE EXPORTER
+       ========================================================================= */
+    const QUIZ_15 = [
+      { q: '1. [GATE] Array size N, front=0, rear=0 (no count). Max elements?', opts: ['N', 'N - 1', 'N + 1', 'N / 2'], ans: 1, exp: '1 slot is reserved so Empty (F==R) is distinct from Full ((R+1)%N==F).' },
+      { q: '2. [Numerical] -1 Sentinel, N=8, front=5, rear=2. Element count?', opts: ['4', '5', '6', '3'], ans: 2, exp: '((2 - 5 + 8) % 8) + 1 = 6.' },
+      { q: '3. [Edge Case] -1 Sentinel: Dequeue when front == rear (not -1)?', opts: ['front=(front+1)%N', 'Underflow', 'Reset front=-1, rear=-1', 'Reset rear=-1'], ans: 2, exp: 'Removing the last item empties the queue, resetting both to -1.' },
+      { q: '4. [LeetCode 622] Size Counter model: O(1) index of REAR when count > 0?', opts: ['(front+count)%N', '(front+count-1)%N', '(front-count+N)%N', 'count-1'], ans: 1, exp: 'Offset 0 is front, so the count-th item is at (front + count - 1) % N.' },
+      { q: '5. [Bitmasking] When N is a power of 2, (idx + 1) % N equals:', opts: ['(idx + 1) & (N - 1)', '(idx + 1) | (N - 1)', '(idx + 1) ^ N', '(idx + 1) >> 1'], ans: 0, exp: 'Bitwise AND with (N-1) masks the lower log2(N) bits in 1 CPU cycle.' },
+      { q: '6. [Concurrency] What causes False Sharing in an SPSC Ring Buffer?', opts: ['Mutex deadlock', 'head & tail sharing the same 64-byte L1 cache line', 'Overflow', 'Modulo division'], ans: 1, exp: 'Padding head and tail to separate 64-byte cache lines eliminates cache-line ping-pong.' },
+      { q: '7. [Lab Trap] Why is `while(i != rear) { print(arr[i]); i=(i+1)%N; }` buggy?', opts: ['Infinite loop', 'Skips arr[front]', 'Skips arr[rear]', 'Overflow'], ans: 2, exp: 'Loop exits before printing arr[rear]. Use do-while.' },
+      { q: '8. [Resize 2×] Why not copy raw indices 0..N-1 when front > rear?', opts: ['O(N²) time', 'Breaks FIFO order with empty gap', 'Modulo fails', 'Memory leak'], ans: 1, exp: 'Unwrap sequentially: newArr[k] = arr[(front + k) % N].' },
+      { q: '9. [GATE] Min external pointers for O(1) enqueue & dequeue in Circular LL?', opts: ['1 (rear only)', '2 (front & rear)', '3', '0'], ans: 0, exp: 'With rear only, front = rear->next in O(1).' },
+      { q: '10. [Core] What linear queue flaw does Circular Queue solve?', opts: ['O(N) peek', 'False Overflow (wasted front slots)', 'Stack Overflow', 'Cache misses'], ans: 1, exp: 'Reuses freed indices 0..front-1 via wrap-around.' },
+      { q: '11. [OS Systems] Which CPU scheduler uses a Circular Ready Queue?', opts: ['SJF', 'Round-Robin', 'LIFO', 'Priority Stack'], ans: 1, exp: 'Round-Robin dequeues from front, runs for quantum q, and re-enqueues at rear.' },
+      { q: '12. [LC 346] Moving Average from Data Stream uses a Circular Buffer for:', opts: ['O(1) oldest eviction & sum update', 'O(N) sorting', 'Binary search', 'Recursion'], ans: 0, exp: 'Overwrites oldest slot in O(1) while maintaining running sum.' },
+      { q: '13. [Memory] After dequeue() in a C array circular queue, what is in arr[oldFront]?', opts: ['Auto-zeroed', 'Stale old value until overwritten', 'Freed to OS', 'NULL'], ans: 1, exp: 'C/C++ arrays retain stale bytes in RAM until overwritten.' },
+      { q: '14. [CLL] In a 1-node Circular Linked List, what does rear->next point to?', opts: ['NULL', 'Itself (front/rear)', 'Heap base', 'Previous'], ans: 1, exp: 'A single-node CLL forms a self-loop: rear->next = front.' },
+      { q: '15. [Complexity] Worst-case time of enqueue, dequeue, Front, Rear?', opts: ['O(1) each', 'O(1), O(N), O(1), O(1)', 'O(log N)', 'O(N)'], ans: 0, exp: 'Direct indexing + modulo runs in strict O(1) time.' }
+    ];
+    const quiz = { idx: 0, score: 0, answered: false };
+    function renderQuiz() {
+      const b = $('quizBody');
+      if (quiz.idx >= QUIZ_15.length) {
+        b.innerHTML = `<div style="text-align:center;padding:20px;"><h3>Quiz Complete: ${quiz.score} / ${QUIZ_15.length} (${Math.round(quiz.score / QUIZ_15.length * 100)}%)</h3><button id="reQuiz" class="btn btn-primary" type="button">↻ Retake Quiz</button></div>`;
+        $('reQuiz').onclick = () => { quiz.idx = 0; quiz.score = 0; quiz.answered = false; renderQuiz(); }; return;
+      }
+      const item = QUIZ_15[quiz.idx];
+      b.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;"><span>Question ${quiz.idx + 1} / ${QUIZ_15.length}</span><span>Score: ${quiz.score}</span></div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${(quiz.idx / QUIZ_15.length) * 100}%"></div></div>
+        <p style="font-size:14.5px;font-weight:700;margin-bottom:12px;">${item.q}</p>
+        ${item.opts.map((o, i) => `<button class="quiz-opt" data-i="${i}" type="button">${String.fromCharCode(65 + i)}. ${o}</button>`).join('')}
+        <div id="qFb"></div>`;
+      b.querySelectorAll('.quiz-opt').forEach((btn) => {
+        btn.onclick = () => {
+          if (quiz.answered) return; quiz.answered = true;
+          const ch = Number(btn.dataset.i), ok = ch === item.ans; if (ok) quiz.score++;
+          b.querySelectorAll('.quiz-opt').forEach((x, i) => { x.disabled = true; if (i === item.ans) x.classList.add('correct'); else if (i === ch) x.classList.add('wrong'); });
+          $('qFb').innerHTML = `<div style="padding:10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border);font-size:12.5px;"><strong>${ok ? '✓ Correct!' : '✗ Incorrect.'}</strong> ${item.exp}<div style="text-align:right;margin-top:8px;"><button id="qNext" class="btn btn-primary btn-sm" type="button">Next →</button></div></div>`;
+          $('qNext').onclick = () => { quiz.idx++; quiz.answered = false; renderQuiz(); };
+        };
+      });
+    }
+
+    function getExportCode(lang) {
+      const m = state.model;
+      $('exportTitle').textContent = `💻 Runnable Code Exporter — ${m.toUpperCase()} Model`;
+      if (lang === 'python') return `# Circular Queue (${m} model)\nclass CircularQueue:\n    def __init__(self, k: int):\n        self.arr = [None] * k; self.N = k; self.front = 0; self.count = 0\n    def enQueue(self, val: int) -> bool:\n        if self.count == self.N: return False\n        self.arr[(self.front + self.count) % self.N] = val; self.count += 1; return True\n    def deQueue(self) -> bool:\n        if self.count == 0: return False\n        self.front = (self.front + 1) % self.N; self.count -= 1; return True\n    def Front(self) -> int: return -1 if self.count == 0 else self.arr[self.front]\n    def Rear(self) -> int: return -1 if self.count == 0 else self.arr[(self.front + self.count - 1) % self.N]`;
+      if (lang === 'java') return `// Circular Queue (${m} model)\nclass CircularQueue {\n    private int[] arr; private int front = 0, count = 0, N;\n    public CircularQueue(int k) { arr = new int[k]; N = k; }\n    public boolean enQueue(int val) { if (count == N) return false; arr[(front + count) % N] = val; count++; return true; }\n    public boolean deQueue() { if (count == 0) return false; front = (front + 1) % N; count--; return true; }\n    public int Front() { return count == 0 ? -1 : arr[front]; }\n    public int Rear() { return count == 0 ? -1 : arr[(front + count - 1) % N]; }\n}`;
+      if (lang === 'c') return `// Circular Queue (${m} model)\n#include <stdlib.h>\ntypedef struct { int *arr, front, count, N; } CircularQueue;\nCircularQueue* createCQ(int k) { CircularQueue* q = malloc(sizeof(CircularQueue)); q->arr = malloc(sizeof(int)*k); q->front=0; q->count=0; q->N=k; return q; }\nint enQueue(CircularQueue* q, int val) { if (q->count == q->N) return 0; q->arr[(q->front + q->count) % q->N] = val; q->count++; return 1; }\nint deQueue(CircularQueue* q) { if (q->count == 0) return 0; q->front = (q->front + 1) % q->N; q->count--; return 1; }`;
+      return `// Circular Queue (${m} model)\n#include <vector>\nusing namespace std;\nclass CircularQueue {\n    vector<int> arr; int front = 0, count = 0, N;\npublic:\n    CircularQueue(int k) : arr(k), N(k) {}\n    bool enQueue(int val) { if (count == N) return false; arr[(front + count) % N] = val; count++; return true; }\n    bool deQueue() { if (count == 0) return false; front = (front + 1) % N; count--; return true; }\n    int Front() { return count == 0 ? -1 : arr[front]; }\n    int Rear() { return count == 0 ? -1 : arr[(front + count - 1) % N]; }\n};`;
+    }
+
+    /* =========================================================================
+       11. EVENT WIRING, DRAG-AND-DROP & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function stopAllTimers() {
+      stopPlayback();
+      [jos, ma, gas, spsc, rr].forEach((obj) => { if (obj.timer) { clearInterval(obj.timer); obj.timer = null; } });
+      if (race.demoTimer) { clearInterval(race.demoTimer); race.demoTimer = null; }
+      $('josPlayBtn').textContent = '▶ Play'; $('maAutoBtn').textContent = '▶ Auto-Stream';
+      $('gasPlayBtn').textContent = '▶ Play Tour'; $('spscStartBtn').textContent = '▶ Start Threads'; $('rrPlayBtn').textContent = '▶ Play';
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.onclick = () => {
+        stopAllTimers(); state.mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.mode-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${state.mode}`));
+        if (state.mode === 'practice' && !diy.current) generateDIY();
+      };
+    });
+
+    // Sub-tabs
+    const wireSubTabs = (attr, prefix) => {
+      document.querySelectorAll(`[data-${attr}]`).forEach((t) => {
+        t.onclick = () => {
+          stopAllTimers();
+          document.querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('active', x === t));
+          document.querySelectorAll(`[id^="${prefix}-"]`).forEach((p) => p.style.display = p.id === `${prefix}-${t.dataset[attr]}` ? (p.classList.contains('two-col-eq') ? 'grid' : 'block') : 'none');
+        };
+      });
+    };
+    wireSubTabs('algotab', 'algo'); wireSubTabs('contab', 'con'); wireSubTabs('practab', 'prac');
+
+    document.querySelectorAll('.model-tab[data-model]').forEach((t) => t.onclick = () => resetCore(t.dataset.model, state.capacity));
+    document.querySelectorAll('.lang-tab[data-lang]').forEach((t) => {
+      t.onclick = () => { state.lang = t.dataset.lang; document.querySelectorAll('.lang-tab[data-lang]').forEach((x) => x.classList.toggle('active', x === t)); const cur = state.frames[state.frameIdx]; renderCode(cur ? cur.op : state.activeOp, cur ? cur.line : -1); };
+    });
+
+    // Direct Manipulation: Drag Token onto SVG Ring to Enqueue
+    $('valInput').oninput = () => { $('dragTokenVal').textContent = $('valInput').value.trim() || '10'; };
+    $('dragToken').addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', $('valInput').value.trim() || '10'));
+    $('coreSvgStage').addEventListener('dragover', (e) => { e.preventDefault(); $('coreSvgStage').classList.add('drop-active'); });
+    $('coreSvgStage').addEventListener('dragleave', () => $('coreSvgStage').classList.remove('drop-active'));
+    $('coreSvgStage').addEventListener('drop', (e) => { e.preventDefault(); $('coreSvgStage').classList.remove('drop-active'); $('btnEnqueue').click(); });
+
+    $('bitmaskToggle').onchange = (e) => {
+      state.bitmask = e.target.checked;
+      if (state.bitmask && !isPow2(state.capacity)) resetCore(state.model, state.capacity <= 6 ? 4 : state.capacity <= 12 ? 8 : 16);
+      else renderMonitor();
+    };
+    $('staleToggle').onchange = (e) => { state.showStale = e.target.checked; renderCore(state.frames[state.frameIdx]); };
+    $('capSlider').oninput = (e) => {
+      let v = Number(e.target.value);
+      if (state.bitmask && !isPow2(v)) v = v < 6 ? 4 : v < 12 ? 8 : 16;
+      resetCore(state.model, v);
+    };
+    $('speedSelect').onchange = (e) => { state.speed = e.target.value; };
+    $('randBtn').onclick = () => { $('valInput').value = Math.floor(Math.random() * 90) + 10; $('dragTokenVal').textContent = $('valInput').value; };
+
+    $('btnEnqueue').onclick = () => { const v = $('valInput').value.trim(); if (!v) return; loadAndPlay(buildEnqueueFrames(cloneSim(state), v)); if (!isNaN(Number(v))) { state.autoVal = Number(v) + 10; $('valInput').value = state.autoVal; $('dragTokenVal').textContent = state.autoVal; } };
+    $('btnDequeue').onclick = () => loadAndPlay(buildDequeueFrames(cloneSim(state)));
+    $('btnPeekFront').onclick = () => loadAndPlay(buildPeekFrames(cloneSim(state), 'front'));
+    $('btnPeekRear').onclick = () => loadAndPlay(buildPeekFrames(cloneSim(state), 'rear'));
+    $('btnTraverse').onclick = () => loadAndPlay(buildTraverseFrames(cloneSim(state), false));
+    $('btnResize').onclick = () => loadAndPlay(buildResizeFrames(cloneSim(state)));
+    $('btnRandFill').onclick = () => {
+      const sim = cloneSim(state); let all = [];
+      for (let i = 0; i < 3; i++) all = all.concat(buildEnqueueFrames(sim, Math.floor(Math.random() * 89) + 10));
+      loadAndPlay(all);
+    };
+    $('btnClear').onclick = () => resetCore(state.model, state.capacity);
+    $('clearLogBtn').onclick = () => { $('logList').innerHTML = '<div style="text-align:center;color:var(--text-soft);font-size:12px;padding:14px;">Log cleared.</div>'; };
+
+    $('btnRunBatch').onclick = () => {
+      const tokens = $('batchInput').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const sim = cloneSim(state); let all = [];
+      tokens.forEach((tok) => {
+        const p = tok.split(/\s+/), cmd = p[0].toUpperCase();
+        if (cmd === 'E' && p[1]) all = all.concat(buildEnqueueFrames(sim, p[1]));
+        else if (cmd === 'D') all = all.concat(buildDequeueFrames(sim));
+        else if (cmd === 'RESIZE') all = all.concat(buildResizeFrames(sim));
+      });
+      loadAndPlay(all);
+    };
+
+    $('btnStepBack').onclick = () => { stopPlayback(); goToFrame(state.frameIdx - 1); };
+    $('btnStepFwd').onclick = () => { stopPlayback(); goToFrame(state.frameIdx + 1); };
+    $('btnPlayPause').onclick = () => { if (state.isPlaying) stopPlayback(); else { if (state.frameIdx >= state.frames.length - 1) state.frameIdx = -1; state.isPlaying = true; updatePlaybackUI(); stepAuto(); } };
+
+    const runSc = (type) => {
+      resetCore(type === 'resize' && state.model === 'cll' ? 'sentinel' : state.model, Math.min(state.capacity, 6));
+      const sim = cloneSim(state); let all = []; const cap = sim.model === 'reserved' ? sim.capacity - 1 : sim.capacity;
+      if (type === 'wrap') { for (let i = 0; i < cap; i++) all = all.concat(buildEnqueueFrames(sim, (i + 1) * 10)); all = all.concat(buildDequeueFrames(sim), buildDequeueFrames(sim), buildEnqueueFrames(sim, 99)); }
+      else if (type === 'overflow') { for (let i = 0; i < cap; i++) all = all.concat(buildEnqueueFrames(sim, (i + 1) * 10)); all = all.concat(buildEnqueueFrames(sim, 999)); }
+      else if (type === 'reset') { all = all.concat(buildEnqueueFrames(sim, 42), buildEnqueueFrames(sim, 84), buildDequeueFrames(sim), buildDequeueFrames(sim)); }
+      else if (type === 'traverseTrap') { all = all.concat(buildEnqueueFrames(sim, 15), buildEnqueueFrames(sim, 25), buildEnqueueFrames(sim, 35), buildTraverseFrames(sim, true)); }
+      else if (type === 'resize') { for (let i = 0; i < cap; i++) all = all.concat(buildEnqueueFrames(sim, (i + 1) * 10)); all = all.concat(buildDequeueFrames(sim), buildDequeueFrames(sim), buildEnqueueFrames(sim, 77), buildResizeFrames(sim)); }
+      loadAndPlay(all);
+    };
+    $('scWrap').onclick = () => runSc('wrap'); $('scOverflow').onclick = () => runSc('overflow'); $('scReset').onclick = () => runSc('reset'); $('scTraverseTrap').onclick = () => runSc('traverseTrap'); $('scResize').onclick = () => runSc('resize');
+
+    // Mode 2 Events
+    $('josN').oninput = (e) => { $('josNVal').textContent = e.target.value; resetJos(); };
+    $('josK').oninput = (e) => { $('josKVal').textContent = e.target.value; resetJos(); };
+    $('josStepBtn').onclick = stepJos; $('josResetBtn').onclick = resetJos;
+    $('josPlayBtn').onclick = () => { if (jos.timer) { clearInterval(jos.timer); jos.timer = null; $('josPlayBtn').textContent = '▶ Play'; } else { jos.timer = setInterval(stepJos, 550); $('josPlayBtn').textContent = '⏸ Pause'; } };
+
+    $('maW').oninput = (e) => { $('maWVal').textContent = e.target.value; resetMA(); };
+    $('maPushBtn').onclick = () => pushMA(Number($('maValInput').value) || 0);
+    $('maResetBtn').onclick = resetMA;
+    $('maAutoBtn').onclick = () => { if (ma.timer) { clearInterval(ma.timer); ma.timer = null; $('maAutoBtn').textContent = '▶ Auto-Stream'; } else { ma.timer = setInterval(() => pushMA(Math.floor(Math.random() * 45) + 5), 600); $('maAutoBtn').textContent = '⏸ Pause'; } };
+
+    $('gasStepBtn').onclick = stepGas; $('gasResetBtn').onclick = resetGas;
+    $('gasPlayBtn').onclick = () => { if (gas.timer) { clearInterval(gas.timer); gas.timer = null; $('gasPlayBtn').textContent = '▶ Play Tour'; } else { gas.timer = setInterval(stepGas, 750); $('gasPlayBtn').textContent = '⏸ Pause'; } };
+
+    // Mode 3 Events
+    $('spscPadToggle').onchange = renderSPSC; $('spscMode').onchange = renderSPSC; $('spscResetBtn').onclick = resetSPSC;
+    $('spscStartBtn').onclick = () => { if (spsc.timer) { clearInterval(spsc.timer); spsc.timer = null; $('spscStartBtn').textContent = '▶ Start Threads'; } else { spsc.timer = setInterval(tickSPSC, 320); $('spscStartBtn').textContent = '⏸ Pause'; } };
+    $('rrQSlider').oninput = (e) => { $('rrQVal').textContent = e.target.value; resetRR(); };
+    $('rrStepBtn').onclick = stepRR; $('rrResetBtn').onclick = resetRR;
+    $('rrPlayBtn').onclick = () => { if (rr.timer) { clearInterval(rr.timer); rr.timer = null; $('rrPlayBtn').textContent = '▶ Play'; } else { rr.timer = setInterval(stepRR, 650); $('rrPlayBtn').textContent = '⏸ Pause'; } };
+
+    // Mode 4 Events
+    document.querySelectorAll('#bugTabs .model-tab').forEach((t) => t.onclick = () => loadBug(Number(t.dataset.bug)));
+    $('bugRunFailBtn').onclick = () => { const b = BUGS[curBug]; $('bugVizNote').innerHTML = b.failNote; sound.play('error'); };
+    $('bugApplyFixBtn').onclick = () => {
+      const b = BUGS[curBug], res = $('bugResult'); res.style.display = 'block';
+      if (selectedBugOpt === b.ans) {
+        $('bugBadge').textContent = 'PASS'; $('bugBadge').style.background = 'var(--emerald)';
+        res.style.background = 'var(--emerald-soft)'; res.style.borderColor = 'var(--emerald-border)';
+        res.innerHTML = b.passNote; $('bugVizNote').innerHTML = b.passNote; sound.play('wrap');
+      } else {
+        res.style.background = 'var(--rose-soft)'; res.style.borderColor = 'var(--rose-border)';
+        res.innerHTML = '❌ Still failing! Select the correct fix option above and re-test.'; sound.play('error');
+      }
+    };
+
+    // Mode 5 & 6 Events
+    $('diyNextBtn').onclick = generateDIY;
+    document.querySelectorAll('.diy-special').forEach((b) => b.onclick = () => checkDIY(b.dataset.ans));
+    ['sbN', 'sbFront', 'sbRear'].forEach((id) => $(id).addEventListener('input', renderSandbox));
+    $('raceEnqBtn').onclick = raceEnqueue; $('raceDeqBtn').onclick = raceDequeue; $('raceResetBtn').onclick = resetRace;
+    $('raceDemoBtn').onclick = () => {
+      resetRace(); const steps = [raceEnqueue, raceEnqueue, raceEnqueue, raceEnqueue, raceEnqueue, raceDequeue, raceDequeue, raceEnqueue]; let i = 0;
+      race.demoTimer = setInterval(() => { if (i >= steps.length) { clearInterval(race.demoTimer); $('raceBanner').innerHTML = '<strong>FALSE OVERFLOW PROVEN!</strong> Linear Queue rejected enqueue #6 despite 2 free slots, while Circular Queue wrapped cleanly!'; return; } steps[i++](); }, 420);
+    };
+
+    // Header Modals, Theme & Sound
+    $('themeToggleBtn').onclick = () => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; $('themeToggleBtn').textContent = next === 'dark' ? '☀️' : '🌙'; };
+    $('soundToggleBtn').onclick = () => { sound.enabled = !sound.enabled; $('soundToggleBtn').textContent = sound.enabled ? '🔊' : '🔇'; };
+    $('openQuizBtn').onclick = () => { renderQuiz(); $('quizModal').classList.add('open'); };
+    $('openCheatBtn').onclick = () => $('cheatModal').classList.add('open');
+    $('openKbdBtn').onclick = () => $('kbdModal').classList.add('open');
+    $('openExportBtn').onclick = () => { $('exportPre').textContent = getExportCode('cpp'); $('exportModal').classList.add('open'); };
+    document.querySelectorAll('.export-lang').forEach((b) => { b.onclick = () => { document.querySelectorAll('.export-lang').forEach((x) => x.classList.toggle('active', x === b)); $('exportPre').textContent = getExportCode(b.dataset.elang); }; });
+    $('copyExportBtn').onclick = () => {
+      const ta = document.createElement('textarea'); ta.value = $('exportPre').textContent; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(ta);
+      $('copyExportBtn').textContent = '✓ Copied!'; setTimeout(() => { $('copyExportBtn').textContent = '📋 Copy Code'; }, 1400);
+    };
+    document.querySelectorAll('.modal-close').forEach((b) => b.onclick = () => $(b.dataset.close).classList.remove('open'));
+    document.querySelectorAll('.modal-backdrop').forEach((bg) => bg.onclick = (e) => { if (e.target === bg) bg.classList.remove('open'); });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) || state.mode !== 'core') return;
+      if (e.code === 'Space') { e.preventDefault(); $('btnPlayPause').click(); }
+      else if (e.key === 'ArrowLeft') $('btnStepBack').click();
+      else if (e.key === 'ArrowRight') $('btnStepFwd').click();
+      else if (e.key.toLowerCase() === 'e') $('btnEnqueue').click();
+      else if (e.key.toLowerCase() === 'd') $('btnDequeue').click();
+      else if (e.key.toLowerCase() === 'r') $('btnClear').click();
+    });
+
+    // Bootstrap all 6 modes
+    resetCore('sentinel', 8);
+    resetJos(); resetMA(); resetGas();
+    resetSPSC(); resetRR();
+    loadBug(0);
+    renderSandbox();
+    resetRace();
+  </script>
+</body>
+</html>

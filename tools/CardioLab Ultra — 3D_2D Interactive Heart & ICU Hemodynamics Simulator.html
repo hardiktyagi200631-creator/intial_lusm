@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CardioLab Ultra — 3D/2D Interactive Heart & ICU Hemodynamics Simulator</title>
+<style>
+  :root {
+    --bg-0: #070b14;
+    --bg-1: #0c1322;
+    --bg-2: #121c30;
+    --bg-3: #1b2842;
+    --border: #1e2d47;
+    --border-hi: #33486b;
+    --text-0: #f8fafc;
+    --text-1: #cbd5e1;
+    --text-2: #94a3b8;
+    --ecg: #22c55e;
+    --aorta: #ef4444;
+    --lv: #f59e0b;
+    --la: #38bdf8;
+    --cath: #c084fc;
+    --rv: #2dd4bf;
+    --accent: #10b981;
+    --danger: #f43f5e;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg-0);
+    color: var(--text-0);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #263652; border-radius: 99px; }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    height: 100vh;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #e11d48, #881337);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 14px rgba(225, 29, 72, 0.4);
+    border: 1px solid rgba(251, 113, 133, 0.4);
+  }
+  .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-title span { color: var(--ecg); }
+  .brand-sub { font-size: 9.5px; color: var(--text-2); font-family: var(--font-mono); }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--bg-0);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-2);
+    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 6px;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--text-0); }
+  .seg-btn.active { background: var(--bg-3); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+
+  .toolbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 9px; border-radius: 7px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg-2); color: var(--text-1);
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-3); color: #fff; border-color: #4f6b99; }
+  .btn.active { background: rgba(16, 185, 129, 0.18); border-color: var(--accent); color: #6ee7b7; }
+  .btn.active-cath { background: rgba(192, 132, 252, 0.2); border-color: var(--cath); color: #e9d5ff; }
+  .btn.active-steth { background: rgba(56, 189, 248, 0.2); border-color: var(--la); color: #bae6fd; }
+  .btn.active-warn { background: rgba(245, 158, 11, 0.2); border-color: var(--lv); color: #fde68a; }
+  .btn.active-danger { background: rgba(244, 63, 94, 0.22); border-color: var(--danger); color: #fda4af; }
+  .btn-primary { background: #059669; border-color: #10b981; color: #fff; }
+  .btn-primary:hover { background: #10b981; }
+  .btn-danger { background: #be123c; border-color: #f43f5e; color: #fff; }
+  .btn-danger:hover { background: #e11d48; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* MAIN 3-COLUMN WORKSPACE */
+  .workspace {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(410px, 1.15fr) minmax(340px, 0.98fr) 315px;
+    gap: 9px; padding: 9px;
+    overflow: hidden;
+  }
+  @media (max-width: 1260px) {
+    .app-shell { height: auto; }
+    .workspace { grid-template-columns: 1fr 1fr; overflow: visible; }
+    .dock-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    display: flex; flex-direction: column;
+    min-height: 0; overflow: hidden;
+  }
+
+  /* STAGE COLUMN */
+  .stage-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .tool-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 5px; padding: 6px 9px;
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 10px;
+    flex-wrap: wrap; flex-shrink: 0;
+  }
+
+  .canvas-panel {
+    flex: 1; min-height: 360px; position: relative;
+    background: radial-gradient(circle at 50% 48%, #131e35 0%, #070b14 78%);
+  }
+  .canvas-wrap { position: relative; width: 100%; height: 100%; min-height: 350px; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* HUD OVERLAYS */
+  .hud-tl {
+    position: absolute; top: 9px; left: 9px;
+    display: flex; flex-direction: column; gap: 5px;
+    pointer-events: none; z-index: 5;
+  }
+  .alert-pill {
+    display: none; align-items: center; gap: 6px;
+    padding: 5px 9px; border-radius: 7px;
+    font-size: 10.5px; font-weight: 700;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(244, 63, 94, 0.6);
+    background: rgba(136, 19, 55, 0.65); color: #fecdd3;
+  }
+  .alert-pill.show { display: inline-flex; }
+  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #fb7185; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.3); } }
+
+  .float-hud {
+    position: absolute; top: 9px; right: 9px;
+    background: rgba(12, 19, 34, 0.9);
+    border: 1px solid var(--border-hi);
+    border-radius: 9px; padding: 7px 10px;
+    min-width: 175px; max-width: 225px;
+    backdrop-filter: blur(8px);
+    display: none; z-index: 5; pointer-events: none;
+  }
+  .float-hud.show { display: block; }
+  .hud-kicker { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .hud-title { font-size: 12.5px; font-weight: 700; color: #fff; margin: 2px 0 3px; }
+  .hud-row { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 10.5px; }
+  .hud-note { font-size: 9.5px; color: var(--text-2); margin-top: 3px; line-height: 1.3; }
+
+  .stage-hint {
+    position: absolute; bottom: 8px; left: 9px;
+    background: rgba(7, 11, 20, 0.84); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px; font-size: 10px; color: var(--text-2);
+    pointer-events: none;
+  }
+  .stage-mini-ctrl {
+    position: absolute; bottom: 8px; right: 9px;
+    background: rgba(7, 11, 20, 0.88); border: 1px solid var(--border-hi);
+    border-radius: 8px; padding: 5px 8px;
+    display: flex; align-items: center; gap: 8px; z-index: 6;
+  }
+
+  .shock-flash {
+    position: fixed; inset: 0; background: #fff; opacity: 0;
+    pointer-events: none; z-index: 999; transition: opacity 0.25s ease-out;
+  }
+
+  /* SCRUBBER BAR */
+  .stage-controls { padding: 8px 11px; display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .phase-badge {
+    font-size: 10.5px; font-weight: 700; color: var(--ecg);
+    background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35);
+    padding: 3px 8px; border-radius: 6px; font-family: var(--font-mono);
+  }
+  .scrubber-wrap { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 2px; }
+  .scrubber-markers { display: flex; justify-content: space-between; font-size: 8.5px; font-family: var(--font-mono); color: var(--text-2); }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 5px; border-radius: 99px;
+    background: #23334d; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg-0);
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+  }
+
+  /* TELEMETRY COLUMN */
+  .telemetry-col { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+  .vitals-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; flex-shrink: 0; }
+  @media (max-width: 1480px) { .vitals-grid { grid-template-columns: repeat(3, 1fr); } }
+  .vital-box { background: var(--bg-1); border: 1px solid var(--border); border-radius: 8px; padding: 5px 7px; }
+  .vital-lbl { font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: var(--text-2); }
+  .vital-val { font-family: var(--font-mono); font-size: 14px; font-weight: 800; line-height: 1.2; }
+  .vital-sub { font-family: var(--font-mono); font-size: 8.5px; color: var(--text-2); }
+
+  .monitor-card {
+    background: #050811; border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 8px; display: flex; flex-direction: column; min-height: 0;
+  }
+  .monitor-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 9.5px; font-weight: 700; margin-bottom: 3px; flex-shrink: 0; gap: 6px;
+  }
+  .monitor-legend { display: flex; gap: 7px; font-size: 8.5px; font-weight: 600; align-items: center; }
+  .monitor-body { position: relative; flex: 1; min-height: 78px; width: 100%; }
+
+  /* DOCK COLUMN */
+  .dock-col { display: flex; flex-direction: column; min-height: 0; }
+  .dock-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border); background: var(--bg-2); flex-shrink: 0;
+  }
+  .dock-tab {
+    padding: 8px 4px; font-size: 10.5px; font-weight: 700; text-align: center;
+    color: var(--text-2); background: transparent; border: none;
+    border-bottom: 2px solid transparent; cursor: pointer;
+  }
+  .dock-tab:hover { color: #fff; }
+  .dock-tab.active { color: var(--ecg); border-bottom-color: var(--ecg); background: rgba(34, 197, 94, 0.07); }
+
+  .dock-content { flex: 1; overflow-y: auto; padding: 9px; display: flex; flex-direction: column; gap: 9px; }
+  .tab-pane { display: none; flex-direction: column; gap: 9px; }
+  .tab-pane.active { display: flex; }
+
+  .sec-card {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .sec-title {
+    font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-2); display: flex; justify-content: space-between; align-items: center;
+  }
+
+  select.clinical-select {
+    width: 100%; background: var(--bg-1); color: #fff;
+    border: 1px solid var(--border-hi); border-radius: 7px;
+    padding: 6px 8px; font-size: 11.5px; font-weight: 600; outline: none;
+  }
+
+  .drug-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .drug-btn {
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: flex-start;
+    padding: 6px 7px; border-radius: 7px;
+    border: 1px solid var(--border-hi); background: var(--bg-1); color: #fff;
+    cursor: pointer; text-align: left;
+  }
+  .drug-btn:hover { border-color: #64748b; background: #162238; }
+  .drug-name { font-size: 10.5px; font-weight: 700; z-index: 1; }
+  .drug-eff { font-size: 8.5px; color: var(--text-2); z-index: 1; }
+  .drug-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0%; background: var(--accent); transition: width 0.1s linear; }
+
+  .slider-group { display: flex; flex-direction: column; gap: 2px; }
+  .slider-hdr { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 600; }
+  .slider-val { font-family: var(--font-mono); color: var(--ecg); }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(3, 6, 14, 0.8);
+    backdrop-filter: blur(4px); display: none;
+    align-items: center; justify-content: center; padding: 14px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-1); border: 1px solid var(--border-hi); border-radius: 13px;
+    width: 100%; max-width: 880px; max-height: 88vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .modal-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg-2);
+  }
+  .modal-body { padding: 14px; overflow-y: auto; font-size: 12px; line-height: 1.5; color: var(--text-1); }
+
+  /* 12-LEAD ECG GRID */
+  .ecg12-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 720px) { .ecg12-grid { grid-template-columns: repeat(2, 1fr); } }
+  .lead-box {
+    background: #04080f; border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 6px; height: 92px; display: flex; flex-direction: column;
+  }
+  .lead-lbl { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--ecg); display: flex; justify-content: space-between; }
+
+  /* MISSIONS */
+  .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  @media (max-width: 680px) { .mission-grid { grid-template-columns: 1fr; } }
+  .mission-card {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .mission-card.done { border-color: var(--ecg); background: rgba(34, 197, 94, 0.08); }
+  .mission-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; color: #fff; }
+  .mission-badge { font-size: 9.5px; font-family: var(--font-mono); padding: 2px 7px; border-radius: 99px; background: var(--bg-3); color: var(--text-2); }
+  .mission-card.done .mission-badge { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+
+  /* QUIZ */
+  .quiz-q { background: var(--bg-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 9px; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  @media (max-width: 600px) { .quiz-opts { grid-template-columns: 1fr; } }
+  .quiz-opt {
+    text-align: left; padding: 6px 8px; border-radius: 6px;
+    border: 1px solid var(--border-hi); background: var(--bg-1); color: var(--text-1);
+    font-size: 11px; cursor: pointer;
+  }
+  .quiz-opt:hover { border-color: var(--accent); color: #fff; }
+  .quiz-opt.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--ecg); color: #86efac; }
+  .quiz-opt.wrong { background: rgba(244, 63, 94, 0.2); border-color: var(--danger); color: #fda4af; }
+  .quiz-exp { font-size: 10.5px; margin-top: 6px; padding: 6px 8px; border-radius: 6px; display: none; }
+</style>
+</head>
+<body>
+
+<div id="shockFlash" class="shock-flash"></div>
+
+<div class="app-shell">
+  <!-- TOP CLINICAL WORKSTATION HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">CardioLab <span>Ultra</span></div>
+        <div class="brand-sub">4-Chamber Elastance • 3D/2D/Echo • ICU Hemodynamics</div>
+      </div>
+    </div>
+
+    <!-- 3 VISUALIZATION MODES -->
+    <div class="segmented" id="modeSwitch">
+      <button class="seg-btn active" data-mode="2d">🫀 2D Cutaway Lab</button>
+      <button class="seg-btn" data-mode="3d">🧊 3D Interactive Heart</button>
+      <button class="seg-btn" data-mode="echo">📡 Echo & Color Doppler</button>
+    </div>
+
+    <div class="toolbar">
+      <button id="btnBaro" class="btn active" title="Autonomic Baroreceptor Reflex (MAP target 93 mmHg)">⚖️ Baroreflex: ON</button>
+      <button id="btnAudio" class="btn" title="Web Audio API heart sounds & murmurs">🔇 Audio: OFF</button>
+      <button id="btn12Lead" class="btn" title="Open Live 12-Lead ECG Grid">📈 12-Lead ECG</button>
+      <button id="btnMissions" class="btn active-warn" title="6 Guided ICU Clinical Scenarios">🎯 Missions <span id="missionBadgeTop">(0/6)</span></button>
+      <button id="btnCsv" class="btn" title="Record & Export 10Hz Telemetry CSV">⏺ CSV Log</button>
+      <button id="btnStudy" class="btn btn-primary">📘 Study & Quiz</button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- 1. LEFT/CENTER STAGE: DIRECT TOOLS + MAIN CANVAS + SCRUBBER -->
+    <section class="stage-col">
+      <!-- DIRECT ANATOMICAL MANIPULATION TOOLBAR -->
+      <div class="tool-strip">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;" id="toolGroup">
+          <button class="btn active" data-tool="inspect" title="Hover anatomy HUD; click any of the 4 valves to cycle Normal → Stenosis → Regurgitation">🔍 Inspect & Valves</button>
+          <button class="btn" data-tool="cath" title="Drag Swan-Ganz pressure catheter into RA, RV, PA, LA, LV, or Aorta">🟣 Swan-Ganz</button>
+          <button class="btn" data-tool="clamp" title="Drag on ascending aorta to constrict 0–85%">🗜️ Aortic Clamp</button>
+          <button class="btn" data-tool="coronary" title="Click LAD, RCA, or LCx markers to occlude 0% → 50% → 100%">❤️‍🩹 Coronaries</button>
+          <button class="btn" data-tool="steth" title="Drag stethoscope bell over A, P, T, M listening posts">🩺 Stethoscope</button>
+        </div>
+        <button id="btnDoppler2D" class="btn" title="Toggle Color Doppler BART overlay in 2D mode">🌊 Color Doppler</button>
+      </div>
+
+      <!-- MAIN INTERACTIVE CANVAS -->
+      <div class="panel canvas-panel">
+        <div class="canvas-wrap" id="stageWrap">
+          <canvas id="mainCanvas"></canvas>
+
+          <div class="hud-tl">
+            <div id="alertPill" class="alert-pill">
+              <span class="pulse-dot"></span>
+              <span id="alertText">CODE BLUE — V-FIB</span>
+            </div>
+          </div>
+
+          <!-- DYNAMIC FLOATING HUD (CATHETER OR INSPECT) -->
+          <div id="floatHud" class="float-hud">
+            <div id="hudKicker" class="hud-kicker" style="color:var(--cath)">Swan-Ganz Catheter</div>
+            <div id="hudTitle" class="hud-title">Right Ventricle (RV)</div>
+            <div class="hud-row">
+              <span>P: <strong id="hudPress" style="color:var(--cath)">24 mmHg</strong></span>
+              <span>O₂: <strong id="hudO2" style="color:var(--la)">75%</strong></span>
+            </div>
+            <div id="hudNote" class="hud-note">Normal RV: 25/4 mmHg. Drag tip into PA for step-up.</div>
+          </div>
+
+          <div class="stage-hint" id="stageHint">
+            Click any of the 4 valves to cycle Normal → Stenosis → Regurg • Hover chambers for HUD
+          </div>
+
+          <!-- MODE-SPECIFIC MINI CONTROL (2D Layer Peeler OR 3D Slice & Zoom) -->
+          <div class="stage-mini-ctrl" id="miniCtrl2D">
+            <span style="font-size:9.5px;font-weight:700;color:var(--text-2);">Layer</span>
+            <input type="range" id="layerPeeler" min="0" max="100" value="50" style="width:95px;" />
+            <span id="layerLbl" style="font-size:9.5px;font-family:var(--font-mono);color:#fff;width:54px;">Cutaway</span>
+          </div>
+          <div class="stage-mini-ctrl" id="miniCtrl3D" style="display:none;">
+            <span style="font-size:9.5px;font-weight:700;color:var(--text-2);">3D Slice</span>
+            <input type="range" id="slice3D" min="0" max="100" value="0" style="width:85px;" />
+            <button id="btnZoomIn" class="btn" style="padding:2px 6px;">+</button>
+            <button id="btnZoomOut" class="btn" style="padding:2px 6px;">−</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM CARDIAC CYCLE SCRUBBER -->
+      <div class="panel stage-controls">
+        <div class="ctrl-row">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button id="btnPlayPause" class="btn btn-primary">⏸ Pause</button>
+            <button class="btn spd-btn" data-spd="0.2">0.2x</button>
+            <button class="btn spd-btn" data-spd="0.5">0.5x</button>
+            <button class="btn spd-btn active" data-spd="1.0">1.0x</button>
+            <button class="btn spd-btn" data-spd="1.5">1.5x</button>
+          </div>
+          <span id="phaseBadge" class="phase-badge">PHASE 3: VENTRICULAR EJECTION</span>
+        </div>
+        <div class="scrubber-wrap">
+          <div class="scrubber-markers">
+            <span>0% Atrial</span><span>14% S1(MC)</span><span>21% AO</span><span>47% S2(AC)</span><span>57% MO</span><span>100%</span>
+          </div>
+          <input type="range" id="cycleScrubber" min="0" max="1000" value="0" title="Pause and scrub frame-by-frame through the last recorded beat" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RIGHT TELEMETRY & ANALYTICS STACK -->
+    <section class="telemetry-col">
+      <!-- TOP VITALS BAR -->
+      <div class="vitals-grid">
+        <div class="vital-box">
+          <div class="vital-lbl">HR</div>
+          <div class="vital-val" id="vHR" style="color:var(--ecg)">72</div>
+          <div class="vital-sub">BPM</div>
+        </div>
+        <div class="vital-box">
+          <div class="vital-lbl">BP</div>
+          <div class="vital-val" id="vBP" style="color:var(--aorta);font-size:12.5px;">120/80</div>
+          <div class="vital-sub" id="vMAP">MAP 93</div>
+        </div>
+        <div class="vital-box">
+          <div class="vital-lbl">SV</div>
+          <div class="vital-val" id="vSV" style="color:var(--la)">70</div>
+          <div class="vital-sub">mL</div>
+        </div>
+        <div class="vital-box">
+          <div class="vital-lbl">CO</div>
+          <div class="vital-val" id="vCO" style="color:var(--lv)">5.0</div>
+          <div class="vital-sub">L/min</div>
+        </div>
+        <div class="vital-box">
+          <div class="vital-lbl">EF</div>
+          <div class="vital-val" id="vEF" style="color:var(--cath)">58</div>
+          <div class="vital-sub">%</div>
+        </div>
+        <div class="vital-box">
+          <div class="vital-lbl" id="vGradLbl">LV Peak</div>
+          <div class="vital-val" id="vGrad" style="color:var(--rv)">120</div>
+          <div class="vital-sub" id="vGradSub">mmHg</div>
+        </div>
+      </div>
+
+      <!-- MONITOR 1: SWEEPING ECG -->
+      <div class="monitor-card" style="flex:0.82;">
+        <div class="monitor-hdr">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="color:var(--ecg)">● ECG</span>
+            <select id="ecgLeadSel" style="background:#0c1322;color:#22c55e;border:1px solid #1e2d47;border-radius:4px;font-size:9.5px;padding:1px 4px;font-family:var(--font-mono);">
+              <option value="II">Lead II</option>
+              <option value="V2">V2 (Anterior)</option>
+              <option value="aVF">aVF (Inferior)</option>
+              <option value="V5">V5 (Lateral)</option>
+            </select>
+          </div>
+          <span id="ecgStatus" style="font-family:var(--font-mono);color:var(--text-2)">Normal Sinus Rhythm</span>
+        </div>
+        <div class="monitor-body"><canvas id="ecgCanvas"></canvas></div>
+      </div>
+
+      <!-- MONITOR 2: SYNCHRONIZED WIGGERS + PHONO + CATHETER -->
+      <div class="monitor-card" style="flex:1.15;">
+        <div class="monitor-hdr">
+          <span>WIGGERS & PHONO (mmHg)</span>
+          <div class="monitor-legend">
+            <span style="color:var(--aorta)">■Ao</span>
+            <span style="color:var(--lv)">■LV</span>
+            <span style="color:var(--la)">■LA</span>
+            <span style="color:var(--cath)">■Cath</span>
+            <span style="color:var(--rv)">■Vol</span>
+          </div>
+        </div>
+        <div class="monitor-body"><canvas id="wiggersCanvas"></canvas></div>
+      </div>
+
+      <!-- MONITOR 3: TABBED ANALYTICS (PV LOOPS | FRANK-STARLING & GUYTON) -->
+      <div class="monitor-card" style="flex:1.22;">
+        <div class="monitor-hdr">
+          <div style="display:flex;gap:4px;">
+            <button id="tabPV" class="btn active" style="padding:2px 6px;font-size:9.5px;">LV & RV PV Loops</button>
+            <button id="tabFS" class="btn" style="padding:2px 6px;font-size:9.5px;">Frank-Starling & Guyton</button>
+          </div>
+          <div id="pvTools" style="display:flex;gap:4px;align-items:center;">
+            <span id="pvaReadout" style="font-family:var(--font-mono);color:var(--text-2);font-size:8.5px;">PVA: 8.4k</span>
+            <button id="btnSnapPV" class="btn" style="padding:1px 5px;font-size:9px;" title="Save up to 3 ghost PV loops">📸 Snap</button>
+            <button id="btnClearPV" class="btn" style="padding:1px 5px;font-size:9px;">✕</button>
+          </div>
+        </div>
+        <div class="monitor-body"><canvas id="analyticsCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- 3. FAR-RIGHT ICU / ACLS INTERVENTION DECK -->
+    <aside class="panel dock-col">
+      <div class="dock-tabs">
+        <button class="dock-tab active" data-tab="presets">Presets & Drugs</button>
+        <button class="dock-tab" data-tab="devices">ICU Devices</button>
+        <button class="dock-tab" data-tab="params">Parameters</button>
+      </div>
+
+      <div class="dock-content">
+        <!-- TAB 1: PRESETS & 8 IV DRUGS -->
+        <div id="pane-presets" class="tab-pane active">
+          <div class="sec-card">
+            <div class="sec-title">Clinical Condition Preset</div>
+            <select id="condSelect" class="clinical-select">
+              <option value="normal">Normal Sinus Rhythm</option>
+              <option value="exercise">Aerobic Exercise</option>
+              <option value="htn">Systemic Hypertension</option>
+              <option value="stenosis">Severe Aortic Stenosis</option>
+              <option value="mr">Mitral Regurgitation</option>
+              <option value="hf">Heart Failure (HFrEF)</option>
+              <option value="afib">Atrial Fibrillation (AFib)</option>
+              <option value="stemi">Acute LAD Anterior STEMI</option>
+              <option value="avblock">Complete (3rd-Deg) AV Block</option>
+              <option value="vtach">Ventricular Tachycardia (VT)</option>
+              <option value="vfib">Ventricular Fibrillation (Code Blue)</option>
+            </select>
+            <div id="condNote" style="font-size:10px;color:var(--text-2);line-height:1.35;">
+              Normal resting hemodynamics: balanced preload, contractility, and systemic resistance.
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-title"><span>IV Pharmacology (8 Agents)</span><span style="font-size:8.5px;color:var(--ecg)">PK Decay</span></div>
+            <div class="drug-grid">
+              <button class="drug-btn" data-drug="epi"><span class="drug-name">Epinephrine</span><span class="drug-eff">+HR +Emax +SVR</span><div class="drug-bar" id="bar-epi"></div></button>
+              <button class="drug-btn" data-drug="norepi"><span class="drug-name">Norepinephrine</span><span class="drug-eff">++SVR +Emax</span><div class="drug-bar" id="bar-norepi" style="background:var(--aorta)"></div></button>
+              <button class="drug-btn" data-drug="bb"><span class="drug-name">Metoprolol</span><span class="drug-eff">-HR -Emax</span><div class="drug-bar" id="bar-bb" style="background:var(--la)"></div></button>
+              <button class="drug-btn" data-drug="ntg"><span class="drug-name">Nitroglycerin</span><span class="drug-eff">-Preload -SVR</span><div class="drug-bar" id="bar-ntg" style="background:var(--lv)"></div></button>
+              <button class="drug-btn" data-drug="atropine"><span class="drug-name">Atropine</span><span class="drug-eff">++HR (Vagolytic)</span><div class="drug-bar" id="bar-atropine" style="background:var(--rv)"></div></button>
+              <button class="drug-btn" data-drug="amio"><span class="drug-name">Amiodarone</span><span class="drug-eff">Antiarrhythmic</span><div class="drug-bar" id="bar-amio" style="background:#f472b6"></div></button>
+              <button class="drug-btn" data-drug="saline"><span class="drug-name">500mL Saline</span><span class="drug-eff">+Preload (EDV)</span><div class="drug-bar" id="bar-saline" style="background:var(--cath)"></div></button>
+              <button class="drug-btn" data-drug="furosemide"><span class="drug-name">Furosemide</span><span class="drug-eff">-Preload (Diuretic)</span><div class="drug-bar" id="bar-furosemide" style="background:#60a5fa"></div></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ICU ELECTRICAL & MECHANICAL DEVICES -->
+        <div id="pane-devices" class="tab-pane">
+          <div class="sec-card">
+            <div class="sec-title"><span>Defibrillator / Cardioversion</span><span id="lblJoules" style="color:var(--lv);font-family:var(--font-mono)">200 J</span></div>
+            <input type="range" id="slJoules" min="50" max="360" step="10" value="200" />
+            <div style="display:flex;gap:6px;margin-top:3px;">
+              <button id="btnCharge" class="btn active-warn" style="flex:1;justify-content:center;">🔋 Charge</button>
+              <button id="btnShock" class="btn btn-danger" style="flex:1;justify-content:center;" disabled>⚡ SHOCK!</button>
+            </div>
+            <div id="defibStatus" style="font-size:9.5px;font-family:var(--font-mono);color:var(--text-2);text-align:center;">Standby — Select Joules & Charge</div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-title">Temporary Pacemaker & Ectopy</div>
+            <div style="display:flex;gap:6px;">
+              <button id="btnPacer" class="btn" style="flex:1;justify-content:center;">📟 Pacer: OFF</button>
+              <button id="btnPVC" class="btn" style="flex:1;justify-content:center;">⚡ Trigger PVC</button>
+            </div>
+            <div class="slider-group" style="margin-top:2px;">
+              <div class="slider-hdr"><span>Pacer Rate</span><span class="slider-val" id="valPacerRate">75 BPM</span></div>
+              <input type="range" id="slPacerRate" min="40" max="140" value="75" />
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-title">Mechanical Circulatory Support</div>
+            <button id="btnIABP" class="btn" style="justify-content:center;">🎈 IABP Counterpulsation: OFF</button>
+            <div style="font-size:9.5px;color:var(--text-2);line-height:1.35;">
+              Intra-Aortic Balloon Pump inflates in diastole (augmenting coronary perfusion) and deflates in systole (reducing LV afterload).
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: MANUAL HEMODYNAMIC PARAMETERS -->
+        <div id="pane-params" class="tab-pane">
+          <div class="sec-card">
+            <div class="sec-title">Hemodynamic Sliders</div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>Heart Rate Override</span><span class="slider-val" id="lblHR">72 BPM</span></div>
+              <input type="range" id="slHR" min="30" max="185" value="72" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>Preload (Venous Return)</span><span class="slider-val" id="lblPreload">100%</span></div>
+              <input type="range" id="slPreload" min="55" max="160" value="100" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>LV Contractility (Emax)</span><span class="slider-val" id="lblEmax">2.4 mmHg/mL</span></div>
+              <input type="range" id="slEmax" min="6" max="48" value="24" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>Afterload (SVR)</span><span class="slider-val" id="lblSVR">100%</span></div>
+              <input type="range" id="slSVR" min="55" max="185" value="100" />
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-title">Direct Vascular & Coronary Modifiers</div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>Aortic Clamp</span><span class="slider-val" id="lblClamp" style="color:var(--aorta)">0%</span></div>
+              <input type="range" id="slClamp" min="0" max="85" value="0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>LAD Occlusion (Anterior)</span><span class="slider-val" id="lblLAD" style="color:var(--danger)">0%</span></div>
+              <input type="range" id="slLAD" min="0" max="100" step="50" value="0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>RCA Occlusion (Inferior)</span><span class="slider-val" id="lblRCA" style="color:var(--danger)">0%</span></div>
+              <input type="range" id="slRCA" min="0" max="100" step="50" value="0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-hdr"><span>LCx Occlusion (Lateral)</span><span class="slider-val" id="lblLCx" style="color:var(--danger)">0%</span></div>
+              <input type="range" id="slLCx" min="0" max="100" step="50" value="0" />
+            </div>
+            <div style="display:flex;gap:6px;margin-top:3px;">
+              <button id="btnBloodColor" class="btn" style="flex:1;justify-content:center;">🩸 Realistic Blood</button>
+              <button id="btnResetAll" class="btn">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- MODAL 1: LIVE 12-LEAD ECG -->
+<div id="modal12Lead" class="modal-backdrop">
+  <div class="modal-box" style="max-width:960px;">
+    <div class="modal-hdr">
+      <div>
+        <strong style="color:#fff;font-size:13px;">Live 12-Lead Diagnostic ECG</strong>
+        <span id="ecg12Summary" style="margin-left:10px;font-family:var(--font-mono);font-size:11px;color:var(--ecg);">Normal Sinus Rhythm — No Acute ST-T Changes</span>
+      </div>
+      <button class="btn close-modal" data-close="modal12Lead">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="ecg12-grid" id="ecg12Grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: 6 ICU CLINICAL MISSIONS -->
+<div id="modalMissions" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <strong style="color:#fff;font-size:13px;">Guided ICU Clinical Lab Missions (Auto-Detected)</strong>
+      <button class="btn close-modal" data-close="modalMissions">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="mission-grid">
+        <div class="mission-card" id="m-cath">
+          <div class="mission-hdr"><span>1. Right Heart Catheterization</span><span class="mission-badge" id="mb-cath">0/3</span></div>
+          <div>Select <strong>Swan-Ganz</strong> tool and advance the purple tip through <strong>RA → RV → PA</strong> to observe the physiological pressure step-up.</div>
+        </div>
+        <div class="mission-card" id="m-stemi">
+          <div class="mission-hdr"><span>2. Acute Anterior STEMI</span><span class="mission-badge" id="mb-stemi">0/3</span></div>
+          <div>Occlude <strong>LAD 100%</strong>, open <strong>12-Lead ECG</strong> to inspect V1–V4 ST elevation, then stabilize with <strong>Nitroglycerin + IABP</strong>.</div>
+        </div>
+        <div class="mission-card" id="m-defib">
+          <div class="mission-hdr"><span>3. Code Blue: V-Fib Arrest</span><span class="mission-badge" id="mb-defib">TODO</span></div>
+          <div>Activate <strong>Ventricular Fibrillation</strong> preset, charge Defibrillator to <strong>≥200J</strong>, and deliver a shock to restore Sinus Rhythm.</div>
+        </div>
+        <div class="mission-card" id="m-as">
+          <div class="mission-hdr"><span>4. Severe Aortic Stenosis Doppler</span><span class="mission-badge" id="mb-as">0/2</span></div>
+          <div>Induce <strong>Aortic Stenosis</strong> (preset or click Aortic Valve), switch to <strong>Echo & Color Doppler</strong> mode, and verify gradient <strong>&gt;40 mmHg</strong>.</div>
+        </div>
+        <div class="mission-card" id="m-pv">
+          <div class="mission-hdr"><span>5. Frank-Starling & PV Loop Lab</span><span class="mission-badge" id="mb-pv">0/2</span></div>
+          <div>Click <strong>📸 Snap</strong> on the PV Loop monitor to save a Baseline ghost loop, then give <strong>Epinephrine</strong> or clamp the Aorta to compare.</div>
+        </div>
+        <div class="mission-card" id="m-avb">
+          <div class="mission-hdr"><span>6. Complete Heart Block Rescue</span><span class="mission-badge" id="mb-avb">TODO</span></div>
+          <div>Select <strong>Complete (3rd-Deg) AV Block</strong>, then engage the <strong>Temporary Pacemaker ≥70 bpm</strong> to restore Cardiac Output &gt;4.5 L/min.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: CSV TELEMETRY LOGGER -->
+<div id="modalCsv" class="modal-backdrop">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-hdr">
+      <strong style="color:#fff;font-size:13px;">10Hz Hemodynamic CSV Data Logger</strong>
+      <button class="btn close-modal" data-close="modalCsv">✕ Close</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <p>Capture synchronized 10Hz telemetry (<code>Time, HR, SBP, DBP, MAP, LVP, LVV, SV, CO, EF, CathP</code>) for spreadsheet or lab report analysis.</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-2);padding:10px;border-radius:8px;border:1px solid var(--border);">
+        <span id="csvStatus" style="font-family:var(--font-mono);color:var(--text-1);">Idle — 0 samples recorded</span>
+        <div style="display:flex;gap:6px;">
+          <button id="btnCsvRec" class="btn btn-danger">⏺ Start Recording</button>
+          <button id="btnCsvDown" class="btn btn-primary" disabled>⬇ Download .CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: STUDY GUIDE & 10-QUESTION QUIZ -->
+<div id="modalStudy" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div style="display:flex;gap:6px;">
+        <button id="mTabGuide" class="btn btn-primary">Physiology Reference</button>
+        <button id="mTabQuiz" class="btn">Board-Style Quiz (10 Qs)</button>
+      </div>
+      <button class="btn close-modal" data-close="modalStudy">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div id="guidePane">
+        <h3 style="color:#fff;margin-bottom:6px;">1. Suga-Sagawa Elastance & Windkessel Physics</h3>
+        <p style="margin-bottom:8px;">LV pressure follows time-varying elastance <code>P(t) = E(t)·(V - Vd)</code> coupled to systemic arterial resistance (SVR) and compliance (Windkessel). The area inside the PV loop equals Stroke Work; adding potential energy yields the Pressure-Volume Area (PVA), a linear proxy for myocardial O₂ consumption (MVO₂).</p>
+        <h3 style="color:#fff;margin-bottom:6px;">2. 12-Lead Coronary STEMI Territories</h3>
+        <ul style="padding-left:18px;margin-bottom:8px;">
+          <li><strong>LAD (Anterior):</strong> ST-elevation in <code>V1–V4</code>.</li>
+          <li><strong>RCA (Inferior):</strong> ST-elevation in <code>II, III, aVF</code> with reciprocal depression in <code>aVL</code> and AV nodal block risk.</li>
+          <li><strong>LCx (Lateral):</strong> ST-elevation in <code>I, aVL, V5–V6</code>.</li>
+        </ul>
+        <h3 style="color:#fff;margin-bottom:6px;">3. Doppler & Simplified Bernoulli Equation</h3>
+        <p>Transvalvular pressure gradients are estimated via <code>ΔP = 4v²</code>. Severe Aortic Stenosis typically produces a peak jet velocity &gt;4.0 m/s (ΔP &gt;64 mmHg) and a crescendo-decrescendo systolic murmur at the right upper sternal border.</p>
+      </div>
+      <div id="quizPane" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="color:#fff;">Cardiology Self-Check</h3>
+          <span id="quizScore" style="font-family:var(--font-mono);color:var(--ecg);font-weight:700;">Score: 0 / 10</span>
+        </div>
+        <div id="quizList"></div>
+        <button id="btnResetQuiz" class="btn" style="margin-top:6px;">↺ Reset Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. SAFE MATH & CONSTANTS
+  // =========================================================================
+  const clamp = (v, lo, hi) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo);
+  const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+  const gauss = (x, mu, sig) => Math.exp(-0.5 * Math.pow((x - mu) / sig, 2));
+
+  const CONDITIONS = {
+    normal: { name: 'Normal Sinus Rhythm', hr: 72, preload: 100, emax: 2.4, svr: 100, valves: [0,0,0,0], rhythm: 'nsr', lad:0, rca:0, lcx:0, note: 'Balanced resting hemodynamics: normal preload, contractility, and systemic resistance.' },
+    exercise: { name: 'Aerobic Exercise', hr: 138, preload: 122, emax: 3.8, svr: 72, valves: [0,0,0,0], rhythm: 'nsr', lad:0, rca:0, lcx:0, note: 'Sympathetic surge raises HR & Emax while skeletal muscle vasodilation lowers SVR, tripling CO.' },
+    htn: { name: 'Systemic Hypertension', hr: 78, preload: 102, emax: 2.7, svr: 158, valves: [0,0,0,0], rhythm: 'nsr', lad:0, rca:0, lcx:0, note: 'Elevated SVR increases afterload, making the LV PV loop taller and narrower.' },
+    stenosis: { name: 'Severe Aortic Stenosis', hr: 76, preload: 108, emax: 2.8, svr: 105, valves: [1,0,0,0], rhythm: 'nsr', lad:0, rca:0, lcx:0, note: 'High aortic outflow resistance creates a large LV-to-Ao gradient (>50 mmHg) and crescendo-decrescendo murmur.' },
+    mr: { name: 'Mitral Regurgitation', hr: 88, preload: 118, emax: 2.6, svr: 92, valves: [0,2,0,0], rhythm: 'nsr', lad:0, rca:0, lcx:0, note: 'Systolic leak from LV into LA generates a giant LA V-wave, reduced forward SV, and holosystolic apical murmur.' },
+    hf: { name: 'Heart Failure (HFrEF)', hr: 96, preload: 135, emax: 0.95, svr: 130, valves: [0,0,0,0], rhythm: 'nsr', lad:0, rca:0, lcx:0, note: 'Depressed contractility shifts the PV loop rightward with low EF (<35%) and an S3 gallop.' },
+    afib: { name: 'Atrial Fibrillation', hr: 116, preload: 95, emax: 2.3, svr: 105, valves: [0,0,0,0], rhythm: 'afib', lad:0, rca:0, lcx:0, note: 'Chaotic atrial activity eliminates P-waves and atrial kick; irregularly irregular R-R intervals.' },
+    stemi: { name: 'Acute LAD Anterior STEMI', hr: 94, preload: 110, emax: 1.8, svr: 115, valves: [0,0,0,0], rhythm: 'nsr', lad:100, rca:0, lcx:0, note: '100% LAD occlusion causes anterior/apical akinesis and ST-segment elevation in leads V1–V4.' },
+    avblock: { name: 'Complete (3rd-Deg) AV Block', hr: 35, preload: 108, emax: 2.2, svr: 112, valves: [0,0,0,0], rhythm: 'avb', lad:0, rca:0, lcx:0, note: 'Complete AV dissociation: P-waves march at 75 bpm while ventricular escape beats at 35 bpm. Engage Pacemaker!' },
+    vtach: { name: 'Ventricular Tachycardia', hr: 172, preload: 90, emax: 1.5, svr: 110, valves: [0,0,0,0], rhythm: 'vtach', lad:0, rca:0, lcx:0, note: 'Wide-complex rapid ventricular rhythm with severely compromised diastolic filling and hypotension.' },
+    vfib: { name: 'Ventricular Fibrillation (Code Blue)', hr: 180, preload: 100, emax: 0.1, svr: 100, valves: [0,0,0,0], rhythm: 'vfib', lad:0, rca:0, lcx:0, note: 'Chaotic lethal electrical activity with zero cardiac output. Charge Defibrillator ≥200J and SHOCK immediately!' }
+  };
+
+  const AUSC_ZONES = [
+    { id: 'aortic', label: 'A', name: 'Aortic (RUSB)', x: 24, y: -38 },
+    { id: 'pulmonic', label: 'P', name: 'Pulmonic (LUSB)', x: -28, y: -42 },
+    { id: 'tricuspid', label: 'T', name: 'Tricuspid (LLSB)', x: -64, y: 12 },
+    { id: 'mitral', label: 'M', name: 'Mitral / Apex', x: 56, y: 84 }
+  ];
+
+  // Valve order: 0=Aortic, 1=Mitral, 2=Tricuspid, 3=Pulmonary. State: 0=Normal, 1=Stenosis, 2=Regurg
+  const VALVE_NAMES = ['Aortic Valve', 'Mitral Valve', 'Tricuspid Valve', 'Pulmonary Valve'];
+  const VALVE_STATES = ['Normal', 'Stenosis', 'Regurgitation'];
+  const VALVE_POS_2D = [
+    { x: 20, y: -14 },  // Aortic
+    { x: 64, y: 2 },    // Mitral
+    { x: -66, y: 4 },   // Tricuspid
+    { x: -24, y: -14 }  // Pulmonary
+  ];
+
+  const LEADS_12 = ['I','aVR','V1','V4','II','aVL','V2','V5','III','aVF','V3','V6'];
+
+  // =========================================================================
+  // 2. GLOBAL SIMULATION STATE
+  // =========================================================================
+  const state = {
+    viewMode: '2d', // '2d' | '3d' | 'echo'
+    tool: 'inspect', // 'inspect' | 'cath' | 'clamp' | 'coronary' | 'steth'
+    doppler2D: false,
+    analyticsTab: 'pv', // 'pv' | 'fs'
+    playing: true,
+    speed: 1.0,
+    layerPeel: 50,
+    bloodMode: 'physiological',
+    baroEnabled: true,
+    audioEnabled: false,
+    ecgLead: 'II',
+
+    // 3D Camera
+    rotY: 0.25,
+    rotX: 0.12,
+    zoom3D: 1.0,
+    slice3D: 0,
+
+    // Interactive positions (2D heart-local coords)
+    cathPos: { x: -76, y: -40 }, // Start in RA
+    stethPos: { x: 56, y: 84 },
+    hoverZone: null,
+    dragging: null,
+    lastPtr: { x: 0, y: 0 },
+
+    // Condition & Physiology
+    condKey: 'normal',
+    rhythm: 'nsr', // 'nsr' | 'afib' | 'vtach' | 'vfib' | 'avb'
+    baseHR: 72,
+    basePreload: 100,
+    baseEmax: 2.4,
+    baseSVR: 100,
+    valves: [0, 0, 0, 0], // [Ao, MV, TV, PV]
+    aorticClamp: 0,
+    lad: 0, rca: 0, lcx: 0,
+
+    // Baroreflex
+    baroHR: 0, baroSVR: 0, baroEmax: 0,
+
+    // 8 IV Drugs (0..1)
+    drugs: { epi: 0, norepi: 0, bb: 0, ntg: 0, atropine: 0, amio: 0, saline: 0, furosemide: 0 },
+
+    // Devices
+    joules: 200,
+    defibCharged: false,
+    pacerOn: false,
+    pacerRate: 75,
+    iabpOn: false,
+    pvcPending: false,
+    inPVC: false,
+    afibFactor: 1.0,
+    atrialPhase: 0, // Independent for 3rd-deg AV block
+
+    // 4-Chamber Hemodynamics
+    cyclePos: 0,
+    vLV: 120, pLV: 8,
+    vRV: 125, pRV: 5,
+    pAo: 82, pLA: 8, pRA: 4, pPA: 12,
+    qAo: 0, qMR: 0, qAR: 0, qPA: 0,
+    peakVel: 1.1, bernoulliDP: 5,
+    phono: 0,
+
+    // Beat-to-beat metrics
+    beatSBP: 120, beatDBP: 80, runSBP: 120, runDBP: 80,
+    beatEDV: 120, beatESV: 50, runMaxV: 120, runMinV: 50,
+    beatPeakLV: 120, runPeakLV: 120,
+    displayHR: 72, displaySV: 70, displayCO: 5.0, displayEF: 58, displayMAP: 93,
+
+    // Cycle Recorder for Scrubbing
+    cycleFrames: [],
+    scrubFrame: null,
+
+    // PV Snapshots (up to 3)
+    pvSnapshots: [],
+
+    // Audio triggers
+    s1Fired: false, s2Fired: false, s3Fired: false, murmurFired: false,
+
+    // Missions
+    missions: {
+      cathRA: false, cathRV: false, cathPA: false,
+      stemiLad: false, stemi12: false, stemiStab: false,
+      defib: false,
+      asInduced: false, asEcho: false,
+      pvSnap: false, pvShift: false,
+      avbDone: false
+    },
+
+    // CSV Logger
+    csvRec: false,
+    csvRows: [],
+    csvAccum: 0,
+
+    // Particles
+    particles: [],
+    view2D: { cx: 250, cy: 230, scale: 1 }
+  };
+
+  for (let i = 0; i < 64; i++) {
+    state.particles.push({ side: i < 32 ? 'R' : 'L', t: (i % 32) / 32, off: (Math.random() - 0.5) * 14, r: 2.2 + Math.random() * 1.4 });
+  }
+
+  // =========================================================================
+  // 3. WEB AUDIO ENGINE
+  // =========================================================================
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function getStethGain(zoneId) {
+    if (state.tool !== 'steth') return 1.0;
+    const z = AUSC_ZONES.find(a => a.id === zoneId);
+    if (!z) return 0.7;
+    return clamp(1.45 - Math.hypot(state.stethPos.x - z.x, state.stethPos.y - z.y) / 145, 0.25, 1.45);
+  }
+
+  function playHeartSound(type) {
+    if (!state.audioEnabled || !audioCtx || state.rhythm === 'vfib') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const filt = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      filt.type = 'lowpass';
+      let g = 1.0;
+      if (type === 'S1') {
+        g = Math.max(getStethGain('mitral'), getStethGain('tricuspid'));
+        osc.frequency.setValueAtTime(62, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.11);
+        filt.frequency.setValueAtTime(125, now);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.45 * g, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.125);
+      } else if (type === 'S2') {
+        g = Math.max(getStethGain('aortic'), getStethGain('pulmonic'));
+        osc.frequency.setValueAtTime(92, now); osc.frequency.exponentialRampToValueAtTime(44, now + 0.085);
+        filt.frequency.setValueAtTime(190, now);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.38 * g, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      } else if (type === 'S3') {
+        g = getStethGain('mitral');
+        osc.frequency.setValueAtTime(42, now); osc.frequency.exponentialRampToValueAtTime(24, now + 0.09);
+        filt.frequency.setValueAtTime(85, now);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.24 * g, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+      }
+      osc.connect(filt); filt.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.14);
+    } catch (_) {}
+  }
+
+  function playMurmur(kind) {
+    if (!state.audioEnabled || !audioCtx || state.rhythm === 'vfib') return;
+    try {
+      const now = audioCtx.currentTime;
+      const dur = clamp((60 / Math.max(35, state.displayHR)) * 0.28 / state.speed, 0.12, 0.4);
+      const len = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.55;
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const filt = audioCtx.createBiquadFilter(); filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(kind === 'as' ? 380 : 520, now); filt.Q.setValueAtTime(2.0, now);
+      const g = kind === 'as' ? getStethGain('aortic') : getStethGain('mitral');
+      const amp = 0.16 * g;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(amp, now + dur * 0.45);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filt); filt.connect(gain); gain.connect(audioCtx.destination);
+      src.start(now);
+    } catch (_) {}
+  }
+
+  function playDefibTone(type) {
+    initAudio();
+    if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      if (type === 'charge') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(400, now); osc.frequency.exponentialRampToValueAtTime(1550, now + 0.75);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.14, now + 0.05); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.8);
+      } else {
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.22);
+        gain.gain.setValueAtTime(0.45, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.25);
+      }
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 4. COUPLED 4-CHAMBER SUGA-SAGAWA ELASTANCE + WINDKESSEL ENGINE
+  // =========================================================================
+  function getEffectiveParams() {
+    const d = state.drugs;
+    let hr = state.baseHR + d.epi * 44 + d.atropine * 38 - d.bb * 24 - d.amio * 16 + (state.baroEnabled ? state.baroHR : 0);
+    if (state.rhythm === 'avb') hr = 35;
+    if (state.pacerOn && state.rhythm !== 'vfib') hr = Math.max(hr, state.pacerRate);
+    hr = clamp(hr, 28, 200);
+
+    const ischDrop = (state.lad * 0.38 + state.rca * 0.16 + state.lcx * 0.22) / 100;
+    let emax = state.baseEmax + d.epi * 1.3 + d.norepi * 0.55 - d.bb * 0.7 + (state.baroEnabled ? state.baroEmax : 0);
+    emax *= clamp(1 - ischDrop, 0.35, 1.0);
+    if (state.inPVC) emax *= 0.62;
+    if (state.rhythm === 'vtach') emax *= 0.72;
+    if (state.rhythm === 'vfib') emax = 0.08;
+    emax = clamp(emax, 0.08, 5.2);
+
+    let preload = state.basePreload + d.saline * 30 - d.ntg * 22 - d.furosemide * 26;
+    preload = clamp(preload, 50, 175);
+
+    let svr = state.baseSVR + d.epi * 24 + d.norepi * 48 - d.ntg * 26 + (state.baroEnabled ? state.baroSVR : 0);
+    if (state.iabpOn) svr *= 0.86; // Systolic afterload reduction
+    svr = clamp(svr, 45, 240);
+
+    const asFactor = (state.valves[0] === 1 ? 0.76 : 0) + (state.aorticClamp / 100) * 0.85;
+    return { hr, emax, preload, svr, asFactor: clamp(asFactor, 0, 0.94) };
+  }
+
+  function normElastance(phi) {
+    if (phi < 0.14 || phi > 0.56) return 0;
+    const t = (phi - 0.14) / 0.42;
+    return Math.pow(Math.sin(t * Math.PI), 1.45);
+  }
+
+  function stepPhysics(dtReal) {
+    const eff = getEffectiveParams();
+
+    // Pharmacokinetic decay
+    const decayFast = Math.exp(-dtReal / 22);
+    const decaySlow = Math.exp(-dtReal / 34);
+    state.drugs.epi *= decayFast;
+    state.drugs.norepi *= decayFast;
+    state.drugs.bb *= decaySlow;
+    state.drugs.ntg *= decayFast;
+    state.drugs.atropine *= decaySlow;
+    state.drugs.amio *= decaySlow;
+    state.drugs.saline *= decaySlow;
+    state.drugs.furosemide *= decaySlow;
+
+    // Amiodarone can chemically cardiovert VTach
+    if (state.rhythm === 'vtach' && state.drugs.amio > 0.7) {
+      state.rhythm = 'nsr'; state.baseHR = 78;
+      document.getElementById('ecgStatus').textContent = 'Converted to Sinus (Amiodarone)';
+    }
+
+    const beatRate = (eff.hr / 60) * state.speed * (state.rhythm === 'afib' ? state.afibFactor : 1.0);
+    state.cyclePos += dtReal * beatRate;
+    state.atrialPhase = (state.atrialPhase + dtReal * (75 / 60) * state.speed) % 1.0;
+
+    if (state.cyclePos >= 1.0) {
+      state.cyclePos -= 1.0;
+      state.s1Fired = state.s2Fired = state.s3Fired = state.murmurFired = false;
+
+      state.beatSBP = clamp(state.runSBP, 12, 260);
+      state.beatDBP = clamp(state.runDBP, 6, 180);
+      state.beatEDV = clamp(state.runMaxV, 40, 225);
+      state.beatESV = clamp(state.runMinV, 15, 195);
+      state.beatPeakLV = clamp(state.runPeakLV, 12, 260);
+
+      state.runSBP = state.pAo; state.runDBP = state.pAo;
+      state.runMaxV = state.vLV; state.runMinV = state.vLV; state.runPeakLV = state.pLV;
+
+      if (state.rhythm === 'afib') state.afibFactor = 0.65 + Math.random() * 0.72;
+      if (state.inPVC) state.inPVC = false;
+      if (state.pvcPending) { state.pvcPending = false; state.inPVC = true; }
+    }
+
+    // 10 sub-steps per frame
+    const subSteps = 10;
+    const dt = (dtReal * state.speed) / subSteps;
+    const Vd = 15, EedLV = 0.12, EedRV = 0.05;
+    const Cao = 1.35, Rsys = 1.22 * (eff.svr / 100);
+    const Rao = 0.032 + eff.asFactor * 0.44;
+    const Rmv = state.valves[1] === 1 ? 0.14 : 0.025; // Mitral stenosis raises inflow R
+    const pFill = 7.0 * (eff.preload / 100);
+
+    state.phono *= 0.82;
+
+    for (let s = 0; s < subSteps; s++) {
+      const phi = state.cyclePos;
+      if (state.rhythm === 'vfib') {
+        state.pLV = lerp(state.pLV, 12 + Math.sin(performance.now() * 0.05) * 2, dt * 6);
+        state.pAo = lerp(state.pAo, 15, dt * 1.4);
+        state.pLA = lerp(state.pLA, 12, dt * 3);
+        state.vLV = lerp(state.vLV, 118, dt * 2);
+        state.pRA = 10; state.pRV = 12; state.pPA = 12; state.vRV = 120;
+        state.qAo = state.qMR = state.qAR = 0;
+        continue;
+      }
+
+      const en = normElastance(phi);
+      const Elv = EedLV + (eff.emax - EedLV) * en;
+      const pPassLV = 0.42 * Math.exp(clamp((state.vLV - 48) / 38, -2, 3.5));
+      state.pLV = clamp(Elv * Math.max(0, state.vLV - Vd) + pPassLV, 1, 260);
+
+      // Left Atrium
+      const aKick = (state.rhythm === 'nsr' && !state.inPVC) ? 5.0 * gauss(phi, 0.09, 0.032) : 0;
+      state.pLA = clamp(lerp(state.pLA, pFill + aKick + state.qMR * 0.09, dt * 18), 2, 58);
+
+      // Mitral Valve
+      let qMV = 0; state.qMR = 0;
+      if (state.pLA > state.pLV) {
+        qMV = (state.pLA - state.pLV) / Rmv;
+      } else if (state.valves[1] === 2 && state.pLV > state.pLA) {
+        state.qMR = (state.pLV - state.pLA) / 0.28;
+        qMV = -state.qMR;
+      }
+
+      // Aortic Valve
+      let qAo = 0; state.qAR = 0;
+      if (state.pLV > state.pAo) {
+        qAo = (state.pLV - state.pAo) / Rao;
+      } else if (state.valves[0] === 2 && state.pAo > state.pLV) {
+        state.qAR = (state.pAo - state.pLV) / 0.36;
+        qAo = -state.qAR;
+      }
+      state.qAo = qAo;
+
+      // IABP Diastolic Augmentation
+      const iabpAug = (state.iabpOn && phi > 0.50 && phi < 0.88) ? 38 * Math.sin(((phi - 0.50) / 0.38) * Math.PI) : 0;
+
+      // Update LV & Systemic Windkessel
+      const qSys = Math.max(0, (state.pAo - state.pRA) / Rsys);
+      state.vLV = clamp(state.vLV + (qMV - qAo) * dt, 18, 220);
+      state.pAo = clamp(state.pAo + ((qAo - qSys) / Cao) * dt + (iabpAug - (state.iabpOn ? 4 : 0)) * dt * 2.2, 14, 245);
+
+      // Right Ventricle & Pulmonary Windkessel
+      const EesRV = 0.55 * (1 - (state.rca / 100) * 0.35);
+      const Erv = EedRV + (EesRV - EedRV) * en;
+      state.pRV = clamp(Erv * Math.max(0, state.vRV - Vd) + 1.5, 1, 75);
+      state.pRA = clamp(2.8 + (eff.preload - 100) * 0.05 + (state.valves[2] === 2 && state.pRV > state.pRA ? (state.pRV - state.pRA) * 0.25 : 0), 1, 26);
+
+      const Rtv = state.valves[2] === 1 ? 0.12 : 0.025;
+      const qTV = state.pRA > state.pRV ? (state.pRA - state.pRV) / Rtv : (state.valves[2] === 2 ? -(state.pRV - state.pRA) / 0.35 : 0);
+      const Rpv = state.valves[3] === 1 ? 0.25 : 0.035;
+      const qPA = state.pRV > state.pPA ? (state.pRV - state.pPA) / Rpv : (state.valves[3] === 2 ? -(state.pPA - state.pRV) / 0.4 : 0);
+      state.qPA = qPA;
+      const qPulm = Math.max(0, (state.pPA - state.pLA) / 0.18);
+      state.vRV = clamp(state.vRV + (qTV - qPA) * dt, 20, 225);
+      state.pPA = clamp(state.pPA + ((qPA - qPulm) / 3.4) * dt, 5, 65);
+
+      if (state.pAo > state.runSBP) state.runSBP = state.pAo;
+      if (state.pAo < state.runDBP) state.runDBP = state.pAo;
+      if (state.vLV > state.runMaxV) state.runMaxV = state.vLV;
+      if (state.vLV < state.runMinV) state.runMinV = state.vLV;
+      if (state.pLV > state.runPeakLV) state.runPeakLV = state.pLV;
+    }
+
+    // Doppler Velocity & Simplified Bernoulli ΔP = 4v²
+    const grad = Math.max(0, state.beatPeakLV - state.beatSBP);
+    state.bernoulliDP = Math.round(grad);
+    state.peakVel = clamp(Math.sqrt(Math.max(1.2, grad) / 4), 1.0, 6.2);
+
+    // Heart Sounds & Phonocardiogram
+    if (!state.s1Fired && state.cyclePos >= 0.14) { playHeartSound('S1'); state.phono = 1.0; state.s1Fired = true; }
+    if (!state.murmurFired && state.cyclePos >= 0.20) {
+      if (eff.asFactor > 0.35) { playMurmur('as'); state.phono = 0.65; state.murmurFired = true; }
+      else if (state.valves[1] === 2) { playMurmur('mr'); state.phono = 0.65; state.murmurFired = true; }
+    }
+    if (!state.s2Fired && state.cyclePos >= 0.47) { playHeartSound('S2'); state.phono = 0.85; state.s2Fired = true; }
+    if (!state.s3Fired && state.cyclePos >= 0.63 && state.condKey === 'hf') { playHeartSound('S3'); state.phono = 0.45; state.s3Fired = true; }
+
+    // Vitals & Baroreflex
+    const map = state.rhythm === 'vfib' ? 15 : (state.beatDBP + (state.beatSBP - state.beatDBP) / 3);
+    const totalSV = Math.max(0, state.beatEDV - state.beatESV);
+    const fwdSV = state.rhythm === 'vfib' ? 0 : totalSV * (state.valves[1] === 2 ? 0.58 : 1) * (state.valves[0] === 2 ? 0.72 : 1);
+    state.displayHR = state.rhythm === 'vfib' ? 0 : Math.round(eff.hr);
+    state.displaySV = Math.round(fwdSV);
+    state.displayCO = clamp((state.displayHR * fwdSV) / 1000, 0, 24);
+    state.displayEF = state.rhythm === 'vfib' ? 0 : Math.round(clamp((totalSV / Math.max(40, state.beatEDV)) * 100, 5, 85));
+    state.displayMAP = Math.round(map);
+
+    if (state.baroEnabled && state.rhythm !== 'vfib') {
+      const err = 93 - map;
+      state.baroHR = clamp(lerp(state.baroHR, err * 0.42, dtReal * 0.6), -25, 38);
+      state.baroSVR = clamp(lerp(state.baroSVR, err * 0.52, dtReal * 0.5), -25, 38);
+      state.baroEmax = clamp(lerp(state.baroEmax, err * 0.012, dtReal * 0.5), -0.4, 0.7);
+    } else {
+      state.baroHR = lerp(state.baroHR, 0, dtReal * 2);
+      state.baroSVR = lerp(state.baroSVR, 0, dtReal * 2);
+      state.baroEmax = lerp(state.baroEmax, 0, dtReal * 2);
+    }
+
+    // Record cycle snapshot for scrubber
+    const idx = Math.floor(state.cyclePos * 100);
+    state.cycleFrames[idx] = {
+      phi: state.cyclePos, pLV: state.pLV, vLV: state.vLV, pAo: state.pAo,
+      pLA: state.pLA, pRV: state.pRV, pPA: state.pPA, qAo: state.qAo, qMR: state.qMR
+    };
+
+    // Particles
+    const surge = (state.cyclePos >= 0.18 && state.cyclePos < 0.47 && state.rhythm !== 'vfib') ? 1.9 : 0.65;
+    const pSpd = dtReal * beatRate * 0.62 * surge * (state.rhythm === 'vfib' ? 0.04 : 1);
+    for (const pt of state.particles) pt.t = (pt.t + pSpd) % 1.0;
+
+    // CSV 10Hz Logger
+    if (state.csvRec) {
+      state.csvAccum += dtReal;
+      if (state.csvAccum >= 0.1) {
+        state.csvAccum -= 0.1;
+        const cath = getCatheterReading();
+        state.csvRows.push([
+          (state.csvRows.length * 0.1).toFixed(1), state.displayHR, Math.round(state.beatSBP),
+          Math.round(state.beatDBP), state.displayMAP, state.pLV.toFixed(1), state.vLV.toFixed(1),
+          state.displaySV, state.displayCO.toFixed(2), state.displayEF, cath.p.toFixed(1)
+        ].join(','));
+      }
+    }
+  }
+
+  // =========================================================================
+  // 5. MULTI-LEAD DIAGNOSTIC ECG GENERATOR
+  // =========================================================================
+  function computeLeadECG(phi, lead) {
+    if (state.rhythm === 'vfib') {
+      const t = performance.now() * 0.025 + lead.charCodeAt(0);
+      return 0.34 * Math.sin(t) + 0.24 * Math.sin(t * 1.73) + 0.18 * Math.cos(t * 2.41);
+    }
+    let v = 0;
+    const paced = state.pacerOn && (state.rhythm === 'avb' || state.baseHR < state.pacerRate);
+    if (paced) v += 0.95 * gauss(phi, 0.145, 0.003);
+
+    // P-wave
+    if (state.rhythm === 'avb') {
+      v += 0.17 * gauss(state.atrialPhase, 0.09, 0.024);
+    } else if (state.rhythm === 'afib') {
+      v += 0.05 * Math.sin(phi * Math.PI * 26) + 0.04 * Math.cos(phi * Math.PI * 41);
+    } else if (!state.inPVC && state.rhythm !== 'vtach') {
+      v += 0.16 * gauss(phi, 0.085, 0.024);
+    }
+
+    // QRS-T
+    if (state.inPVC || state.rhythm === 'vtach' || paced) {
+      v -= 0.22 * gauss(phi, 0.165, 0.015);
+      v += 1.05 * gauss(phi, 0.205, 0.025);
+      v -= 0.44 * gauss(phi, 0.245, 0.022);
+      v -= 0.30 * gauss(phi, 0.46, 0.048);
+    } else {
+      const inv = lead === 'aVR' ? -1 : 1;
+      const rAmp = (lead === 'V1' || lead === 'V2') ? 0.55 : 1.15;
+      v += inv * (-0.12 * gauss(phi, 0.168, 0.008) + rAmp * gauss(phi, 0.188, 0.011) - 0.24 * gauss(phi, 0.212, 0.010));
+      v += inv * 0.26 * gauss(phi, 0.46, 0.042);
+
+      // Anatomically Accurate Territory STEMI & Reciprocal Changes
+      let st = 0;
+      if (state.lad > 0) {
+        if (['V1','V2','V3','V4'].includes(lead)) st += (state.lad / 100) * 0.45;
+        if (['II','III','aVF'].includes(lead)) st -= (state.lad / 100) * 0.12;
+      }
+      if (state.rca > 0) {
+        if (['II','III','aVF'].includes(lead)) st += (state.rca / 100) * 0.42;
+        if (['I','aVL'].includes(lead)) st -= (state.rca / 100) * 0.18; // Reciprocal
+      }
+      if (state.lcx > 0) {
+        if (['I','aVL','V5','V6'].includes(lead)) st += (state.lcx / 100) * 0.40;
+        if (['V1','V2'].includes(lead)) st -= (state.lcx / 100) * 0.14;
+      }
+      v += st * gauss(phi, 0.31, 0.075);
+    }
+    return v;
+  }
+
+  // =========================================================================
+  // 6. CATHETER & ANATOMY ZONE DETECTOR
+  // =========================================================================
+  function getZoneAt(x, y) {
+    if (x < -75 && y < -95) return { id: 'SVC', loc: 'Superior Vena Cava (SVC)', p: state.pRA, o2: 74, note: 'Central venous return to RA (2–6 mmHg).' };
+    if (x < -28 && y < 0 && y >= -95) return { id: 'RA', loc: 'Right Atrium (RA)', p: state.pRA, o2: 75, note: 'Normal RA pressure: 2–6 mmHg.' };
+    if (x < 6 && y >= 0) return { id: 'RV', loc: 'Right Ventricle (RV)', p: state.pRV, o2: 75, note: 'Normal RV: 25/4 mmHg. Thin-walled pulmonary pump.' };
+    if (x >= -60 && x < 45 && y < -95 && y > -150) return { id: 'PA', loc: 'Pulmonary Artery (PA)', p: state.pPA, o2: 75, note: 'Normal PA: 25/10 mmHg (diastolic step-up).' };
+    if (x >= 25 && y < 0 && y >= -95) return { id: 'LA', loc: 'Left Atrium (LA)', p: state.pLA, o2: 98, note: 'Normal LA: 6–12 mmHg (PCWP proxy).' };
+    if (x >= 6 && y >= 0) return { id: 'LV', loc: 'Left Ventricle (LV)', p: state.pLV, o2: 98, note: 'Normal LV: 120/8 mmHg. Thick 12–15mm myocardium.' };
+    return { id: 'AO', loc: 'Ascending Aorta', p: state.pAo, o2: 98, note: 'Windkessel arterial reservoir (120/80 mmHg).' };
+  }
+  function getCatheterReading() { return getZoneAt(state.cathPos.x, state.cathPos.y); }
+
+  // =========================================================================
+  // 7. TELEMETRY BUFFERS & CANVAS RESIZE
+  // =========================================================================
+  const BUF = 280;
+  const ecgBuf = new Float32Array(BUF);
+  const aoBuf = new Float32Array(BUF).fill(80);
+  const lvBuf = new Float32Array(BUF).fill(8);
+  const laBuf = new Float32Array(BUF).fill(8);
+  const cathBuf = new Float32Array(BUF).fill(5);
+  const volBuf = new Float32Array(BUF).fill(110);
+  const phonoBuf = new Float32Array(BUF);
+  const pvHistoryLV = [], pvHistoryRV = [];
+  let sweep = 0;
+
+  const mainCanvas = document.getElementById('mainCanvas');
+  const ecgCanvas = document.getElementById('ecgCanvas');
+  const wiggersCanvas = document.getElementById('wiggersCanvas');
+  const analyticsCanvas = document.getElementById('analyticsCanvas');
+  const mCtx = mainCanvas.getContext('2d');
+  const eCtx = ecgCanvas.getContext('2d');
+  const wCtx = wiggersCanvas.getContext('2d');
+  const aCtx = analyticsCanvas.getContext('2d');
+
+  function syncCanvas(c) {
+    const p = c.parentElement;
+    if (!p) return;
+    const r = p.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(80, Math.floor(r.width || 300));
+    const h = Math.max(60, Math.floor(r.height || 200));
+    if (c.width !== Math.floor(w * dpr) || c.height !== Math.floor(h * dpr)) {
+      c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
+      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  const ro = new ResizeObserver(() => [mainCanvas, ecgCanvas, wiggersCanvas, analyticsCanvas].forEach(syncCanvas));
+  [mainCanvas, ecgCanvas, wiggersCanvas, analyticsCanvas].forEach(c => ro.observe(c.parentElement));
+
+  // =========================================================================
+  // 8. MODE A: 2D CUTAWAY LAB RENDERER
+  // =========================================================================
+  function draw2DHeart() {
+    const w = mainCanvas.clientWidth, h = mainCanvas.clientHeight;
+    mCtx.clearRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.53;
+    const scale = Math.min(w / 500, h / 445);
+    state.view2D = { cx, cy, scale };
+
+    const phi = state.cyclePos;
+    const en = state.rhythm === 'vfib' ? 0.03 * Math.sin(performance.now() * 0.06) : normElastance(phi);
+    const aContract = (state.rhythm === 'nsr' && phi < 0.15) ? Math.sin((phi / 0.15) * Math.PI) * 0.13 : 0;
+    const vContract = en * (0.12 + state.displaySV / 700);
+    const aoExpand = clamp((state.pAo - 75) * 0.08, -2, 6);
+
+    const avOpen = (phi < 0.14 || phi >= 0.57) && state.rhythm !== 'vfib' ? 1 : 0;
+    const slOpen = (state.qAo > 5 && state.rhythm !== 'vfib') ? (state.valves[0] === 1 ? 0.35 : 1) : 0;
+
+    const phys = state.bloodMode === 'physiological';
+    const venCol = phys ? '#5c1022' : '#1d4ed8', venStr = phys ? '#9f1239' : '#60a5fa';
+    const artCol = phys ? '#c81e3a' : '#dc2626', artStr = phys ? '#fb7185' : '#f87171';
+
+    const epiAlpha = clamp(1 - state.layerPeel / 45, 0, 1);
+    const myoAlpha = clamp(1 - Math.max(0, state.layerPeel - 55) / 55, 0.28, 1);
+    const condAlpha = clamp((state.layerPeel - 35) / 45, 0.16, 1);
+
+    mCtx.save(); mCtx.translate(cx, cy); mCtx.scale(scale, scale);
+
+    // Great Vessels
+    mCtx.fillStyle = venCol; mCtx.strokeStyle = venStr; mCtx.lineWidth = 2;
+    mCtx.beginPath(); mCtx.roundRect(-114, -205, 36, 100, 10); mCtx.fill(); mCtx.stroke();
+    mCtx.beginPath(); mCtx.roundRect(-110, 65, 34, 98, 10); mCtx.fill(); mCtx.stroke();
+
+    // Aortic Arch
+    const clampPinch = (state.aorticClamp / 100) * 14;
+    mCtx.save(); mCtx.lineCap = 'round';
+    mCtx.strokeStyle = '#7f1d1d'; mCtx.lineWidth = Math.max(12, 36 + aoExpand - clampPinch * 0.5);
+    mCtx.beginPath(); mCtx.moveTo(14, -50); mCtx.bezierCurveTo(14, -190, 110, -195, 114, -72); mCtx.lineTo(114, 145); mCtx.stroke();
+    mCtx.strokeStyle = artCol; mCtx.lineWidth = Math.max(8, 28 + aoExpand - clampPinch * 0.5); mCtx.stroke();
+    mCtx.lineWidth = 10;
+    [16, 48, 78].forEach((bx, i) => { mCtx.beginPath(); mCtx.moveTo(bx, -158 + i * 4); mCtx.lineTo(bx - 4, -202); mCtx.stroke(); });
+    // IABP Balloon visual in Descending Aorta
+    if (state.iabpOn) {
+      const inf = (phi > 0.50 && phi < 0.88) ? 10 : 4;
+      mCtx.fillStyle = '#38bdf8'; mCtx.strokeStyle = '#e0f2fe'; mCtx.lineWidth = 1.5;
+      mCtx.beginPath(); mCtx.ellipse(114, 55, inf, 36, 0, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+    }
+    mCtx.restore();
+
+    // Pulmonary Trunk & Veins
+    mCtx.strokeStyle = '#3b0d1d'; mCtx.lineWidth = 30; mCtx.lineCap = 'round';
+    mCtx.beginPath(); mCtx.moveTo(-22, -45); mCtx.bezierCurveTo(-22, -132, 34, -128, 125, -122); mCtx.stroke();
+    mCtx.strokeStyle = venCol; mCtx.lineWidth = 23; mCtx.stroke();
+    mCtx.beginPath(); mCtx.moveTo(-20, -106); mCtx.lineTo(-144, -114); mCtx.stroke();
+    mCtx.strokeStyle = artCol; mCtx.lineWidth = 14;
+    mCtx.beginPath(); mCtx.moveTo(108, -60); mCtx.lineTo(182, -74); mCtx.moveTo(108, -32); mCtx.lineTo(182, -26); mCtx.stroke();
+
+    // Myocardium & Chambers
+    mCtx.save(); mCtx.globalAlpha = myoAlpha;
+    mCtx.scale(1 - vContract * 0.30, 1 - vContract * 0.20);
+    const myoGrad = mCtx.createRadialGradient(18, 20, 15, 0, 20, 190);
+    myoGrad.addColorStop(0, '#9f2b3a'); myoGrad.addColorStop(0.65, '#7c1d2b'); myoGrad.addColorStop(1, '#3f0913');
+    mCtx.fillStyle = myoGrad; mCtx.strokeStyle = '#be123c'; mCtx.lineWidth = 2.5;
+    mCtx.beginPath();
+    mCtx.moveTo(-124, -65); mCtx.bezierCurveTo(-158, 15, -114, 144, 8, 188);
+    mCtx.bezierCurveTo(128, 146, 162, 12, 120, -70); mCtx.bezierCurveTo(84, -114, -84, -114, -124, -65);
+    mCtx.closePath(); mCtx.fill(); mCtx.stroke();
+
+    // Territory Ischemic Discoloration
+    if (state.lad > 0) {
+      mCtx.fillStyle = `rgba(55, 48, 92, ${(state.lad / 100) * 0.65})`;
+      mCtx.beginPath(); mCtx.ellipse(36, 118, 52, 42, -0.3, 0, Math.PI * 2); mCtx.fill();
+    }
+    if (state.rca > 0) {
+      mCtx.fillStyle = `rgba(55, 48, 92, ${(state.rca / 100) * 0.60})`;
+      mCtx.beginPath(); mCtx.ellipse(-62, 92, 42, 34, 0.3, 0, Math.PI * 2); mCtx.fill();
+    }
+    if (state.lcx > 0) {
+      mCtx.fillStyle = `rgba(55, 48, 92, ${(state.lcx / 100) * 0.60})`;
+      mCtx.beginPath(); mCtx.ellipse(104, 48, 34, 46, 0.2, 0, Math.PI * 2); mCtx.fill();
+    }
+
+    const aSc = 1 - aContract, vSc = 1 - vContract;
+    const lvSc = 1 - vContract * (1 - (state.lad / 100) * 0.55);
+
+    // RA & LA
+    mCtx.save(); mCtx.translate(-76, -40); mCtx.scale(aSc, aSc);
+    mCtx.fillStyle = venCol; mCtx.strokeStyle = venStr; mCtx.lineWidth = 2;
+    mCtx.beginPath(); mCtx.ellipse(0, 0, 45, 39, -0.15, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke(); mCtx.restore();
+
+    mCtx.save(); mCtx.translate(70, -42); mCtx.scale(aSc, aSc);
+    mCtx.fillStyle = artCol; mCtx.strokeStyle = artStr; mCtx.lineWidth = 2;
+    mCtx.beginPath(); mCtx.ellipse(0, 0, 44, 38, 0.15, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke(); mCtx.restore();
+
+    // RV & LV
+    mCtx.save(); mCtx.translate(-50, 62); mCtx.scale(vSc, vSc);
+    mCtx.fillStyle = venCol; mCtx.strokeStyle = '#881337'; mCtx.lineWidth = 3.5;
+    mCtx.beginPath(); mCtx.moveTo(-48, -50); mCtx.quadraticCurveTo(-68, 42, 18, 92); mCtx.quadraticCurveTo(26, 15, 32, -52); mCtx.closePath(); mCtx.fill(); mCtx.stroke(); mCtx.restore();
+
+    mCtx.save(); mCtx.translate(52, 62); mCtx.scale(lvSc, lvSc);
+    mCtx.strokeStyle = '#9f1239'; mCtx.lineWidth = 13; mCtx.fillStyle = artCol;
+    mCtx.beginPath(); mCtx.moveTo(-32, -50); mCtx.quadraticCurveTo(-22, 34, -12, 85); mCtx.quadraticCurveTo(56, 50, 44, -48); mCtx.closePath(); mCtx.stroke(); mCtx.fill(); mCtx.restore();
+
+    // Chordae Tendineae
+    mCtx.strokeStyle = 'rgba(241,245,249,0.5)'; mCtx.lineWidth = 1.2;
+    mCtx.beginPath();
+    mCtx.moveTo(-60, 88); mCtx.lineTo(-74, 10); mCtx.moveTo(-60, 88); mCtx.lineTo(-56, 12);
+    mCtx.moveTo(60, 86); mCtx.lineTo(54, 10); mCtx.moveTo(60, 86); mCtx.lineTo(72, 8);
+    mCtx.stroke();
+    mCtx.restore();
+
+    // 4 Animated Clickable Valves
+    const drawV = (idx, ang, open) => {
+      const p = VALVE_POS_2D[idx], st = state.valves[idx];
+      const col = st === 0 ? '#f1f5f9' : (st === 1 ? '#facc15' : '#38bdf8');
+      mCtx.save(); mCtx.translate(p.x, p.y); mCtx.rotate(ang);
+      mCtx.strokeStyle = col; mCtx.lineWidth = st === 1 ? 5.2 : 3.5; mCtx.lineCap = 'round';
+      const sw = open * 0.85;
+      mCtx.beginPath();
+      mCtx.moveTo(-15, 0); mCtx.lineTo(-15 + Math.cos(sw) * 14, Math.sin(sw) * 14);
+      mCtx.moveTo(15, 0); mCtx.lineTo(15 - Math.cos(sw) * 14, Math.sin(sw) * 14);
+      mCtx.stroke(); mCtx.restore();
+    };
+    drawV(0, Math.PI + 0.25, slOpen);
+    drawV(1, -0.15, state.valves[1] === 2 && avOpen === 0 ? 0.35 : avOpen);
+    drawV(2, 0.15, state.valves[2] === 2 && avOpen === 0 ? 0.35 : avOpen);
+    drawV(3, Math.PI - 0.25, slOpen);
+
+    // Blood Particles
+    if (epiAlpha < 0.85) {
+      const rPath = [[-96,-185],[-82,-50],[-66,12],[-52,85],[-24,-14],[-10,-112],[100,-120]];
+      const lPath = [[170,-52],[74,-42],[62,12],[50,86],[18,-15],[44,-154],[114,-60],[114,125]];
+      for (const pt of state.particles) {
+        const path = pt.side === 'R' ? rPath : lPath;
+        const segs = path.length - 1, sc = pt.t * segs, idx = Math.min(segs - 1, Math.floor(sc)), fr = sc - idx;
+        const x = lerp(path[idx][0], path[idx + 1][0], fr) + pt.off * 0.4;
+        const y = lerp(path[idx][1], path[idx + 1][1], fr) + pt.off * 0.4;
+        mCtx.fillStyle = pt.side === 'R' ? venStr : artStr;
+        mCtx.beginPath(); mCtx.arc(x, y, pt.r, 0, Math.PI * 2); mCtx.fill();
+      }
+    }
+
+    // Color Doppler BART Overlay
+    if (state.doppler2D && state.rhythm !== 'vfib') {
+      if (state.qAo > 5) {
+        const grad = mCtx.createLinearGradient(20, -14, 30, -110);
+        grad.addColorStop(0, state.valves[0] === 1 ? 'rgba(34,211,238,0.85)' : 'rgba(59,130,246,0.65)');
+        grad.addColorStop(0.5, state.valves[0] === 1 ? 'rgba(250,204,21,0.75)' : 'rgba(37,99,235,0.45)');
+        grad.addColorStop(1, 'rgba(59,130,246,0)');
+        mCtx.fillStyle = grad;
+        mCtx.beginPath(); mCtx.moveTo(10, -14); mCtx.lineTo(30, -14); mCtx.lineTo(48, -115); mCtx.lineTo(2, -115); mCtx.closePath(); mCtx.fill();
+      }
+      if (state.qMR > 4) {
+        const gMR = mCtx.createLinearGradient(64, 2, 72, -60);
+        gMR.addColorStop(0, 'rgba(250,204,21,0.9)'); gMR.addColorStop(0.5, 'rgba(239,68,68,0.75)'); gMR.addColorStop(1, 'rgba(239,68,68,0)');
+        mCtx.fillStyle = gMR;
+        mCtx.beginPath(); mCtx.moveTo(56, 2); mCtx.lineTo(72, 2); mCtx.lineTo(92, -62); mCtx.lineTo(46, -62); mCtx.closePath(); mCtx.fill();
+      }
+    }
+
+    // Conduction System
+    mCtx.save(); mCtx.globalAlpha = condAlpha;
+    mCtx.strokeStyle = 'rgba(250, 204, 21, 0.35)'; mCtx.lineWidth = 2.4;
+    mCtx.beginPath();
+    mCtx.moveTo(-102, -58); mCtx.quadraticCurveTo(-52, -48, -14, -2); mCtx.lineTo(0, 60);
+    mCtx.moveTo(0, 60); mCtx.quadraticCurveTo(-24, 128, -78, 82);
+    mCtx.moveTo(0, 60); mCtx.quadraticCurveTo(30, 134, 88, 80); mCtx.stroke();
+    mCtx.fillStyle = (phi < 0.12 && state.rhythm !== 'afib') ? '#fef08a' : '#eab308';
+    mCtx.beginPath(); mCtx.arc(-102, -58, 6.5, 0, Math.PI * 2); mCtx.fill();
+    mCtx.beginPath(); mCtx.arc(-14, -2, 5.5, 0, Math.PI * 2); mCtx.fill();
+    mCtx.restore();
+
+    // Epicardium Peeler Layer
+    if (epiAlpha > 0.02) {
+      mCtx.save(); mCtx.globalAlpha = epiAlpha;
+      mCtx.scale(1 - vContract * 0.30, 1 - vContract * 0.20);
+      const eg = mCtx.createRadialGradient(-25, -20, 18, 10, 35, 195);
+      eg.addColorStop(0, '#c23b4a'); eg.addColorStop(0.55, '#881c2c'); eg.addColorStop(1, '#3b0812');
+      mCtx.fillStyle = eg;
+      mCtx.beginPath(); mCtx.moveTo(-124, -65); mCtx.bezierCurveTo(-158, 15, -114, 144, 8, 188);
+      mCtx.bezierCurveTo(128, 146, 162, 12, 120, -70); mCtx.bezierCurveTo(84, -114, -84, -114, -124, -65);
+      mCtx.closePath(); mCtx.fill();
+      mCtx.restore();
+    }
+
+    // Coronary Occlusion Markers (LAD, RCA, LCx)
+    const drawCor = (lbl, x, y, val) => {
+      if (state.tool !== 'coronary' && val === 0) return;
+      mCtx.save();
+      mCtx.fillStyle = 'rgba(11,17,26,0.9)';
+      mCtx.strokeStyle = val === 0 ? '#ef4444' : (val === 50 ? '#f59e0b' : '#f43f5e');
+      mCtx.lineWidth = val > 0 ? 3 : 2;
+      mCtx.beginPath(); mCtx.arc(x, y, 13, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+      mCtx.fillStyle = '#fff'; mCtx.font = 'bold 8.5px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText(val > 0 ? `${val}%` : lbl, x, y + 3);
+      mCtx.restore();
+    };
+    drawCor('LAD', 10, 48, state.lad);
+    drawCor('RCA', -72, 24, state.rca);
+    drawCor('LCx', 96, 18, state.lcx);
+
+    // Aortic Clamp Handle
+    if (state.tool === 'clamp' || state.aorticClamp > 0) {
+      const cx2 = 48, cy2 = -168, gap = 18 - (state.aorticClamp / 100) * 12;
+      mCtx.strokeStyle = state.aorticClamp > 0 ? '#ef4444' : '#94a3b8'; mCtx.lineWidth = 3.5;
+      mCtx.beginPath();
+      mCtx.moveTo(cx2 - 10, cy2 - gap); mCtx.lineTo(cx2 + 10, cy2 - gap);
+      mCtx.moveTo(cx2 - 10, cy2 + gap); mCtx.lineTo(cx2 + 10, cy2 + gap); mCtx.stroke();
+      mCtx.fillStyle = state.aorticClamp > 0 ? '#ef4444' : '#1e293b'; mCtx.strokeStyle = '#e2e8f0'; mCtx.lineWidth = 1.5;
+      mCtx.beginPath(); mCtx.roundRect(cx2 - 26, cy2 - 34, 52, 16, 5); mCtx.fill(); mCtx.stroke();
+      mCtx.fillStyle = '#fff'; mCtx.font = 'bold 8.5px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText(state.aorticClamp > 0 ? `CLAMP ${state.aorticClamp}%` : 'CLAMP', cx2, cy2 - 23);
+    }
+
+    // Swan-Ganz Catheter
+    if (state.tool === 'cath') {
+      mCtx.strokeStyle = 'rgba(192,132,252,0.85)'; mCtx.lineWidth = 3; mCtx.setLineDash([5, 3]);
+      mCtx.beginPath(); mCtx.moveTo(-96, -210);
+      mCtx.bezierCurveTo(-96, -90, state.cathPos.x - 28, state.cathPos.y - 28, state.cathPos.x, state.cathPos.y);
+      mCtx.stroke(); mCtx.setLineDash([]);
+      mCtx.fillStyle = '#c084fc'; mCtx.shadowColor = '#c084fc'; mCtx.shadowBlur = 12;
+      mCtx.beginPath(); mCtx.arc(state.cathPos.x, state.cathPos.y, 8, 0, Math.PI * 2); mCtx.fill();
+      mCtx.shadowBlur = 0; mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 2; mCtx.stroke();
+    }
+
+    // Stethoscope Bell
+    if (state.tool === 'steth') {
+      for (const z of AUSC_ZONES) {
+        mCtx.strokeStyle = 'rgba(56,189,248,0.45)'; mCtx.lineWidth = 1.5;
+        mCtx.beginPath(); mCtx.arc(z.x, z.y, 13, 0, Math.PI * 2); mCtx.stroke();
+        mCtx.fillStyle = '#bae6fd'; mCtx.font = 'bold 9px sans-serif'; mCtx.textAlign = 'center';
+        mCtx.fillText(z.label, z.x, z.y + 3);
+      }
+      mCtx.fillStyle = 'rgba(14,165,233,0.85)'; mCtx.strokeStyle = '#e0f2fe'; mCtx.lineWidth = 2.5;
+      mCtx.beginPath(); mCtx.arc(state.stethPos.x, state.stethPos.y, 15, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+      mCtx.fillStyle = '#fff'; mCtx.font = '12px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText('🩺', state.stethPos.x, state.stethPos.y + 4);
+    }
+
+    mCtx.restore();
+  }
+
+  // =========================================================================
+  // 9. MODE B: PURE-CANVAS 3D INTERACTIVE HEART RENDERER
+  // =========================================================================
+  function draw3DHeart() {
+    const w = mainCanvas.clientWidth, h = mainCanvas.clientHeight;
+    mCtx.clearRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.52;
+    const scale = Math.min(w, h) * 0.0021 * state.zoom3D;
+
+    const phi = state.cyclePos;
+    const en = state.rhythm === 'vfib' ? 0.03 * Math.sin(performance.now() * 0.06) : normElastance(phi);
+    const beat = 1 - en * 0.13;
+    const aBeat = 1 - ((state.rhythm === 'nsr' && phi < 0.15) ? 0.11 * Math.sin((phi / 0.15) * Math.PI) : 0);
+
+    const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
+    const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
+
+    const project = (x, y, z) => {
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+      const persp = 560 / (560 - z2);
+      return { sx: cx + x1 * scale * persp, sy: cy + y2 * scale * persp, z: z2, persp };
+    };
+
+    // Build 3D primitives (spheres/ellipsoids + tubes)
+    const prims = [];
+    const addSphere = (x, y, z, r, col, hi, sliceable = false) => {
+      if (sliceable && z > (80 - state.slice3D * 1.4)) return;
+      const p = project(x, y, z);
+      prims.push({ type: 'sphere', sx: p.sx, sy: p.sy, z: p.z, r: r * scale * p.persp, col, hi });
+    };
+    const addTube = (pts, r, col, hi) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        for (let k = 0; k < 4; k++) {
+          const t = k / 4;
+          addSphere(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), r, col, hi);
+        }
+      }
+    };
+
+    // Chambers
+    const lvCol = state.lad >= 50 ? '#5b3a66' : '#a81c33';
+    const rvCol = state.rca >= 50 ? '#4d3b61' : '#88172b';
+    addSphere(34 * beat, 52 * beat, -8, 66 * beat, lvCol, '#f43f5e', true); // LV
+    addSphere(20 * beat, 108 * beat, 4, 42 * beat, lvCol, '#fb7185', true); // Apex
+    addSphere(-38 * beat, 44 * beat, 18, 56 * beat, rvCol, '#e11d48', true); // RV
+    addSphere(-54 * aBeat, -42 * aBeat, 10, 42 * aBeat, '#6e1427', '#be123c'); // RA
+    addSphere(48 * aBeat, -44 * aBeat, -24, 40 * aBeat, '#b91c3a', '#fb7185'); // LA
+
+    // Internal 3D Cavity Core (revealed when 3D Cutaway Slice > 25%)
+    if (state.slice3D > 20) {
+      addSphere(30 * beat, 50 * beat, -16, 36 * beat, '#dc2626', '#fca5a5'); // LV cavity
+      addSphere(-34 * beat, 44 * beat, 6, 32 * beat, '#2563eb', '#93c5fd'); // RV cavity
+      addSphere(18, -8, -4, 13, '#facc15', '#fef08a'); // Aortic valve ring
+      addSphere(46, 4, -8, 14, '#f8fafc', '#ffffff'); // Mitral valve ring
+    }
+
+    // Great Vessels (3D Curved Tubes)
+    addTube([[12,-20,0],[12,-115,5],[55,-145,-12],[92,-95,-32],[92,40,-42]], 18, '#dc2626', '#fca5a5'); // Aortic Arch
+    addTube([[18,-128,0],[14,-172,0]], 7, '#dc2626', '#fca5a5'); // Arch branch 1
+    addTube([[42,-142,-8],[40,-182,-8]], 7, '#dc2626', '#fca5a5'); // Arch branch 2
+    addTube([[66,-132,-18],[66,-172,-18]], 7, '#dc2626', '#fca5a5'); // Arch branch 3
+    addTube([[-22,-15,28],[-18,-95,22],[40,-102,-6]], 16, '#2563eb', '#93c5fd'); // Pulmonary Trunk
+    addTube([[-68,-155,8],[-66,-52,8]], 15, '#1d4ed8', '#60a5fa'); // SVC
+    addTube([[-64,65,-6],[-64,148,-10]], 15, '#1d4ed8', '#60a5fa'); // IVC
+
+    // Epicardial Coronary Arteries (LAD, RCA, LCx)
+    addTube([[6,-10,58],[0,42,66],[14,105,48]], 4.5, state.lad > 0 ? '#facc15' : '#ef4444', '#fecaca'); // LAD
+    addTube([[-24,-10,58],[-68,26,48],[-76,78,24]], 4.0, state.rca > 0 ? '#facc15' : '#ef4444', '#fecaca'); // RCA
+    addTube([[36,-10,48],[82,18,16],[88,68,-20]], 4.0, state.lcx > 0 ? '#facc15' : '#ef4444', '#fecaca'); // LCx
+
+    // Painter's Algorithm Z-Sort
+    prims.sort((a, b) => a.z - b.z);
+    for (const p of prims) {
+      const g = mCtx.createRadialGradient(p.sx - p.r * 0.32, p.sy - p.r * 0.32, p.r * 0.08, p.sx, p.sy, p.r);
+      g.addColorStop(0, p.hi); g.addColorStop(0.55, p.col); g.addColorStop(1, '#1c050a');
+      mCtx.fillStyle = g;
+      mCtx.beginPath(); mCtx.arc(p.sx, p.sy, Math.max(1, p.r), 0, Math.PI * 2); mCtx.fill();
+    }
+
+    // 3D HUD Label
+    mCtx.fillStyle = 'rgba(203,213,225,0.75)'; mCtx.font = '11px monospace';
+    mCtx.fillText(`3D SOFTWARE RENDERER • Drag to Rotate 360° • Slice: ${state.slice3D}%`, 12, h - 32);
+  }
+
+  // =========================================================================
+  // 10. MODE C: ECHO & COLOR DOPPLER SECTOR SCAN
+  // =========================================================================
+  function drawEchoMode() {
+    const w = mainCanvas.clientWidth, h = mainCanvas.clientHeight;
+    mCtx.fillStyle = '#03050a'; mCtx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5, topY = 26, rad = Math.min(w * 0.62, h - 42);
+    const phi = state.cyclePos;
+    const en = state.rhythm === 'vfib' ? 0.03 * Math.sin(performance.now() * 0.06) : normElastance(phi);
+    const sq = en * 20;
+
+    // Ultrasound Sector Clip
+    mCtx.save();
+    mCtx.beginPath();
+    mCtx.moveTo(cx, topY);
+    mCtx.arc(cx, topY, rad, Math.PI * 0.28, Math.PI * 0.72);
+    mCtx.closePath();
+    mCtx.fillStyle = '#0a0f18'; mCtx.fill();
+    mCtx.strokeStyle = '#334155'; mCtx.lineWidth = 1.5; mCtx.stroke();
+    mCtx.clip();
+
+    // Subtle ultrasound radial grid & speckle
+    mCtx.strokeStyle = 'rgba(148,163,184,0.12)';
+    for (let r = 60; r < rad; r += 55) {
+      mCtx.beginPath(); mCtx.arc(cx, topY, r, Math.PI * 0.25, Math.PI * 0.75); mCtx.stroke();
+    }
+
+    // Apical 4-Chamber Grayscale Myocardium (Apex at top!)
+    mCtx.strokeStyle = '#cbd5e1'; mCtx.lineWidth = 14; mCtx.lineCap = 'round';
+    mCtx.beginPath();
+    // Septum
+    mCtx.moveTo(cx, topY + 38); mCtx.lineTo(cx, topY + rad * 0.65);
+    // LV Lateral Wall
+    mCtx.moveTo(cx, topY + 38); mCtx.quadraticCurveTo(cx + 88 - sq, topY + rad * 0.42, cx + 68 - sq * 0.5, topY + rad * 0.85);
+    // RV Free Wall
+    mCtx.moveTo(cx, topY + 38); mCtx.quadraticCurveTo(cx - 82 + sq * 0.8, topY + rad * 0.42, cx - 64 + sq * 0.4, topY + rad * 0.85);
+    mCtx.stroke();
+
+    // Color Doppler Jet inside LVOT / LA
+    if (state.rhythm !== 'vfib') {
+      if (state.qAo > 5) {
+        const isSten = state.valves[0] === 1 || state.aorticClamp > 35;
+        const jg = mCtx.createLinearGradient(cx + 22, topY + rad * 0.35, cx + 10, topY + rad * 0.72);
+        jg.addColorStop(0, isSten ? 'rgba(250,204,21,0.9)' : 'rgba(59,130,246,0.75)');
+        jg.addColorStop(0.5, isSten ? 'rgba(34,211,238,0.85)' : 'rgba(37,99,235,0.5)');
+        jg.addColorStop(1, 'rgba(37,99,235,0)');
+        mCtx.fillStyle = jg;
+        mCtx.beginPath();
+        mCtx.moveTo(cx + 12, topY + rad * 0.35); mCtx.lineTo(cx + 32, topY + rad * 0.35);
+        mCtx.lineTo(cx + 42, topY + rad * 0.74); mCtx.lineTo(cx - 2, topY + rad * 0.74);
+        mCtx.closePath(); mCtx.fill();
+      }
+      if (state.qMR > 4) {
+        const mg = mCtx.createLinearGradient(cx + 35, topY + rad * 0.52, cx + 45, topY + rad * 0.88);
+        mg.addColorStop(0, 'rgba(250,204,21,0.92)'); mg.addColorStop(0.5, 'rgba(239,68,68,0.8)'); mg.addColorStop(1, 'rgba(239,68,68,0)');
+        mCtx.fillStyle = mg;
+        mCtx.beginPath();
+        mCtx.moveTo(cx + 25, topY + rad * 0.52); mCtx.lineTo(cx + 45, topY + rad * 0.52);
+        mCtx.lineTo(cx + 62, topY + rad * 0.88); mCtx.lineTo(cx + 18, topY + rad * 0.88);
+        mCtx.closePath(); mCtx.fill();
+      }
+    }
+    mCtx.restore();
+
+    // Echo Doppler Telemetry Overlay
+    mCtx.fillStyle = '#38bdf8'; mCtx.font = 'bold 11px monospace';
+    mCtx.fillText('APICAL 4-CHAMBER • COLOR & CW DOPPLER', 14, 24);
+    mCtx.fillStyle = '#f8fafc'; mCtx.font = 'bold 12px monospace';
+    mCtx.fillText(`Peak Vel (v): ${state.peakVel.toFixed(2)} m/s`, 14, 44);
+    mCtx.fillStyle = state.bernoulliDP > 40 ? '#facc15' : '#22c55e';
+    mCtx.fillText(`Bernoulli ΔP = 4v²: ${state.bernoulliDP} mmHg`, 14, 62);
+  }
+
+  // =========================================================================
+  // 11. TELEMETRY MONITORS (ECG, WIGGERS, PV LOOPS, FRANK-STARLING, 12-LEAD)
+  // =========================================================================
+  function drawECG() {
+    const w = ecgCanvas.clientWidth, h = ecgCanvas.clientHeight;
+    eCtx.clearRect(0, 0, w, h);
+    eCtx.strokeStyle = 'rgba(34,197,94,0.08)'; eCtx.lineWidth = 1;
+    for (let x = 0; x < w; x += 18) { eCtx.beginPath(); eCtx.moveTo(x, 0); eCtx.lineTo(x, h); eCtx.stroke(); }
+    for (let y = 0; y < h; y += 18) { eCtx.beginPath(); eCtx.moveTo(0, y); eCtx.lineTo(w, y); eCtx.stroke(); }
+
+    const base = h * 0.66, sy = h * 0.42;
+    eCtx.strokeStyle = '#22c55e'; eCtx.lineWidth = 1.9;
+    eCtx.beginPath(); let st = false;
+    for (let i = 0; i < BUF; i++) {
+      if ((i - sweep + BUF) % BUF < 8) { st = false; continue; }
+      const x = (i / BUF) * w, y = base - ecgBuf[i] * sy;
+      if (!st) { eCtx.moveTo(x, y); st = true; } else eCtx.lineTo(x, y);
+    }
+    eCtx.stroke();
+  }
+
+  function drawWiggers() {
+    const w = wiggersCanvas.clientWidth, h = wiggersCanvas.clientHeight;
+    wCtx.clearRect(0, 0, w, h);
+    wCtx.strokeStyle = 'rgba(148,163,184,0.1)'; wCtx.fillStyle = 'rgba(148,163,184,0.55)'; wCtx.font = '8.5px monospace';
+    [0, 60, 120, 180].forEach(mm => {
+      const y = h - 18 - (mm / 210) * (h - 24);
+      wCtx.beginPath(); wCtx.moveTo(22, y); wCtx.lineTo(w, y); wCtx.stroke();
+      wCtx.fillText(mm, 2, y + 3);
+    });
+
+    const plot = (buf, col, lw, maxVal = 210) => {
+      wCtx.strokeStyle = col; wCtx.lineWidth = lw; wCtx.beginPath(); let st = false;
+      for (let i = 0; i < BUF; i++) {
+        if ((i - sweep + BUF) % BUF < 8) { st = false; continue; }
+        const x = 22 + (i / BUF) * (w - 24), y = h - 18 - (buf[i] / maxVal) * (h - 24);
+        if (!st) { wCtx.moveTo(x, y); st = true; } else wCtx.lineTo(x, y);
+      }
+      wCtx.stroke();
+    };
+    plot(volBuf, 'rgba(45,212,191,0.45)', 1.2, 220);
+    plot(laBuf, '#38bdf8', 1.4);
+    plot(aoBuf, '#ef4444', 1.7);
+    plot(lvBuf, '#f59e0b', 1.9);
+    if (state.tool === 'cath') plot(cathBuf, '#c084fc', 1.8);
+
+    // Phonocardiogram strip at bottom
+    wCtx.strokeStyle = 'rgba(248,250,252,0.55)'; wCtx.lineWidth = 1;
+    wCtx.beginPath();
+    for (let i = 0; i < BUF; i++) {
+      const x = 22 + (i / BUF) * (w - 24);
+      const amp = phonoBuf[i] * 7 * Math.sin(i * 2.5);
+      if (i === 0) wCtx.moveTo(x, h - 8 + amp); else wCtx.lineTo(x, h - 8 + amp);
+    }
+    wCtx.stroke();
+  }
+
+  function drawAnalytics() {
+    const w = analyticsCanvas.clientWidth, h = analyticsCanvas.clientHeight;
+    aCtx.clearRect(0, 0, w, h);
+    const pL = 28, pB = 16, pT = 8, pR = 10;
+    const pw = w - pL - pR, ph = h - pT - pB;
+
+    if (state.analyticsTab === 'pv') {
+      const toX = v => pL + (clamp(v, 0, 210) / 210) * pw;
+      const toY = p => h - pB - (clamp(p, 0, 220) / 220) * ph;
+
+      aCtx.strokeStyle = 'rgba(148,163,184,0.22)'; aCtx.lineWidth = 1;
+      aCtx.beginPath(); aCtx.moveTo(pL, pT); aCtx.lineTo(pL, h - pB); aCtx.lineTo(w - pR, h - pB); aCtx.stroke();
+      aCtx.fillStyle = 'rgba(148,163,184,0.55)'; aCtx.font = '8px monospace';
+      aCtx.fillText('200', 2, toY(200) + 3); aCtx.fillText('100', 2, toY(100) + 3);
+      aCtx.fillText('60', toX(60) - 5, h - 4); aCtx.fillText('120', toX(120) - 8, h - 4); aCtx.fillText('180mL', toX(180) - 14, h - 4);
+
+      // ESPVR Line
+      const eff = getEffectiveParams();
+      aCtx.setLineDash([3, 3]); aCtx.strokeStyle = 'rgba(245,158,11,0.45)';
+      aCtx.beginPath(); aCtx.moveTo(toX(15), toY(0)); aCtx.lineTo(toX(15 + 210 / Math.max(0.4, eff.emax)), toY(210)); aCtx.stroke();
+      aCtx.setLineDash([]);
+
+      // Saved Snapshots (up to 3)
+      const snapCols = ['#38bdf8', '#f472b6', '#facc15'];
+      state.pvSnapshots.forEach((snap, idx) => {
+        aCtx.strokeStyle = snapCols[idx % 3]; aCtx.lineWidth = 1.4; aCtx.setLineDash([4, 3]);
+        aCtx.beginPath();
+        snap.forEach((pt, i) => i === 0 ? aCtx.moveTo(toX(pt.v), toY(pt.p)) : aCtx.lineTo(toX(pt.v), toY(pt.p)));
+        aCtx.stroke(); aCtx.setLineDash([]);
+      });
+
+      // Live RV Loop (Teal)
+      if (pvHistoryRV.length > 2) {
+        aCtx.strokeStyle = 'rgba(45,212,191,0.7)'; aCtx.lineWidth = 1.4;
+        aCtx.beginPath();
+        pvHistoryRV.forEach((pt, i) => i === 0 ? aCtx.moveTo(toX(pt.v), toY(pt.p)) : aCtx.lineTo(toX(pt.v), toY(pt.p)));
+        aCtx.stroke();
+      }
+      // Live LV Loop (Green)
+      if (pvHistoryLV.length > 2) {
+        aCtx.strokeStyle = '#22c55e'; aCtx.lineWidth = 2;
+        aCtx.beginPath();
+        pvHistoryLV.forEach((pt, i) => i === 0 ? aCtx.moveTo(toX(pt.v), toY(pt.p)) : aCtx.lineTo(toX(pt.v), toY(pt.p)));
+        aCtx.stroke();
+      }
+      aCtx.fillStyle = '#fff';
+      aCtx.beginPath(); aCtx.arc(toX(state.vLV), toY(state.pLV), 3.5, 0, Math.PI * 2); aCtx.fill();
+    } else {
+      // Tab B: Frank-Starling & Guyton Curves
+      const toX = edv => pL + (clamp(edv, 40, 200) - 40) / 160 * pw;
+      const toY = co => h - pB - (clamp(co, 0, 14) / 14) * ph;
+      aCtx.strokeStyle = 'rgba(148,163,184,0.22)'; aCtx.lineWidth = 1;
+      aCtx.beginPath(); aCtx.moveTo(pL, pT); aCtx.lineTo(pL, h - pB); aCtx.lineTo(w - pR, h - pB); aCtx.stroke();
+      aCtx.fillStyle = 'rgba(148,163,184,0.6)'; aCtx.font = '8px monospace';
+      aCtx.fillText('14L', 2, toY(14) + 6); aCtx.fillText('7L', 5, toY(7) + 3);
+      aCtx.fillText('EDV 60', toX(60) - 10, h - 4); aCtx.fillText('120', toX(120) - 8, h - 4); aCtx.fillText('180mL', toX(180) - 14, h - 4);
+
+      const eff = getEffectiveParams();
+      // Ventricular Function Curve (Frank-Starling)
+      aCtx.strokeStyle = '#22c55e'; aCtx.lineWidth = 2; aCtx.beginPath();
+      for (let edv = 50; edv <= 195; edv += 5) {
+        const co = clamp((eff.emax / 2.4) * (100 / eff.svr) * 9.5 * (1 - Math.exp(-(edv - 45) / 65)), 0, 14);
+        if (edv === 50) aCtx.moveTo(toX(edv), toY(co)); else aCtx.lineTo(toX(edv), toY(co));
+      }
+      aCtx.stroke();
+
+      // Venous Return Curve (Guyton)
+      aCtx.strokeStyle = '#38bdf8'; aCtx.lineWidth = 1.6; aCtx.setLineDash([4, 3]);
+      aCtx.beginPath();
+      aCtx.moveTo(toX(60), toY(clamp(8.5 * (eff.preload / 100), 1, 13.5)));
+      aCtx.lineTo(toX(190), toY(0.4));
+      aCtx.stroke(); aCtx.setLineDash([]);
+
+      // Operating Point
+      aCtx.fillStyle = '#facc15'; aCtx.shadowColor = '#facc15'; aCtx.shadowBlur = 8;
+      aCtx.beginPath(); aCtx.arc(toX(state.beatEDV), toY(state.displayCO), 4.5, 0, Math.PI * 2); aCtx.fill();
+      aCtx.shadowBlur = 0;
+    }
+  }
+
+  // 12-Lead ECG Modal Renderer
+  const ecg12Canvases = {};
+  function init12LeadGrid() {
+    const grid = document.getElementById('ecg12Grid');
+    grid.innerHTML = '';
+    LEADS_12.forEach(lead => {
+      const box = document.createElement('div');
+      box.className = 'lead-box';
+      box.innerHTML = `<div class="lead-lbl"><span>${lead}</span><span id="l12-tag-${lead}" style="color:var(--danger);font-size:8.5px;"></span></div><canvas id="c12-${lead}"></canvas>`;
+      grid.appendChild(box);
+      ecg12Canvases[lead] = box.querySelector('canvas');
+    });
+  }
+
+  function draw12LeadModal() {
+    if (!document.getElementById('modal12Lead').classList.contains('open')) return;
+    LEADS_12.forEach(lead => {
+      const c = ecg12Canvases[lead];
+      if (!c) return;
+      syncCanvas(c);
+      const ctx = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(34,197,94,0.12)'; ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 16) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const base = h * 0.62, sy = h * 0.36;
+      for (let i = 0; i < 120; i++) {
+        const ph = ((i / 60) + state.cyclePos) % 1.0;
+        const v = computeLeadECG(ph, lead);
+        const x = (i / 119) * w, y = base - v * sy;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const tag = document.getElementById(`l12-tag-${lead}`);
+      if (state.lad >= 50 && ['V1','V2','V3','V4'].includes(lead)) tag.textContent = 'ST↑';
+      else if (state.rca >= 50 && ['II','III','aVF'].includes(lead)) tag.textContent = 'ST↑';
+      else if (state.lcx >= 50 && ['I','aVL','V5','V6'].includes(lead)) tag.textContent = 'ST↑';
+      else tag.textContent = '';
+    });
+
+    let sum = CONDITIONS[state.condKey]?.name || 'Custom Rhythm';
+    if (state.lad >= 50) sum = 'ACUTE ANTERIOR STEMI (ST↑ V1–V4)';
+    else if (state.rca >= 50) sum = 'ACUTE INFERIOR STEMI (ST↑ II, III, aVF)';
+    else if (state.lcx >= 50) sum = 'ACUTE LATERAL STEMI (ST↑ I, aVL, V5–V6)';
+    document.getElementById('ecg12Summary').textContent = sum;
+  }
+
+  // =========================================================================
+  // 12. POINTER INTERACTIONS (2D TOOLS + 3D ROTATION)
+  // =========================================================================
+  function screenTo2D(e) {
+    const r = mainCanvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left - state.view2D.cx) / state.view2D.scale, y: (e.clientY - r.top - state.view2D.cy) / state.view2D.scale };
+  }
+
+  mainCanvas.addEventListener('pointerdown', e => {
+    state.lastPtr = { x: e.clientX, y: e.clientY };
+    if (state.viewMode === '3d') {
+      state.dragging = '3d';
+      mainCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (state.viewMode !== '2d') return;
+    const pt = screenTo2D(e);
+
+    if (state.tool === 'cath' && Math.hypot(pt.x - state.cathPos.x, pt.y - state.cathPos.y) < 26) {
+      state.dragging = 'cath'; mainCanvas.setPointerCapture(e.pointerId); return;
+    }
+    if (state.tool === 'steth' && Math.hypot(pt.x - state.stethPos.x, pt.y - state.stethPos.y) < 26) {
+      state.dragging = 'steth'; mainCanvas.setPointerCapture(e.pointerId); return;
+    }
+    if ((state.tool === 'clamp' || state.aorticClamp > 0) && Math.hypot(pt.x - 48, pt.y - (-182)) < 32) {
+      state.dragging = 'clamp'; mainCanvas.setPointerCapture(e.pointerId); return;
+    }
+    if (state.tool === 'coronary') {
+      if (Math.hypot(pt.x - 10, pt.y - 48) < 22) { state.lad = state.lad === 0 ? 50 : (state.lad === 50 ? 100 : 0); syncSliders(); checkMissions(); return; }
+      if (Math.hypot(pt.x - (-72), pt.y - 24) < 22) { state.rca = state.rca === 0 ? 50 : (state.rca === 50 ? 100 : 0); syncSliders(); checkMissions(); return; }
+      if (Math.hypot(pt.x - 96, pt.y - 18) < 22) { state.lcx = state.lcx === 0 ? 50 : (state.lcx === 50 ? 100 : 0); syncSliders(); checkMissions(); return; }
+    }
+    if (state.tool === 'inspect') {
+      for (let i = 0; i < 4; i++) {
+        if (Math.hypot(pt.x - VALVE_POS_2D[i].x, pt.y - VALVE_POS_2D[i].y) < 22) {
+          state.valves[i] = (state.valves[i] + 1) % 3;
+          state.hoverZone = { loc: VALVE_NAMES[i], p: i === 0 ? state.pLV : state.pLA, o2: i < 2 ? 98 : 75, note: `Valve set to: ${VALVE_STATES[state.valves[i]]}` };
+          checkMissions();
+          return;
+        }
+      }
+    }
+  });
+
+  mainCanvas.addEventListener('pointermove', e => {
+    if (state.dragging === '3d') {
+      state.rotY += (e.clientX - state.lastPtr.x) * 0.01;
+      state.rotX = clamp(state.rotX + (e.clientY - state.lastPtr.y) * 0.01, -1.2, 1.2);
+      state.lastPtr = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    if (state.viewMode !== '2d') return;
+    const pt = screenTo2D(e);
+    if (state.dragging === 'cath') {
+      state.cathPos.x = clamp(pt.x, -140, 140); state.cathPos.y = clamp(pt.y, -180, 150);
+      checkMissions();
+    } else if (state.dragging === 'steth') {
+      state.stethPos.x = clamp(pt.x, -130, 130); state.stethPos.y = clamp(pt.y, -130, 150);
+    } else if (state.dragging === 'clamp') {
+      state.aorticClamp = clamp(Math.round((pt.y + 205) * 1.4), 0, 85); syncSliders();
+    } else if (state.tool === 'inspect') {
+      state.hoverZone = getZoneAt(pt.x, pt.y);
+    }
+  });
+
+  mainCanvas.addEventListener('pointerup', e => {
+    if (state.dragging) { mainCanvas.releasePointerCapture(e.pointerId); state.dragging = null; }
+  });
+
+  mainCanvas.addEventListener('wheel', e => {
+    if (state.viewMode === '3d') {
+      e.preventDefault();
+      state.zoom3D = clamp(state.zoom3D - e.deltaY * 0.001, 0.65, 1.65);
+    }
+  }, { passive: false });
+
+  // =========================================================================
+  // 13. 6 GUIDED ICU MISSIONS AUTO-DETECTOR
+  // =========================================================================
+  function checkMissions() {
+    const m = state.missions;
+    if (state.tool === 'cath') {
+      const z = getCatheterReading().id;
+      if (z === 'RA') m.cathRA = true;
+      if (z === 'RV') m.cathRV = true;
+      if (z === 'PA') m.cathPA = true;
+    }
+    const c1 = (m.cathRA?1:0) + (m.cathRV?1:0) + (m.cathPA?1:0);
+    document.getElementById('mb-cath').textContent = c1 === 3 ? 'DONE ✓' : `${c1}/3`;
+    document.getElementById('m-cath').classList.toggle('done', c1 === 3);
+
+    if (state.lad === 100) m.stemiLad = true;
+    if (m.stemiLad && state.drugs.ntg > 0.15 && state.iabpOn) m.stemiStab = true;
+    const c2 = (m.stemiLad?1:0) + (m.stemi12?1:0) + (m.stemiStab?1:0);
+    document.getElementById('mb-stemi').textContent = c2 === 3 ? 'DONE ✓' : `${c2}/3`;
+    document.getElementById('m-stemi').classList.toggle('done', c2 === 3);
+
+    document.getElementById('mb-defib').textContent = m.defib ? 'DONE ✓' : 'TODO';
+    document.getElementById('m-defib').classList.toggle('done', m.defib);
+
+    if (state.valves[0] === 1) m.asInduced = true;
+    if (m.asInduced && state.viewMode === 'echo' && state.bernoulliDP > 40) m.asEcho = true;
+    const c4 = (m.asInduced?1:0) + (m.asEcho?1:0);
+    document.getElementById('mb-as').textContent = c4 === 2 ? 'DONE ✓' : `${c4}/2`;
+    document.getElementById('m-as').classList.toggle('done', c4 === 2);
+
+    if (state.pvSnapshots.length > 0) m.pvSnap = true;
+    if (m.pvSnap && (state.drugs.epi > 0.15 || state.aorticClamp > 25)) m.pvShift = true;
+    const c5 = (m.pvSnap?1:0) + (m.pvShift?1:0);
+    document.getElementById('mb-pv').textContent = c5 === 2 ? 'DONE ✓' : `${c5}/2`;
+    document.getElementById('m-pv').classList.toggle('done', c5 === 2);
+
+    if (state.condKey === 'avblock' && state.pacerOn && state.pacerRate >= 70 && state.displayCO >= 4.5) m.avbDone = true;
+    document.getElementById('mb-avb').textContent = m.avbDone ? 'DONE ✓' : 'TODO';
+    document.getElementById('m-avb').classList.toggle('done', m.avbDone);
+
+    const total = (c1===3?1:0) + (c2===3?1:0) + (m.defib?1:0) + (c4===2?1:0) + (c5===2?1:0) + (m.avbDone?1:0);
+    document.getElementById('missionBadgeTop').textContent = `(${total}/6)`;
+  }
+
+  // =========================================================================
+  // 14. UI WIRING & QUIZ
+  // =========================================================================
+  function syncSliders() {
+    document.getElementById('slHR').value = state.baseHR; document.getElementById('lblHR').textContent = `${state.baseHR} BPM`;
+    document.getElementById('slPreload').value = state.basePreload; document.getElementById('lblPreload').textContent = `${state.basePreload}%`;
+    document.getElementById('slEmax').value = Math.round(state.baseEmax * 10); document.getElementById('lblEmax').textContent = `${state.baseEmax.toFixed(1)} mmHg/mL`;
+    document.getElementById('slSVR').value = state.baseSVR; document.getElementById('lblSVR').textContent = `${state.baseSVR}%`;
+    document.getElementById('slClamp').value = state.aorticClamp; document.getElementById('lblClamp').textContent = `${state.aorticClamp}%`;
+    document.getElementById('slLAD').value = state.lad; document.getElementById('lblLAD').textContent = `${state.lad}%`;
+    document.getElementById('slRCA').value = state.rca; document.getElementById('lblRCA').textContent = `${state.rca}%`;
+    document.getElementById('slLCx').value = state.lcx; document.getElementById('lblLCx').textContent = `${state.lcx}%`;
+  }
+
+  function applyCondition(key) {
+    const c = CONDITIONS[key]; if (!c) return;
+    state.condKey = key; state.rhythm = c.rhythm;
+    state.baseHR = c.hr; state.basePreload = c.preload; state.baseEmax = c.emax; state.baseSVR = c.svr;
+    state.valves = [...c.valves]; state.lad = c.lad; state.rca = c.rca; state.lcx = c.lcx;
+    document.getElementById('condSelect').value = key;
+    document.getElementById('condNote').textContent = c.note;
+    document.getElementById('ecgStatus').textContent = c.name;
+    syncSliders(); checkMissions();
+  }
+
+  // Mode Switch
+  document.querySelectorAll('#modeSwitch .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.viewMode = btn.dataset.mode;
+      document.querySelectorAll('#modeSwitch .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('miniCtrl2D').style.display = state.viewMode === '2d' ? 'flex' : 'none';
+      document.getElementById('miniCtrl3D').style.display = state.viewMode === '3d' ? 'flex' : 'none';
+      checkMissions();
+    });
+  });
+
+  // Tool Group
+  document.querySelectorAll('#toolGroup .btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tool = btn.dataset.tool;
+      document.querySelectorAll('#toolGroup .btn').forEach(b => b.classList.remove('active', 'active-cath', 'active-steth'));
+      btn.classList.add(state.tool === 'cath' ? 'active-cath' : (state.tool === 'steth' ? 'active-steth' : 'active'));
+      if (state.tool === 'steth' && !state.audioEnabled) {
+        initAudio(); state.audioEnabled = true;
+        document.getElementById('btnAudio').textContent = '🔊 Audio: ON'; document.getElementById('btnAudio').classList.add('active');
+      }
+      const hints = {
+        inspect: 'Click any of the 4 valves to cycle Normal → Stenosis → Regurg • Hover chambers for HUD',
+        cath: 'Drag the purple Swan-Ganz tip into RA, RV, PA, LA, LV, or Aorta',
+        clamp: 'Drag the CLAMP handle on the Ascending Aorta to constrict 0–85%',
+        coronary: 'Click LAD, RCA, or LCx markers on the heart to occlude 0% → 50% → 100%',
+        steth: 'Drag the Stethoscope bell over A, P, T, or M listening posts'
+      };
+      document.getElementById('stageHint').textContent = hints[state.tool];
+    });
+  });
+
+  document.getElementById('btnDoppler2D').addEventListener('click', e => {
+    state.doppler2D = !state.doppler2D; e.currentTarget.classList.toggle('active-steth', state.doppler2D);
+  });
+  document.getElementById('btnBaro').addEventListener('click', e => {
+    state.baroEnabled = !state.baroEnabled; e.currentTarget.classList.toggle('active', state.baroEnabled);
+    e.currentTarget.textContent = state.baroEnabled ? '⚖️ Baroreflex: ON' : '⚖️ Baroreflex: OFF';
+  });
+  document.getElementById('btnAudio').addEventListener('click', e => {
+    initAudio(); state.audioEnabled = !state.audioEnabled;
+    e.currentTarget.classList.toggle('active', state.audioEnabled);
+    e.currentTarget.textContent = state.audioEnabled ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+  });
+
+  // 2D Layer & 3D Slice/Zoom
+  document.getElementById('layerPeeler').addEventListener('input', e => {
+    state.layerPeel = +e.target.value;
+    document.getElementById('layerLbl').textContent = state.layerPeel < 25 ? 'Epicard' : (state.layerPeel < 75 ? 'Cutaway' : 'Valves');
+  });
+  document.getElementById('slice3D').addEventListener('input', e => { state.slice3D = +e.target.value; });
+  document.getElementById('btnZoomIn').addEventListener('click', () => { state.zoom3D = clamp(state.zoom3D + 0.15, 0.65, 1.65); });
+  document.getElementById('btnZoomOut').addEventListener('click', () => { state.zoom3D = clamp(state.zoom3D - 0.15, 0.65, 1.65); });
+
+  // Scrubber & Speed
+  document.getElementById('btnPlayPause').addEventListener('click', e => {
+    state.playing = !state.playing; e.currentTarget.textContent = state.playing ? '⏸ Pause' : '▶ Play';
+  });
+  document.querySelectorAll('.spd-btn').forEach(b => b.addEventListener('click', () => {
+    state.speed = parseFloat(b.dataset.spd);
+    document.querySelectorAll('.spd-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
+  }));
+  document.getElementById('cycleScrubber').addEventListener('input', e => {
+    state.playing = false; document.getElementById('btnPlayPause').textContent = '▶ Play';
+    state.cyclePos = +e.target.value / 1000;
+    const f = state.cycleFrames[Math.floor(state.cyclePos * 100)];
+    if (f) { state.pLV = f.pLV; state.vLV = f.vLV; state.pAo = f.pAo; state.pLA = f.pLA; state.pRV = f.pRV; state.pPA = f.pPA; state.qAo = f.qAo; state.qMR = f.qMR; }
+  });
+
+  // Analytics Tabs & PV Snapshots
+  document.getElementById('tabPV').addEventListener('click', () => {
+    state.analyticsTab = 'pv'; document.getElementById('tabPV').classList.add('active'); document.getElementById('tabFS').classList.remove('active');
+    document.getElementById('pvTools').style.display = 'flex';
+  });
+  document.getElementById('tabFS').addEventListener('click', () => {
+    state.analyticsTab = 'fs'; document.getElementById('tabFS').classList.add('active'); document.getElementById('tabPV').classList.remove('active');
+    document.getElementById('pvTools').style.display = 'none';
+  });
+  document.getElementById('btnSnapPV').addEventListener('click', () => {
+    if (pvHistoryLV.length < 10) return;
+    if (state.pvSnapshots.length >= 3) state.pvSnapshots.shift();
+    state.pvSnapshots.push(pvHistoryLV.map(p => ({ v: p.v, p: p.p })));
+    checkMissions();
+  });
+  document.getElementById('btnClearPV').addEventListener('click', () => { state.pvSnapshots = []; });
+
+  // ECG Lead Selector
+  document.getElementById('ecgLeadSel').addEventListener('change', e => { state.ecgLead = e.target.value; });
+
+  // Dock Tabs
+  document.querySelectorAll('.dock-tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.dock-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active'); document.getElementById(`pane-${tab.dataset.tab}`).classList.add('active');
+  }));
+
+  // Presets & Drugs
+  document.getElementById('condSelect').addEventListener('change', e => applyCondition(e.target.value));
+  document.querySelectorAll('.drug-btn').forEach(b => b.addEventListener('click', () => {
+    state.drugs[b.dataset.drug] = clamp(state.drugs[b.dataset.drug] + 0.85, 0, 1);
+    checkMissions();
+  }));
+
+  // Devices
+  document.getElementById('slJoules').addEventListener('input', e => { state.joules = +e.target.value; document.getElementById('lblJoules').textContent = `${state.joules} J`; });
+  document.getElementById('btnCharge').addEventListener('click', () => {
+    state.defibCharged = true; playDefibTone('charge');
+    document.getElementById('btnShock').disabled = false;
+    document.getElementById('defibStatus').textContent = `CHARGED ${state.joules}J — CLEAR PATIENT!`;
+    document.getElementById('defibStatus').style.color = '#fbbf24';
+  });
+  document.getElementById('btnShock').addEventListener('click', () => {
+    if (!state.defibCharged) return;
+    state.defibCharged = false; document.getElementById('btnShock').disabled = true;
+    playDefibTone('shock');
+    const fl = document.getElementById('shockFlash'); fl.style.opacity = '0.85'; setTimeout(() => fl.style.opacity = '0', 60);
+    if ((state.rhythm === 'vfib' || state.rhythm === 'vtach' || state.rhythm === 'afib') && state.joules >= 100) {
+      if (state.rhythm === 'vfib' && state.joules >= 200) state.missions.defib = true;
+      applyCondition('normal');
+      document.getElementById('defibStatus').textContent = 'SHOCK DELIVERED — SINUS RESTORED!';
+      document.getElementById('defibStatus').style.color = '#22c55e';
+      checkMissions();
+    } else {
+      document.getElementById('defibStatus').textContent = `SHOCK DELIVERED (${state.joules}J)`;
+    }
+  });
+
+  document.getElementById('btnPacer').addEventListener('click', e => {
+    state.pacerOn = !state.pacerOn; e.currentTarget.classList.toggle('active', state.pacerOn);
+    e.currentTarget.textContent = state.pacerOn ? '📟 Pacer: ON' : '📟 Pacer: OFF';
+  });
+  document.getElementById('slPacerRate').addEventListener('input', e => {
+    state.pacerRate = +e.target.value; document.getElementById('valPacerRate').textContent = `${state.pacerRate} BPM`;
+  });
+  document.getElementById('btnPVC').addEventListener('click', () => { state.pvcPending = true; });
+  document.getElementById('btnIABP').addEventListener('click', e => {
+    state.iabpOn = !state.iabpOn; e.currentTarget.classList.toggle('active-steth', state.iabpOn);
+    e.currentTarget.textContent = state.iabpOn ? '🎈 IABP Counterpulsation: ON' : '🎈 IABP Counterpulsation: OFF';
+    checkMissions();
+  });
+
+  // Manual Sliders
+  document.getElementById('slHR').addEventListener('input', e => { state.baseHR = +e.target.value; syncSliders(); });
+  document.getElementById('slPreload').addEventListener('input', e => { state.basePreload = +e.target.value; syncSliders(); });
+  document.getElementById('slEmax').addEventListener('input', e => { state.baseEmax = +e.target.value / 10; syncSliders(); });
+  document.getElementById('slSVR').addEventListener('input', e => { state.baseSVR = +e.target.value; syncSliders(); });
+  document.getElementById('slClamp').addEventListener('input', e => { state.aorticClamp = +e.target.value; syncSliders(); });
+  document.getElementById('slLAD').addEventListener('input', e => { state.lad = +e.target.value; syncSliders(); checkMissions(); });
+  document.getElementById('slRCA').addEventListener('input', e => { state.rca = +e.target.value; syncSliders(); checkMissions(); });
+  document.getElementById('slLCx').addEventListener('input', e => { state.lcx = +e.target.value; syncSliders(); checkMissions(); });
+  document.getElementById('btnBloodColor').addEventListener('click', e => {
+    state.bloodMode = state.bloodMode === 'physiological' ? 'educational' : 'physiological';
+    e.currentTarget.textContent = state.bloodMode === 'physiological' ? '🩸 Realistic Blood' : '🔵 Edu Blue/Red';
+  });
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    state.aorticClamp = 0; state.iabpOn = false; state.pacerOn = false;
+    Object.keys(state.drugs).forEach(k => state.drugs[k] = 0);
+    applyCondition('normal');
+  });
+
+  // Modals
+  const openModal = id => document.getElementById(id).classList.add('open');
+  document.getElementById('btn12Lead').addEventListener('click', () => {
+    openModal('modal12Lead');
+    if (state.lad === 100) { state.missions.stemi12 = true; checkMissions(); }
+  });
+  document.getElementById('btnMissions').addEventListener('click', () => openModal('modalMissions'));
+  document.getElementById('btnCsv').addEventListener('click', () => openModal('modalCsv'));
+  document.getElementById('btnStudy').addEventListener('click', () => openModal('modalStudy'));
+  document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.remove('open')));
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+  // CSV Logger Buttons
+  document.getElementById('btnCsvRec').addEventListener('click', e => {
+    state.csvRec = !state.csvRec;
+    if (state.csvRec) { state.csvRows = ['Time_s,HR_bpm,SBP_mmHg,DBP_mmHg,MAP_mmHg,LVP_mmHg,LVV_mL,SV_mL,CO_Lmin,EF_pct,CathP_mmHg']; }
+    e.currentTarget.textContent = state.csvRec ? '⏹ Stop Recording' : '⏺ Start Recording';
+    document.getElementById('btnCsvDown').disabled = state.csvRows.length <= 1;
+  });
+  document.getElementById('btnCsvDown').addEventListener('click', () => {
+    const blob = new Blob([state.csvRows.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cardiolab_telemetry.csv'; a.click();
+  });
+
+  // Study Modal Tabs & 10-Question Quiz
+  document.getElementById('mTabGuide').addEventListener('click', () => {
+    document.getElementById('guidePane').style.display = 'block'; document.getElementById('quizPane').style.display = 'none';
+    document.getElementById('mTabGuide').classList.add('btn-primary'); document.getElementById('mTabQuiz').classList.remove('btn-primary');
+  });
+  document.getElementById('mTabQuiz').addEventListener('click', () => {
+    document.getElementById('guidePane').style.display = 'none'; document.getElementById('quizPane').style.display = 'block';
+    document.getElementById('mTabQuiz').classList.add('btn-primary'); document.getElementById('mTabGuide').classList.remove('btn-primary');
+  });
+
+  const QUIZ = [
+    { q: 'Which leads show ST-segment elevation in an acute LAD coronary occlusion?', opts: ['II, III, aVF', 'V1–V4', 'I, aVL only', 'aVR only'], a: 1, e: 'The LAD supplies the anterior LV wall and septum, corresponding to precordial leads V1–V4.' },
+    { q: 'Using the Simplified Bernoulli equation (ΔP = 4v²), what is the pressure gradient for a 4.0 m/s aortic jet?', opts: ['16 mmHg', '32 mmHg', '64 mmHg', '128 mmHg'], a: 2, e: 'ΔP = 4 × (4.0)² = 64 mmHg, diagnostic of Severe Aortic Stenosis.' },
+    { q: 'How does an Intra-Aortic Balloon Pump (IABP) assist a failing ischemic heart?', opts: ['Inflates in systole', 'Inflates in diastole to boost coronary perfusion & deflates in systole to lower afterload', 'Stops the SA node', 'Increases SVR'], a: 1, e: 'Diastolic counterpulsation raises aortic diastolic pressure while presystolic deflation unloads the LV.' },
+    { q: 'What happens to the LV PV loop when afterload (SVR or Aortic Clamp) acutely increases?', opts: ['Shorter and wider', 'Taller and narrower (higher ESV, lower SV)', 'Shifts downward', 'Unchanged'], a: 1, e: 'Higher afterload requires higher LV peak pressure and terminates ejection earlier at a higher ESV.' },
+    { q: 'Which ECG finding is classic for Complete (3rd-Degree) AV Block?', opts: ['Sawtooth flutter waves', 'P-waves marching independently of a slow ventricular escape rhythm', 'Narrow QRS at 160 bpm', 'Short PR interval'], a: 1, e: 'Complete AV dissociation disconnects atrial P-waves from ventricular QRS complexes.' },
+    { q: 'During Right Heart Catheterization, what pressure change occurs advancing from RV to PA?', opts: ['Systolic drops to 5', 'Diastolic pressure steps up (from ~4 to ~10 mmHg)', 'Pressure reaches 120/80', 'O2 sat jumps to 98%'], a: 1, e: 'The pulmonary valve maintains PA diastolic pressure (~10 mmHg) above RV end-diastolic pressure (~4 mmHg).' },
+    { q: 'Which IV agent increases preload and shifts the operating point rightward on the Frank-Starling curve?', opts: ['Nitroglycerin', 'Furosemide', '500mL Saline Bolus', 'Metoprolol'], a: 2, e: 'Volume expansion raises venous return and EDV, increasing SV via the Frank-Starling mechanism.' },
+    { q: 'In Mitral Regurgitation, which Left Atrial pressure wave becomes abnormally tall?', opts: ['a-wave', 'v-wave', 'dicrotic notch', 'P-wave'], a: 1, e: 'Systolic backflow from the LV into the LA produces a giant v-wave.' },
+    { q: 'Which leads show ST-elevation in an acute RCA occlusion?', opts: ['V1–V4', 'II, III, aVF', 'V5–V6', 'aVR'], a: 1, e: 'The RCA typically supplies the inferior wall (leads II, III, aVF) with reciprocal depression in aVL.' },
+    { q: 'What is the immediate first-line treatment for Ventricular Fibrillation?', opts: ['Atropine', 'Unsynchronized Defibrillation (≥200J)', 'Furosemide', 'Aortic Clamp'], a: 1, e: 'Immediate defibrillation is required to depolarize chaotic myocardium and restore sinus rhythm.' }
+  ];
+
+  function buildQuiz() {
+    let score = 0; const done = new Set();
+    document.getElementById('quizScore').textContent = `Score: 0 / ${QUIZ.length}`;
+    const list = document.getElementById('quizList'); list.innerHTML = '';
+    QUIZ.forEach((item, i) => {
+      const d = document.createElement('div'); d.className = 'quiz-q';
+      d.innerHTML = `<div style="font-weight:700;color:#fff;">${i + 1}. ${item.q}</div>
+        <div class="quiz-opts">${item.opts.map((o, j) => `<button class="quiz-opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>
+        <div class="quiz-exp" id="qexp-${i}"></div>`;
+      list.appendChild(d);
+    });
+    list.querySelectorAll('.quiz-opt').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i, j = +b.dataset.j; if (done.has(i)) return; done.add(i);
+      const item = QUIZ[i], exp = document.getElementById(`qexp-${i}`); exp.style.display = 'block';
+      if (j === item.a) { score++; b.classList.add('correct'); exp.style.background = 'rgba(34,197,94,0.15)'; exp.style.color = '#86efac'; exp.textContent = `✓ Correct! ${item.e}`; }
+      else { b.classList.add('wrong'); list.querySelector(`.quiz-opt[data-i="${i}"][data-j="${item.a}"]`).classList.add('correct'); exp.style.background = 'rgba(244,63,94,0.15)'; exp.style.color = '#fda4af'; exp.textContent = `✕ Not quite. ${item.e}`; }
+      document.getElementById('quizScore').textContent = `Score: ${score} / ${QUIZ.length}`;
+    }));
+  }
+  document.getElementById('btnResetQuiz').addEventListener('click', buildQuiz);
+
+  // =========================================================================
+  // 15. MAIN 60FPS LOOP
+  // =========================================================================
+  let lastT = 0, tick = 0;
+  function loop(ts) {
+    if (!lastT) lastT = ts;
+    const dt = Math.min(0.04, (ts - lastT) / 1000);
+    lastT = ts;
+
+    if (state.playing) {
+      stepPhysics(dt);
+      sweep = (sweep + 1) % BUF;
+      ecgBuf[sweep] = computeLeadECG(state.cyclePos, state.ecgLead);
+      aoBuf[sweep] = state.pAo; lvBuf[sweep] = state.pLV; laBuf[sweep] = state.pLA;
+      cathBuf[sweep] = getCatheterReading().p;
+      volBuf[sweep] = state.vLV; phonoBuf[sweep] = state.phono;
+
+      pvHistoryLV.push({ v: state.vLV, p: state.pLV }); if (pvHistoryLV.length > 88) pvHistoryLV.shift();
+      pvHistoryRV.push({ v: state.vRV, p: state.pRV }); if (pvHistoryRV.length > 88) pvHistoryRV.shift();
+      document.getElementById('cycleScrubber').value = Math.round(state.cyclePos * 1000);
+    }
+
+    if (++tick % 4 === 0) {
+      document.getElementById('vHR').textContent = state.rhythm === 'vfib' ? 'VFIB' : state.displayHR;
+      document.getElementById('vBP').textContent = `${Math.round(state.beatSBP)}/${Math.round(state.beatDBP)}`;
+      document.getElementById('vMAP').textContent = `MAP ${state.displayMAP}`;
+      document.getElementById('vSV').textContent = state.displaySV;
+      document.getElementById('vCO').textContent = state.displayCO.toFixed(1);
+      document.getElementById('vEF').textContent = state.displayEF;
+      if (state.bernoulliDP > 20) {
+        document.getElementById('vGradLbl').textContent = 'ΔP (4v²)';
+        document.getElementById('vGrad').textContent = state.bernoulliDP;
+        document.getElementById('vGradSub').textContent = `${state.peakVel.toFixed(1)} m/s`;
+      } else {
+        document.getElementById('vGradLbl').textContent = 'LV Peak';
+        document.getElementById('vGrad').textContent = Math.round(state.beatPeakLV);
+        document.getElementById('vGradSub').textContent = 'mmHg';
+      }
+
+      const pva = ((state.beatEDV - state.beatESV) * state.beatPeakLV * 0.001 + 0.5 * state.beatESV * state.beatPeakLV * 0.0005);
+      document.getElementById('pvaReadout').textContent = `PVA: ${pva.toFixed(1)}k`;
+
+      const p = state.cyclePos;
+      document.getElementById('phaseBadge').textContent = state.rhythm === 'vfib' ? 'CODE BLUE: VENTRICULAR FIBRILLATION'
+        : p < 0.14 ? 'PHASE 1: ATRIAL SYSTOLE'
+        : p < 0.21 ? 'PHASE 2: ISOVOLUMETRIC CONTRACTION'
+        : p < 0.47 ? 'PHASE 3: VENTRICULAR EJECTION'
+        : p < 0.57 ? 'PHASE 4: ISOVOLUMETRIC RELAXATION'
+        : 'PHASE 5: PASSIVE VENTRICULAR FILLING';
+
+      // Floating HUD
+      const hud = document.getElementById('floatHud');
+      if (state.viewMode === '2d' && (state.tool === 'cath' || (state.tool === 'inspect' && state.hoverZone))) {
+        hud.classList.add('show');
+        const info = state.tool === 'cath' ? getCatheterReading() : state.hoverZone;
+        document.getElementById('hudKicker').textContent = state.tool === 'cath' ? 'Swan-Ganz Catheter Tip' : 'Anatomy & Valve Inspector';
+        document.getElementById('hudTitle').textContent = info.loc;
+        document.getElementById('hudPress').textContent = `${Math.round(info.p)} mmHg`;
+        document.getElementById('hudO2').textContent = `${info.o2}%`;
+        document.getElementById('hudNote').textContent = info.note || '';
+      } else {
+        hud.classList.remove('show');
+      }
+
+      // Drug bars
+      Object.keys(state.drugs).forEach(k => {
+        const el = document.getElementById(`bar-${k}`);
+        if (el) el.style.width = `${Math.round(state.drugs[k] * 100)}%`;
+      });
+
+      // Alert Pill
+      const al = document.getElementById('alertPill'), at = document.getElementById('alertText');
+      if (state.rhythm === 'vfib') { al.classList.add('show'); at.textContent = 'CODE BLUE — V-FIB! CHARGE ≥200J & SHOCK'; }
+      else if (state.rhythm === 'avb' && !state.pacerOn) { al.classList.add('show'); at.textContent = 'COMPLETE AV BLOCK — ENGAGE PACEMAKER'; }
+      else if (state.lad >= 50) { al.classList.add('show'); at.textContent = `ACUTE ANTERIOR STEMI — LAD ${state.lad}% OCCLUDED`; }
+      else if (state.rca >= 50) { al.classList.add('show'); at.textContent = `ACUTE INFERIOR STEMI — RCA ${state.rca}% OCCLUDED`; }
+      else if (state.lcx >= 50) { al.classList.add('show'); at.textContent = `ACUTE LATERAL STEMI — LCx ${state.lcx}% OCCLUDED`; }
+      else { al.classList.remove('show'); }
+
+      // CSV Status
+      if (state.csvRec) {
+        document.getElementById('csvStatus').textContent = `Recording... ${Math.max(0, state.csvRows.length - 1)} samples (10Hz)`;
+        document.getElementById('btnCsvDown').disabled = state.csvRows.length <= 1;
+      }
+
+      checkMissions();
+    }
+
+    if (state.viewMode === '2d') draw2DHeart();
+    else if (state.viewMode === '3d') draw3DHeart();
+    else drawEchoMode();
+
+    drawECG();
+    drawWiggers();
+    drawAnalytics();
+    draw12LeadModal();
+
+    requestAnimationFrame(loop);
+  }
+
+  // Init
+  [mainCanvas, ecgCanvas, wiggersCanvas, analyticsCanvas].forEach(syncCanvas);
+  init12LeadGrid();
+  applyCondition('normal');
+  buildQuiz();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

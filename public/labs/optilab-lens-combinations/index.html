@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptiLab Pro v2 — Lens Combination & Optical Systems Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#0b1120',
+              panel: '#111827',
+              card: '#1e293b',
+              border: '#283548',
+              accent: '#38bdf8',
+              amber: '#fbbf24',
+              emerald: '#34d399',
+              rose: '#fb7185',
+              violet: '#a78bfa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background-color: #0b1120; color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      user-select: none; -webkit-user-select: none;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      height: 5px; border-radius: 3px; background: #334155; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #38bdf8; cursor: pointer; border: 2px solid #0f172a;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    .matrix-bracket {
+      position: relative; display: inline-grid; grid-template-columns: 1fr 1fr;
+      gap: 6px 14px; padding: 8px 14px;
+      border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+      border-radius: 6px;
+    }
+    .canvas-cursor-grab { cursor: grab; }
+    .canvas-cursor-grabbing { cursor: grabbing; }
+    .canvas-cursor-ew { cursor: ew-resize; }
+    .canvas-cursor-ns { cursor: ns-resize; }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-lab-bg text-slate-200">
+
+  <!-- TOP NAVIGATION & MODE BAR -->
+  <header class="flex items-center justify-between px-3 py-2 bg-lab-panel border-b border-lab-border shrink-0 z-20 gap-2 flex-wrap">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3c-3 4-3 14 0 18 3-4 3-14 0-18z" fill="rgba(255,255,255,0.2)"/>
+          <line x1="2" y1="12" x2="22" y2="12" stroke-dasharray="2 2"/>
+          <path d="M3 7l9 1 9 8" stroke="#fbbf24" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-none flex items-center gap-1.5">
+          OptiLab Pro <span class="text-sky-400">v2</span>
+          <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">ISO / NCERT</span>
+        </h1>
+        <p class="text-[11px] text-slate-400 hidden md:block">Lens Combination, Immersion & Optical Systems Lab</p>
+      </div>
+    </div>
+
+    <!-- Primary Mode Switcher -->
+    <div class="flex items-center bg-slate-900/90 p-1 rounded-lg border border-lab-border gap-1">
+      <button id="mode-sandbox" onclick="setAppMode('sandbox')" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-md transition-all bg-sky-500/20 text-sky-300 border border-sky-500/40">
+        Optical Bench
+      </button>
+      <button id="mode-presets" onclick="setAppMode('presets')" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-md transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+        Presets (10)
+      </button>
+      <button id="mode-challenges" onclick="setAppMode('challenges')" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-md transition-all text-slate-400 hover:text-slate-200 border border-transparent flex items-center gap-1">
+        Labs & Bessel
+        <span id="challenge-score-badge" class="text-[10px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-300">0/6</span>
+      </button>
+    </div>
+
+    <!-- Right Quick Actions -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <!-- 2D / 3D Bench Toggle -->
+      <div class="flex items-center bg-slate-900/90 p-0.5 rounded-lg border border-lab-border" title="Toggle between 2D Precision Bench and 3D Interactive Perspective">
+        <button id="view-2d" onclick="setViewDim('2d')" class="px-2 py-1 text-[11px] font-semibold rounded-md bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition">2D</button>
+        <button id="view-3d" onclick="setViewDim('3d')" class="px-2 py-1 text-[11px] font-semibold rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition">3D Bench</button>
+      </div>
+
+      <!-- Physics Engine Toggle -->
+      <div class="flex items-center bg-slate-900/90 p-0.5 rounded-lg border border-lab-border" title="Switch between Paraxial Thin-Lens (ABCD) and Real Snell's Law">
+        <button id="phys-paraxial" onclick="setPhysicsMode('paraxial')" class="px-2 py-1 text-[11px] font-medium rounded-md bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 transition">
+          Paraxial
+        </button>
+        <button id="phys-snell" onclick="setPhysicsMode('snell')" class="px-2 py-1 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition">
+          Real Snell
+        </button>
+      </div>
+
+      <button id="btn-audio" onclick="toggleAudio()" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-lab-border text-slate-300 transition" title="Toggle Tactile Audio">
+        <svg id="icon-audio-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-audio-off" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+
+      <button onclick="resetView()" class="px-2 py-1.5 text-xs font-medium rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-lab-border text-slate-300 transition" title="Reset Camera / Zoom">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="left-sidebar" class="w-72 sm:w-80 bg-lab-panel border-r border-lab-border flex flex-col shrink-0 overflow-y-auto z-10">
+
+      <!-- SANDBOX PANEL -->
+      <div id="panel-sandbox" class="p-3 space-y-2.5">
+        <!-- Lenses List (1-3 Lenses) -->
+        <div class="bg-slate-900/60 border border-lab-border rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lenses (<span id="lens-count">2</span>/3)</span>
+            <button onclick="addLens()" id="btn-add-lens" class="px-2 py-0.5 text-[11px] font-medium rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition">
+              + Add Lens
+            </button>
+          </div>
+          <div id="lens-tabs" class="flex gap-1 mb-2 flex-wrap"></div>
+          <div id="selected-lens-controls" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- NEW: Mirror / Auto-Collimation Module -->
+        <div class="bg-slate-900/60 border border-lab-border rounded-xl p-2.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mirror / Silvered Mode</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-cyan-300 font-medium">
+              <input type="checkbox" id="chk-mirror" onchange="toggleMirror(this.checked)" class="rounded bg-slate-800 border-slate-600">
+              Enable
+            </label>
+          </div>
+          <div id="mirror-controls" class="space-y-2 hidden">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-mir-plane" onclick="setMirrorType('plane')" class="px-2 py-1 rounded text-[11px] font-medium border bg-cyan-500/20 text-cyan-300 border-cyan-500/40">Plane Mirror</button>
+              <button id="btn-mir-sphere" onclick="setMirrorType('spherical')" class="px-2 py-1 rounded text-[11px] font-medium border bg-slate-800 text-slate-400 border-slate-700">Spherical</button>
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-300 mb-0.5">
+                <span>Mirror Position (x_m)</span>
+                <span id="val-mir-x" class="font-mono text-cyan-300">+32.0 cm</span>
+              </div>
+              <input type="range" id="rng-mir-x" min="-10" max="75" step="0.5" value="32" class="w-full" oninput="setMirrorX(parseFloat(this.value))">
+            </div>
+            <div id="ctrl-mir-r" class="hidden">
+              <div class="flex justify-between text-slate-300 mb-0.5">
+                <span>Mirror Focal Length (f_m)</span>
+                <span id="val-mir-f" class="font-mono text-cyan-300">+25.0 cm</span>
+              </div>
+              <input type="range" id="rng-mir-f" min="-50" max="50" step="1" value="25" class="w-full" oninput="setMirrorF(parseFloat(this.value))">
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW: Surrounding Medium & Immersion Tank -->
+        <div class="bg-slate-900/60 border border-lab-border rounded-xl p-2.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Immersion Medium (n_m)</span>
+            <span id="val-medium-n" class="font-mono text-sky-300 font-semibold">1.00 (Air)</span>
+          </div>
+          <select id="sel-medium" onchange="setMediumPreset(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+            <option value="1.00">Air (n = 1.00)</option>
+            <option value="1.33">Water (n = 1.33)</option>
+            <option value="1.47">Glycerin / Oil (n = 1.47)</option>
+            <option value="1.63">Carbon Disulfide (n = 1.63)</option>
+            <option value="custom">Custom Liquid...</option>
+          </select>
+          <input type="range" id="rng-medium-n" min="1.00" max="1.80" step="0.01" value="1.00" class="w-full" oninput="setMediumCustom(parseFloat(this.value))">
+        </div>
+
+        <!-- Object & Source Controls -->
+        <div class="bg-slate-900/60 border border-lab-border rounded-xl p-2.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Object & Source</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-amber-300">
+              <input type="checkbox" id="chk-infinity" onchange="toggleInfinity(this.checked)" class="rounded bg-slate-800 border-slate-600">
+              Object at ∞
+            </label>
+          </div>
+          <div id="ctrl-obj-finite" class="space-y-1.5">
+            <div>
+              <div class="flex justify-between text-slate-300 mb-0.5">
+                <span>Object Position (x_o)</span>
+                <span id="val-obj-x" class="font-mono text-sky-300">-35.0 cm</span>
+              </div>
+              <input type="range" id="rng-obj-x" min="-70" max="20" step="0.5" class="w-full" oninput="setObjX(parseFloat(this.value))">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-300 mb-0.5">
+                <span>Object Height (h_o)</span>
+                <span id="val-obj-h" class="font-mono text-sky-300">+8.0 cm</span>
+              </div>
+              <input type="range" id="rng-obj-h" min="-15" max="15" step="0.5" class="w-full" oninput="setObjH(parseFloat(this.value))">
+            </div>
+          </div>
+          <div id="ctrl-obj-inf" class="space-y-1.5 hidden">
+            <div class="flex justify-between text-slate-300 mb-0.5">
+              <span>Incident Field Angle (θ)</span>
+              <span id="val-inf-angle" class="font-mono text-amber-300">0.0°</span>
+            </div>
+            <input type="range" id="rng-inf-angle" min="-15" max="15" step="0.5" value="0" class="w-full" oninput="setInfAngle(parseFloat(this.value))">
+          </div>
+        </div>
+
+        <!-- Rays & Bench Tools -->
+        <div class="bg-slate-900/60 border border-lab-border rounded-xl p-2.5 space-y-2 text-xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Rays & Bench Tools</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-ray-principal" onclick="setRayMode('principal')" class="px-2 py-1 rounded-md text-[11px] font-medium border bg-sky-500/20 text-sky-300 border-sky-500/40">Principal Rays</button>
+            <button id="btn-ray-fan" onclick="setRayMode('fan')" class="px-2 py-1 rounded-md text-[11px] font-medium border bg-slate-800/80 text-slate-400 border-slate-700">Full Fan Bundle</button>
+          </div>
+          <div id="ctrl-fan-count" class="hidden pt-0.5">
+            <div class="flex justify-between text-slate-300 mb-0.5">
+              <span>Ray Count</span>
+              <span id="val-ray-count" class="font-mono text-sky-300">11</span>
+            </div>
+            <input type="range" id="rng-ray-count" min="5" max="25" step="2" value="11" class="w-full" oninput="setRayCount(parseInt(this.value))">
+          </div>
+          <div class="grid grid-cols-2 gap-y-1.5 gap-x-2 pt-1 text-[11px] text-slate-300">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk-rgb" onchange="toggleRGB(this.checked)" class="rounded bg-slate-800 border-slate-600">
+              Polychromatic RGB
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk-virtual-rays" checked onchange="state.showVirtualRays = this.checked; requestRender();" class="rounded bg-slate-800 border-slate-600">
+              Virtual Extensions
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk-planes" checked onchange="state.showPrincipalPlanes = this.checked; requestRender();" class="rounded bg-slate-800 border-slate-600">
+              H₁, H₂ Planes
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk-screen" checked onchange="state.showScreen = this.checked; updateScreenInsetVisibility(); requestRender();" class="rounded bg-slate-800 border-slate-600">
+              Viewing Screen
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk-iris" onchange="state.iris.enabled = this.checked; requestRender();" class="rounded bg-slate-800 border-slate-600">
+              Iris Aperture
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk-grid" checked onchange="state.showGrid = this.checked; requestRender();" class="rounded bg-slate-800 border-slate-600">
+              cm Grid & Ruler
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRESETS PANEL -->
+      <div id="panel-presets" class="p-3 space-y-2 hidden">
+        <div class="text-xs text-slate-400 mb-1">Load a classic optical system onto the bench:</div>
+        <div id="presets-list" class="space-y-2"></div>
+      </div>
+
+      <!-- CHALLENGES & BESSEL PANEL -->
+      <div id="panel-challenges" class="p-3 space-y-2.5 hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Guided Practicals</span>
+          <span id="challenge-progress-text" class="text-xs font-mono text-emerald-400">0 / 6 Solved</span>
+        </div>
+        <div id="challenges-list" class="space-y-2"></div>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT AREA: CANVAS + ANALYTICS DOCK -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0 relative">
+
+      <!-- OPTICAL BENCH CANVAS CONTAINER -->
+      <div id="canvas-wrapper" class="flex-1 relative min-h-0 bg-lab-bg overflow-hidden">
+        <canvas id="bench-canvas" class="block w-full h-full touch-none"></canvas>
+
+        <!-- Floating Top-Left Status Pill -->
+        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2 pointer-events-none max-w-[75%]">
+          <div id="status-pill" class="px-2.5 py-1 rounded-lg bg-slate-900/85 backdrop-blur border border-slate-700/80 text-[11px] font-mono text-slate-200 shadow-lg flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="hud-summary">f_eq = +15.0 cm | P_eq = +6.67 D | M = -1.00×</span>
+          </div>
+          <div id="medium-badge" class="hidden px-2 py-1 rounded-lg bg-sky-950/90 border border-sky-400/50 text-[11px] font-mono text-sky-200 shadow"></div>
+          <div id="preset-banner" class="hidden px-2.5 py-1 rounded-lg bg-indigo-950/85 backdrop-blur border border-indigo-500/40 text-[11px] text-indigo-200 shadow-lg pointer-events-auto">
+            <span id="preset-banner-text"></span>
+          </div>
+        </div>
+
+        <!-- Floating Top-Right Probe & Zoom -->
+        <div class="absolute top-3 right-3 flex items-center gap-1.5">
+          <div id="probe-readout" class="hidden sm:flex px-2 py-1 rounded-lg bg-slate-900/85 backdrop-blur border border-slate-700/80 text-[11px] font-mono text-slate-300">
+            x: 0.0 cm, y: 0.0 cm
+          </div>
+          <div class="flex items-center bg-slate-900/85 backdrop-blur border border-slate-700/80 rounded-lg overflow-hidden">
+            <button onclick="zoomCanvas(1.15)" class="px-2 py-1 text-xs hover:bg-slate-800 text-slate-300" title="Zoom In">+</button>
+            <button onclick="zoomCanvas(0.87)" class="px-2 py-1 text-xs hover:bg-slate-800 text-slate-300 border-l border-slate-700/80" title="Zoom Out">−</button>
+          </div>
+        </div>
+
+        <!-- 3D Orbit Hint -->
+        <div id="hint-3d" class="hidden absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/85 border border-emerald-500/40 text-[11px] text-emerald-300 pointer-events-none">
+          3D Bench Mode: Drag anywhere to Orbit & Tilt • Scroll to Zoom
+        </div>
+
+        <!-- Live Screen View + Aberration Spot Diagram Inspector -->
+        <div id="screen-inset" class="absolute bottom-3 right-3 bg-slate-900/92 backdrop-blur border border-slate-700/90 rounded-xl shadow-2xl overflow-hidden transition-all flex">
+          <!-- Screen Image Column -->
+          <div class="w-40 flex flex-col">
+            <div class="px-2 py-1 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-300">Screen</span>
+              <span id="screen-focus-badge" class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300">Blur</span>
+            </div>
+            <div class="p-1.5 flex flex-col items-center">
+              <canvas id="screen-canvas" width="144" height="90" class="w-full h-[84px] rounded bg-slate-950 border border-slate-800"></canvas>
+              <div id="screen-pos-label" class="text-[10px] font-mono text-slate-400 mt-1">x = +45.0 cm</div>
+            </div>
+          </div>
+          <!-- Spot Diagram & LSA Column (Visible in Real Snell Mode) -->
+          <div id="spot-panel" class="w-36 border-l border-slate-700/80 hidden flex-col">
+            <div class="px-2 py-1 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">Spot Diagram</span>
+            </div>
+            <div class="p-1.5 flex flex-col items-center">
+              <canvas id="spot-canvas" width="120" height="84" class="w-full h-[84px] rounded bg-slate-950 border border-slate-800"></canvas>
+              <div id="lsa-label" class="text-[9px] font-mono text-indigo-300 mt-1">LSA: 0.00 cm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast-box" class="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-800/95 border border-sky-500/50 text-xs font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300 z-30"></div>
+      </div>
+
+      <!-- COLLAPSIBLE ANALYTICS & DATA DOCK -->
+      <div id="analytics-dock" class="bg-lab-panel border-t border-lab-border flex flex-col shrink-0 transition-all duration-200" style="height: 225px;">
+        <div class="flex items-center justify-between px-3 py-1.5 bg-slate-900/80 border-b border-lab-border shrink-0">
+          <div class="flex items-center gap-1 overflow-x-auto">
+            <button onclick="setDockTab('math')" id="tab-math" class="dock-tab px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap">
+              1. Step-by-Step Math
+            </button>
+            <button onclick="setDockTab('abcd')" id="tab-abcd" class="dock-tab px-2.5 py-1 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap">
+              2. ABCD Matrix & Planes
+            </button>
+            <button onclick="setDockTab('plots')" id="tab-plots" class="dock-tab px-2.5 py-1 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap">
+              3. Characteristic Plots
+            </button>
+            <button onclick="setDockTab('logger')" id="tab-logger" class="dock-tab px-2.5 py-1 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap">
+              4. Data Logger (<span id="log-count">0</span>)
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 ml-2">
+            <button onclick="recordTrial()" class="px-2 py-1 text-[11px] font-medium rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+              + Record Trial
+            </button>
+            <button onclick="toggleDockCollapse()" class="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white" title="Collapse/Expand">
+              <svg id="dock-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="dock-body" class="flex-1 overflow-y-auto p-3 text-xs">
+          <div id="dock-math" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          <div id="dock-abcd" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3 items-start"></div>
+          <div id="dock-plots" class="hidden h-full flex flex-col gap-2">
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <button onclick="setPlotType('feq_vs_d')" id="plot-btn-feq" class="px-2 py-0.5 rounded text-[11px] bg-sky-500/20 text-sky-300 border border-sky-500/30">P_eq vs Separation (d)</button>
+              <button onclick="setPlotType('v_vs_u')" id="plot-btn-vu" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-400 border border-slate-700">Image v₁ vs Object u₁</button>
+              <button onclick="setPlotType('chromatic')" id="plot-btn-chr" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-400 border border-slate-700">Chromatic Shift vs λ</button>
+            </div>
+            <div class="flex-1 min-h-[120px] relative bg-slate-950/80 border border-slate-800 rounded-lg overflow-hidden">
+              <canvas id="plot-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+          <div id="dock-logger" class="hidden space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Recorded trials (New Cartesian Sign Convention, cm & Diopters):</span>
+              <div class="flex gap-1.5">
+                <button onclick="clearTrials()" class="px-2 py-1 text-[11px] rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">Clear</button>
+                <button onclick="exportCSV()" class="px-2.5 py-1 text-[11px] font-medium rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40">Export CSV</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto border border-slate-800 rounded-lg">
+              <table class="w-full text-left font-mono text-[11px] border-collapse">
+                <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="p-1.5">#</th><th class="p-1.5">n_m</th><th class="p-1.5">u₁</th><th class="p-1.5">f₁</th>
+                    <th class="p-1.5">f₂</th><th class="p-1.5">d</th><th class="p-1.5">v_final</th>
+                    <th class="p-1.5">M</th><th class="p-1.5">f_eq</th><th class="p-1.5">P_eq (D)</th>
+                  </tr>
+                </thead>
+                <tbody id="logger-tbody" class="divide-y divide-slate-800/70 text-slate-200">
+                  <tr><td colspan="10" class="p-3 text-center text-slate-500 font-sans">No trials recorded yet. Click "+ Record Trial" to log the current bench state.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+ * OPTILAB PRO v2 — PHYSICS, IMMERSION, MIRROR, 2D/3D BENCH & LAB ENGINE
+ * ============================================================================ */
+
+const GLASS_CATALOG = {
+  'N-BK7':        { name: 'N-BK7 (Crown)',    nd: 1.5168, vd: 64.17, color: 'rgba(125, 211, 252, 0.24)', stroke: '#38bdf8' },
+  'N-SF11':       { name: 'N-SF11 (Flint)',   nd: 1.7847, vd: 25.76, color: 'rgba(196, 181, 253, 0.26)', stroke: '#a78bfa' },
+  'Fused Silica': { name: 'Fused Silica',     nd: 1.4585, vd: 67.82, color: 'rgba(167, 243, 208, 0.22)', stroke: '#34d399' },
+  'Crown':        { name: 'Standard Crown',   nd: 1.5200, vd: 59.00, color: 'rgba(56, 189, 248, 0.22)',  stroke: '#0ea5e9' },
+  'Flint':        { name: 'Dense Flint',      nd: 1.6500, vd: 33.80, color: 'rgba(244, 114, 182, 0.22)', stroke: '#f472b6' }
+};
+
+const WAVELENGTHS = [
+  { id: 'R', nm: 656.3, color: '#f87171', shift: -0.30 },
+  { id: 'G', nm: 587.6, color: '#4ade80', shift:  0.00 },
+  { id: 'B', nm: 486.1, color: '#60a5fa', shift: +0.70 }
+];
+
+const state = {
+  appMode: 'sandbox',       // 'sandbox' | 'presets' | 'challenges'
+  viewDim: '2d',            // '2d' | '3d'
+  physicsMode: 'paraxial',  // 'paraxial' | 'snell'
+  rayMode: 'principal',     // 'principal' | 'fan'
+  rayCount: 11,
+  polychromatic: false,
+  showVirtualRays: true,
+  showPrincipalPlanes: true,
+  showScreen: true,
+  showGrid: true,
+  audioEnabled: true,
+  dockTab: 'math',
+  dockCollapsed: false,
+  plotType: 'feq_vs_d',
+
+  // Immersion Medium (n_m)
+  mediumN: 1.00,
+
+  // 2D Viewport
+  view: { scale: 8.5, offsetX: 0, offsetY: 0 },
+
+  // 3D Camera Orbit
+  cam3d: { yaw: -0.45, pitch: 0.32, dist: 115 },
+
+  // Object
+  obj: { x: -35, h: 8, atInfinity: false, infAngleDeg: 0 },
+
+  // Lenses (1 to 3 lenses; f is nominal focal length in Air n_m = 1.00)
+  lenses: [
+    { id: 1, x: -5, f: 18, height: 22, shape: 'biconvex', glass: 'N-BK7' },
+    { id: 2, x: 15, f: 22, height: 22, shape: 'biconvex', glass: 'N-BK7' }
+  ],
+  selectedLensId: 1,
+  nextLensId: 3,
+
+  // Mirror / Auto-Collimation
+  mirror: { enabled: false, type: 'plane', x: 32, f: 25 }, // f > 0 converging (concave), Infinity for plane
+
+  // Viewing Screen & Iris
+  screen: { x: 45 },
+  iris: { enabled: false, x: -16, diameter: 14 },
+
+  // Pointer & Audio Cooldown
+  drag: null,
+  lastSnapSoundTime: 0,
+  lastFocusSoundTime: 0,
+
+  // Data Logger & Challenges
+  trials: [],
+  activeChallengeId: null,
+  solvedChallenges: new Set(),
+  ch2HiddenF2: -20,
+
+  // Bessel's Displacement Method State
+  bessel: { lockedD: 70, pos1: null, pos2: null, h1: null, h2: null },
+
+  // Cached Results
+  results: null,
+  lastSpotData: []
+};
+
+// --- WEB AUDIO SYNTHESIZER ---
+let audioCtx = null;
+function playTone(freq, duration = 0.06, type = 'sine', vol = 0.06) {
+  if (!state.audioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+function toggleAudio() {
+  state.audioEnabled = !state.audioEnabled;
+  document.getElementById('icon-audio-on').classList.toggle('hidden', !state.audioEnabled);
+  document.getElementById('icon-audio-off').classList.toggle('hidden', state.audioEnabled);
+  if (state.audioEnabled) playTone(520, 0.05);
+}
+
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+  const el = document.getElementById('toast-box');
+  el.textContent = msg;
+  el.className = `absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl text-xs font-medium shadow-2xl transition-all duration-300 z-30 pointer-events-none ${
+    type === 'success' ? 'bg-emerald-900/95 border border-emerald-400/60 text-emerald-100' :
+    type === 'warn'    ? 'bg-amber-900/95 border border-amber-400/60 text-amber-100' :
+                         'bg-slate-800/95 border border-sky-500/50 text-white'
+  }`;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+}
+
+function fmt(val, digits = 2, sign = false) {
+  if (!isFinite(val) || Math.abs(val) > 9999) return '∞';
+  const s = (sign && val > 0 ? '+' : '') + val.toFixed(digits);
+  return s === '-0.00' ? '0.00' : s;
+}
+
+// --- LENSMAKER'S IMMERSION & DISPERSION HELPERS ---
+function getLensN(lens, wlShift = 0) {
+  const g = GLASS_CATALOG[lens.glass] || GLASS_CATALOG['N-BK7'];
+  const dn = (g.nd - 1) / Math.max(10, g.vd);
+  return g.nd + wlShift * dn;
+}
+
+// Effective focal length in surrounding medium n_m via Lensmaker's formula:
+// f_med = f_air * (n_g - 1) / (n_g / n_m - 1)
+function getEffectiveF(lens, wlShift = 0) {
+  const ng = getLensN(lens, wlShift);
+  const nm = state.mediumN;
+  const rel = ng / nm - 1;
+  if (Math.abs(rel) < 1e-4) return Infinity; // Index-matched: lens disappears!
+  return lens.f * (ng - 1) / rel;
+}
+
+/* ============================================================================
+ * 1. PARAXIAL & ABCD MATRIX ENGINE (SUPPORTS IMMERSION + MIRROR UNFOLDING)
+ * ============================================================================ */
+function computeParaxialPhysics() {
+  const sorted = [...state.lenses].sort((a, b) => a.x - b.x);
+  const n = sorted.length;
+
+  // Build unfolded optical sequence (forward lenses, plus optional mirror + return lenses)
+  const elements = [];
+  for (let i = 0; i < n; i++) {
+    elements.push({ kind: 'lens', lens: sorted[i], f: getEffectiveF(sorted[i]), x: sorted[i].x, pass: 'fwd', label: `L${i+1}` });
+  }
+  if (state.mirror.enabled) {
+    const fm = state.mirror.type === 'plane' ? Infinity : state.mirror.f;
+    elements.push({ kind: 'mirror', f: fm, x: state.mirror.x, pass: 'mir', label: 'Mirror' });
+    for (let i = n - 1; i >= 0; i--) {
+      elements.push({ kind: 'lens', lens: sorted[i], f: getEffectiveF(sorted[i]), x: sorted[i].x, pass: 'ret', label: `L${i+1} (ret)` });
+    }
+  }
+
+  // Sequential Gaussian Tracing
+  const steps = [];
+  let curObjX = state.obj.x;
+  let curObjH = state.obj.h;
+  let curAtInf = state.obj.atInfinity;
+  let curInfAngle = state.obj.infAngleDeg * Math.PI / 180;
+  let totalM = 1;
+  let dir = 1; // +1 forward (left->right), -1 return (right->left)
+
+  for (let i = 0; i < elements.length; i++) {
+    const el = elements[i];
+    const f = el.f;
+    let u, v, m, imgX, imgH, isVirtualObj = false, isRealImg = false, imgAtInf = false;
+
+    if (curAtInf) {
+      u = -Infinity;
+      v = f;
+      imgAtInf = !isFinite(v);
+      imgX = imgAtInf ? Infinity : (el.kind === 'mirror' ? el.x - v : el.x + dir * v);
+      imgH = imgAtInf ? Infinity : f * Math.tan(curInfAngle);
+      m = 0;
+      isRealImg = isFinite(v) && v > 0;
+      totalM = 0;
+    } else {
+      // Signed object distance along current propagation direction
+      u = dir * (curObjX - el.x);
+      isVirtualObj = u > 0.001;
+      const invF = isFinite(f) ? (1 / f) : 0;
+      const invV = invF + (1 / u);
+      if (Math.abs(invV) < 1e-6) {
+        v = Infinity; imgAtInf = true; imgX = Infinity; imgH = Infinity; m = Infinity;
+        curInfAngle = isFinite(f) ? Math.atan(-curObjH / f) : 0;
+      } else {
+        v = 1 / invV;
+        const outDir = el.kind === 'mirror' ? -dir : dir;
+        imgX = el.x + outDir * v;
+        m = v / u;
+        imgH = curObjH * m;
+        isRealImg = v > 0;
+        totalM *= m;
+      }
+    }
+
+    if (el.kind === 'mirror') dir = -dir;
+
+    steps.push({
+      index: i + 1, label: el.label, kind: el.kind, pass: el.pass, lens: el.lens,
+      u, v, m, f, power: isFinite(f) ? (100 / f) : 0,
+      objX: curObjX, objH: curObjH, imgX, imgH,
+      isVirtualObj, isRealImg, imgAtInf,
+      dFromPrev: i > 0 ? Math.abs(el.x - elements[i - 1].x) : 0
+    });
+
+    curObjX = imgX; curObjH = imgH; curAtInf = imgAtInf;
+  }
+
+  // Exact 2x2 ABCD Ray Transfer Matrix
+  let M = [1, 0, 0, 1];
+  const matMul = (m2, m1) => [
+    m2[0]*m1[0] + m2[1]*m1[2], m2[0]*m1[1] + m2[1]*m1[3],
+    m2[2]*m1[0] + m2[3]*m1[2], m2[2]*m1[1] + m2[3]*m1[3]
+  ];
+
+  for (let i = 0; i < elements.length; i++) {
+    const f = elements[i].f;
+    const invF = isFinite(f) ? (1 / f) : 0;
+    M = matMul([1, 0, -invF, 1], M);
+    if (i < elements.length - 1) {
+      const d = Math.abs(elements[i + 1].x - elements[i].x);
+      M = matMul([1, d, 0, 1], M);
+    }
+  }
+
+  const [A, B, C, D] = M;
+  const det = A * D - B * C;
+  const isAfocal = Math.abs(C) < 1e-6;
+  const feq = isAfocal ? Infinity : -1 / C;
+  const Peq = isAfocal ? 0 : -100 * C;
+  const xFirst = sorted[0].x;
+  const xLast = sorted[n - 1].x;
+  const BFL = isAfocal ? Infinity : -A / C;
+  const FFL = isAfocal ? Infinity :  D / C;
+  const xH1 = isAfocal ? NaN : xFirst + (D - 1) / C;
+  const xH2 = isAfocal ? NaN : (state.mirror.enabled ? xFirst - (1 - A) / C : xLast + (1 - A) / C);
+  const angularMag = isAfocal ? D : NaN;
+  const finalStep = steps[steps.length - 1];
+
+  return {
+    sorted, steps, matrix: { A, B, C, D, det },
+    isAfocal, feq, Peq, BFL, FFL, xH1, xH2, angularMag,
+    totalM, finalStep
+  };
+}
+
+/* ============================================================================
+ * 2. RAY TRACING ENGINE (PARAXIAL + REAL SNELL + MIRROR REFLECTION)
+ * ============================================================================ */
+function intersectSphere(px, py, dx, dy, cx, R, halfH) {
+  const ox = px - cx, oy = py;
+  const b = 2 * (ox * dx + oy * dy);
+  const c = ox * ox + oy * oy - R * R;
+  const disc = b * b - 4 * c;
+  if (disc < 0) return null;
+  const sq = Math.sqrt(disc);
+  const candidates = [(-b - sq) / 2, (-b + sq) / 2].filter(t => t > 1e-4);
+  let best = null;
+  for (const t of candidates) {
+    const ix = px + t * dx, iy = py + t * dy;
+    if (Math.abs(iy) <= halfH * 1.04 && (!best || t < best.t)) best = { t, x: ix, y: iy };
+  }
+  return best;
+}
+
+function refract2D(dx, dy, nx, ny, n1, n2) {
+  let dot = dx * nx + dy * ny;
+  if (dot > 0) { nx = -nx; ny = -ny; dot = -dot; }
+  const eta = n1 / n2;
+  const cosI = -dot;
+  const sinT2 = eta * eta * (1 - cosI * cosI);
+  if (sinT2 > 1.0) return null;
+  const cosT = Math.sqrt(1 - sinT2);
+  const rx = eta * dx + (eta * cosI - cosT) * nx;
+  const ry = eta * dy + (eta * cosI - cosT) * ny;
+  const len = Math.hypot(rx, ry);
+  return { dx: rx / len, dy: ry / len };
+}
+
+function getThickLensSurfaces(lens, nGlassAir) {
+  const f = lens.f;
+  const n1 = nGlassAir - 1;
+  let R1, R2;
+  if (lens.shape === 'plano-convex' || lens.shape === 'plano-concave') {
+    R1 = Infinity; R2 = -f * n1;
+  } else {
+    R1 = 2 * f * n1; R2 = -2 * f * n1;
+  }
+  const halfH = lens.height / 2;
+  const minR = halfH * 1.15;
+  if (isFinite(R1) && Math.abs(R1) < minR) R1 = Math.sign(R1) * minR;
+  if (isFinite(R2) && Math.abs(R2) < minR) R2 = Math.sign(R2) * minR;
+  const ct = f > 0 ? Math.min(3.4, Math.max(1.4, halfH * 0.25)) : 1.0;
+  return { R1, R2, v1: lens.x - ct / 2, v2: lens.x + ct / 2, halfH, ct };
+}
+
+function traceSingleRay(x0, y0, angleRad, sortedLenses, wlShift = 0) {
+  const fwdPts = [{ x: x0, y: y0 }];
+  const retPts = [];
+  let x = x0, y = y0;
+  let dx = Math.cos(angleRad), dy = Math.sin(angleRad);
+  let blocked = false;
+  let virtualSegs = [];
+
+  const checkIris = (xStart, yStart, rdx, rdy, xEnd, arr) => {
+    if (!state.iris.enabled) return false;
+    const ix = state.iris.x;
+    const between = rdx > 0 ? (ix > xStart + 1e-4 && ix < xEnd - 1e-4) : (ix < xStart - 1e-4 && ix > xEnd + 1e-4);
+    if (between && Math.abs(rdx) > 1e-5) {
+      const t = (ix - xStart) / rdx;
+      const iy = yStart + t * rdy;
+      if (Math.abs(iy) > state.iris.diameter / 2) { arr.push({ x: ix, y: iy }); return true; }
+    }
+    return false;
+  };
+
+  const passLens = (L, dirSign, arr) => {
+    const halfH = L.height / 2;
+    if (state.physicsMode === 'paraxial') {
+      if (dx * dirSign <= 1e-5) return false;
+      const t = (L.x - x) / dx;
+      const iy = y + t * dy;
+      if (Math.abs(iy) > halfH) return false;
+      arr.push({ x: L.x, y: iy });
+      const fEff = getEffectiveF(L, state.polychromatic ? wlShift : 0);
+      const slopeIn = dy / dx;
+      const deltaSlope = isFinite(fEff) ? (-dirSign * iy / fEff) : 0;
+      const slopeOut = slopeIn + deltaSlope;
+      const len = Math.hypot(1, slopeOut);
+      x = L.x; y = iy; dx = dirSign / len; dy = dirSign * slopeOut / len;
+      virtualSegs.push({ x: L.x, y: iy, dx: -dx, dy: -dy });
+      return true;
+    } else {
+      const nGlass = getLensN(L, state.polychromatic ? wlShift : 0);
+      const nMed = state.mediumN;
+      const surf = getThickLensSurfaces(L, getLensN(L, 0));
+      const firstR = dirSign > 0 ? surf.R1 : surf.R2;
+      const firstV = dirSign > 0 ? surf.v1 : surf.v2;
+      const secR   = dirSign > 0 ? surf.R2 : surf.R1;
+      const secV   = dirSign > 0 ? surf.v2 : surf.v1;
+
+      const hitSurf = (R, V, hLimit) => {
+        if (!isFinite(R)) {
+          const t = (V - x) / dx;
+          const iy = y + t * dy;
+          if (t > 1e-4 && Math.abs(iy) <= hLimit) return { x: V, y: iy, nx: -dirSign, ny: 0 };
+          return null;
+        }
+        const cx = V + R;
+        const hit = intersectSphere(x, y, dx, dy, cx, Math.abs(R), hLimit);
+        if (!hit) return null;
+        const rx = hit.x - cx, ry = hit.y, rlen = Math.hypot(rx, ry);
+        return { x: hit.x, y: hit.y, nx: rx / rlen, ny: ry / rlen };
+      };
+
+      const h1 = hitSurf(firstR, firstV, halfH);
+      if (!h1) return false;
+      arr.push({ x: h1.x, y: h1.y });
+      const ref1 = refract2D(dx, dy, h1.nx, h1.ny, nMed, nGlass);
+      if (!ref1) { blocked = true; return false; }
+      x = h1.x; y = h1.y; dx = ref1.dx; dy = ref1.dy;
+
+      const h2 = hitSurf(secR, secV, halfH * 1.15);
+      if (!h2) return false;
+      arr.push({ x: h2.x, y: h2.y });
+      const ref2 = refract2D(dx, dy, h2.nx, h2.ny, nGlass, nMed);
+      if (!ref2) { blocked = true; return false; }
+      x = h2.x; y = h2.y; dx = ref2.dx; dy = ref2.dy;
+      virtualSegs.push({ x, y, dx: -dx, dy: -dy });
+      return true;
+    }
+  };
+
+  // Forward pass through lenses
+  for (let i = 0; i < sortedLenses.length; i++) {
+    const L = sortedLenses[i];
+    if (L.x <= x + 1e-4) continue;
+    if (checkIris(x, y, dx, dy, L.x, fwdPts)) { blocked = true; break; }
+    passLens(L, 1, fwdPts);
+    if (blocked) break;
+  }
+
+  // Mirror Reflection Pass
+  if (!blocked && state.mirror.enabled && dx > 1e-5 && state.mirror.x > x + 0.5) {
+    if (!checkIris(x, y, dx, dy, state.mirror.x, fwdPts)) {
+      const t = (state.mirror.x - x) / dx;
+      const iy = y + t * dy;
+      if (Math.abs(iy) <= 14) {
+        fwdPts.push({ x: state.mirror.x, y: iy });
+        retPts.push({ x: state.mirror.x, y: iy });
+        x = state.mirror.x; y = iy;
+
+        // Paraxial / Spherical Mirror Reflection
+        const slopeIn = dy / dx;
+        const fm = state.mirror.type === 'plane' ? Infinity : state.mirror.f;
+        const slopeOut = isFinite(fm) ? (-slopeIn + iy / fm) : -slopeIn; // Note: returning left (-x)
+        // Wait: for dx < 0, dy/dx = slopeOut => if parallel (slopeIn=0) hits concave (fm>0) at y>0,
+        // it must go left (dx<0) and DOWN (dy<0), so dy/dx > 0 => slopeOut = +iy / fm!
+        const len = Math.hypot(1, slopeOut);
+        dx = -1 / len; dy = -slopeOut / len; // dy = -iy/fm / len -> negative when y>0! Correct!
+        virtualSegs.push({ x, y, dx: -dx, dy: -dy });
+
+        // Return pass through lenses (right-to-left)
+        for (let i = sortedLenses.length - 1; i >= 0; i--) {
+          const L = sortedLenses[i];
+          if (L.x >= x - 1e-4) continue;
+          if (checkIris(x, y, dx, dy, L.x, retPts)) { blocked = true; break; }
+          passLens(L, -1, retPts);
+          if (blocked) break;
+        }
+
+        if (!blocked && dx < -1e-5) {
+          const farLeft = -140;
+          if (!checkIris(x, y, dx, dy, farLeft, retPts)) {
+            const tr = (farLeft - x) / dx;
+            retPts.push({ x: farLeft, y: y + tr * dy });
+          }
+        }
+        return { fwdPts, retPts, virtualSegs, lastDir: { x, y, dx, dy } };
+      }
+    }
+  }
+
+  // Standard Forward Propagation to far right
+  if (!blocked && dx > 1e-5) {
+    const farX = 160;
+    if (!checkIris(x, y, dx, dy, farX, fwdPts)) {
+      const t = (farX - x) / dx;
+      fwdPts.push({ x: farX, y: y + t * dy });
+    }
+  }
+  return { fwdPts, retPts, virtualSegs, lastDir: { x, y, dx, dy } };
+}
+
+function generateRayBundle(res) {
+  const sorted = res.sorted;
+  const firstLens = sorted[0];
+  const rays = [];
+  const wls = state.polychromatic ? WAVELENGTHS : [{ id: 'G', color: '#fbbf24', shift: 0 }];
+
+  for (const wl of wls) {
+    if (state.obj.atInfinity) {
+      const ang = state.obj.infAngleDeg * Math.PI / 180;
+      const count = state.rayMode === 'principal' ? 5 : state.rayCount;
+      const maxH = firstLens ? firstLens.height * 0.42 : 8;
+      const startX = (firstLens ? firstLens.x : 0) - 45;
+      for (let k = 0; k < count; k++) {
+        const frac = count === 1 ? 0 : (k / (count - 1)) * 2 - 1;
+        const targetY = frac * maxH;
+        const y0 = targetY - Math.tan(ang) * ((firstLens ? firstLens.x : 0) - startX);
+        const traced = traceSingleRay(startX, y0, ang, sorted, wl.shift);
+        rays.push({ ...traced, color: wl.color, wl: wl.id, hFrac: frac });
+      }
+    } else {
+      const x0 = state.obj.x, y0 = state.obj.h;
+      const dx1 = Math.max(2, firstLens.x - x0);
+      const halfH = firstLens.height * 0.44;
+      if (state.rayMode === 'principal') {
+        const f1Eff = getEffectiveF(firstLens, 0);
+        const angs = [0, Math.atan2(0 - y0, dx1), Math.atan2((f1Eff > 0 ? -y0 : y0) * 0.5, dx1)];
+        if (isFinite(f1Eff)) {
+          const f1X = firstLens.x - f1Eff;
+          if (Math.abs(f1X - x0) > 1.5) {
+            const slopeF = (0 - y0) / (f1X - x0);
+            if (Math.abs(y0 + slopeF * dx1) <= halfH) angs[2] = Math.atan(slopeF);
+          }
+        }
+        const colors = state.polychromatic ? [wl.color, wl.color, wl.color] : ['#fbbf24', '#38bdf8', '#34d399'];
+        angs.forEach((a, idx) => {
+          const traced = traceSingleRay(x0, y0, a, sorted, wl.shift);
+          rays.push({ ...traced, color: colors[idx], wl: wl.id, hFrac: idx === 0 ? 0.5 : 0 });
+        });
+      } else {
+        const count = state.rayCount;
+        const angTop = Math.atan2(halfH - y0, dx1);
+        const angBot = Math.atan2(-halfH - y0, dx1);
+        for (let k = 0; k < count; k++) {
+          const frac = (k / (count - 1)) * 2 - 1;
+          const a = angBot + (k / (count - 1)) * (angTop - angBot);
+          const traced = traceSingleRay(x0, y0, a, sorted, wl.shift);
+          rays.push({ ...traced, color: wl.color, wl: wl.id, hFrac: frac });
+        }
+      }
+    }
+  }
+  return rays;
+}
+
+/* ============================================================================
+ * 3. CANVAS RENDERING (2D PRECISION BENCH + 3D PERSPECTIVE BENCH)
+ * ============================================================================ */
+const canvas = document.getElementById('bench-canvas');
+const ctx = canvas.getContext('2d');
+let cw = 800, ch = 450, dpr = 1;
+
+function worldToScreen(wx, wy) {
+  return {
+    sx: cw / 2 + state.view.offsetX + wx * state.view.scale,
+    sy: ch / 2 + state.view.offsetY - wy * state.view.scale
+  };
+}
+function screenToWorld(sx, sy) {
+  return {
+    wx: (sx - cw / 2 - state.view.offsetX) / state.view.scale,
+    wy: -(sy - ch / 2 - state.view.offsetY) / state.view.scale
+  };
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvas-wrapper');
+  const rect = wrap.getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1;
+  cw = rect.width; ch = rect.height;
+  canvas.width = Math.max(1, Math.floor(cw * dpr));
+  canvas.height = Math.max(1, Math.floor(ch * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  requestRender();
+}
+
+let renderQueued = false;
+function requestRender() {
+  if (!renderQueued) {
+    renderQueued = true;
+    requestAnimationFrame(() => { renderQueued = false; renderAll(); });
+  }
+}
+
+function renderAll() {
+  state.results = computeParaxialPhysics();
+  const rays = generateRayBundle(state.results);
+  if (state.viewDim === '2d') drawBench2D(state.results, rays);
+  else drawBench3D(state.results, rays);
+  drawScreenAndSpotInspector(state.results, rays);
+  updateHUDAndAnalytics(state.results);
+  checkActiveChallenge(state.results);
+}
+
+// --- 2D OPTICAL BENCH RENDERER ---
+function drawBench2D(res, rays) {
+  ctx.clearRect(0, 0, cw, ch);
+
+  // Immersion Liquid Tank Background (when n_m > 1.005)
+  if (state.mediumN > 1.005) {
+    const alpha = Math.min(0.26, (state.mediumN - 1.0) * 0.35);
+    const grad = ctx.createLinearGradient(0, 0, 0, ch);
+    grad.addColorStop(0, `rgba(14, 165, 233, ${alpha * 0.6})`);
+    grad.addColorStop(1, `rgba(2, 132, 199, ${alpha * 1.2})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 24, cw, ch - 46);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(cw, 24); ctx.stroke();
+  }
+
+  // Grid & Ruler
+  if (state.showGrid) {
+    const stepCm = state.view.scale < 5 ? 10 : 5;
+    const leftW = screenToWorld(0, 0).wx, rightW = screenToWorld(cw, 0).wx;
+    const topW = screenToWorld(0, 0).wy, botW = screenToWorld(0, ch).wy;
+    ctx.lineWidth = 1;
+    for (let gx = Math.floor(leftW / stepCm) * stepCm; gx <= rightW; gx += stepCm) {
+      const sx = worldToScreen(gx, 0).sx;
+      ctx.strokeStyle = gx === 0 ? 'rgba(148,163,184,0.22)' : 'rgba(51,65,85,0.28)';
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, ch); ctx.stroke();
+    }
+    for (let gy = Math.floor(botW / stepCm) * stepCm; gy <= topW; gy += stepCm) {
+      const sy = worldToScreen(0, gy).sy;
+      ctx.strokeStyle = 'rgba(51,65,85,0.25)';
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(cw, sy); ctx.stroke();
+    }
+    const rulerY = ch - 22;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fillRect(0, rulerY, cw, 22);
+    ctx.strokeStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(0, rulerY); ctx.lineTo(cw, rulerY); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    const labelStep = state.view.scale < 5 ? 20 : 10;
+    for (let gx = Math.floor(leftW / labelStep) * labelStep; gx <= rightW; gx += labelStep) {
+      const sx = worldToScreen(gx, 0).sx;
+      ctx.strokeStyle = '#475569';
+      ctx.beginPath(); ctx.moveTo(sx, rulerY); ctx.lineTo(sx, rulerY + 5); ctx.stroke();
+      ctx.fillText(`${gx}`, sx, rulerY + 15);
+    }
+  }
+
+  // Principal Axis
+  const axisY = worldToScreen(0, 0).sy;
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+  ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(0, axisY); ctx.lineTo(cw, axisY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Principal Planes H1, H2
+  if (state.showPrincipalPlanes && !res.isAfocal && (res.sorted.length > 1 || state.mirror.enabled)) {
+    const drawPlane = (wx, label, color) => {
+      if (!isFinite(wx)) return;
+      const sx = worldToScreen(wx, 0).sx;
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(sx, 28); ctx.lineTo(sx, ch - 28); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = color; ctx.font = '600 10px JetBrains Mono'; ctx.textAlign = 'center';
+      ctx.fillText(label, sx, 40); ctx.restore();
+    };
+    drawPlane(res.xH1, 'H₁', 'rgba(167, 139, 250, 0.75)');
+    drawPlane(res.xH2, 'H₂', 'rgba(52, 211, 153, 0.75)');
+  }
+
+  // Virtual Ray Extensions
+  if (state.showVirtualRays && !res.finalStep.isRealImg && !res.finalStep.imgAtInf) {
+    ctx.save(); ctx.lineWidth = 1.1; ctx.setLineDash([4, 4]);
+    for (const r of rays) {
+      if (!r.virtualSegs.length) continue;
+      const lastV = r.virtualSegs[r.virtualSegs.length - 1];
+      const p1 = worldToScreen(lastV.x, lastV.y);
+      const p2 = worldToScreen(lastV.x + lastV.dx * 90, lastV.y + lastV.dy * 90);
+      ctx.strokeStyle = r.color; ctx.globalAlpha = 0.35;
+      ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Forward & Reflected Rays
+  ctx.save();
+  ctx.lineWidth = state.rayMode === 'fan' ? 1.25 : 1.8;
+  ctx.globalAlpha = state.rayMode === 'fan' ? 0.65 : 0.92;
+  for (const r of rays) {
+    // Forward rays (solid)
+    if (r.fwdPts.length >= 2) {
+      ctx.strokeStyle = r.color; ctx.setLineDash([]);
+      ctx.beginPath();
+      r.fwdPts.forEach((p, idx) => { const sp = worldToScreen(p.x, p.y); idx === 0 ? ctx.moveTo(sp.sx, sp.sy) : ctx.lineTo(sp.sx, sp.sy); });
+      ctx.stroke();
+    }
+    // Reflected return rays (dashed cyan/pink)
+    if (r.retPts && r.retPts.length >= 2) {
+      ctx.strokeStyle = state.polychromatic ? r.color : '#22d3ee';
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      r.retPts.forEach((p, idx) => { const sp = worldToScreen(p.x, p.y); idx === 0 ? ctx.moveTo(sp.sx, sp.sy) : ctx.lineTo(sp.sx, sp.sy); });
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Lenses & Focal Handles
+  res.sorted.forEach((L, idx) => {
+    const isSel = L.id === state.selectedLensId;
+    const g = GLASS_CATALOG[L.glass] || GLASS_CATALOG['N-BK7'];
+    const center = worldToScreen(L.x, 0);
+    const halfHpx = (L.height / 2) * state.view.scale;
+    const bulge = Math.min(18, Math.max(7, (220 / Math.max(8, Math.abs(L.f))) * (state.view.scale / 8.5)));
+    const isConv = L.f > 0;
+    const fEff = getEffectiveF(L, 0);
+
+    ctx.save();
+    ctx.fillStyle = g.color;
+    ctx.strokeStyle = isSel ? '#ffffff' : g.stroke;
+    ctx.lineWidth = isSel ? 2.2 : 1.5;
+
+    ctx.beginPath();
+    if (isConv) {
+      if (L.shape === 'plano-convex') {
+        ctx.moveTo(center.sx - 2, center.sy - halfHpx);
+        ctx.lineTo(center.sx - 2, center.sy + halfHpx);
+        ctx.quadraticCurveTo(center.sx + bulge * 1.4, center.sy, center.sx - 2, center.sy - halfHpx);
+      } else {
+        ctx.moveTo(center.sx, center.sy - halfHpx);
+        ctx.quadraticCurveTo(center.sx + bulge, center.sy, center.sx, center.sy + halfHpx);
+        ctx.quadraticCurveTo(center.sx - bulge, center.sy, center.sx, center.sy - halfHpx);
+      }
+    } else {
+      const edgeW = Math.min(14, bulge * 0.85), waist = 3;
+      ctx.moveTo(center.sx - edgeW, center.sy - halfHpx);
+      ctx.lineTo(center.sx + edgeW, center.sy - halfHpx);
+      ctx.quadraticCurveTo(center.sx + waist, center.sy, center.sx + edgeW, center.sy + halfHpx);
+      ctx.lineTo(center.sx - edgeW, center.sy + halfHpx);
+      ctx.quadraticCurveTo(center.sx - waist, center.sy, center.sx - edgeW, center.sy - halfHpx);
+    }
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = isSel ? '#fff' : g.stroke;
+    ctx.beginPath(); ctx.arc(center.sx, center.sy, 3, 0, Math.PI * 2); ctx.fill();
+
+    ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+    const hiddenF = (state.activeChallengeId === 2 && idx === 1 && !state.solvedChallenges.has(2));
+    const fLabel = hiddenF ? `L${idx+1} (f = ?)` : `L${idx+1} (${fmt(fEff, 1, true)} cm)`;
+    ctx.fillText(fLabel, center.sx, center.sy - halfHpx - 8);
+
+    if (isSel && !hiddenF && isFinite(fEff)) {
+      [L.x - fEff, L.x + fEff].forEach((fx, fi) => {
+        const fp = worldToScreen(fx, 0);
+        ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(fp.sx, fp.sy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.font = '600 10px JetBrains Mono';
+        ctx.fillText(fi === 0 ? `F${idx+1}` : `F'${idx+1}`, fp.sx, fp.sy + 16);
+      });
+    }
+    ctx.restore();
+  });
+
+  // Mirror
+  if (state.mirror.enabled) {
+    const mp = worldToScreen(state.mirror.x, 0);
+    const mh = 13 * state.view.scale;
+    ctx.save();
+    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    if (state.mirror.type === 'plane') {
+      ctx.moveTo(mp.sx, mp.sy - mh); ctx.lineTo(mp.sx, mp.sy + mh);
+    } else {
+      const curve = Math.sign(state.mirror.f) * Math.min(18, 220 / Math.max(10, Math.abs(state.mirror.f)));
+      ctx.moveTo(mp.sx - curve, mp.sy - mh);
+      ctx.quadraticCurveTo(mp.sx + curve, mp.sy, mp.sx - curve, mp.sy + mh);
+    }
+    ctx.stroke();
+    // Hatch marks behind mirror
+    ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.lineWidth = 1.2;
+    for (let y = -mh; y <= mh; y += 9) {
+      ctx.beginPath(); ctx.moveTo(mp.sx + 2, mp.sy + y); ctx.lineTo(mp.sx + 8, mp.sy + y + 5); ctx.stroke();
+    }
+    ctx.fillStyle = '#22d3ee'; ctx.font = '600 10px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(state.mirror.type === 'plane' ? 'Plane Mirror' : `Mirror (f=${fmt(state.mirror.f,0,true)})`, mp.sx, mp.sy - mh - 8);
+    ctx.restore();
+  }
+
+  // Iris Aperture
+  if (state.iris.enabled) {
+    const ip = worldToScreen(state.iris.x, 0);
+    const halfGap = (state.iris.diameter / 2) * state.view.scale;
+    const bladeLen = 14 * state.view.scale;
+    ctx.save(); ctx.fillStyle = '#475569'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+    ctx.fillRect(ip.sx - 4, ip.sy - halfGap - bladeLen, 8, bladeLen);
+    ctx.strokeRect(ip.sx - 4, ip.sy - halfGap - bladeLen, 8, bladeLen);
+    ctx.fillRect(ip.sx - 4, ip.sy + halfGap, 8, bladeLen);
+    ctx.strokeRect(ip.sx - 4, ip.sy + halfGap, 8, bladeLen);
+    ctx.restore();
+  }
+
+  // Viewing Screen
+  if (state.showScreen) {
+    const sp = worldToScreen(state.screen.x, 0);
+    const sh = 14 * state.view.scale;
+    ctx.save(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(sp.sx, sp.sy - sh); ctx.lineTo(sp.sx, sp.sy + sh); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 10px Inter'; ctx.textAlign = 'center';
+    ctx.fillText('Screen', sp.sx, sp.sy - sh - 7); ctx.restore();
+  }
+
+  // Object & Images
+  if (!state.obj.atInfinity) drawArrow2D(state.obj.x, state.obj.h, '#38bdf8', false, 'O');
+  res.steps.forEach((st, idx) => {
+    if (st.imgAtInf || !isFinite(st.imgX) || Math.abs(st.imgX) > 250) return;
+    const isFinal = idx === res.steps.length - 1;
+    const color = isFinal ? '#34d399' : '#f472b6';
+    const label = isFinal ? `I_final (${st.isRealImg ? 'Real' : 'Virt'})` : `I${idx+1}`;
+    drawArrow2D(st.imgX, st.imgH, color, !st.isRealImg, label);
+  });
+}
+
+function drawArrow2D(wx, wh, color, dashed, label) {
+  const base = worldToScreen(wx, 0), tip = worldToScreen(wx, wh);
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = dashed ? 2 : 3;
+  if (dashed) ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(base.sx, base.sy); ctx.lineTo(tip.sx, tip.sy); ctx.stroke();
+  ctx.setLineDash([]);
+  const dir = tip.sy < base.sy ? -1 : 1;
+  ctx.beginPath(); ctx.moveTo(tip.sx, tip.sy);
+  ctx.lineTo(tip.sx - 5.5, tip.sy - dir * 10); ctx.lineTo(tip.sx + 5.5, tip.sy - dir * 10);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(base.sx, base.sy, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '600 11px Inter'; ctx.textAlign = 'center';
+  ctx.fillText(label, tip.sx, tip.sy + dir * 14);
+  ctx.restore();
+}
+
+// --- 3D PERSPECTIVE OPTICAL BENCH RENDERER (Zero External Libraries) ---
+function project3D(x, y, z) {
+  const cy = Math.cos(state.cam3d.yaw), sy = Math.sin(state.cam3d.yaw);
+  const cp = Math.cos(state.cam3d.pitch), sp = Math.sin(state.cam3d.pitch);
+  // Rotate around Y (yaw)
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  // Rotate around X (pitch)
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+  const fov = 720;
+  const depth = Math.max(15, state.cam3d.dist + z2);
+  const s = fov / depth;
+  return { sx: cw / 2 + x1 * s, sy: ch / 2 - y2 * s, s, depth };
+}
+
+function drawBench3D(res, rays) {
+  ctx.clearRect(0, 0, cw, ch);
+  const bg = ctx.createRadialGradient(cw/2, ch/2, 40, cw/2, ch/2, cw * 0.7);
+  bg.addColorStop(0, '#131d33'); bg.addColorStop(1, '#080d1a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
+
+  const line3D = (x1,y1,z1, x2,y2,z2, color, lw=1.5, dash=[]) => {
+    const p1 = project3D(x1,y1,z1), p2 = project3D(x2,y2,z2);
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+    ctx.restore();
+  };
+
+  // 1. 3D Optical Rail
+  const railY = -14;
+  line3D(-65, railY, -5, 75, railY, -5, '#475569', 3);
+  line3D(-65, railY,  5, 75, railY,  5, '#64748b', 3);
+  for (let gx = -60; gx <= 70; gx += 10) {
+    line3D(gx, railY, -5, gx, railY, 5, '#334155', 1.2);
+  }
+  // Optical axis
+  line3D(-65, 0, 0, 75, 0, 0, 'rgba(148,163,184,0.35)', 1, [5,4]);
+
+  // 2. Translucent 3D Immersion Tank if n_m > 1.005
+  if (state.mediumN > 1.005) {
+    const tx1 = -48, tx2 = 55, ty1 = -13, ty2 = 15, tz = 14;
+    const c = 'rgba(56, 189, 248, 0.35)';
+    line3D(tx1,ty1,-tz, tx2,ty1,-tz, c, 1); line3D(tx1,ty2,-tz, tx2,ty2,-tz, c, 1);
+    line3D(tx1,ty1, tz, tx2,ty1, tz, c, 1); line3D(tx1,ty2, tz, tx2,ty2, tz, c, 1);
+    line3D(tx1,ty1,-tz, tx1,ty2,-tz, c, 1); line3D(tx2,ty1,-tz, tx2,ty2,-tz, c, 1);
+    line3D(tx1,ty1, tz, tx1,ty2, tz, c, 1); line3D(tx2,ty1, tz, tx2,ty2, tz, c, 1);
+  }
+
+  // 3. 3D Ray Cones (Render rays in XY plane + subtle tilted plane for 3D volume)
+  for (const r of rays) {
+    if (r.fwdPts.length >= 2) {
+      ctx.save(); ctx.strokeStyle = r.color; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      r.fwdPts.forEach((p, idx) => {
+        const sp = project3D(p.x, p.y, 0);
+        idx === 0 ? ctx.moveTo(sp.sx, sp.sy) : ctx.lineTo(sp.sx, sp.sy);
+      });
+      ctx.stroke(); ctx.restore();
+    }
+    if (r.retPts && r.retPts.length >= 2) {
+      ctx.save(); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.3; ctx.setLineDash([4,3]);
+      ctx.beginPath();
+      r.retPts.forEach((p, idx) => {
+        const sp = project3D(p.x, p.y, 0);
+        idx === 0 ? ctx.moveTo(sp.sx, sp.sy) : ctx.lineTo(sp.sx, sp.sy);
+      });
+      ctx.stroke(); ctx.restore();
+    }
+  }
+
+  // 4. 3D Lenses (Circular Discs + Pedestal Mounts)
+  res.sorted.forEach((L, idx) => {
+    const g = GLASS_CATALOG[L.glass] || GLASS_CATALOG['N-BK7'];
+    const rad = L.height / 2;
+    // Pedestal mount to rail
+    line3D(L.x, -rad, 0, L.x, railY, 0, '#64748b', 3);
+    // 3D Glass Disc
+    ctx.save();
+    ctx.beginPath();
+    for (let a = 0; a <= 32; a++) {
+      const th = (a / 32) * Math.PI * 2;
+      const p = project3D(L.x, Math.sin(th) * rad, Math.cos(th) * rad);
+      a === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = g.color; ctx.fill();
+    ctx.strokeStyle = L.id === state.selectedLensId ? '#ffffff' : g.stroke;
+    ctx.lineWidth = 2; ctx.stroke();
+    const topP = project3D(L.x, rad + 3, 0);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(`L${idx+1}`, topP.sx, topP.sy);
+    ctx.restore();
+  });
+
+  // 5. 3D Mirror
+  if (state.mirror.enabled) {
+    const mx = state.mirror.x, rad = 12;
+    line3D(mx, -rad, 0, mx, railY, 0, '#64748b', 3);
+    ctx.save(); ctx.beginPath();
+    for (let a = 0; a <= 32; a++) {
+      const th = (a / 32) * Math.PI * 2;
+      const p = project3D(mx, Math.sin(th) * rad, Math.cos(th) * rad);
+      a === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.closePath(); ctx.fillStyle = 'rgba(34, 211, 238, 0.25)'; ctx.fill();
+    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+  }
+
+  // 6. 3D Frosted Viewing Screen
+  if (state.showScreen) {
+    const sx = state.screen.x, sh = 12, sw = 10;
+    line3D(sx, -sh, 0, sx, railY, 0, '#64748b', 3);
+    const c1 = project3D(sx, sh, -sw), c2 = project3D(sx, sh, sw);
+    const c3 = project3D(sx, -sh, sw), c4 = project3D(sx, -sh, -sw);
+    ctx.save();
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.14)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(c1.sx,c1.sy); ctx.lineTo(c2.sx,c2.sy); ctx.lineTo(c3.sx,c3.sy); ctx.lineTo(c4.sx,c4.sy);
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+
+  // 7. 3D Object & Final Image Arrows
+  if (!state.obj.atInfinity) {
+    line3D(state.obj.x, 0, 0, state.obj.x, state.obj.h, 0, '#38bdf8', 3.5);
+  }
+  const fin = res.finalStep;
+  if (!fin.imgAtInf && isFinite(fin.imgX) && Math.abs(fin.imgX) < 120) {
+    line3D(fin.imgX, 0, 0, fin.imgX, fin.imgH, 0, '#34d399', 3.5, fin.isRealImg ? [] : [4,3]);
+  }
+}
+
+/* ============================================================================
+ * 4. SCREEN VIEW INSET + REAL SPOT DIAGRAM & LSA INSPECTOR
+ * ============================================================================ */
+function drawScreenAndSpotInspector(res, rays) {
+  if (!state.showScreen) return;
+  const sc = document.getElementById('screen-canvas');
+  const sctx = sc.getContext('2d');
+  const w = sc.width, h = sc.height;
+  sctx.clearRect(0, 0, w, h);
+  sctx.fillStyle = '#060a14'; sctx.fillRect(0, 0, w, h);
+  sctx.strokeStyle = 'rgba(148,163,184,0.15)'; sctx.lineWidth = 1;
+  sctx.beginPath(); sctx.moveTo(w/2, 0); sctx.lineTo(w/2, h); sctx.moveTo(0, h/2); sctx.lineTo(w, h/2); sctx.stroke();
+
+  const badge = document.getElementById('screen-focus-badge');
+  document.getElementById('screen-pos-label').textContent = `x = ${fmt(state.screen.x, 1, true)} cm`;
+
+  const fin = res.finalStep;
+  if (!fin.isRealImg || fin.imgAtInf) {
+    badge.textContent = fin.imgAtInf ? '∞' : 'Virtual';
+    badge.className = 'text-[9px] font-mono px-1 rounded bg-slate-700 text-slate-300';
+    sctx.fillStyle = '#64748b'; sctx.font = '10px Inter'; sctx.textAlign = 'center';
+    sctx.fillText(fin.imgAtInf ? 'Collimated' : 'Virtual Image', w/2, h/2 + 4);
+  } else {
+    const defocus = Math.abs(state.screen.x - fin.imgX);
+    const apFactor = state.iris.enabled ? (state.iris.diameter / 22) : 1.0;
+    const blurPx = Math.min(13, defocus * 0.55 * apFactor);
+
+    if (defocus < 1.2) {
+      badge.textContent = 'SHARP';
+      badge.className = 'text-[9px] font-mono px-1 rounded bg-emerald-500/25 text-emerald-300';
+      const now = performance.now();
+      if (state.drag && state.drag.type === 'screen' && now - state.lastFocusSoundTime > 600) {
+        playTone(880, 0.08, 'sine', 0.05); state.lastFocusSoundTime = now;
+      }
+    } else {
+      badge.textContent = `${defocus.toFixed(1)}cm`;
+      badge.className = 'text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300';
+    }
+
+    sctx.save(); sctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+    const imgHpx = Math.max(-h * 0.42, Math.min(h * 0.42, fin.imgH * 2.5));
+    sctx.strokeStyle = '#34d399'; sctx.fillStyle = '#34d399'; sctx.lineWidth = 3;
+    sctx.beginPath(); sctx.moveTo(w/2, h/2); sctx.lineTo(w/2, h/2 - imgHpx); sctx.stroke();
+    const dir = imgHpx > 0 ? -1 : 1;
+    sctx.beginPath(); sctx.moveTo(w/2, h/2 - imgHpx);
+    sctx.lineTo(w/2 - 5, h/2 - imgHpx - dir * 9); sctx.lineTo(w/2 + 5, h/2 - imgHpx - dir * 9);
+    sctx.closePath(); sctx.fill(); sctx.restore();
+  }
+
+  // Spot Diagram (Shown in Real Snell Mode)
+  const spotPanel = document.getElementById('spot-panel');
+  spotPanel.classList.toggle('hidden', state.physicsMode !== 'snell');
+  spotPanel.classList.toggle('flex', state.physicsMode === 'snell');
+  if (state.physicsMode === 'snell') {
+    const spc = document.getElementById('spot-canvas');
+    const spctx = spc.getContext('2d');
+    const sw = spc.width, sh = spc.height;
+    spctx.clearRect(0, 0, sw, sh);
+    spctx.fillStyle = '#060a14'; spctx.fillRect(0, 0, sw, sh);
+    spctx.strokeStyle = 'rgba(148,163,184,0.18)';
+    spctx.beginPath(); spctx.moveTo(sw/2, 0); spctx.lineTo(sw/2, sh); spctx.moveTo(0, sh/2); spctx.lineTo(sw, sh/2); spctx.stroke();
+
+    // Compute ray intersections with screen x
+    let yHits = [], xAxisParax = null, xAxisMarg = null;
+    for (const r of rays) {
+      const pts = (r.retPts && r.retPts.length >= 2) ? r.retPts : r.fwdPts;
+      if (pts.length < 2) continue;
+      const pA = pts[pts.length - 2], pB = pts[pts.length - 1];
+      if (Math.abs(pB.x - pA.x) < 1e-5) continue;
+      const t = (state.screen.x - pA.x) / (pB.x - pA.x);
+      const yHit = pA.y + t * (pB.y - pA.y);
+      yHits.push({ y: yHit, color: r.color });
+      // Axial crossing for LSA
+      if (Math.abs(pB.y - pA.y) > 1e-4) {
+        const xCross = pA.x - pA.y * (pB.x - pA.x) / (pB.y - pA.y);
+        if (Math.abs(r.hFrac) < 0.3) xAxisParax = xCross;
+        if (Math.abs(r.hFrac) > 0.7) xAxisMarg = xCross;
+      }
+    }
+
+    const refY = (fin.isRealImg && isFinite(fin.imgH)) ? fin.imgH : 0;
+    for (const hit of yHits) {
+      const dy = (hit.y - refY) * 6; // magnified spot scale
+      spctx.fillStyle = hit.color;
+      spctx.beginPath(); spctx.arc(sw/2, sh/2 - dy, 2.2, 0, Math.PI * 2); spctx.fill();
+    }
+    const lsa = (xAxisParax !== null && xAxisMarg !== null) ? Math.abs(xAxisParax - xAxisMarg) : 0;
+    document.getElementById('lsa-label').textContent = `LSA: ${lsa.toFixed(2)} cm`;
+  }
+}
+
+/* ============================================================================
+ * 5. ANALYTICS DOCK (MATH, ABCD MATRIX, PLOTS, LOGGER)
+ * ============================================================================ */
+function updateHUDAndAnalytics(res) {
+  const hud = document.getElementById('hud-summary');
+  hud.textContent = res.isAfocal
+    ? `Afocal | M_θ = ${fmt(res.angularMag, 2)}×`
+    : `f_eq = ${fmt(res.feq, 1, true)} cm | P_eq = ${fmt(res.Peq, 2, true)} D | M = ${fmt(res.totalM, 2, true)}×`;
+
+  const mb = document.getElementById('medium-badge');
+  if (state.mediumN > 1.005) {
+    mb.textContent = `Immersed: n_m = ${state.mediumN.toFixed(2)}`;
+    mb.classList.remove('hidden');
+  } else mb.classList.add('hidden');
+
+  if (state.dockTab === 'math') {
+    const mathEl = document.getElementById('dock-math');
+    mathEl.innerHTML = res.steps.map((st, idx) => {
+      const hiddenF = (state.activeChallengeId === 2 && idx === 1 && !state.solvedChallenges.has(2));
+      const fStr = hiddenF ? '?' : `${fmt(st.f, 1, true)} cm`;
+      const nature = st.imgAtInf ? 'Image at ∞' : `${st.isRealImg ? 'Real' : 'Virtual'}, ${st.m < 0 ? 'Inverted' : 'Erect'}`;
+      return `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold ${st.kind==='mirror'?'text-cyan-300':'text-sky-300'}">${st.label}</span>
+            ${st.isVirtualObj ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono">Virtual Obj</span>' : ''}
+          </div>
+          <div class="font-mono text-[11px] text-slate-300 space-y-0.5">
+            <div>f = ${fStr} | P = ${hiddenF ? '?' : fmt(st.power, 2, true) + ' D'}</div>
+            <div>u = ${fmt(st.u, 2, true)} cm ⇒ <span class="text-emerald-300 font-semibold">v = ${fmt(st.v, 2, true)} cm</span></div>
+            <div>m = ${fmt(st.m, 2, true)}× <span class="text-amber-300/90 ml-1">(${nature})</span></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (state.dockTab === 'abcd') {
+    const { A, B, C, D, det } = res.matrix;
+    document.getElementById('dock-abcd').innerHTML = `
+      <div class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 flex flex-col items-center">
+        <span class="text-[11px] text-slate-400 mb-2">System Matrix (M_sys)</span>
+        <div class="matrix-bracket font-mono text-sm text-sky-300">
+          <div>${fmt(A, 4)}</div><div>${fmt(B, 3)}</div>
+          <div>${fmt(C, 4)}</div><div>${fmt(D, 4)}</div>
+        </div>
+        <div class="text-[11px] font-mono text-emerald-400 mt-2">det(M) = ${det.toFixed(4)}</div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 font-mono text-[11px] space-y-1">
+        <div class="text-slate-400 font-sans font-semibold mb-1">Equivalent Parameters</div>
+        <div>f_eq = <span class="text-sky-300">${fmt(res.feq, 2, true)} cm</span></div>
+        <div>P_eq = <span class="text-sky-300">${fmt(res.Peq, 2, true)} D</span></div>
+        <div>BFL  = <span class="text-emerald-300">${fmt(res.BFL, 2, true)} cm</span></div>
+        <div>FFL  = <span class="text-violet-300">${fmt(res.FFL, 2, true)} cm</span></div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 font-mono text-[11px] space-y-1">
+        <div class="text-slate-400 font-sans font-semibold mb-1">Principal Planes</div>
+        <div>H₁ = <span class="text-violet-300">${isNaN(res.xH1) ? '∞' : fmt(res.xH1, 2, true) + ' cm'}</span></div>
+        <div>H₂ = <span class="text-emerald-300">${isNaN(res.xH2) ? '∞' : fmt(res.xH2, 2, true) + ' cm'}</span></div>
+        <div>Medium n_m = <span class="text-sky-300">${state.mediumN.toFixed(2)}</span></div>
+        <div>Mirror = <span class="text-cyan-300">${state.mirror.enabled ? state.mirror.type : 'Off'}</span></div>
+      </div>
+    `;
+  }
+
+  if (state.dockTab === 'plots') drawCharacteristicPlot(res);
+}
+
+function drawCharacteristicPlot(res) {
+  const pc = document.getElementById('plot-canvas');
+  const rect = pc.parentElement.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  pc.width = rect.width * dpr; pc.height = rect.height * dpr;
+  const pctx = pc.getContext('2d');
+  pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = rect.width, h = rect.height;
+  pctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 42, r: 16, t: 16, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  pctx.strokeStyle = '#334155'; pctx.lineWidth = 1;
+  pctx.beginPath(); pctx.moveTo(pad.l, pad.t); pctx.lineTo(pad.l, h - pad.b); pctx.lineTo(w - pad.r, h - pad.b); pctx.stroke();
+
+  const sorted = res.sorted;
+  if (state.plotType === 'feq_vs_d') {
+    if (sorted.length < 2) { pctx.fillStyle='#94a3b8'; pctx.font='11px Inter'; pctx.fillText('Add at least 2 lenses to plot P_eq vs separation d.', pad.l+10, h/2); return; }
+    const f1 = getEffectiveF(sorted[0]), f2 = getEffectiveF(sorted[1]);
+    const dCur = sorted[1].x - sorted[0].x, dMax = Math.max(60, Math.abs(f1 + f2) * 1.5);
+    const pMin = -15, pMax = 15;
+    const y0 = pad.t + ph * (pMax / (pMax - pMin));
+    pctx.strokeStyle = 'rgba(148,163,184,0.3)'; pctx.beginPath(); pctx.moveTo(pad.l, y0); pctx.lineTo(w - pad.r, y0); pctx.stroke();
+
+    pctx.strokeStyle = '#38bdf8'; pctx.lineWidth = 2; pctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const d = (i / 100) * dMax;
+      const P = 100 * (1/f1 + 1/f2 - d/(f1*f2));
+      const sx = pad.l + (d / dMax) * pw;
+      const sy = pad.t + ((pMax - Math.max(pMin, Math.min(pMax, P))) / (pMax - pMin)) * ph;
+      i === 0 ? pctx.moveTo(sx, sy) : pctx.lineTo(sx, sy);
+    }
+    pctx.stroke();
+    const pCur = 100 * (1/f1 + 1/f2 - dCur/(f1*f2));
+    pctx.fillStyle = '#34d399';
+    pctx.beginPath(); pctx.arc(pad.l + Math.min(1, dCur/dMax)*pw, pad.t + ((pMax - Math.max(pMin, Math.min(pMax, pCur)))/(pMax-pMin))*ph, 4.5, 0, Math.PI*2); pctx.fill();
+    pctx.fillStyle = '#94a3b8'; pctx.font = '10px JetBrains Mono';
+    pctx.fillText('P_eq (D)', 4, pad.t + 10); pctx.fillText(`Separation d (0 to ${dMax.toFixed(0)} cm)`, w/2 - 50, h - 6);
+  } else if (state.plotType === 'v_vs_u') {
+    const f1 = getEffectiveF(sorted[0]);
+    pctx.strokeStyle = '#a78bfa'; pctx.lineWidth = 2; pctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 160; i++) {
+      const u1 = -80 + (i / 160) * 75;
+      const invV = 1/f1 + 1/u1;
+      if (Math.abs(invV) < 0.005) { started = false; continue; }
+      const v1 = 1/invV;
+      if (v1 < -80 || v1 > 80) { started = false; continue; }
+      const sx = pad.l + ((u1 + 80)/75)*pw, sy = pad.t + ((80 - v1)/160)*ph;
+      if (!started) { pctx.moveTo(sx, sy); started = true; } else pctx.lineTo(sx, sy);
+    }
+    pctx.stroke();
+    pctx.fillStyle = '#94a3b8'; pctx.font = '10px JetBrains Mono';
+    pctx.fillText('v₁ (cm)', 4, pad.t + 10); pctx.fillText('Object u₁ (-80 to -5 cm)', w/2 - 55, h - 6);
+  } else {
+    const L0 = sorted[0], f0 = getEffectiveF(L0, 0);
+    const fMin = f0 * 0.92, fMax = f0 * 1.08;
+    pctx.strokeStyle = '#f87171'; pctx.lineWidth = 2; pctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const wl = 450 + (i / 60) * 250;
+      const fWl = getEffectiveF(L0, (587.6 - wl) / 140);
+      const sx = pad.l + (i / 60) * pw, sy = pad.t + ((fMax - fWl) / (fMax - fMin)) * ph;
+      i === 0 ? pctx.moveTo(sx, sy) : pctx.lineTo(sx, sy);
+    }
+    pctx.stroke();
+    pctx.fillStyle = '#94a3b8'; pctx.font = '10px JetBrains Mono';
+    pctx.fillText('f(λ) cm', 4, pad.t + 10); pctx.fillText('Wavelength λ (450nm → 700nm)', w/2 - 65, h - 6);
+  }
+}
+
+/* ============================================================================
+ * 6. POINTER INTERACTIVITY (2D DRAG + 3D CAMERA ORBIT)
+ * ============================================================================ */
+function hitTest2D(wx, wy) {
+  const tol = 14 / state.view.scale;
+  const sel = state.lenses.find(l => l.id === state.selectedLensId);
+  if (sel && !(state.activeChallengeId === 2 && sel.id === state.lenses[1]?.id && !state.solvedChallenges.has(2))) {
+    const fEff = getEffectiveF(sel, 0);
+    if (isFinite(fEff)) {
+      if (Math.hypot(wx - (sel.x + fEff), wy) < tol) return { type: 'focal', lens: sel, sign: 1 };
+      if (Math.hypot(wx - (sel.x - fEff), wy) < tol) return { type: 'focal', lens: sel, sign: -1 };
+    }
+  }
+  if (!state.obj.atInfinity) {
+    if (Math.hypot(wx - state.obj.x, wy - state.obj.h) < tol) return { type: 'objTip' };
+    if (Math.abs(wx - state.obj.x) < tol && Math.abs(wy) < Math.abs(state.obj.h) + tol) return { type: 'objX' };
+  }
+  for (const L of state.lenses) {
+    if (Math.abs(wx - L.x) < tol * 1.1 && Math.abs(wy) <= L.height / 2 + tol) return { type: 'lens', lens: L };
+  }
+  if (state.mirror.enabled && Math.abs(wx - state.mirror.x) < tol && Math.abs(wy) <= 14) return { type: 'mirror' };
+  if (state.showScreen && Math.abs(wx - state.screen.x) < tol && Math.abs(wy) <= 15) return { type: 'screen' };
+  if (state.iris.enabled && Math.abs(wx - state.iris.x) < tol) {
+    if (Math.abs(Math.abs(wy) - state.iris.diameter / 2) < tol * 1.4) return { type: 'irisGap' };
+    return { type: 'irisX' };
+  }
+  return null;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  if (state.viewDim === '3d') {
+    state.drag = { type: 'orbit3d', startSx: sx, startSy: sy, origYaw: state.cam3d.yaw, origPitch: state.cam3d.pitch };
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  const { wx, wy } = screenToWorld(sx, sy);
+  const hit = hitTest2D(wx, wy);
+  if (hit) {
+    state.drag = { ...hit, startSx: sx, startSy: sy };
+    if (hit.type === 'lens') { state.selectedLensId = hit.lens.id; renderLensControls(); }
+  } else {
+    state.drag = { type: 'pan', startSx: sx, startSy: sy, origOx: state.view.offsetX, origOy: state.view.offsetY };
+  }
+  canvas.setPointerCapture(e.pointerId);
+  requestRender();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  if (state.viewDim === '3d') {
+    if (state.drag && state.drag.type === 'orbit3d') {
+      state.cam3d.yaw = state.drag.origYaw + (sx - state.drag.startSx) * 0.008;
+      state.cam3d.pitch = Math.max(-1.1, Math.min(1.1, state.drag.origPitch + (sy - state.drag.startSy) * 0.008));
+      requestRender();
+    }
+    return;
+  }
+  const { wx, wy } = screenToWorld(sx, sy);
+  const probe = document.getElementById('probe-readout');
+  if (probe) probe.textContent = `x: ${fmt(wx, 1, true)} cm, y: ${fmt(wy, 1, true)} cm`;
+
+  if (!state.drag) {
+    const hit = hitTest2D(wx, wy);
+    canvas.className = 'block w-full h-full touch-none ' + (!hit ? 'canvas-cursor-grab' : (hit.type === 'objTip' || hit.type === 'irisGap') ? 'canvas-cursor-ns' : 'canvas-cursor-ew');
+    return;
+  }
+  const d = state.drag;
+  if (d.type === 'pan') {
+    state.view.offsetX = d.origOx + (sx - d.startSx);
+    state.view.offsetY = d.origOy + (sy - d.startSy);
+  } else if (d.type === 'objX') {
+    if (state.activeChallengeId === 1) return; // Lock object in Bessel lab
+    state.obj.x = Math.round(Math.max(-80, Math.min(40, wx)) * 2) / 2; syncObjSliders();
+  } else if (d.type === 'objTip') {
+    state.obj.h = Math.round(Math.max(-18, Math.min(18, wy)) * 2) / 2; syncObjSliders();
+  } else if (d.type === 'lens') {
+    let nx = Math.round(Math.max(-50, Math.min(70, wx)) * 2) / 2;
+    for (const other of state.lenses) {
+      if (other.id !== d.lens.id && Math.abs(nx - other.x) < 1.2) {
+        nx = other.x;
+        const now = performance.now();
+        if (now - state.lastSnapSoundTime > 300) { playTone(640, 0.04, 'triangle', 0.06); state.lastSnapSoundTime = now; }
+      }
+    }
+    d.lens.x = nx; renderLensControls();
+  } else if (d.type === 'focal') {
+    let nf = (wx - d.lens.x) * d.sign;
+    if (Math.abs(nf) < 4) nf = Math.sign(nf || 1) * 4;
+    d.lens.f = Math.round(Math.max(-60, Math.min(60, nf)) * 2) / 2; renderLensControls();
+  } else if (d.type === 'mirror') {
+    state.mirror.x = Math.round(Math.max(-10, Math.min(75, wx)) * 2) / 2;
+    document.getElementById('rng-mir-x').value = state.mirror.x;
+    document.getElementById('val-mir-x').textContent = `${fmt(state.mirror.x, 1, true)} cm`;
+  } else if (d.type === 'screen') {
+    if (state.activeChallengeId === 1) return; // Lock screen in Bessel lab
+    state.screen.x = Math.round(Math.max(-40, Math.min(110, wx)) * 2) / 2;
+  } else if (d.type === 'irisX') {
+    state.iris.x = Math.round(Math.max(-60, Math.min(60, wx)) * 2) / 2;
+  } else if (d.type === 'irisGap') {
+    state.iris.diameter = Math.round(Math.max(2, Math.min(24, Math.abs(wy) * 2)) * 2) / 2;
+  }
+  requestRender();
+});
+
+canvas.addEventListener('pointerup', (e) => { state.drag = null; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomCanvas(e.deltaY < 0 ? 1.1 : 0.91); }, { passive: false });
+
+function zoomCanvas(factor) {
+  if (state.viewDim === '3d') state.cam3d.dist = Math.max(55, Math.min(220, state.cam3d.dist / factor));
+  else state.view.scale = Math.max(3, Math.min(25, state.view.scale * factor));
+  requestRender();
+}
+
+function resetView() {
+  state.view = { scale: 8.5, offsetX: 0, offsetY: 0 };
+  state.cam3d = { yaw: -0.45, pitch: 0.32, dist: 115 };
+  requestRender();
+}
+
+/* ============================================================================
+ * 7. 10 CLASSIC PRESETS & 6 GUIDED LAB CHALLENGES (INCLUDING BESSEL)
+ * ============================================================================ */
+const PRESETS = [
+  { id: 'contact', name: '1. Lenses in Contact (d = 0)', desc: 'P_eq = P₁ + P₂. Two touching thin lenses.',
+    apply: () => { resetLabDefaults(); state.obj.x = -35; state.lenses = [{ id:1, x:0, f:20, height:22, shape:'biconvex', glass:'N-BK7' }, { id:2, x:0, f:30, height:22, shape:'biconvex', glass:'N-BK7' }]; state.screen.x = 18.5; } },
+  { id: 'separated', name: '2. Separated Coaxial Doublet', desc: 'Gullstrand formula: 1/f_eq = 1/f₁ + 1/f₂ − d/(f₁f₂).',
+    apply: () => { resetLabDefaults(); state.obj.x = -38; state.lenses = [{ id:1, x:-8, f:18, height:22, shape:'biconvex', glass:'N-BK7' }, { id:2, x:12, f:22, height:22, shape:'biconvex', glass:'N-BK7' }]; state.screen.x = 28; } },
+  { id: 'achromat', name: '3. Achromatic Doublet (RGB)', desc: 'N-BK7 Crown + N-SF11 Flint cancels chromatic dispersion.',
+    apply: () => { resetLabDefaults(); state.physicsMode = 'snell'; state.polychromatic = true; state.obj.atInfinity = true; state.rayMode = 'fan'; state.rayCount = 7; state.lenses = [{ id:1, x:-10, f:15, height:20, shape:'biconvex', glass:'N-BK7' }, { id:2, x:-7, f:-37, height:20, shape:'biconcave', glass:'N-SF11' }]; state.screen.x = 16; } },
+  { id: 'microscope', name: '4. Compound Microscope', desc: 'Short-f objective + eyepiece forms magnified virtual image.',
+    apply: () => { resetLabDefaults(); state.obj.x = -24; state.obj.h = 3.5; state.lenses = [{ id:1, x:-12, f:8, height:16, shape:'biconvex', glass:'N-BK7' }, { id:2, x:20, f:12, height:22, shape:'biconvex', glass:'N-BK7' }]; } },
+  { id: 'kepler', name: '5. Keplerian Telescope', desc: 'Afocal (d = f₁ + f₂ = 35 cm), inverted M_θ = −f₁/f₂.',
+    apply: () => { resetLabDefaults(); state.obj.atInfinity = true; state.obj.infAngleDeg = 4; state.lenses = [{ id:1, x:-15, f:25, height:22, shape:'biconvex', glass:'N-BK7' }, { id:2, x:20, f:10, height:18, shape:'biconvex', glass:'N-BK7' }]; } },
+  { id: 'galilean', name: '6. Galilean Telescope', desc: 'Convex + Concave (d = 16 cm), compact & erect.',
+    apply: () => { resetLabDefaults(); state.obj.atInfinity = true; state.obj.infAngleDeg = 4; state.lenses = [{ id:1, x:-12, f:24, height:22, shape:'biconvex', glass:'N-BK7' }, { id:2, x:4, f:-8, height:16, shape:'biconcave', glass:'N-BK7' }]; } },
+  { id: 'telephoto', name: '7. Telephoto Combination', desc: 'Long effective focal length in a compact physical tube.',
+    apply: () => { resetLabDefaults(); state.obj.atInfinity = true; state.obj.infAngleDeg = 3; state.lenses = [{ id:1, x:-15, f:20, height:22, shape:'biconvex', glass:'N-BK7' }, { id:2, x:-3, f:-15, height:16, shape:'biconcave', glass:'N-BK7' }]; state.screen.x = 21; } },
+  { id: 'relay3', name: '8. 3-Lens Erecting Relay', desc: 'Three convex lenses relay an inverted image back to erect.',
+    apply: () => { resetLabDefaults(); state.obj.x = -42; state.obj.h = 6; state.lenses = [{ id:1, x:-22, f:12, height:18, shape:'biconvex', glass:'N-BK7' }, { id:2, x:4, f:10, height:18, shape:'biconvex', glass:'N-BK7' }, { id:3, x:28, f:12, height:18, shape:'biconvex', glass:'N-BK7' }]; state.screen.x = 52; } },
+  { id: 'autocol', name: '9. Auto-Collimation (Lens + Mirror)', desc: 'Plane mirror reflects rays back through lens (P_eq = 2P_L).',
+    apply: () => { resetLabDefaults(); state.obj.x = -25; state.obj.h = 7; state.lenses = [{ id:1, x:-5, f:20, height:22, shape:'biconvex', glass:'N-BK7' }]; state.mirror = { enabled:true, type:'plane', x:22, f:25 }; state.showScreen = false; } },
+  { id: 'submerged', name: '10. Submerged Lens Inversion', desc: 'N-BK7 convex lens (n=1.52) in Carbon Disulfide (n=1.63) becomes diverging!',
+    apply: () => { resetLabDefaults(); state.mediumN = 1.63; state.obj.atInfinity = true; state.lenses = [{ id:1, x:0, f:15, height:22, shape:'biconvex', glass:'N-BK7' }]; } }
+];
+
+function resetLabDefaults() {
+  state.physicsMode = 'paraxial'; state.polychromatic = false; state.mediumN = 1.00;
+  state.obj = { x: -35, h: 8, atInfinity: false, infAngleDeg: 0 };
+  state.mirror = { enabled: false, type: 'plane', x: 32, f: 25 };
+  state.rayMode = 'principal'; state.showScreen = true; state.iris.enabled = false;
+}
+
+const CHALLENGES = [
+  {
+    id: 1, title: '1. Bessel\'s Displacement Method',
+    goal: 'Object & Screen are locked at D = 70 cm. Slide L1 to find BOTH sharp focus positions (x₁ and x₂) and record each to verify f = (D²−d²)/(4D).',
+    hint: 'Slide L1 until the Screen View shows SHARP, click Record Pos 1, then slide to the second sharp position and click Record Pos 2.',
+    isBessel: true,
+    setup: () => {
+      resetLabDefaults();
+      state.obj.x = -35; state.obj.h = 6; state.screen.x = 35; // D = 70 cm
+      state.lenses = [{ id: 1, x: 0, f: 15, height: 22, shape: 'biconvex', glass: 'N-BK7' }];
+      state.bessel = { lockedD: 70, pos1: null, pos2: null, h1: null, h2: null };
+    },
+    check: () => false
+  },
+  {
+    id: 2, title: '2. Unknown Concave (Virtual Object)',
+    goal: 'Find the hidden focal length f₂ of concave lens L2 using L1 to form a virtual object behind L2.',
+    hint: 'Read u₂ = v₁ − d (positive!) and v₂ = x_screen − x_L2, then 1/f₂ = 1/v₂ − 1/u₂.',
+    hasInput: true,
+    setup: () => {
+      resetLabDefaults(); state.ch2HiddenF2 = -20; state.obj.x = -40; state.screen.x = 42;
+      state.lenses = [{ id:1, x:-10, f:15, height:22, shape:'biconvex', glass:'N-BK7' }, { id:2, x:10, f:-20, height:22, shape:'biconcave', glass:'N-BK7' }];
+    },
+    check: () => false
+  },
+  {
+    id: 3, title: '3. Auto-Collimation Focus',
+    goal: 'With a Plane Mirror behind L1 (f = +20 cm), position the Object so the reflected image coincides sharply with the Object itself (x_img ≈ x_o).',
+    hint: 'Place the Object at the focal plane of L1: x_o = x_L1 − f₁.',
+    setup: () => {
+      resetLabDefaults(); state.obj.x = -38; state.obj.h = 7; state.showScreen = false;
+      state.lenses = [{ id:1, x:-5, f:20, height:22, shape:'biconvex', glass:'N-BK7' }];
+      state.mirror = { enabled:true, type:'plane', x:22, f:25 };
+    },
+    check: (res) => state.mirror.enabled && Math.abs(res.finalStep.imgX - state.obj.x) < 1.0
+  },
+  {
+    id: 4, title: '4. Submerged Lens Inversion',
+    goal: 'Turn an N-BK7 convex lens (f_air = +15 cm) into a diverging lens (f_eff < 0) without changing its shape!',
+    hint: 'Increase the Immersion Medium refractive index n_m above N-BK7 (1.52), e.g., Carbon Disulfide (1.63).',
+    setup: () => {
+      resetLabDefaults(); state.obj.atInfinity = true;
+      state.lenses = [{ id:1, x:0, f:15, height:22, shape:'biconvex', glass:'N-BK7' }];
+    },
+    check: (res) => res.sorted[0].f > 0 && res.feq < -5
+  },
+  {
+    id: 5, title: '5. Keplerian Telescope (2.5×)',
+    goal: 'Assemble an afocal Keplerian telescope (P_eq ≈ 0 D) with angular magnification |M_θ| ≈ 2.5× (±0.2).',
+    hint: 'Set f₁ = +25 cm, f₂ = +10 cm, and separation d = f₁ + f₂ = 35 cm.',
+    setup: () => {
+      resetLabDefaults(); state.obj.atInfinity = true; state.obj.infAngleDeg = 4;
+      state.lenses = [{ id:1, x:-15, f:20, height:22, shape:'biconvex', glass:'N-BK7' }, { id:2, x:10, f:10, height:18, shape:'biconvex', glass:'N-BK7' }];
+    },
+    check: (res) => res.sorted.length === 2 && Math.abs(res.Peq) < 0.15 && Math.abs(Math.abs(res.matrix.D) - 2.5) <= 0.2
+  },
+  {
+    id: 6, title: '6. Achromatic Doublet Tuning',
+    goal: 'In Real Snell RGB mode, pair N-BK7 convex + N-SF11 concave in contact (d ≤ 3 cm) with net power +2.5 to +5.0 D.',
+    hint: 'Keep L1 N-BK7 (+15 cm) and set L2 to N-SF11 (−35 cm) close to L1.',
+    setup: () => {
+      resetLabDefaults(); state.physicsMode = 'snell'; state.polychromatic = true; state.obj.atInfinity = true;
+      state.lenses = [{ id:1, x:-10, f:15, height:20, shape:'biconvex', glass:'N-BK7' }, { id:2, x:5, f:25, height:20, shape:'biconvex', glass:'N-BK7' }];
+    },
+    check: (res) => {
+      if (res.sorted.length !== 2) return false;
+      const [l1, l2] = res.sorted;
+      return state.physicsMode === 'snell' && (l2.x - l1.x) <= 3.5 && l1.glass === 'N-BK7' && l2.glass === 'N-SF11' && l1.f > 0 && l2.f < 0 && res.Peq >= 2.5 && res.Peq <= 5.0;
+    }
+  }
+];
+
+function recordBesselPos(slot) {
+  const res = state.results;
+  const defocus = Math.abs(state.screen.x - res.finalStep.imgX);
+  if (defocus > 1.8) { showToast('Slide L1 until the Screen View shows SHARP focus first!', 'warn'); return; }
+  const lx = state.lenses[0].x;
+  const ih = Math.abs(res.finalStep.imgH);
+  if (slot === 1) { state.bessel.pos1 = lx; state.bessel.h1 = ih; }
+  else { state.bessel.pos2 = lx; state.bessel.h2 = ih; }
+  playTone(740, 0.06);
+
+  if (state.bessel.pos1 !== null && state.bessel.pos2 !== null) {
+    const d = Math.abs(state.bessel.pos2 - state.bessel.pos1);
+    if (d < 5) { showToast('Find the OTHER conjugate position on the opposite side!', 'warn'); }
+    else {
+      const D = state.bessel.lockedD;
+      const fCalc = (D * D - d * d) / (4 * D);
+      const hoCalc = Math.sqrt(state.bessel.h1 * state.bessel.h2);
+      showToast(`Verified! f = ${fCalc.toFixed(2)} cm (True: 15.0 cm), h_o = ${hoCalc.toFixed(2)} cm`, 'success');
+      markChallengeSolved(1);
+    }
+  }
+  renderChallengesList();
+}
+
+function submitChallenge2Answer() {
+  const val = parseFloat(document.getElementById('ch2-input')?.value);
+  if (isNaN(val)) { showToast('Enter a valid number in cm.', 'warn'); return; }
+  if (Math.abs(val - state.ch2HiddenF2) <= 1.2) markChallengeSolved(2);
+  else showToast('Check New Cartesian signs: u₂ > 0, v₂ > 0, f₂ < 0.', 'warn');
+}
+
+function checkActiveChallenge(res) {
+  if (!state.activeChallengeId || state.solvedChallenges.has(state.activeChallengeId)) return;
+  const ch = CHALLENGES.find(c => c.id === state.activeChallengeId);
+  if (ch && ch.check(res)) markChallengeSolved(ch.id);
+}
+
+function markChallengeSolved(id) {
+  state.solvedChallenges.add(id);
+  playTone(660, 0.08); setTimeout(() => playTone(880, 0.14), 90);
+  showToast(`Lab Challenge ${id} Completed!`, 'success');
+  document.getElementById('challenge-score-badge').textContent = `${state.solvedChallenges.size}/6`;
+  document.getElementById('challenge-progress-text').textContent = `${state.solvedChallenges.size} / 6 Solved`;
+  renderChallengesList();
+}
+
+/* ============================================================================
+ * 8. UI CONTROLS & SYNC
+ * ============================================================================ */
+function setAppMode(mode) {
+  state.appMode = mode;
+  ['sandbox', 'presets', 'challenges'].forEach(m => {
+    document.getElementById(`panel-${m}`).classList.toggle('hidden', m !== mode);
+    document.getElementById(`mode-${m}`).className = m === mode
+      ? 'mode-btn px-2.5 py-1 text-xs font-medium rounded-md transition-all bg-sky-500/20 text-sky-300 border border-sky-500/40 flex items-center gap-1'
+      : 'mode-btn px-2.5 py-1 text-xs font-medium rounded-md transition-all text-slate-400 hover:text-slate-200 border border-transparent flex items-center gap-1';
+  });
+  if (mode !== 'challenges') state.activeChallengeId = null;
+  if (mode !== 'presets') document.getElementById('preset-banner').classList.add('hidden');
+}
+
+function setViewDim(dim) {
+  state.viewDim = dim;
+  document.getElementById('view-2d').className = dim === '2d'
+    ? 'px-2 py-1 text-[11px] font-semibold rounded-md bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition'
+    : 'px-2 py-1 text-[11px] font-semibold rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition';
+  document.getElementById('view-3d').className = dim === '3d'
+    ? 'px-2 py-1 text-[11px] font-semibold rounded-md bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition'
+    : 'px-2 py-1 text-[11px] font-semibold rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition';
+  document.getElementById('hint-3d').classList.toggle('hidden', dim !== '3d');
+  requestRender();
+}
+
+function setPhysicsMode(mode) {
+  state.physicsMode = mode;
+  document.getElementById('phys-paraxial').className = mode === 'paraxial'
+    ? 'px-2 py-1 text-[11px] font-medium rounded-md bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 transition'
+    : 'px-2 py-1 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition';
+  document.getElementById('phys-snell').className = mode === 'snell'
+    ? 'px-2 py-1 text-[11px] font-medium rounded-md bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 transition'
+    : 'px-2 py-1 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition';
+  requestRender();
+}
+
+function toggleMirror(on) {
+  state.mirror.enabled = on;
+  document.getElementById('mirror-controls').classList.toggle('hidden', !on);
+  requestRender();
+}
+function setMirrorType(t) {
+  state.mirror.type = t;
+  document.getElementById('btn-mir-plane').className = t === 'plane' ? 'px-2 py-1 rounded text-[11px] font-medium border bg-cyan-500/20 text-cyan-300 border-cyan-500/40' : 'px-2 py-1 rounded text-[11px] font-medium border bg-slate-800 text-slate-400 border-slate-700';
+  document.getElementById('btn-mir-sphere').className = t === 'spherical' ? 'px-2 py-1 rounded text-[11px] font-medium border bg-cyan-500/20 text-cyan-300 border-cyan-500/40' : 'px-2 py-1 rounded text-[11px] font-medium border bg-slate-800 text-slate-400 border-slate-700';
+  document.getElementById('ctrl-mir-r').classList.toggle('hidden', t !== 'spherical');
+  requestRender();
+}
+function setMirrorX(v) { state.mirror.x = v; document.getElementById('val-mir-x').textContent = `${fmt(v,1,true)} cm`; requestRender(); }
+function setMirrorF(v) { state.mirror.f = Math.abs(v) < 5 ? (v < 0 ? -5 : 5) : v; document.getElementById('val-mir-f').textContent = `${fmt(state.mirror.f,1,true)} cm`; requestRender(); }
+
+function setMediumPreset(val) {
+  if (val === 'custom') return;
+  state.mediumN = parseFloat(val);
+  syncMediumUI(); requestRender();
+}
+function setMediumCustom(val) {
+  state.mediumN = val;
+  document.getElementById('sel-medium').value = 'custom';
+  syncMediumUI(); requestRender();
+}
+function syncMediumUI() {
+  const n = state.mediumN;
+  const name = n === 1.00 ? 'Air' : n === 1.33 ? 'Water' : n === 1.47 ? 'Glycerin' : n === 1.63 ? 'CS₂' : 'Custom';
+  document.getElementById('val-medium-n').textContent = `${n.toFixed(2)} (${name})`;
+  document.getElementById('rng-medium-n').value = n;
+}
+
+function setRayMode(mode) {
+  state.rayMode = mode;
+  document.getElementById('btn-ray-principal').className = mode === 'principal' ? 'px-2 py-1 rounded-md text-[11px] font-medium border bg-sky-500/20 text-sky-300 border-sky-500/40' : 'px-2 py-1 rounded-md text-[11px] font-medium border bg-slate-800/80 text-slate-400 border-slate-700';
+  document.getElementById('btn-ray-fan').className = mode === 'fan' ? 'px-2 py-1 rounded-md text-[11px] font-medium border bg-sky-500/20 text-sky-300 border-sky-500/40' : 'px-2 py-1 rounded-md text-[11px] font-medium border bg-slate-800/80 text-slate-400 border-slate-700';
+  document.getElementById('ctrl-fan-count').classList.toggle('hidden', mode !== 'fan');
+  requestRender();
+}
+function setRayCount(n) { state.rayCount = n; document.getElementById('val-ray-count').textContent = n; requestRender(); }
+function toggleRGB(on) { state.polychromatic = on; requestRender(); }
+function toggleInfinity(on) { state.obj.atInfinity = on; syncObjSliders(); requestRender(); }
+function setObjX(v) { state.obj.x = v; syncObjSliders(); requestRender(); }
+function setObjH(v) { state.obj.h = v; syncObjSliders(); requestRender(); }
+function setInfAngle(v) { state.obj.infAngleDeg = v; document.getElementById('val-inf-angle').textContent = `${v.toFixed(1)}°`; requestRender(); }
+
+function syncObjSliders() {
+  document.getElementById('rng-obj-x').value = state.obj.x;
+  document.getElementById('val-obj-x').textContent = `${fmt(state.obj.x, 1, true)} cm`;
+  document.getElementById('rng-obj-h').value = state.obj.h;
+  document.getElementById('val-obj-h').textContent = `${fmt(state.obj.h, 1, true)} cm`;
+  document.getElementById('chk-infinity').checked = state.obj.atInfinity;
+  document.getElementById('ctrl-obj-finite').classList.toggle('hidden', state.obj.atInfinity);
+  document.getElementById('ctrl-obj-inf').classList.toggle('hidden', !state.obj.atInfinity);
+}
+
+function updateScreenInsetVisibility() { document.getElementById('screen-inset').classList.toggle('hidden', !state.showScreen); }
+
+function addLens() {
+  if (state.lenses.length >= 3) { showToast('Maximum of 3 lenses supported on bench.', 'warn'); return; }
+  const maxX = Math.max(...state.lenses.map(l => l.x));
+  const id = state.nextLensId++;
+  state.lenses.push({ id, x: Math.min(50, maxX + 15), f: 20, height: 22, shape: 'biconvex', glass: 'N-BK7' });
+  state.selectedLensId = id; renderLensControls(); requestRender();
+}
+
+function removeLens(id) {
+  if (state.lenses.length <= 1) { showToast('At least 1 lens is required.', 'warn'); return; }
+  state.lenses = state.lenses.filter(l => l.id !== id);
+  state.selectedLensId = state.lenses[0].id; renderLensControls(); requestRender();
+}
+
+function renderLensControls() {
+  document.getElementById('lens-count').textContent = state.lenses.length;
+  const sorted = [...state.lenses].sort((a, b) => a.x - b.x);
+  document.getElementById('lens-tabs').innerHTML = sorted.map((L, idx) => `
+    <button onclick="state.selectedLensId=${L.id}; renderLensControls(); requestRender();"
+      class="px-2 py-1 rounded text-[11px] font-medium border transition ${L.id === state.selectedLensId ? 'bg-sky-500/25 text-sky-200 border-sky-400' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'}">
+      L${idx + 1}
+    </button>
+  `).join('');
+
+  const L = state.lenses.find(l => l.id === state.selectedLensId) || state.lenses[0];
+  state.selectedLensId = L.id;
+  document.getElementById('selected-lens-controls').innerHTML = `
+    <div class="flex items-center justify-between pt-0.5">
+      <span class="font-semibold text-slate-200">Lens Properties</span>
+      ${state.lenses.length > 1 ? `<button onclick="removeLens(${L.id})" class="text-[11px] text-rose-400 hover:text-rose-300">Remove</button>` : ''}
+    </div>
+    <div>
+      <div class="flex justify-between text-slate-300 mb-0.5">
+        <span>f_air (Focal Length)</span>
+        <span class="font-mono text-amber-300">${fmt(L.f, 1, true)} cm</span>
+      </div>
+      <input type="range" min="-50" max="50" step="0.5" value="${L.f}" class="w-full"
+        oninput="const v=parseFloat(this.value); state.lenses.find(x=>x.id===${L.id}).f=(Math.abs(v)<4?(v<0?-4:4):v); renderLensControls(); requestRender();">
+    </div>
+    <div>
+      <div class="flex justify-between text-slate-300 mb-0.5">
+        <span>Position (x)</span>
+        <span class="font-mono text-sky-300">${fmt(L.x, 1, true)} cm</span>
+      </div>
+      <input type="range" min="-45" max="65" step="0.5" value="${L.x}" class="w-full"
+        oninput="state.lenses.find(x=>x.id===${L.id}).x=parseFloat(this.value); renderLensControls(); requestRender();">
+    </div>
+    <div class="grid grid-cols-2 gap-2 pt-0.5">
+      <select onchange="state.lenses.find(x=>x.id===${L.id}).shape=this.value; requestRender();" class="w-full bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-[11px] text-slate-200">
+        <option value="biconvex" ${L.shape==='biconvex'?'selected':''}>Bi-Symmetric</option>
+        <option value="plano-convex" ${L.shape==='plano-convex'?'selected':''}>Plano-Spherical</option>
+      </select>
+      <select onchange="state.lenses.find(x=>x.id===${L.id}).glass=this.value; requestRender();" class="w-full bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-[11px] text-slate-200">
+        ${Object.keys(GLASS_CATALOG).map(k => `<option value="${k}" ${L.glass===k?'selected':''}>${k}</option>`).join('')}
+      </select>
+    </div>
+  `;
+}
+
+function renderPresetsList() {
+  document.getElementById('presets-list').innerHTML = PRESETS.map(p => `
+    <button onclick="loadPreset('${p.id}')" class="w-full text-left p-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/40 transition group">
+      <div class="text-xs font-semibold text-sky-300 group-hover:text-sky-200">${p.name}</div>
+      <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">${p.desc}</div>
+    </button>
+  `).join('');
+}
+
+function loadPreset(id) {
+  const p = PRESETS.find(x => x.id === id); if (!p) return;
+  p.apply();
+  state.selectedLensId = state.lenses[0].id;
+  setPhysicsMode(state.physicsMode); setRayMode(state.rayMode);
+  document.getElementById('chk-rgb').checked = state.polychromatic;
+  document.getElementById('chk-mirror').checked = state.mirror.enabled;
+  document.getElementById('mirror-controls').classList.toggle('hidden', !state.mirror.enabled);
+  document.getElementById('chk-screen').checked = state.showScreen;
+  updateScreenInsetVisibility(); syncMediumUI(); syncObjSliders(); renderLensControls();
+  document.getElementById('preset-banner-text').textContent = `${p.name}: ${p.desc}`;
+  document.getElementById('preset-banner').classList.remove('hidden');
+  playTone(520, 0.05); requestRender();
+}
+
+function renderChallengesList() {
+  document.getElementById('challenges-list').innerHTML = CHALLENGES.map(ch => {
+    const solved = state.solvedChallenges.has(ch.id);
+    const active = state.activeChallengeId === ch.id;
+    return `
+      <div class="p-2.5 rounded-xl border transition ${active ? 'bg-indigo-950/50 border-indigo-400/60' : 'bg-slate-900/70 border-slate-800'}">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold ${solved ? 'text-emerald-300' : 'text-slate-200'}">${ch.title}</span>
+          ${solved ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">SOLVED</span>' :
+            `<button onclick="startChallenge(${ch.id})" class="px-2 py-0.5 text-[10px] font-medium rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30">${active ? 'Reset' : 'Start'}</button>`}
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1 leading-snug">${ch.goal}</p>
+        ${active ? `
+          <div class="mt-2 pt-2 border-t border-slate-800 space-y-1.5">
+            <div class="text-[10px] text-amber-300/90">Hint: ${ch.hint}</div>
+            ${ch.isBessel && !solved ? `
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button onclick="recordBesselPos(1)" class="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[10px] font-mono">
+                  ${state.bessel.pos1 !== null ? `x₁=${state.bessel.pos1.toFixed(1)}` : 'Record Pos 1'}
+                </button>
+                <button onclick="recordBesselPos(2)" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[10px] font-mono">
+                  ${state.bessel.pos2 !== null ? `x₂=${state.bessel.pos2.toFixed(1)}` : 'Record Pos 2'}
+                </button>
+              </div>
+            ` : ''}
+            ${ch.hasInput && !solved ? `
+              <div class="flex gap-1.5">
+                <input id="ch2-input" type="number" step="0.5" placeholder="f₂ in cm (e.g. -20)" class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-white">
+                <button onclick="submitChallenge2Answer()" class="px-2.5 py-1 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-medium">Verify</button>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function startChallenge(id) {
+  const ch = CHALLENGES.find(c => c.id === id); if (!ch) return;
+  state.activeChallengeId = id; ch.setup();
+  state.selectedLensId = state.lenses[0].id;
+  setPhysicsMode(state.physicsMode);
+  document.getElementById('chk-rgb').checked = state.polychromatic;
+  document.getElementById('chk-mirror').checked = state.mirror.enabled;
+  document.getElementById('mirror-controls').classList.toggle('hidden', !state.mirror.enabled);
+  document.getElementById('chk-screen').checked = state.showScreen;
+  updateScreenInsetVisibility(); syncMediumUI(); syncObjSliders(); renderLensControls(); renderChallengesList();
+  showToast(`Started: ${ch.title}`, 'info'); requestRender();
+}
+
+function setDockTab(tab) {
+  state.dockTab = tab;
+  ['math', 'abcd', 'plots', 'logger'].forEach(t => {
+    document.getElementById(`dock-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`tab-${t}`).className = t === tab
+      ? 'dock-tab px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap'
+      : 'dock-tab px-2.5 py-1 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap';
+  });
+  if (state.dockCollapsed) toggleDockCollapse();
+  requestRender();
+}
+
+function setPlotType(type) {
+  state.plotType = type;
+  ['feq_vs_d', 'v_vs_u', 'chromatic'].forEach((t, i) => {
+    document.getElementById(['plot-btn-feq', 'plot-btn-vu', 'plot-btn-chr'][i]).className = t === type
+      ? 'px-2 py-0.5 rounded text-[11px] bg-sky-500/20 text-sky-300 border border-sky-500/30'
+      : 'px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-400 border border-slate-700';
+  });
+  requestRender();
+}
+
+function toggleDockCollapse() {
+  state.dockCollapsed = !state.dockCollapsed;
+  document.getElementById('analytics-dock').style.height = state.dockCollapsed ? '36px' : '225px';
+  document.getElementById('dock-body').classList.toggle('hidden', state.dockCollapsed);
+  document.getElementById('dock-chevron').style.transform = state.dockCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+  setTimeout(resizeCanvas, 220);
+}
+
+function recordTrial() {
+  const res = state.results; if (!res) return;
+  const s1 = res.steps[0], s2 = res.steps[1], fin = res.finalStep;
+  state.trials.push({
+    id: state.trials.length + 1, nm: state.mediumN.toFixed(2),
+    u1: fmt(s1.u, 2), f1: fmt(s1.f, 1), f2: s2 ? fmt(s2.f, 1) : '—',
+    d: s2 ? fmt(s2.dFromPrev, 1) : '0.0', vf: fmt(fin.v, 2),
+    M: fmt(res.totalM, 2), feq: fmt(res.feq, 2), Peq: fmt(res.Peq, 2)
+  });
+  document.getElementById('log-count').textContent = state.trials.length;
+  renderTrialsTable(); playTone(720, 0.05); showToast(`Trial #${state.trials.length} logged.`, 'success');
+}
+
+function renderTrialsTable() {
+  const tbody = document.getElementById('logger-tbody');
+  if (!state.trials.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="p-3 text-center text-slate-500 font-sans">No trials recorded yet.</td></tr>'; return;
+  }
+  tbody.innerHTML = state.trials.map(t => `
+    <tr class="hover:bg-slate-800/40">
+      <td class="p-1.5 text-slate-400">${t.id}</td><td class="p-1.5">${t.nm}</td>
+      <td class="p-1.5">${t.u1}</td><td class="p-1.5">${t.f1}</td><td class="p-1.5">${t.f2}</td>
+      <td class="p-1.5">${t.d}</td><td class="p-1.5 text-emerald-300">${t.vf}</td>
+      <td class="p-1.5">${t.M}</td><td class="p-1.5 text-sky-300">${t.feq}</td><td class="p-1.5">${t.Peq}</td>
+    </tr>
+  `).join('');
+}
+
+function clearTrials() { state.trials = []; document.getElementById('log-count').textContent = '0'; renderTrialsTable(); }
+
+function exportCSV() {
+  if (!state.trials.length) { showToast('No trials to export yet.', 'warn'); return; }
+  const headers = ['Trial,n_m,u1(cm),f1(cm),f2(cm),d(cm),v_final(cm),M,f_eq(cm),P_eq(D)'];
+  const rows = state.trials.map(t => `${t.id},${t.nm},${t.u1},${t.f1},${t.f2},${t.d},${t.vf},${t.M},${t.feq},${t.Peq}`);
+  const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'optilab_pro_v2_trials.csv'; a.click();
+  URL.revokeObjectURL(url); showToast('Exported optilab_pro_v2_trials.csv', 'success');
+}
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', () => {
+  syncObjSliders(); syncMediumUI(); renderLensControls(); renderPresetsList(); renderChallengesList(); resizeCanvas();
+});
+</script>
+</body>
+</html>

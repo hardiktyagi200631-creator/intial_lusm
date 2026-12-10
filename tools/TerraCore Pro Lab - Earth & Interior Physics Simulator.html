@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraCore Pro Lab — Earth Interior &amp; Seismology Simulator</title>
+  <style>
+    :root {
+      --bg-deep: #060a14;
+      --bg-slate: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #162032;
+      --bg-input: #0f172a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --crimson: #f43f5e;
+      --crimson-dim: rgba(244, 63, 94, 0.16);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.16);
+      --indigo: #818cf8;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .seg-btn.active-amber {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .icon-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .icon-btn.muted {
+      color: var(--text-dim);
+      border-color: var(--border);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      flex: 1;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.95fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Column: Viewport + Bidirectional PREM Chart */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .viewport-card {
+      position: relative;
+      background: var(--bg-slate);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 490px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    #earth-canvas {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Floating HUD overlays */
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      background: rgba(11, 17, 32, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-pill strong {
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .hud-top-right.visible {
+      opacity: 1;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .chip-btn {
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--text-main);
+      border-color: var(--cyan);
+    }
+
+    .chip-btn.on {
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(14, 165, 233, 0.15);
+    }
+
+    .chip-btn.on-amber {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+
+    .chip-btn.on .dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .chip-btn.on-amber .dot {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #f97316, #e11d48);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Bidirectional PREM Chart Card */
+    .chart-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-hint {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 500;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    #prem-chart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    /* Right Column: Control & Telemetry Panel */
+    .right-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-slate);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-main);
+    }
+
+    .mode-tab.active {
+      background: var(--bg-card);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .panel-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* Cards & Controls */
+    .sub-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"].depth-range {
+      background: linear-gradient(90deg, #38bdf8 0%, #f97316 45%, #f59e0b 80%, #fef08a 100%);
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .metric-box.span-2 {
+      grid-column: span 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* Layer Pills */
+    .layer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .layer-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .layer-pill:hover {
+      color: var(--text-main);
+    }
+
+    .layer-pill.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .quick-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .jump-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .jump-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .info-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .callout-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #bae6fd;
+    }
+
+    /* Seismogram Canvas */
+    .seismogram-wrap {
+      width: 100%;
+      height: 155px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    #seismogram-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Guided Lab Challenges */
+    .mission-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s ease;
+    }
+
+    .mission-card.solved {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .mission-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mission-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .mission-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    .mission-card.solved .mission-status {
+      background: var(--emerald-dim);
+      color: var(--emerald);
+    }
+
+    .mission-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .mission-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .check-btn {
+      background: var(--cyan-dim);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .check-btn:hover {
+      background: rgba(56, 189, 248, 0.26);
+    }
+
+    .mission-feedback {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.3s ease;
+    }
+
+    /* Toast notification (replaces alert) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--cyan);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Laboratory Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b1120" stroke-width="2.4">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v9h9"></path>
+            <circle cx="12" cy="12" r="3.5" fill="#0b1120"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            TerraCore Pro Lab
+            <span class="badge">PREM Physics</span>
+          </div>
+          <div class="brand-sub">Interactive Earth Interior, Seismic Wave &amp; Shadow Zone Simulator</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Compositional vs Mechanical -->
+        <div class="seg-group" role="group" aria-label="Layer Model">
+          <button id="btn-comp" class="seg-btn active">Compositional</button>
+          <button id="btn-mech" class="seg-btn">Mechanical</button>
+        </div>
+
+        <!-- Educational vs True-to-Scale -->
+        <div class="seg-group" role="group" aria-label="Scale Mode">
+          <button id="btn-scale-edu" class="seg-btn active-amber">Educational Scale</button>
+          <button id="btn-scale-true" class="seg-btn">True-to-Scale</button>
+        </div>
+
+        <!-- Export CSV -->
+        <button id="btn-export-csv" class="icon-btn" title="Export PREM Depth Profile CSV">
+          <span>↓ Export CSV</span>
+        </button>
+
+        <!-- Web Audio Toggle -->
+        <button id="btn-audio" class="icon-btn" title="Toggle Web Audio Feedback">
+          <span id="audio-label">🔊 Audio On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Laboratory Workspace -->
+  <main class="workspace">
+
+    <!-- LEFT COLUMN: Interactive Earth Cutaway + Bidirectional PREM Graph -->
+    <section class="left-col">
+      <div class="viewport-card" id="viewport-card">
+        <div class="hud-top-left">
+          <div class="hud-pill">Radius: <strong>6,371 km</strong></div>
+          <div class="hud-pill" id="hud-probe-pill">Probe: <strong id="hud-depth">0 km</strong></div>
+          <div class="hud-pill" id="hud-mode-hint" style="color: var(--cyan);">Drag probe handle or click any layer</div>
+        </div>
+
+        <div class="hud-top-right" id="hover-tooltip">
+          <div class="hud-pill" style="border-color: var(--cyan);">
+            <span id="hover-layer-name" style="color:#fff;font-weight:700;">—</span>
+            <span id="hover-layer-depth" style="font-family:var(--font-mono);color:var(--cyan);">—</span>
+          </div>
+        </div>
+
+        <canvas id="earth-canvas"></canvas>
+
+        <!-- Bottom Floating Controls -->
+        <div class="hud-bottom">
+          <div class="hud-group">
+            <button id="tog-convection" class="chip-btn"><span class="dot"></span>Convection</button>
+            <button id="tog-magnetic" class="chip-btn"><span class="dot"></span>Geodynamo</button>
+            <button id="tog-labels" class="chip-btn on"><span class="dot"></span>Boundaries</button>
+          </div>
+
+          <div class="hud-group">
+            <button id="btn-quake" class="primary-btn">
+              <span>⚡ Trigger Quake</span>
+            </button>
+            <button id="btn-quake-clear" class="chip-btn" style="display:none;">Reset Waves</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bidirectional Interactive PREM Telemetry Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">
+            PREM Depth Profile (0 – 6,371 km)
+            <span class="chart-hint">↔ Drag graph to move Earth probe</span>
+          </div>
+          <div class="legend">
+            <span style="color:#f59e0b;">● Temp (°C)</span>
+            <span style="color:#818cf8;">● Press (GPa)</span>
+            <span style="color:#38bdf8;">● Density (g/cm³)</span>
+            <span style="color:#22d3ee;">● Vp (km/s)</span>
+            <span style="color:#f43f5e;">● Vs (km/s)</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="prem-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: 3-Mode Inspector & Lab Controls -->
+    <aside class="right-col">
+      <nav class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-tab="explorer">1. Interior Explorer</button>
+        <button class="mode-tab" data-tab="seismic">2. Seismic Lab</button>
+        <button class="mode-tab" data-tab="missions">3. Lab Missions</button>
+      </nav>
+
+      <div class="panel-body">
+
+        <!-- ==================== MODE 1: INTERIOR EXPLORER ==================== -->
+        <div id="pane-explorer" class="tab-pane active">
+          <!-- Direct Probe & Geometry Controls -->
+          <div class="sub-card">
+            <div class="section-label">
+              <span>Direct Manipulation Controls</span>
+              <span id="snap-indicator" style="color:var(--emerald);font-family:var(--font-mono);"></span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Depth Probe</span>
+                <span class="slider-val" id="val-depth">0 km</span>
+              </div>
+              <input id="slider-depth" class="depth-range" type="range" min="0" max="6371" value="0" step="1" />
+              <div class="quick-jumps">
+                <button class="jump-btn" data-jump="0">Surface</button>
+                <button class="jump-btn" data-jump="35">Moho (35)</button>
+                <button class="jump-btn" data-jump="410">410 km</button>
+                <button class="jump-btn" data-jump="660">660 km</button>
+                <button class="jump-btn" data-jump="2891">Gutenberg (2891)</button>
+                <button class="jump-btn" data-jump="5150">Lehmann (5150)</button>
+                <button class="jump-btn" data-jump="6371">Center</button>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Explode Shells</span>
+                  <span class="slider-val" id="val-explode">0%</span>
+                </div>
+                <input id="slider-explode" type="range" min="0" max="100" value="0" step="1" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Cutaway Angle</span>
+                  <span class="slider-val" id="val-cutaway">120°</span>
+                </div>
+                <input id="slider-cutaway" type="range" min="45" max="180" value="120" step="1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time PREM Telemetry Readout -->
+          <div class="sub-card">
+            <div class="section-label"><span>Live Probe Telemetry (PREM)</span></div>
+            <div class="telemetry-grid">
+              <div class="metric-box span-2">
+                <div>
+                  <div class="metric-label">Current Layer</div>
+                  <div class="metric-value" id="tel-layer">Crust</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="metric-label">State of Matter</div>
+                  <div class="metric-value" id="tel-state" style="color:var(--emerald);font-size:12px;">Rigid Solid</div>
+                </div>
+              </div>
+
+              <div class="metric-box">
+                <div class="metric-label">Temperature</div>
+                <div class="metric-value" id="tel-temp" style="color:var(--amber);">15 °C</div>
+                <div class="metric-sub" id="tel-temp-k">288 K</div>
+              </div>
+
+              <div class="metric-box">
+                <div class="metric-label">Pressure</div>
+                <div class="metric-value" id="tel-press" style="color:var(--indigo);">0.0001 GPa</div>
+                <div class="metric-sub" id="tel-press-atm">1 atm</div>
+              </div>
+
+              <div class="metric-box">
+                <div class="metric-label">Density (ρ)</div>
+                <div class="metric-value" id="tel-rho" style="color:var(--cyan);">2.60 g/cm³</div>
+                <div class="metric-sub">Water = 1.00</div>
+              </div>
+
+              <div class="metric-box">
+                <div class="metric-label">Seismic Vp / Vs</div>
+                <div class="metric-value" id="tel-vel" style="font-size:13px;">5.80 / 3.20</div>
+                <div class="metric-sub">km/s (P / S)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer Inspector Card -->
+          <div class="sub-card">
+            <div class="section-label"><span id="inspector-mode-title">Compositional Layers</span></div>
+            <div class="layer-pills" id="layer-pills"></div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+              <strong id="insp-name" style="font-size:15px;">Mantle</strong>
+              <span id="insp-range" style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);">35 – 2,891 km</span>
+            </div>
+            <p class="info-text" id="insp-comp">—</p>
+            <div class="callout-box" id="insp-why">—</div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 2: SEISMIC WAVE LAB ==================== -->
+        <div id="pane-seismic" class="tab-pane">
+          <div class="sub-card">
+            <div class="section-label">
+              <span>Earthquake &amp; Station Parameters</span>
+              <span style="color:var(--amber);font-family:var(--font-mono);" id="seismic-clock">T + 0.0 min</span>
+            </div>
+            <p class="info-text" style="font-size:11.5px;">
+              Click anywhere on Earth's rim to move the <strong>Epicenter</strong>, or drag the green <strong>Seismograph Station</strong> along the circumference (0°–180°).
+            </p>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Station Angular Distance (Δ)</span>
+                <span class="slider-val" id="val-station-deg" style="color:var(--emerald);">125°</span>
+              </div>
+              <input id="slider-station" type="range" min="5" max="180" value="125" step="1" />
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Magnitude</span>
+                  <span class="slider-val" id="val-mag" style="color:var(--crimson);">M 7.5</span>
+                </div>
+                <input id="slider-mag" type="range" min="4.0" max="9.5" value="7.5" step="0.1" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Focal Depth</span>
+                  <span class="slider-val" id="val-focal">30 km</span>
+                </div>
+                <input id="slider-focal" type="range" min="10" max="650" value="30" step="5" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Seismogram Strip Chart -->
+          <div class="sub-card">
+            <div class="section-label">
+              <span>Live Seismogram at Station (<span id="seismo-deg-label">125°</span>)</span>
+              <span id="shadow-zone-badge" class="badge" style="background:var(--crimson-dim);color:var(--crimson);border-color:rgba(244,63,94,0.4);">S-Shadow Zone</span>
+            </div>
+            <div class="seismogram-wrap">
+              <canvas id="seismogram-canvas"></canvas>
+            </div>
+            <div class="telemetry-grid">
+              <div class="metric-box">
+                <div class="metric-label">P-Wave Arrival</div>
+                <div class="metric-value" id="seismo-p-time" style="color:#22d3ee;">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">S-Wave Arrival</div>
+                <div class="metric-value" id="seismo-s-time" style="color:#f43f5e;">Blocked (Liquid)</div>
+              </div>
+              <div class="metric-box span-2">
+                <div>
+                  <div class="metric-label">S − P Lag Time (Δt)</div>
+                  <div class="metric-value" id="seismo-lag">—</div>
+                </div>
+                <div style="text-align:right;font-size:11px;color:var(--text-muted);max-width:170px;" id="seismo-diag">
+                  S-waves cannot propagate through the liquid Outer Core (104°–180°).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 3: GUIDED LAB MISSIONS ==================== -->
+        <div id="pane-missions" class="tab-pane">
+          <div class="sub-card">
+            <div class="section-label">
+              <span>Hands-On Geophysics Missions</span>
+              <span id="missions-score" style="color:var(--emerald);font-family:var(--font-mono);">0 / 4 Solved</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="missions-bar"></div>
+            </div>
+            <p class="info-text" style="font-size:11.5px;">
+              Use the interactive Depth Probe, PREM Graph, and Seismograph Station to complete each auto-graded lab mission.
+            </p>
+          </div>
+
+          <div id="missions-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**************************************************************************
+     * 1. PREM (Preliminary Reference Earth Model) PHYSICS & DATA ENGINE
+     **************************************************************************/
+    const EARTH_R = 6371; // km
+
+    // PREM lookup table: depth (km), temp (°C), pressure (GPa), density (g/cm³), Vp (km/s), Vs (km/s)
+    const PREM_TABLE = [
+      { d: 0,      t: 15,   p: 0.0001, rho: 2.60,  vp: 5.80,  vs: 3.20 },
+      { d: 15,     t: 260,  p: 0.40,   rho: 2.75,  vp: 6.20,  vs: 3.55 },
+      { d: 35,     t: 520,  p: 1.00,   rho: 2.90,  vp: 6.80,  vs: 3.90 },
+      { d: 35.1,   t: 520,  p: 1.00,   rho: 3.38,  vp: 8.11,  vs: 4.49 }, // Moho
+      { d: 100,    t: 1300, p: 3.20,   rho: 3.37,  vp: 8.05,  vs: 4.45 }, // LAB
+      { d: 220,    t: 1420, p: 7.11,   rho: 3.36,  vp: 7.98,  vs: 4.42 }, // LVZ
+      { d: 410,    t: 1560, p: 13.35,  rho: 3.54,  vp: 8.91,  vs: 4.77 },
+      { d: 410.1,  t: 1560, p: 13.35,  rho: 3.72,  vp: 9.13,  vs: 4.93 }, // 410 km
+      { d: 660,    t: 1880, p: 23.83,  rho: 3.99,  vp: 10.26, vs: 5.57 },
+      { d: 660.1,  t: 1880, p: 23.83,  rho: 4.38,  vp: 10.75, vs: 5.95 }, // 660 km
+      { d: 1500,   t: 2550, p: 61.50,  rho: 4.87,  vp: 12.16, vs: 6.66 },
+      { d: 2240,   t: 3150, p: 100.00, rho: 5.25,  vp: 13.08, vs: 7.02 }, // 100 GPa horizon
+      { d: 2891,   t: 3700, p: 135.75, rho: 5.56,  vp: 13.72, vs: 7.26 },
+      { d: 2891.1, t: 3700, p: 135.75, rho: 9.90,  vp: 8.06,  vs: 0.00 }, // Gutenberg (CMB)
+      { d: 4000,   t: 4450, p: 240.00, rho: 11.30, vp: 9.51,  vs: 0.00 },
+      { d: 5150,   t: 5000, p: 328.85, rho: 12.17, vp: 10.36, vs: 0.00 },
+      { d: 5150.1, t: 5000, p: 328.85, rho: 12.76, vp: 11.03, vs: 3.50 }, // Lehmann (ICB)
+      { d: 6371,   t: 5700, p: 363.85, rho: 13.09, vp: 11.26, vs: 3.67 }
+    ];
+
+    const DISCONTINUITIES = [
+      { depth: 35,   name: 'Moho',      color: '#38bdf8' },
+      { depth: 410,  name: '410 km',    color: '#fb923c' },
+      { depth: 660,  name: '660 km',    color: '#f97316' },
+      { depth: 2891, name: 'Gutenberg', color: '#f59e0b' },
+      { depth: 5150, name: 'Lehmann',   color: '#fef08a' }
+    ];
+
+    const LAYERS = {
+      compositional: [
+        {
+          id: 'crust', name: 'Crust', dMin: 0, dMax: 35, state: 'Rigid Solid',
+          color: '#64748b', gradIn: '#78716c', gradOut: '#3b82f6', eduOut: 1.0, eduIn: 0.94,
+          comp: 'Granitic continental crust (Si, Al, O) and basaltic oceanic crust (Si, Mg, Fe). Average thickness ~35 km (5–70 km).',
+          why: 'Forms Earth\'s continents and ocean basins. Separated from the mantle by the Mohorovičić Discontinuity (Moho) where Vp jumps from 6.8 to 8.1 km/s.'
+        },
+        {
+          id: 'mantle', name: 'Mantle', dMin: 35, dMax: 2891, state: 'Solid (Ductile Creep)',
+          color: '#ea580c', gradIn: '#b91c1c', gradOut: '#f97316', eduOut: 0.94, eduIn: 0.54,
+          comp: 'Ultramafic silicate rock (olivine, pyroxene, ringwoodite, and deep bridgmanite). Makes up ~84% of Earth\'s volume.',
+          why: 'Slow thermal convection over millions of years drives plate tectonics. Ends at the Gutenberg Discontinuity (2,891 km) where shear velocity Vs drops to 0.'
+        },
+        {
+          id: 'outer_core', name: 'Outer Core', dMin: 2891, dMax: 5150, state: 'Liquid Metal',
+          color: '#f59e0b', gradIn: '#fde047', gradOut: '#f59e0b', eduOut: 0.54, eduIn: 0.24,
+          comp: 'Molten Iron (~85%), Nickel (~10%), and ~5% light elements (S, O, Si). Density jumps from 5.56 to 9.90 g/cm³.',
+          why: 'The only completely liquid layer inside Earth. Its convecting conductive iron powers the Geodynamo magnetic field and creates the 104°–180° S-wave shadow zone.'
+        },
+        {
+          id: 'inner_core', name: 'Inner Core', dMin: 5150, dMax: 6371, state: 'Crystalline Solid Metal',
+          color: '#fef08a', gradIn: '#ffffff', gradOut: '#fef08a', eduOut: 0.24, eduIn: 0.0,
+          comp: 'Super-dense crystalline Iron-Nickel alloy (~13.09 g/cm³) under 364 GPa (~3.6 million atm) of pressure.',
+          why: 'Despite temperatures (~5,700°C) rivaling the Sun\'s surface, crushing pressure forces iron to remain solid. Separated by the Lehmann Discontinuity (5,150 km).'
+        }
+      ],
+      mechanical: [
+        {
+          id: 'lithosphere', name: 'Lithosphere', dMin: 0, dMax: 100, state: 'Rigid, Brittle Solid',
+          color: '#64748b', gradIn: '#78716c', gradOut: '#3b82f6', eduOut: 1.0, eduIn: 0.91,
+          comp: 'Comprises the entire Crust plus the cool, rigid uppermost Mantle down to the ~1,300°C isotherm.',
+          why: 'Broken into ~15 major tectonic plates that glide over the softer asthenosphere, causing earthquakes and mountain building.'
+        },
+        {
+          id: 'asthenosphere', name: 'Asthenosphere', dMin: 100, dMax: 660, state: 'Ductile / Plastic Solid',
+          color: '#f97316', gradIn: '#ea580c', gradOut: '#fb923c', eduOut: 0.91, eduIn: 0.77,
+          comp: 'Solid peridotite near its melting point (<1% partial melt), deforming plastically over geologic timescales.',
+          why: 'Mechanically weak zone that decouples and lubricates moving lithospheric plates.'
+        },
+        {
+          id: 'mesosphere', name: 'Mesospheric Mantle', dMin: 660, dMax: 2891, state: 'Stiff High-Pressure Solid',
+          color: '#dc2626', gradIn: '#991b1b', gradOut: '#ea580c', eduOut: 0.77, eduIn: 0.54,
+          comp: 'High-pressure silicate perovskites (bridgmanite & ferropericlase) compressed up to 136 GPa.',
+          why: 'Much stiffer than the asthenosphere due to extreme pressure, yet still supports deep mantle plumes rising from the core-mantle boundary.'
+        },
+        {
+          id: 'outer_core', name: 'Outer Core', dMin: 2891, dMax: 5150, state: 'Liquid Metal',
+          color: '#f59e0b', gradIn: '#fde047', gradOut: '#f59e0b', eduOut: 0.54, eduIn: 0.24,
+          comp: 'Low-viscosity molten Iron-Nickel alloy with zero shear modulus (Vs = 0 km/s).',
+          why: 'Generates Earth\'s protective magnetosphere via the Geodynamo effect and blocks seismic S-waves.'
+        },
+        {
+          id: 'inner_core', name: 'Inner Core', dMin: 5150, dMax: 6371, state: 'Crystalline Solid Metal',
+          color: '#fef08a', gradIn: '#ffffff', gradOut: '#fef08a', eduOut: 0.24, eduIn: 0.0,
+          comp: 'Hexagonal close-packed crystalline Iron-Nickel sphere with ~1,221 km radius.',
+          why: 'Solidified by ~364 GPa pressure. Latent heat from its slow growth helps drive outer core convection.'
+        }
+      ]
+    };
+
+    function queryPREM(depthKm) {
+      const d = Math.max(0, Math.min(EARTH_R, depthKm));
+      let a = PREM_TABLE[0], b = PREM_TABLE[PREM_TABLE.length - 1];
+      for (let i = 0; i < PREM_TABLE.length - 1; i++) {
+        if (d >= PREM_TABLE[i].d && d <= PREM_TABLE[i + 1].d) {
+          a = PREM_TABLE[i];
+          b = PREM_TABLE[i + 1];
+          break;
+        }
+      }
+      const span = b.d - a.d;
+      const f = span > 0 ? (d - a.d) / span : 0;
+      const t = a.t + (b.t - a.t) * f;
+      const p = a.p + (b.p - a.p) * f;
+      const rho = a.rho + (b.rho - a.rho) * f;
+      const vp = a.vp + (b.vp - a.vp) * f;
+      const vs = a.vs + (b.vs - a.vs) * f;
+
+      const list = LAYERS[state.mode];
+      let layer = list[list.length - 1];
+      for (const l of list) {
+        if (d >= l.dMin && d <= l.dMax) { layer = l; break; }
+      }
+      return { d, t, p, rho, vp, vs, layer };
+    }
+
+    /**************************************************************************
+     * 2. SYNTHESIZED WEB AUDIO ENGINE (Zero external files)
+     **************************************************************************/
+    const audio = {
+      ctx: null,
+      muted: false,
+      ensure() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      },
+      tick() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(680, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.035);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.04);
+      },
+      ping() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.17);
+      },
+      rumble(mag) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const dur = 0.65 + (mag - 4) * 0.14;
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(95 + (mag - 4) * 18, ctx.currentTime);
+
+        const gain = ctx.createGain();
+        const vol = Math.min(0.28, 0.08 + (mag - 4) * 0.035);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      }
+    };
+
+    /**************************************************************************
+     * 3. GLOBAL APPLICATION STATE
+     **************************************************************************/
+    const state = {
+      mode: 'compositional',    // 'compositional' | 'mechanical'
+      scale: 'educational',     // 'educational' | 'true'
+      activeTab: 'explorer',    // 'explorer' | 'seismic' | 'missions'
+      selectedLayerId: 'mantle',
+      hoveredLayerId: null,
+      probeDepth: 0,
+      lastSnapName: '',
+      explode: 0,               // 0..100
+      cutawayDeg: 120,          // 45..180
+      showConvection: false,
+      showMagnetic: false,
+      showLabels: true,
+      dragTarget: null,         // 'probe' | 'station' | null
+      chartDragging: false,
+      seismic: {
+        active: false,
+        time: 0,                // 0..1 normalized (0..22 min)
+        epicenterAngle: -Math.PI * 0.78,
+        stationDeg: 125,        // 5..180 degrees from epicenter
+        magnitude: 7.5,
+        focalDepth: 30,
+        pRays: [],
+        sRays: []
+      },
+      missions: {
+        solved: [false, false, false, false]
+      },
+      stars: []
+    };
+
+    /**************************************************************************
+     * 4. SCALE & GEOMETRY HELPERS
+     **************************************************************************/
+    function getCutAngles() {
+      const rad = (state.cutawayDeg * Math.PI) / 180;
+      const center = -Math.PI * 0.18;
+      return { start: center - rad / 2, end: center + rad / 2, mid: center };
+    }
+
+    function getLayerRadiiNorm(layer) {
+      if (state.scale === 'true') {
+        return {
+          outer: (EARTH_R - layer.dMin) / EARTH_R,
+          inner: (EARTH_R - layer.dMax) / EARTH_R
+        };
+      }
+      return { outer: layer.eduOut, inner: layer.eduIn };
+    }
+
+    function depthToNormR(depthKm) {
+      const d = Math.max(0, Math.min(EARTH_R, depthKm));
+      if (state.scale === 'true') return (EARTH_R - d) / EARTH_R;
+      const list = LAYERS[state.mode];
+      for (const l of list) {
+        if (d >= l.dMin && d <= l.dMax) {
+          const f = (d - l.dMin) / (l.dMax - l.dMin);
+          return l.eduOut - f * (l.eduOut - l.eduIn);
+        }
+      }
+      return 0;
+    }
+
+    function normRToDepth(rNorm) {
+      const r = Math.max(0, Math.min(1, rNorm));
+      if (state.scale === 'true') return EARTH_R * (1 - r);
+      const list = LAYERS[state.mode];
+      for (const l of list) {
+        if (r <= l.eduOut + 0.0001 && r >= l.eduIn - 0.0001) {
+          const f = (l.eduOut - r) / (l.eduOut - l.eduIn);
+          return l.dMin + f * (l.dMax - l.dMin);
+        }
+      }
+      return EARTH_R;
+    }
+
+    function getExplodeOffset(layerIndex) {
+      // Outermost layers peel outward slightly more
+      const total = LAYERS[state.mode].length;
+      const factor = (total - 1 - layerIndex) / Math.max(1, total - 1);
+      return (state.explode / 100) * 34 * factor;
+    }
+
+    /**************************************************************************
+     * 5. MAIN EARTH CANVAS ENGINE (HiDPI + Pointer Events)
+     **************************************************************************/
+    const earthCanvas = document.getElementById('earth-canvas');
+    const ectx = earthCanvas.getContext('2d');
+    let eW = 0, eH = 0, eCx = 0, eCy = 0, earthR = 180;
+
+    function initStars() {
+      state.stars = [];
+      for (let i = 0; i < 95; i++) {
+        state.stars.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: Math.random() * 1.3 + 0.3,
+          a: Math.random() * 0.55 + 0.2,
+          ph: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function resizeAllCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Main Earth Canvas
+      const rect = earthCanvas.getBoundingClientRect();
+      eW = Math.max(100, rect.width);
+      eH = Math.max(100, rect.height);
+      earthCanvas.width = Math.floor(eW * dpr);
+      earthCanvas.height = Math.floor(eH * dpr);
+      ectx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      eCx = eW * 0.48;
+      eCy = eH * 0.50;
+      earthR = Math.min(eW * 0.35, eH * 0.37);
+
+      drawPREMChart();
+      drawSeismogram();
+    }
+
+    function buildSeismicRays() {
+      const epic = state.seismic.epicenterAngle;
+      const pRays = [];
+      const sRays = [];
+
+      // P-waves: refracted rays, including P-wave shadow zone (104°–140°)
+      const pAnglesDeg = [-170, -155, -145, -98, -80, -60, -40, -20, 20, 40, 60, 80, 98, 145, 155, 170];
+      pAnglesDeg.forEach(deg => {
+        const rad = (deg * Math.PI) / 180;
+        const absDeg = Math.abs(deg);
+        const throughCore = absDeg > 104;
+        pRays.push({
+          start: epic,
+          end: epic + rad,
+          throughCore,
+          bendR: throughCore ? 0.14 : Math.max(0.56, 1 - (absDeg / 110) * 0.44)
+        });
+      });
+
+      // S-waves: blocked by liquid outer core for >104°
+      const sAnglesDeg = [-150, -125, -98, -75, -50, -25, 25, 50, 75, 98, 125, 150];
+      sAnglesDeg.forEach(deg => {
+        const rad = (deg * Math.PI) / 180;
+        const absDeg = Math.abs(deg);
+        sRays.push({
+          start: epic,
+          end: epic + rad,
+          blocked: absDeg > 104,
+          bendR: Math.max(0.56, 1 - (absDeg / 110) * 0.44)
+        });
+      });
+
+      state.seismic.pRays = pRays;
+      state.seismic.sRays = sRays;
+    }
+
+    function drawPartialQuad(ctx, x0, y0, cx1, cy1, x2, y2, prog, color, width) {
+      if (prog <= 0.01) return;
+      const steps = 22;
+      const maxI = Math.floor(steps * prog);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let i = 0; i <= maxI; i++) {
+        const u = i / steps;
+        const inv = 1 - u;
+        const x = inv * inv * x0 + 2 * inv * u * cx1 + u * u * x2;
+        const y = inv * inv * y0 + 2 * inv * u * cy1 + u * u * y2;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const u = prog, inv = 1 - u;
+      const lx = inv * inv * x0 + 2 * inv * u * cx1 + u * u * x2;
+      const ly = inv * inv * y0 + 2 * inv * u * cy1 + u * u * y2;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    let tick = 0;
+    function renderEarth() {
+      tick++;
+
+      // Advance seismic waves
+      if (state.seismic.active && state.seismic.time < 1.0) {
+        state.seismic.time = Math.min(1.0, state.seismic.time + 0.0042);
+        document.getElementById('seismic-clock').textContent = `T + ${(state.seismic.time * 22.0).toFixed(1)} min`;
+        drawSeismogram();
+      }
+
+      // 1. Space background
+      const bg = ectx.createRadialGradient(eCx, eCy, earthR * 0.2, eCx, eCy, Math.max(eW, eH) * 0.85);
+      bg.addColorStop(0, '#0e1a36');
+      bg.addColorStop(0.6, '#070d1c');
+      bg.addColorStop(1, '#040711');
+      ectx.fillStyle = bg;
+      ectx.fillRect(0, 0, eW, eH);
+
+      for (const s of state.stars) {
+        const tw = 0.55 + 0.45 * Math.sin(tick * 0.02 + s.ph);
+        ectx.fillStyle = `rgba(226,232,240,${s.a * tw})`;
+        ectx.beginPath();
+        ectx.arc(s.x * eW, s.y * eH, s.r, 0, Math.PI * 2);
+        ectx.fill();
+      }
+
+      // 2. Geodynamo Magnetic Field
+      if (state.showMagnetic) {
+        ectx.save();
+        ectx.translate(eCx, eCy);
+        ectx.rotate(-0.18);
+        [1.45, 1.85, 2.25].forEach((sc, i) => {
+          ectx.strokeStyle = `rgba(56, 189, 248, ${0.32 + 0.15 * Math.sin(tick * 0.03 - i)})`;
+          ectx.lineWidth = 1.4;
+          ectx.setLineDash([6, 6]);
+          ectx.lineDashOffset = -tick * 0.4;
+          [-1, 1].forEach(side => {
+            ectx.beginPath();
+            ectx.moveTo(0, -earthR * 0.94);
+            ectx.bezierCurveTo(side * earthR * sc, -earthR * sc * 0.82, side * earthR * sc, earthR * sc * 0.82, 0, earthR * 0.94);
+            ectx.stroke();
+          });
+        });
+        ectx.setLineDash([]);
+        ectx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+        ectx.font = '600 10px monospace';
+        ectx.textAlign = 'center';
+        ectx.fillText('MAGNETIC N', 0, -earthR * 1.12);
+        ectx.fillText('MAGNETIC S', 0, earthR * 1.17);
+        ectx.restore();
+      }
+
+      // 3. Atmosphere Halo
+      const halo = ectx.createRadialGradient(eCx, eCy, earthR * 0.95, eCx, eCy, earthR * 1.18);
+      halo.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+      halo.addColorStop(0.5, 'rgba(37, 99, 235, 0.12)');
+      halo.addColorStop(1, 'rgba(6, 10, 20, 0)');
+      ectx.fillStyle = halo;
+      ectx.beginPath();
+      ectx.arc(eCx, eCy, earthR * 1.18, 0, Math.PI * 2);
+      ectx.fill();
+
+      const cut = getCutAngles();
+
+      // 4. Exterior Earth Globe (non-cutaway)
+      ectx.save();
+      ectx.beginPath();
+      ectx.moveTo(eCx, eCy);
+      ectx.arc(eCx, eCy, earthR, cut.end, cut.start + Math.PI * 2, false);
+      ectx.closePath();
+      ectx.clip();
+
+      const ocean = ectx.createRadialGradient(eCx - earthR * 0.32, eCy - earthR * 0.32, earthR * 0.1, eCx, eCy, earthR);
+      ocean.addColorStop(0, '#38bdf8');
+      ocean.addColorStop(0.5, '#1d4ed8');
+      ocean.addColorStop(0.9, '#1e3a8a');
+      ocean.addColorStop(1, '#0f172a');
+      ectx.fillStyle = ocean;
+      ectx.fillRect(eCx - earthR, eCy - earthR, earthR * 2, earthR * 2);
+
+      // Stylized landmasses
+      ectx.fillStyle = 'rgba(34, 197, 94, 0.62)';
+      ectx.beginPath();
+      ectx.ellipse(eCx - earthR * 0.44, eCy - earthR * 0.24, earthR * 0.23, earthR * 0.30, -0.3, 0, Math.PI * 2);
+      ectx.fill();
+      ectx.beginPath();
+      ectx.ellipse(eCx - earthR * 0.26, eCy + earthR * 0.34, earthR * 0.16, earthR * 0.26, 0.22, 0, Math.PI * 2);
+      ectx.fill();
+      ectx.beginPath();
+      ectx.ellipse(eCx + earthR * 0.12, eCy + earthR * 0.50, earthR * 0.20, earthR * 0.24, -0.18, 0, Math.PI * 2);
+      ectx.fill();
+
+      // Spherical limb darkening
+      const limb = ectx.createRadialGradient(eCx - earthR * 0.22, eCy - earthR * 0.22, earthR * 0.55, eCx, eCy, earthR * 1.04);
+      limb.addColorStop(0, 'rgba(0,0,0,0)');
+      limb.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
+      ectx.fillStyle = limb;
+      ectx.fillRect(eCx - earthR, eCy - earthR, earthR * 2, earthR * 2);
+      ectx.restore();
+
+      // 5. Internal Cutaway Shells (with Explode offset)
+      const layers = LAYERS[state.mode];
+      layers.forEach((l, idx) => {
+        const { outer, inner } = getLayerRadiiNorm(l);
+        const rOut = Math.max(2, outer * earthR);
+        const rIn = Math.max(0, inner * earthR);
+        const exp = getExplodeOffset(idx);
+        const ox = eCx + Math.cos(cut.mid) * exp;
+        const oy = eCy + Math.sin(cut.mid) * exp;
+
+        const isSel = l.id === state.selectedLayerId;
+        const isHov = l.id === state.hoveredLayerId;
+
+        const grad = ectx.createRadialGradient(ox, oy, rIn, ox, oy, rOut);
+        grad.addColorStop(0, l.gradIn);
+        grad.addColorStop(1, l.gradOut);
+
+        ectx.beginPath();
+        ectx.arc(ox, oy, rOut, cut.start, cut.end, false);
+        if (rIn > 0) ectx.arc(ox, oy, rIn, cut.end, cut.start, true);
+        else ectx.lineTo(ox, oy);
+        ectx.closePath();
+
+        ectx.fillStyle = grad;
+        ectx.fill();
+
+        if (isSel || isHov) {
+          ectx.fillStyle = isSel ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.09)';
+          ectx.fill();
+          ectx.strokeStyle = isSel ? '#38bdf8' : 'rgba(255,255,255,0.5)';
+          ectx.lineWidth = isSel ? 2 : 1.2;
+          ectx.stroke();
+        } else {
+          ectx.strokeStyle = 'rgba(15,23,42,0.45)';
+          ectx.lineWidth = 1;
+          ectx.stroke();
+        }
+      });
+
+      // 6. Mantle Convection Plumes
+      if (state.showConvection) {
+        const rO = depthToNormR(100) * earthR;
+        const rI = depthToNormR(2891) * earthR;
+        const rM = (rO + rI) * 0.5;
+        const cellR = (rO - rI) * 0.30;
+        const count = 3;
+        ectx.save();
+        for (let i = 0; i < count; i++) {
+          const ang = cut.start + ((i + 0.5) / count) * (cut.end - cut.start);
+          const dir = i % 2 === 0 ? 1 : -1;
+          const cx0 = eCx + Math.cos(ang) * rM;
+          const cy0 = eCy + Math.sin(ang) * rM;
+          ectx.strokeStyle = 'rgba(254, 215, 170, 0.72)';
+          ectx.lineWidth = 1.6;
+          ectx.setLineDash([5, 4]);
+          ectx.lineDashOffset = -dir * tick * 0.65;
+          ectx.beginPath();
+          ectx.ellipse(cx0, cy0, cellR * 0.85, cellR * 0.58, ang, 0, Math.PI * 2);
+          ectx.stroke();
+        }
+        ectx.setLineDash([]);
+        ectx.restore();
+      }
+
+      // 7. Boundary / Discontinuity Callouts
+      if (state.showLabels && state.explode < 10) {
+        ectx.save();
+        ectx.font = '600 10.5px sans-serif';
+        const shown = [
+          { name: 'Moho (35 km)', d: 35, c: '#38bdf8' },
+          { name: 'Gutenberg (2,891 km)', d: 2891, c: '#f59e0b' },
+          { name: 'Lehmann (5,150 km)', d: 5150, c: '#fef08a' }
+        ];
+        shown.forEach((b, idx) => {
+          const r = depthToNormR(b.d) * earthR;
+          const x0 = eCx + Math.cos(cut.end) * r;
+          const y0 = eCy + Math.sin(cut.end) * r;
+          const x1 = eCx + earthR * 1.10;
+          const y1 = eCy + earthR * (0.28 + idx * 0.16);
+          ectx.strokeStyle = 'rgba(148,163,184,0.45)';
+          ectx.lineWidth = 1;
+          ectx.beginPath();
+          ectx.moveTo(x0, y0);
+          ectx.lineTo(x1 - 5, y1);
+          ectx.stroke();
+          ectx.fillStyle = b.c;
+          ectx.beginPath();
+          ectx.arc(x0, y0, 3, 0, Math.PI * 2);
+          ectx.fill();
+          ectx.fillStyle = '#e2e8f0';
+          ectx.textAlign = 'left';
+          ectx.fillText(b.name, x1, y1 + 3);
+        });
+        ectx.restore();
+      }
+
+      // 8. Draggable Depth Probe along cutaway bisector
+      const rSurf = earthR;
+      const rProbe = depthToNormR(state.probeDepth) * earthR;
+      const sx = eCx + Math.cos(cut.mid) * rSurf;
+      const sy = eCy + Math.sin(cut.mid) * rSurf;
+      const px = eCx + Math.cos(cut.mid) * rProbe;
+      const py = eCy + Math.sin(cut.mid) * rProbe;
+
+      ectx.save();
+      ectx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ectx.lineWidth = 2.4;
+      ectx.setLineDash([4, 3]);
+      ectx.beginPath();
+      ectx.moveTo(sx, sy);
+      ectx.lineTo(px, py);
+      ectx.stroke();
+      ectx.setLineDash([]);
+
+      // Glowing Probe Handle
+      ectx.shadowColor = '#38bdf8';
+      ectx.shadowBlur = state.dragTarget === 'probe' ? 20 : 12;
+      ectx.fillStyle = '#ffffff';
+      ectx.beginPath();
+      ectx.arc(px, py, 7.5, 0, Math.PI * 2);
+      ectx.fill();
+      ectx.lineWidth = 2.5;
+      ectx.strokeStyle = '#0284c7';
+      ectx.stroke();
+      ectx.shadowBlur = 0;
+      ectx.restore();
+
+      // 9. Seismic Waves, Epicenter & Draggable Seismograph Station
+      if (state.activeTab === 'seismic' || state.seismic.active) {
+        drawSeismicOverlay();
+      }
+
+      requestAnimationFrame(renderEarth);
+    }
+
+    function drawSeismicOverlay() {
+      const epic = state.seismic.epicenterAngle;
+      const ex = eCx + Math.cos(epic) * earthR;
+      const ey = eCy + Math.sin(epic) * earthR;
+      const cmbR = depthToNormR(2891) * earthR;
+
+      ectx.save();
+
+      // Shadow Zone Arc (104° to 180° on both sides of epicenter)
+      const rad104 = (104 * Math.PI) / 180;
+      ectx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+      ectx.lineWidth = 5;
+      ectx.beginPath();
+      ectx.arc(eCx, eCy, earthR + 7, epic + rad104, epic + Math.PI * 2 - rad104);
+      ectx.stroke();
+
+      // Active Wave Rays
+      if (state.seismic.active) {
+        const t = state.seismic.time;
+        const pProg = Math.min(1, t / 0.82);
+        const sProg = Math.min(1, t / 1.0);
+
+        state.seismic.pRays.forEach(ray => {
+          const tx = eCx + Math.cos(ray.end) * earthR;
+          const ty = eCy + Math.sin(ray.end) * earthR;
+          const mid = (ray.start + ray.end) * 0.5;
+          const mx = eCx + Math.cos(mid) * ray.bendR * earthR;
+          const my = eCy + Math.sin(mid) * ray.bendR * earthR;
+          drawPartialQuad(ectx, ex, ey, mx, my, tx, ty, pProg, '#22d3ee', 1.9);
+        });
+
+        state.seismic.sRays.forEach(ray => {
+          const mid = (ray.start + ray.end) * 0.5;
+          if (ray.blocked) {
+            const hx = eCx + Math.cos(mid) * cmbR;
+            const hy = eCy + Math.sin(mid) * cmbR;
+            const prog = Math.min(1, sProg * 1.45);
+            drawPartialQuad(ectx, ex, ey, (ex + hx) * 0.5, (ey + hy) * 0.5, hx, hy, prog, '#f43f5e', 1.7);
+          } else {
+            const tx = eCx + Math.cos(ray.end) * earthR;
+            const ty = eCy + Math.sin(ray.end) * earthR;
+            const mx = eCx + Math.cos(mid) * ray.bendR * earthR;
+            const my = eCy + Math.sin(mid) * ray.bendR * earthR;
+            drawPartialQuad(ectx, ex, ey, mx, my, tx, ty, sProg, '#f97316', 1.7);
+          }
+        });
+      }
+
+      // Epicenter Marker
+      ectx.fillStyle = '#f43f5e';
+      ectx.beginPath();
+      ectx.arc(ex, ey, 6, 0, Math.PI * 2);
+      ectx.fill();
+      ectx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+      ectx.lineWidth = 2;
+      ectx.beginPath();
+      ectx.arc(ex, ey, 10 + Math.sin(tick * 0.12) * 3, 0, Math.PI * 2);
+      ectx.stroke();
+
+      // Draggable Seismograph Station on the Rim
+      const stAngle = epic + (state.seismic.stationDeg * Math.PI) / 180;
+      const stx = eCx + Math.cos(stAngle) * (earthR + 2);
+      const sty = eCy + Math.sin(stAngle) * (earthR + 2);
+
+      ectx.shadowColor = '#10b981';
+      ectx.shadowBlur = state.dragTarget === 'station' ? 18 : 10;
+      ectx.fillStyle = '#10b981';
+      ectx.beginPath();
+      ectx.arc(stx, sty, 8, 0, Math.PI * 2);
+      ectx.fill();
+      ectx.strokeStyle = '#ffffff';
+      ectx.lineWidth = 2;
+      ectx.stroke();
+      ectx.shadowBlur = 0;
+
+      // Station label
+      const lx = eCx + Math.cos(stAngle) * (earthR + 26);
+      const ly = eCy + Math.sin(stAngle) * (earthR + 26);
+      ectx.fillStyle = '#10b981';
+      ectx.font = '700 10.5px monospace';
+      ectx.textAlign = 'center';
+      ectx.fillText(`STN ${state.seismic.stationDeg}°`, lx, ly + 3);
+
+      ectx.restore();
+    }
+
+    /**************************************************************************
+     * 6. EXACT POINTER EVENT HANDLERS (Earth Canvas)
+     **************************************************************************/
+    function getCanvasXY(canvasEl, e) {
+      const rect = canvasEl.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function getProbePos() {
+      const cut = getCutAngles();
+      const r = depthToNormR(state.probeDepth) * earthR;
+      return { x: eCx + Math.cos(cut.mid) * r, y: eCy + Math.sin(cut.mid) * r };
+    }
+
+    function getStationPos() {
+      const stAngle = state.seismic.epicenterAngle + (state.seismic.stationDeg * Math.PI) / 180;
+      return { x: eCx + Math.cos(stAngle) * (earthR + 2), y: eCy + Math.sin(stAngle) * (earthR + 2) };
+    }
+
+    function hitTestLayer(x, y) {
+      const dx = x - eCx, dy = y - eCy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > earthR + 40) return null;
+      const cut = getCutAngles();
+      const ang = Math.atan2(dy, dx);
+      if (ang >= cut.start && ang <= cut.end) {
+        const rNorm = dist / earthR;
+        const list = LAYERS[state.mode];
+        for (const l of list) {
+          const { outer, inner } = getLayerRadiiNorm(l);
+          if (rNorm <= outer && rNorm >= inner) return l;
+        }
+      }
+      return null;
+    }
+
+    earthCanvas.addEventListener('pointerdown', (e) => {
+      const { x, y } = getCanvasXY(earthCanvas, e);
+      const pPos = getProbePos();
+      if (Math.hypot(x - pPos.x, y - pPos.y) < 22) {
+        state.dragTarget = 'probe';
+        earthCanvas.setPointerCapture(e.pointerId);
+        return;
+      }
+
+      if (state.activeTab === 'seismic' || state.seismic.active) {
+        const sPos = getStationPos();
+        if (Math.hypot(x - sPos.x, y - sPos.y) < 24) {
+          state.dragTarget = 'station';
+          earthCanvas.setPointerCapture(e.pointerId);
+          return;
+        }
+        // Click near rim in Seismic mode -> move epicenter & trigger quake
+        const dist = Math.hypot(x - eCx, y - eCy);
+        if (Math.abs(dist - earthR) < 28 && state.activeTab === 'seismic') {
+          state.seismic.epicenterAngle = Math.atan2(y - eCy, x - eCx);
+          triggerEarthquake();
+          return;
+        }
+      }
+
+      const hit = hitTestLayer(x, y);
+      if (hit) {
+        audio.tick();
+        selectLayer(hit.id);
+      }
+    });
+
+    earthCanvas.addEventListener('pointermove', (e) => {
+      const { x, y } = getCanvasXY(earthCanvas, e);
+
+      if (state.dragTarget === 'probe') {
+        const dist = Math.hypot(x - eCx, y - eCy);
+        const rNorm = Math.max(0, Math.min(1, dist / earthR));
+        setProbeDepth(Math.round(normRToDepth(rNorm)), true);
+        return;
+      }
+
+      if (state.dragTarget === 'station') {
+        const ang = Math.atan2(y - eCy, x - eCx);
+        let diff = ang - state.seismic.epicenterAngle;
+        while (diff < 0) diff += Math.PI * 2;
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        const deg = Math.max(5, Math.min(180, Math.round((diff * 180) / Math.PI)));
+        setStationDeg(deg);
+        return;
+      }
+
+      // Hover feedback
+      const pPos = getProbePos();
+      const sPos = getStationPos();
+      const nearProbe = Math.hypot(x - pPos.x, y - pPos.y) < 20;
+      const nearStn = (state.activeTab === 'seismic' || state.seismic.active) && Math.hypot(x - sPos.x, y - sPos.y) < 22;
+
+      const hit = hitTestLayer(x, y);
+      const tip = document.getElementById('hover-tooltip');
+      if (nearProbe || nearStn) {
+        earthCanvas.style.cursor = 'grab';
+        tip.classList.remove('visible');
+      } else if (hit) {
+        state.hoveredLayerId = hit.id;
+        earthCanvas.style.cursor = 'pointer';
+        document.getElementById('hover-layer-name').textContent = hit.name;
+        document.getElementById('hover-layer-depth').textContent = `${hit.dMin}–${hit.dMax} km`;
+        tip.classList.add('visible');
+      } else {
+        state.hoveredLayerId = null;
+        earthCanvas.style.cursor = 'crosshair';
+        tip.classList.remove('visible');
+      }
+    });
+
+    earthCanvas.addEventListener('pointerup', (e) => {
+      if (state.dragTarget) {
+        earthCanvas.releasePointerCapture(e.pointerId);
+        state.dragTarget = null;
+      }
+    });
+    earthCanvas.addEventListener('pointercancel', () => { state.dragTarget = null; });
+
+    /**************************************************************************
+     * 7. BIDIRECTIONAL INTERACTIVE PREM CHART
+     **************************************************************************/
+    const premCanvas = document.getElementById('prem-chart');
+    const pctx = premCanvas.getContext('2d');
+
+    function drawPREMChart() {
+      const rect = premCanvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      premCanvas.width = Math.floor(rect.width * dpr);
+      premCanvas.height = Math.floor(rect.height * dpr);
+      pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width, h = rect.height;
+      const padL = 12, padR = 12, padT = 16, padB = 22;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      pctx.clearRect(0, 0, w, h);
+
+      // Discontinuity guides
+      pctx.font = '600 9px monospace';
+      DISCONTINUITIES.forEach(d => {
+        if (d.depth < 100) return;
+        const gx = padL + (d.depth / EARTH_R) * pw;
+        pctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        pctx.setLineDash([3, 3]);
+        pctx.beginPath();
+        pctx.moveTo(gx, padT);
+        pctx.lineTo(gx, padT + ph);
+        pctx.stroke();
+        pctx.fillStyle = 'rgba(148,163,184,0.75)';
+        pctx.fillText(d.name, gx + 3, padT + 9);
+      });
+      pctx.setLineDash([]);
+
+      function drawCurve(fn, maxV, color) {
+        pctx.strokeStyle = color;
+        pctx.lineWidth = 1.9;
+        pctx.beginPath();
+        PREM_TABLE.forEach((pt, i) => {
+          const x = padL + (pt.d / EARTH_R) * pw;
+          const y = padT + ph - (fn(pt) / maxV) * ph;
+          if (i === 0) pctx.moveTo(x, y);
+          else pctx.lineTo(x, y);
+        });
+        pctx.stroke();
+      }
+
+      drawCurve(p => p.t, 6000, '#f59e0b');
+      drawCurve(p => p.p, 380, '#818cf8');
+      drawCurve(p => p.rho, 14, '#38bdf8');
+      drawCurve(p => p.vp, 15, '#22d3ee');
+      drawCurve(p => p.vs, 15, '#f43f5e');
+
+      // Active Probe Cursor
+      const cx = padL + (state.probeDepth / EARTH_R) * pw;
+      pctx.strokeStyle = '#ffffff';
+      pctx.lineWidth = 1.6;
+      pctx.beginPath();
+      pctx.moveTo(cx, padT);
+      pctx.lineTo(cx, padT + ph);
+      pctx.stroke();
+
+      pctx.fillStyle = '#38bdf8';
+      pctx.beginPath();
+      pctx.arc(cx, padT, 4, 0, Math.PI * 2);
+      pctx.fill();
+
+      // Axis labels
+      pctx.fillStyle = '#64748b';
+      pctx.textAlign = 'left';
+      pctx.fillText('0 km (Surface)', padL, h - 6);
+      pctx.textAlign = 'right';
+      pctx.fillText('6,371 km (Center)', w - padR, h - 6);
+    }
+
+    function updateDepthFromChart(e) {
+      const rect = premCanvas.getBoundingClientRect();
+      const padL = 12, padR = 12;
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / (rect.width - padL - padR)));
+      setProbeDepth(Math.round(frac * EARTH_R), true);
+    }
+
+    premCanvas.addEventListener('pointerdown', (e) => {
+      state.chartDragging = true;
+      premCanvas.setPointerCapture(e.pointerId);
+      updateDepthFromChart(e);
+    });
+    premCanvas.addEventListener('pointermove', (e) => {
+      if (state.chartDragging) updateDepthFromChart(e);
+    });
+    premCanvas.addEventListener('pointerup', (e) => {
+      state.chartDragging = false;
+      premCanvas.releasePointerCapture(e.pointerId);
+    });
+
+    /**************************************************************************
+     * 8. LIVE SEISMOGRAM STRIP CHART
+     **************************************************************************/
+    const seismoCanvas = document.getElementById('seismogram-canvas');
+    const sctx = seismoCanvas.getContext('2d');
+
+    function computeArrivals(deg) {
+      // Simplified PREM travel-time curves (in minutes)
+      const inPShadow = deg >= 104 && deg <= 140;
+      const inSShadow = deg >= 104;
+      const pMin = inPShadow ? null : (deg < 104 ? 0.14 * deg + 0.4 : 18.8 + (deg - 140) * 0.032);
+      const sMin = inSShadow ? null : (0.255 * deg + 0.7);
+      return { pMin, sMin, inPShadow, inSShadow };
+    }
+
+    function drawSeismogram() {
+      const rect = seismoCanvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      seismoCanvas.width = Math.floor(rect.width * dpr);
+      seismoCanvas.height = Math.floor(rect.height * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width, h = rect.height;
+      const midY = h * 0.52;
+      sctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      sctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      sctx.lineWidth = 1;
+      for (let m = 0; m <= 22; m += 2) {
+        const x = (m / 22) * w;
+        sctx.beginPath();
+        sctx.moveTo(x, 0);
+        sctx.lineTo(x, h);
+        sctx.stroke();
+      }
+
+      const { pMin, sMin, inPShadow, inSShadow } = computeArrivals(state.seismic.stationDeg);
+      const curMin = state.seismic.active ? state.seismic.time * 22.0 : 22.0;
+      const ampScale = Math.min(1.3, 0.35 + (state.seismic.magnitude - 4.0) * 0.16);
+
+      // Update text readouts
+      document.getElementById('seismo-deg-label').textContent = `${state.seismic.stationDeg}°`;
+      document.getElementById('seismo-p-time').textContent = pMin ? `${pMin.toFixed(1)} min` : 'Shadow Zone';
+      document.getElementById('seismo-s-time').textContent = sMin ? `${sMin.toFixed(1)} min` : 'Blocked (Liquid)';
+      document.getElementById('seismo-lag').textContent = (pMin && sMin) ? `${(sMin - pMin).toFixed(1)} min` : 'N/A';
+
+      const badge = document.getElementById('shadow-zone-badge');
+      const diag = document.getElementById('seismo-diag');
+      if (inPShadow) {
+        badge.textContent = 'P & S Shadow Zone';
+        badge.style.color = '#f43f5e';
+        diag.textContent = '104°–140°: Both direct P-waves (refracted) and S-waves (blocked) are absent.';
+      } else if (inSShadow) {
+        badge.textContent = 'S-Wave Shadow Zone';
+        badge.style.color = '#f59e0b';
+        diag.textContent = '140°–180°: P-waves emerge after refracting through the core; S-waves remain blocked.';
+      } else {
+        badge.textContent = 'Direct P & S Arrivals';
+        badge.style.color = '#10b981';
+        diag.textContent = '0°–104°: Both P-waves and S-waves travel directly through the solid mantle.';
+      }
+
+      // Draw trace up to curMin
+      sctx.strokeStyle = '#38bdf8';
+      sctx.lineWidth = 1.4;
+      sctx.beginPath();
+      const maxX = Math.floor((curMin / 22) * w);
+      for (let x = 0; x <= maxX; x++) {
+        const tMin = (x / w) * 22;
+        let y = (Math.sin(x * 0.7) * 0.8); // microseism background
+
+        if (pMin !== null && tMin >= pMin) {
+          const dt = tMin - pMin;
+          y += Math.sin(dt * 38) * Math.exp(-dt * 1.1) * 18 * ampScale;
+        }
+        if (sMin !== null && tMin >= sMin) {
+          const dt = tMin - sMin;
+          y += Math.sin(dt * 24) * Math.exp(-dt * 0.75) * 32 * ampScale;
+        }
+        if (x === 0) sctx.moveTo(x, midY + y);
+        else sctx.lineTo(x, midY + y);
+      }
+      sctx.stroke();
+
+      // Arrival markers
+      sctx.font = '700 10px monospace';
+      if (pMin !== null && curMin >= pMin) {
+        const px = (pMin / 22) * w;
+        sctx.strokeStyle = '#22d3ee';
+        sctx.beginPath(); sctx.moveTo(px, 14); sctx.lineTo(px, h - 14); sctx.stroke();
+        sctx.fillStyle = '#22d3ee';
+        sctx.fillText('P', px + 3, 22);
+      }
+      if (sMin !== null && curMin >= sMin) {
+        const sx = (sMin / 22) * w;
+        sctx.strokeStyle = '#f43f5e';
+        sctx.beginPath(); sctx.moveTo(sx, 14); sctx.lineTo(sx, h - 14); sctx.stroke();
+        sctx.fillStyle = '#f43f5e';
+        sctx.fillText('S', sx + 3, 22);
+      }
+    }
+
+    /**************************************************************************
+     * 9. STATE UPDATERS & UI CONTROLLERS
+     **************************************************************************/
+    function setProbeDepth(depthKm, enableSnap = false) {
+      let d = Math.max(0, Math.min(EARTH_R, depthKm));
+      let snapped = '';
+      if (enableSnap) {
+        for (const disc of DISCONTINUITIES) {
+          if (Math.abs(d - disc.depth) <= 38) {
+            d = disc.depth;
+            snapped = disc.name;
+            break;
+          }
+        }
+      }
+      if (snapped && snapped !== state.lastSnapName) {
+        audio.ping();
+      }
+      state.lastSnapName = snapped;
+      state.probeDepth = d;
+
+      document.getElementById('slider-depth').value = d;
+      document.getElementById('val-depth').textContent = `${d.toLocaleString()} km`;
+      document.getElementById('hud-depth').textContent = `${d.toLocaleString()} km`;
+      document.getElementById('snap-indicator').textContent = snapped ? `⌖ Snapped: ${snapped}` : '';
+
+      const q = queryPREM(d);
+      document.getElementById('tel-layer').textContent = q.layer.name;
+      document.getElementById('tel-state').textContent = q.layer.state;
+      document.getElementById('tel-temp').textContent = `${Math.round(q.t).toLocaleString()} °C`;
+      document.getElementById('tel-temp-k').textContent = `${Math.round(q.t + 273.15).toLocaleString()} K`;
+      document.getElementById('tel-press').textContent = q.p < 1 ? `${q.p.toFixed(4)} GPa` : `${q.p.toFixed(1)} GPa`;
+      document.getElementById('tel-press-atm').textContent = `${Math.round(q.p * 9869.23).toLocaleString()} atm`;
+      document.getElementById('tel-rho').textContent = `${q.rho.toFixed(2)} g/cm³`;
+      document.getElementById('tel-vel').textContent = `${q.vp.toFixed(2)} / ${q.vs.toFixed(2)}`;
+
+      if (state.selectedLayerId !== q.layer.id) {
+        selectLayer(q.layer.id);
+      }
+      drawPREMChart();
+    }
+
+    function selectLayer(id) {
+      const list = LAYERS[state.mode];
+      const l = list.find(x => x.id === id) || list[0];
+      state.selectedLayerId = l.id;
+
+      document.getElementById('inspector-mode-title').textContent =
+        state.mode === 'compositional' ? 'Compositional Layers' : 'Mechanical Layers';
+      document.getElementById('insp-name').textContent = l.name;
+      document.getElementById('insp-range').textContent = `${l.dMin.toLocaleString()} – ${l.dMax.toLocaleString()} km`;
+      document.getElementById('insp-comp').textContent = l.comp;
+      document.getElementById('insp-why').textContent = l.why;
+
+      const pills = document.getElementById('layer-pills');
+      pills.innerHTML = '';
+      list.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = `layer-pill ${item.id === l.id ? 'active' : ''}`;
+        btn.innerHTML = `<span class="dot" style="background:${item.color}"></span>${item.name}`;
+        btn.onclick = () => { audio.tick(); selectLayer(item.id); };
+        pills.appendChild(btn);
+      });
+    }
+
+    function setStationDeg(deg) {
+      state.seismic.stationDeg = deg;
+      document.getElementById('slider-station').value = deg;
+      document.getElementById('val-station-deg').textContent = `${deg}°`;
+      drawSeismogram();
+    }
+
+    function triggerEarthquake() {
+      buildSeismicRays();
+      state.seismic.active = true;
+      state.seismic.time = 0;
+      document.getElementById('btn-quake-clear').style.display = 'inline-flex';
+      audio.rumble(state.seismic.magnitude);
+      showToast(`Earthquake M ${state.seismic.magnitude.toFixed(1)} triggered at ${state.seismic.focalDepth} km depth`);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tab}`));
+      if (tab === 'seismic') setTimeout(drawSeismogram, 20);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /**************************************************************************
+     * 10. GUIDED LAB MISSIONS (Auto-Graded Interactive Challenges)
+     **************************************************************************/
+    const MISSIONS = [
+      {
+        title: '1. Locate the Gutenberg Discontinuity',
+        desc: 'Drag the Depth Probe to the Core-Mantle Boundary (~2,891 km) where shear wave velocity (Vs) drops to 0 km/s.',
+        check: () => Math.abs(state.probeDepth - 2891) <= 60,
+        hint: 'Watch the red Vs curve on the PREM graph drop straight to zero near 2,891 km.'
+      },
+      {
+        title: '2. Prove the Outer Core is Liquid',
+        desc: 'Switch to Seismic Lab, drag the green Seismograph Station into the S-Wave Shadow Zone (104°–180°), and trigger an earthquake.',
+        check: () => state.seismic.active && state.seismic.stationDeg >= 104,
+        hint: 'Set Station Angular Distance ≥ 104° and click Trigger Quake.'
+      },
+      {
+        title: '3. Find the 100 GPa Pressure Horizon',
+        desc: 'Drag the Depth Probe (or PREM graph cursor) until internal pressure reaches ~100 GPa (±5 GPa).',
+        check: () => Math.abs(queryPREM(state.probeDepth).p - 100) <= 5,
+        hint: 'Look for 100 GPa in the lower mantle around 2,180 – 2,300 km depth.'
+      },
+      {
+        title: '4. Identify the Lehmann Discontinuity',
+        desc: 'Locate the boundary between the liquid Outer Core and solid Inner Core (~5,150 km) where Vs reappears.',
+        check: () => Math.abs(state.probeDepth - 5150) <= 75,
+        hint: 'Drag the probe deep into the core until Vs jumps back up from 0 to 3.50 km/s.'
+      }
+    ];
+
+    function renderMissions() {
+      const container = document.getElementById('missions-list');
+      container.innerHTML = '';
+      let count = 0;
+
+      MISSIONS.forEach((m, idx) => {
+        const solved = state.missions.solved[idx];
+        if (solved) count++;
+
+        const card = document.createElement('div');
+        card.className = `mission-card ${solved ? 'solved' : ''}`;
+        card.innerHTML = `
+          <div class="mission-head">
+            <span class="mission-title">${m.title}</span>
+            <span class="mission-status">${solved ? '✓ SOLVED' : 'ACTIVE'}</span>
+          </div>
+          <p class="mission-desc">${m.desc}</p>
+          <div class="mission-actions">
+            <button class="check-btn" data-idx="${idx}">${solved ? 'Verified' : 'Verify Solution'}</button>
+            <span class="mission-feedback" id="m-fb-${idx}"></span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('missions-score').textContent = `${count} / ${MISSIONS.length} Solved`;
+      document.getElementById('missions-bar').style.width = `${(count / MISSIONS.length) * 100}%`;
+
+      container.querySelectorAll('.check-btn').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.idx);
+          const fb = document.getElementById(`m-fb-${i}`);
+          if (MISSIONS[i].check()) {
+            state.missions.solved[i] = true;
+            audio.ping();
+            renderMissions();
+            showToast(`Mission ${i + 1} completed!`);
+          } else {
+            audio.tick();
+            fb.style.color = '#f59e0b';
+            fb.textContent = MISSIONS[i].hint;
+          }
+        };
+      });
+    }
+
+    /**************************************************************************
+     * 11. CSV DATA EXPORT
+     **************************************************************************/
+    function exportPREMCSV() {
+      const rows = ['Depth_km,Temperature_C,Pressure_GPa,Density_g_cm3,Vp_km_s,Vs_km_s,Layer'];
+      for (let d = 0; d <= EARTH_R; d += 50) {
+        const q = queryPREM(d);
+        rows.push(`${d},${q.t.toFixed(1)},${q.p.toFixed(3)},${q.rho.toFixed(3)},${q.vp.toFixed(2)},${q.vs.toFixed(2)},"${q.layer.name}"`);
+      }
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'TerraCore_PREM_Profile.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      audio.ping();
+      showToast('Exported TerraCore_PREM_Profile.csv');
+    }
+
+    /**************************************************************************
+     * 12. EVENT WIRING & BOOTSTRAP
+     **************************************************************************/
+    document.getElementById('btn-comp').onclick = () => {
+      state.mode = 'compositional';
+      document.getElementById('btn-comp').classList.add('active');
+      document.getElementById('btn-mech').classList.remove('active');
+      audio.tick();
+      selectLayer('mantle');
+      setProbeDepth(state.probeDepth, false);
+    };
+
+    document.getElementById('btn-mech').onclick = () => {
+      state.mode = 'mechanical';
+      document.getElementById('btn-mech').classList.add('active');
+      document.getElementById('btn-comp').classList.remove('active');
+      audio.tick();
+      selectLayer('lithosphere');
+      setProbeDepth(state.probeDepth, false);
+    };
+
+    document.getElementById('btn-scale-edu').onclick = () => {
+      state.scale = 'educational';
+      document.getElementById('btn-scale-edu').classList.add('active-amber');
+      document.getElementById('btn-scale-true').classList.remove('active-amber');
+      audio.tick();
+    };
+
+    document.getElementById('btn-scale-true').onclick = () => {
+      state.scale = 'true';
+      document.getElementById('btn-scale-true').classList.add('active-amber');
+      document.getElementById('btn-scale-edu').classList.remove('active-amber');
+      audio.tick();
+      showToast('True-to-Scale active: Earth\'s crust is < 1% of its radius');
+    };
+
+    document.getElementById('btn-audio').onclick = (e) => {
+      audio.muted = !audio.muted;
+      e.currentTarget.classList.toggle('muted', audio.muted);
+      document.getElementById('audio-label').textContent = audio.muted ? '🔇 Muted' : '🔊 Audio On';
+    };
+
+    document.getElementById('btn-export-csv').onclick = exportPREMCSV;
+
+    document.getElementById('tog-convection').onclick = (e) => {
+      state.showConvection = !state.showConvection;
+      e.currentTarget.classList.toggle('on-amber', state.showConvection);
+      audio.tick();
+    };
+
+    document.getElementById('tog-magnetic').onclick = (e) => {
+      state.showMagnetic = !state.showMagnetic;
+      e.currentTarget.classList.toggle('on', state.showMagnetic);
+      audio.tick();
+    };
+
+    document.getElementById('tog-labels').onclick = (e) => {
+      state.showLabels = !state.showLabels;
+      e.currentTarget.classList.toggle('on', state.showLabels);
+      audio.tick();
+    };
+
+    document.getElementById('btn-quake').onclick = triggerEarthquake;
+    document.getElementById('btn-quake-clear').onclick = () => {
+      state.seismic.active = false;
+      state.seismic.time = 0;
+      document.getElementById('btn-quake-clear').style.display = 'none';
+      document.getElementById('seismic-clock').textContent = 'T + 0.0 min';
+      drawSeismogram();
+    };
+
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.onclick = () => { audio.tick(); switchTab(btn.dataset.tab); };
+    });
+
+    document.getElementById('slider-depth').addEventListener('input', (e) => setProbeDepth(Number(e.target.value), false));
+    document.querySelectorAll('.jump-btn').forEach(btn => {
+      btn.onclick = () => { audio.ping(); setProbeDepth(Number(btn.dataset.jump), false); };
+    });
+
+    document.getElementById('slider-explode').addEventListener('input', (e) => {
+      state.explode = Number(e.target.value);
+      document.getElementById('val-explode').textContent = `${state.explode}%`;
+    });
+
+    document.getElementById('slider-cutaway').addEventListener('input', (e) => {
+      state.cutawayDeg = Number(e.target.value);
+      document.getElementById('val-cutaway').textContent = `${state.cutawayDeg}°`;
+    });
+
+    document.getElementById('slider-station').addEventListener('input', (e) => setStationDeg(Number(e.target.value)));
+    document.getElementById('slider-mag').addEventListener('input', (e) => {
+      state.seismic.magnitude = Number(e.target.value);
+      document.getElementById('val-mag').textContent = `M ${state.seismic.magnitude.toFixed(1)}`;
+      drawSeismogram();
+    });
+    document.getElementById('slider-focal').addEventListener('input', (e) => {
+      state.seismic.focalDepth = Number(e.target.value);
+      document.getElementById('val-focal').textContent = `${state.seismic.focalDepth} km`;
+    });
+
+    window.addEventListener('resize', resizeAllCanvases);
+    window.onload = () => {
+      initStars();
+      resizeAllCanvases();
+      selectLayer('mantle');
+      setProbeDepth(0, false);
+      renderMissions();
+      renderEarth();
+    };
+  </script>
+</body>
+</html>

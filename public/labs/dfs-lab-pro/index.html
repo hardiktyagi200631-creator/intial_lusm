@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DFS Lab Pro — Depth-First Search Educational Simulator</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-panel-alt: #1e293b;
+      --bg-canvas: #0f172a;
+      --grid-dot: #1e293b;
+      --border: #273449;
+      --border-strong: #3b4d6b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(99, 102, 241, 0.45);
+
+      /* Semantic CLRS Colors */
+      --node-white-bg: #1e293b;
+      --node-white-stroke: #94a3b8;
+      --node-white-text: #f8fafc;
+
+      --node-gray-bg: #451a03;
+      --node-gray-stroke: #f59e0b;
+      --node-gray-text: #fef3c7;
+
+      --node-black-bg: #064e3b;
+      --node-black-stroke: #10b981;
+      --node-black-text: #d1fae5;
+
+      --edge-unexplored: #475569;
+      --edge-active: #fbbf24;
+      --edge-tree: #38bdf8;
+      --edge-back: #f43f5e;
+      --edge-forward: #c084fc;
+      --edge-cross: #fb923c;
+      --edge-bridge: #ef4444;
+
+      --code-bg: #090d16;
+      --code-active: rgba(99, 102, 241, 0.35);
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+      --shadow-md: 0 6px 18px rgba(0,0,0,0.45);
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-panel-alt: #f8fafc;
+      --bg-canvas: #f8fafc;
+      --grid-dot: #cbd5e1;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-border: rgba(79, 70, 229, 0.35);
+
+      --node-white-bg: #ffffff;
+      --node-white-stroke: #64748b;
+      --node-white-text: #0f172a;
+
+      --node-gray-bg: #fef3c7;
+      --node-gray-stroke: #d97706;
+      --node-gray-text: #78350f;
+
+      --node-black-bg: #d1fae5;
+      --node-black-stroke: #059669;
+      --node-black-text: #064e3b;
+
+      --edge-unexplored: #94a3b8;
+      --edge-active: #d97706;
+      --edge-tree: #2563eb;
+      --edge-back: #e11d48;
+      --edge-forward: #9333ea;
+      --edge-cross: #ea580c;
+      --edge-bridge: #dc2626;
+
+      --code-bg: #0f172a;
+      --code-active: rgba(99, 102, 241, 0.42);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+    }
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      background: var(--bg-panel-alt);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .mode-tab:hover { color: var(--text-main); }
+    .mode-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Utility Header Buttons */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-danger {
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+    .btn-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+    }
+
+    select, input[type="number"] {
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus { border-color: var(--accent); }
+
+    /* Workspace Container */
+    .workspace {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .workspace.active { display: flex; flex-direction: column; }
+
+    /* Sub-toolbar */
+    .sub-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .toolbar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .seg-btn.active {
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Split Pane */
+    .split-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .canvas-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+    }
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--grid-dot) 1.1px, transparent 1.1px);
+      background-size: 22px 22px;
+    }
+    #graphSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* SVG Elements */
+    .svg-node { cursor: grab; }
+    .svg-node:active { cursor: grabbing; }
+    .svg-edge { transition: stroke 0.2s ease, stroke-width 0.2s ease; }
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; transform: scale(1); }
+      50% { stroke-opacity: 0.3; transform: scale(1.12); }
+    }
+    .active-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.2s ease-in-out infinite;
+    }
+
+    /* Floating Canvas Toast */
+    .canvas-toast {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      color: var(--text-main);
+      box-shadow: var(--shadow-md);
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+    }
+    .canvas-toast.show { display: block; }
+
+    /* Parenthesis Theorem & Interval Bar */
+    .theorem-strip {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 6px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .theorem-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .paren-stream {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-main);
+      overflow-x: auto;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex: 1;
+    }
+    .paren-open { color: var(--edge-tree); font-weight: 700; }
+    .paren-close { color: var(--node-black-stroke); font-weight: 700; }
+    .interval-chart {
+      display: none;
+      max-height: 110px;
+      overflow-y: auto;
+      padding: 6px 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .interval-chart.open { display: block; }
+    .interval-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .interval-track {
+      flex: 1;
+      height: 12px;
+      background: var(--bg-panel-alt);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .interval-bar {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      border-radius: 3px;
+      transition: all 0.2s ease;
+    }
+
+    /* Narrator Banner */
+    .narrator-bar {
+      background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(56,189,248,0.08));
+      border-top: 1px solid var(--accent-border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .step-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .narrator-text {
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    /* Playback Bar */
+    .playback-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .scrubber-wrap input[type="range"] { flex: 1; }
+
+    /* Right Inspector Panel */
+    .inspector-panel {
+      width: 410px;
+      max-width: 42vw;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+    .inspector-section {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+    }
+    .badge-ok { background: rgba(16,185,129,0.14); color: #10b981; border-color: rgba(16,185,129,0.4); }
+    .badge-danger { background: rgba(244,63,94,0.15); color: #f43f5e; border-color: rgba(244,63,94,0.45); }
+
+    /* Pseudocode Box */
+    .code-box {
+      background: var(--code-bg);
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+    .code-line {
+      display: flex;
+      gap: 8px;
+      padding: 1px 5px;
+      margin: 0 -5px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+    .code-line.active {
+      background: var(--code-active);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .code-ln { color: #64748b; width: 16px; text-align: right; user-select: none; }
+
+    /* Stack Visualizer */
+    .stack-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+      min-height: 80px;
+      max-height: 135px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+    }
+    .stack-frame {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .stack-frame.top {
+      border-color: var(--node-gray-stroke);
+      background: rgba(245, 158, 11, 0.14);
+      font-weight: 700;
+    }
+
+    /* Tabbed Data Inspector */
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel-alt);
+      flex-shrink: 0;
+    }
+    .insp-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .insp-tab.active {
+      color: var(--accent-hover);
+      border-bottom-color: var(--accent);
+      background: var(--bg-panel);
+    }
+    .insp-tab-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      min-height: 0;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .data-table th, .data-table td {
+      padding: 5px 6px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+    .dot-swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Chips & Edge Counts */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .chip {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border);
+    }
+    .edge-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .edge-stat-card {
+      padding: 6px 4px;
+      border-radius: 6px;
+      text-align: center;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+    }
+    .edge-stat-card .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .edge-stat-card .val { font-family: var(--font-mono); font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    /* Grid & Maze Lab */
+    .maze-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: var(--bg-canvas);
+      overflow: hidden;
+      position: relative;
+    }
+    #mazeCanvas {
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      cursor: crosshair;
+      touch-action: none;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .maze-stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 16px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .stat-item { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+    .stat-item strong { color: var(--text-main); font-family: var(--font-mono); font-size: 13px; }
+
+    /* DIY Exam Challenge Mode */
+    .diy-banner {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .diy-prompt-card {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-panel);
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-md);
+      z-index: 25;
+      min-width: 310px;
+      max-width: 92%;
+      text-align: center;
+      display: none;
+    }
+    .diy-prompt-card.show { display: block; }
+    .diy-feedback {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .diy-feedback.ok { display: block; background: rgba(16,185,129,0.16); color: #10b981; border: 1px solid rgba(16,185,129,0.4); }
+    .diy-feedback.err { display: block; background: rgba(244,63,94,0.16); color: #f43f5e; border: 1px solid rgba(244,63,94,0.4); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      max-height: 70vh;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    textarea.json-area {
+      width: 100%;
+      height: 200px;
+      background: var(--bg-app);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      resize: vertical;
+      outline: none;
+    }
+
+    @media (max-width: 980px) {
+      .split-body { flex-direction: column; }
+      .inspector-panel { width: 100%; max-width: none; height: 42vh; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-logo">DFS</div>
+        <div>
+          <div class="brand-title">DFS Lab Pro</div>
+          <div class="brand-sub">CLRS Graph Algorithms • Maze Lab • Exam Practice</div>
+        </div>
+      </div>
+
+      <!-- 3 Workspace Mode Tabs -->
+      <nav class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-workspace="graph">
+          <span>◎</span> Graph Lab
+        </button>
+        <button class="mode-tab" data-workspace="maze">
+          <span>▦</span> Grid &amp; Maze Lab
+        </button>
+        <button class="mode-tab" data-workspace="diy">
+          <span>✎</span> DIY Challenge
+        </button>
+      </nav>
+
+      <!-- Global Utility Controls -->
+      <div class="header-actions">
+        <button id="btnJsonModal" class="btn btn-sm" title="Export or Import Graph JSON">{ } JSON</button>
+        <button id="btnSoundToggle" class="btn btn-sm btn-active" title="Toggle Web Audio Sound Effects">🔊 Audio</button>
+        <button id="btnThemeToggle" class="btn btn-sm" title="Toggle Dark / Light Theme">☀ Light</button>
+        <button id="btnGuideModal" class="btn btn-sm btn-primary" title="Algorithm Reference & Shortcuts">? Guide</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         WORKSPACE 1: GRAPH LAB MODE (MULTI-ALGORITHM CLRS ENGINE)
+         ======================================================================= -->
+    <section id="ws-graph" class="workspace active">
+      <!-- Graph Controls Toolbar -->
+      <div class="sub-toolbar">
+        <div class="toolbar-group">
+          <label style="color:var(--text-muted);font-weight:600;">Algorithm:</label>
+          <select id="algoSelect">
+            <option value="recursive">1. Standard DFS (Recursive CLRS)</option>
+            <option value="iterative">2. Iterative DFS (Explicit Stack)</option>
+            <option value="toposort">3. Topological Sort (DAG)</option>
+            <option value="tarjan">4. Tarjan's SCC (Directed)</option>
+            <option value="bridges">5. Bridges &amp; Articulation Points</option>
+          </select>
+
+          <label style="color:var(--text-muted);font-weight:600;margin-left:4px;">Preset:</label>
+          <select id="presetSelect">
+            <option value="clrs">1. CLRS Classic (T/B/F/C)</option>
+            <option value="dag">2. DAG / Course Prereqs</option>
+            <option value="tarjan">3. Tarjan SCC Showcase</option>
+            <option value="bridges">4. Bridges &amp; Cut Vertices</option>
+            <option value="binaryTree">5. Binary Tree</option>
+            <option value="disconnected">6. Disconnected (DFS Forest)</option>
+            <option value="randomDag">7a. Random DAG</option>
+            <option value="randomCyclic">7b. Random Cyclic Directed</option>
+            <option value="randomUndirected">7c. Random Undirected</option>
+          </select>
+
+          <div class="seg-group" title="Graph Direction">
+            <button id="btnDirDirected" class="seg-btn active">Directed</button>
+            <button id="btnDirUndirected" class="seg-btn">Undirected</button>
+          </div>
+
+          <div class="seg-group" title="Traversal Scope">
+            <button id="btnScopeForest" class="seg-btn active">DFS Forest</button>
+            <button id="btnScopeSingle" class="seg-btn">Single Comp</button>
+          </div>
+
+          <label style="color:var(--text-muted);font-weight:600;">Start:</label>
+          <select id="startNodeSelect"></select>
+        </div>
+
+        <!-- Graph Editor Tools -->
+        <div class="toolbar-group">
+          <button class="btn btn-sm tool-btn btn-active" data-tool="select">✋ Drag/Start</button>
+          <button class="btn btn-sm tool-btn" data-tool="addNode">＋ Node</button>
+          <button class="btn btn-sm tool-btn" data-tool="addEdge">↗ Edge</button>
+          <button class="btn btn-sm tool-btn" data-tool="delete">✕ Delete</button>
+          <button id="btnClearGraph" class="btn btn-sm btn-danger">Clear</button>
+        </div>
+      </div>
+
+      <!-- Main Split Workspace -->
+      <div class="split-body">
+        <!-- Left/Center: SVG Canvas + Parenthesis Theorem + Narrator + Playback -->
+        <div class="canvas-column">
+          <div class="canvas-stage">
+            <svg id="graphSvg">
+              <defs>
+                <marker id="arr-unexplored" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-unexplored)"/></marker>
+                <marker id="arr-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-active)"/></marker>
+                <marker id="arr-tree" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-tree)"/></marker>
+                <marker id="arr-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-back)"/></marker>
+                <marker id="arr-forward" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-forward)"/></marker>
+                <marker id="arr-cross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-cross)"/></marker>
+              </defs>
+              <g id="sccLayer"></g>
+              <g id="edgesLayer"></g>
+              <g id="edgeLabelsLayer"></g>
+              <g id="nodesLayer"></g>
+            </svg>
+            <div id="canvasToast" class="canvas-toast"></div>
+          </div>
+
+          <!-- Parenthesis Theorem & Toggleable Interval Timeline -->
+          <div class="theorem-strip">
+            <div class="theorem-header">
+              <span class="section-title" style="flex-shrink:0;">Parenthesis Theorem:</span>
+              <div id="parenStream" class="paren-stream"><span style="color:var(--text-dim);">—</span></div>
+              <button id="btnToggleIntervals" class="btn btn-sm">Intervals [d, f]</button>
+            </div>
+            <div id="intervalChart" class="interval-chart"></div>
+          </div>
+
+          <!-- Step Narrator -->
+          <div class="narrator-bar">
+            <span id="stepPill" class="step-pill">STEP 0 / 0</span>
+            <div id="narratorText" class="narrator-text">Ready to run Depth-First Search.</div>
+          </div>
+
+          <!-- Time-Travel Playback Bar -->
+          <div class="playback-bar">
+            <div class="toolbar-group">
+              <button id="btnReset" class="btn btn-sm" title="Reset (R)">↺ Reset</button>
+              <button id="btnStepBack" class="btn btn-sm" title="Step Back (←)">◀ Prev</button>
+              <button id="btnPlayPause" class="btn btn-sm btn-primary" style="min-width:78px;" title="Play/Pause (Space)">▶ Play</button>
+              <button id="btnStepFwd" class="btn btn-sm" title="Step Forward (→)">Next ▶</button>
+            </div>
+            <div class="scrubber-wrap">
+              <input id="stepScrubber" type="range" min="0" max="0" value="0" />
+            </div>
+            <div class="toolbar-group">
+              <span style="color:var(--text-muted);font-size:11.5px;">Speed:</span>
+              <input id="speedSlider" type="range" min="0.25" max="4" step="0.25" value="1" style="width:76px;" />
+              <span id="speedVal" style="font-family:var(--font-mono);font-size:11.5px;width:36px;">1.0x</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Educational Inspector -->
+        <aside class="inspector-panel">
+          <!-- 1. Dynamic Pseudocode -->
+          <div class="inspector-section">
+            <div class="section-head">
+              <span class="section-title">Synchronized Pseudocode</span>
+              <span id="pseudoBadge" class="badge">Recursive CLRS</span>
+            </div>
+            <div id="pseudocodeBox" class="code-box"></div>
+          </div>
+
+          <!-- 2. Stack Visualizer -->
+          <div class="inspector-section">
+            <div class="section-head">
+              <span id="stackTitle" class="section-title">Recursion Call Stack</span>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">
+                Depth: <strong id="stackDepth" style="color:var(--text-main);">0</strong>
+                &nbsp;|&nbsp; Time: <strong id="metricTime" style="color:var(--accent-hover);">0</strong>
+              </span>
+            </div>
+            <div id="stackBox" class="stack-box"></div>
+          </div>
+
+          <!-- 3. Tabbed Data Inspector -->
+          <div class="inspector-tabs">
+            <button class="insp-tab active" data-itab="state">State Table</button>
+            <button class="insp-tab" data-itab="orders">Orders &amp; Edges</button>
+            <button class="insp-tab" data-itab="adj">Adjacency</button>
+          </div>
+          <div class="insp-tab-body">
+            <!-- Tab A: State Table -->
+            <div id="itab-state" class="tab-pane active">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Node</th><th>State</th><th>d[u]</th><th>f[u]</th><th>low</th><th>π[u]</th></tr>
+                </thead>
+                <tbody id="stateTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Tab B: Orders & Edge Classification -->
+            <div id="itab-orders" class="tab-pane">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="section-title">Cycle / Structure Status</span>
+                <span id="cycleBadge" class="badge badge-ok">No Cycle</span>
+              </div>
+              <div style="margin-bottom:8px;">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">Discovery (Pre-order):</div>
+                <div id="preOrderChips" class="chip-list"></div>
+              </div>
+              <div style="margin-bottom:8px;">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">Finish (Post-order):</div>
+                <div id="postOrderChips" class="chip-list"></div>
+              </div>
+              <div id="topoSection" style="margin-bottom:8px;display:none;">
+                <div style="font-size:11px;color:var(--accent-hover);font-weight:700;margin-bottom:3px;">Topological Order:</div>
+                <div id="topoOrderChips" class="chip-list"></div>
+              </div>
+              <div id="extraSummaryBox" style="margin-bottom:8px;font-size:11.5px;color:var(--text-muted);"></div>
+              <div class="edge-stat-grid">
+                <div class="edge-stat-card"><div class="lbl" style="color:var(--edge-tree);">Tree</div><div id="cntTree" class="val">0</div></div>
+                <div class="edge-stat-card"><div class="lbl" style="color:var(--edge-back);">Back</div><div id="cntBack" class="val">0</div></div>
+                <div class="edge-stat-card"><div class="lbl" style="color:var(--edge-forward);">Forward</div><div id="cntFwd" class="val">0</div></div>
+                <div class="edge-stat-card"><div class="lbl" style="color:var(--edge-cross);">Cross</div><div id="cntCross" class="val">0</div></div>
+              </div>
+              <div id="edgeLogList" style="font-family:var(--font-mono);font-size:11px;display:flex;flex-direction:column;gap:3px;"></div>
+            </div>
+
+            <!-- Tab C: Adjacency List & Matrix -->
+            <div id="itab-adj" class="tab-pane">
+              <div class="section-title" style="margin-bottom:5px;">Adjacency List (Sorted)</div>
+              <div id="adjListBox" style="font-family:var(--font-mono);font-size:11.5px;background:var(--bg-app);padding:8px;border-radius:6px;border:1px solid var(--border);margin-bottom:10px;"></div>
+              <div class="section-title" style="margin-bottom:5px;">Adjacency Matrix</div>
+              <div id="adjMatrixBox" style="overflow-x:auto;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         WORKSPACE 2: GRID & MAZE LAB MODE (CANVAS)
+         ======================================================================= -->
+    <section id="ws-maze" class="workspace">
+      <div class="sub-toolbar">
+        <div class="toolbar-group">
+          <label style="color:var(--text-muted);font-weight:600;">Grid:</label>
+          <select id="mazeSizeSelect">
+            <option value="11,19">11 × 19 (Compact)</option>
+            <option value="15,25" selected>15 × 25 (Standard)</option>
+            <option value="21,35">21 × 35 (Large)</option>
+          </select>
+
+          <div class="seg-group">
+            <button class="seg-btn maze-tool active" data-mtool="wall">🧱 Wall</button>
+            <button class="seg-btn maze-tool" data-mtool="erase">⬜ Erase</button>
+            <button class="seg-btn maze-tool" data-mtool="start">🟢 Move S</button>
+            <button class="seg-btn maze-tool" data-mtool="goal">🔴 Move G</button>
+          </div>
+
+          <div class="seg-group">
+            <button id="btnMove4" class="seg-btn active">4-Way</button>
+            <button id="btnMove8" class="seg-btn">8-Way</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="btnGenMazeInstant" class="btn btn-sm">⚡ Instant Maze (DFS)</button>
+          <button id="btnGenMazeAnim" class="btn btn-sm">🎬 Watch Maze Gen</button>
+          <button id="btnMazeRun" class="btn btn-sm btn-primary">▶ Run DFS</button>
+          <button id="btnMazeStep" class="btn btn-sm">Step ▶</button>
+          <button id="btnMazeClearPath" class="btn btn-sm">Clear Path</button>
+          <button id="btnMazeClearAll" class="btn btn-sm btn-danger">Clear Walls</button>
+        </div>
+      </div>
+
+      <div class="maze-stage">
+        <canvas id="mazeCanvas"></canvas>
+      </div>
+
+      <div class="maze-stats-bar">
+        <div class="toolbar-group">
+          <div class="stat-item">Status: <strong id="mazeStatus" style="color:var(--accent-hover);">Ready</strong></div>
+          <div class="stat-item">Visited: <strong id="mazeVisited">0</strong></div>
+          <div class="stat-item">Backtracks: <strong id="mazeBacktracks">0</strong></div>
+          <div class="stat-item">Path Length: <strong id="mazePathLen">0</strong></div>
+          <div class="stat-item">Stack: <strong id="mazeStackLen">0</strong></div>
+        </div>
+        <div class="toolbar-group">
+          <span style="color:var(--text-muted);">Speed:</span>
+          <input id="mazeSpeed" type="range" min="1" max="60" value="35" style="width:95px;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         WORKSPACE 3: HANDS-ON DIY CHALLENGE MODE (EXAM PRACTICE)
+         ======================================================================= -->
+    <section id="ws-diy" class="workspace">
+      <div class="diy-banner">
+        <div class="toolbar-group">
+          <strong style="font-size:13.5px;">Exam Practice: Perform CLRS DFS Step-by-Step</strong>
+          <span style="color:var(--text-muted);font-size:12px;">(Alphabetical neighbor tie-breaking)</span>
+          <button id="btnDiyRestart" class="btn btn-sm btn-primary">↺ Restart Challenge</button>
+          <select id="diyPresetSelect">
+            <option value="clrs">CLRS Classic</option>
+            <option value="dag">DAG / Prereqs</option>
+            <option value="binaryTree">Binary Tree</option>
+            <option value="disconnected">Disconnected Forest</option>
+          </select>
+        </div>
+        <div class="toolbar-group" style="font-family:var(--font-mono);font-size:12px;">
+          <span class="badge">Score: <strong id="diyScore">0</strong></span>
+          <span class="badge badge-ok">Accuracy: <strong id="diyAcc">100%</strong></span>
+          <span class="badge" style="color:#f59e0b;border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.12);">Streak: <strong id="diyStreak">0</strong> 🔥</span>
+        </div>
+      </div>
+
+      <div class="canvas-stage" style="flex:1;">
+        <svg id="diySvg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <marker id="diy-arr-un" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-unexplored)"/></marker>
+            <marker id="diy-arr-tree" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-tree)"/></marker>
+            <marker id="diy-arr-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-back)"/></marker>
+            <marker id="diy-arr-fwd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-forward)"/></marker>
+            <marker id="diy-arr-cross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--edge-cross)"/></marker>
+          </defs>
+          <g id="diyEdgesLayer"></g>
+          <g id="diyNodesLayer"></g>
+        </svg>
+
+        <!-- Interactive Prompt Card -->
+        <div id="diyPromptCard" class="diy-prompt-card show">
+          <div id="diyPromptTitle" style="font-weight:700;font-size:13.5px;margin-bottom:6px;">
+            Click the next vertex DFS will discover!
+          </div>
+          <div id="diyPromptSub" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+            Start at vertex A.
+          </div>
+          <div id="diyEdgeButtons" style="display:none;justify-content:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm diy-edge-choice" data-etype="TREE" style="border-color:var(--edge-tree);color:var(--edge-tree);">Tree Edge</button>
+            <button class="btn btn-sm diy-edge-choice" data-etype="BACK" style="border-color:var(--edge-back);color:var(--edge-back);">Back Edge</button>
+            <button class="btn btn-sm diy-edge-choice" data-etype="FORWARD" style="border-color:var(--edge-forward);color:var(--edge-forward);">Forward Edge</button>
+            <button class="btn btn-sm diy-edge-choice" data-etype="CROSS" style="border-color:var(--edge-cross);color:var(--edge-cross);">Cross Edge</button>
+          </div>
+          <div id="diyFeedback" class="diy-feedback"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== JSON EXPORT / IMPORT MODAL ==================== -->
+  <div id="jsonModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>Graph JSON Export / Import</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+          Copy this JSON to save your custom graph, or paste a valid graph JSON below and click <strong>Import</strong>.
+        </p>
+        <textarea id="jsonTextarea" class="json-area"></textarea>
+        <div id="jsonError" style="color:#f43f5e;font-size:12px;margin-top:6px;display:none;"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCopyJson" class="btn btn-sm">Copy JSON</button>
+        <button id="btnImportJson" class="btn btn-sm btn-primary">Import Graph</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUICK GUIDE MODAL ==================== -->
+  <div id="guideModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>DFS Lab Pro — CLRS Reference &amp; Shortcuts</span>
+        <button class="btn btn-sm" id="btnCloseGuide">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:12.5px;display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <strong>Complexity:</strong> Time <code style="color:var(--accent-hover);">O(V + E)</code>, Space <code style="color:var(--accent-hover);">O(V)</code>.
+        </div>
+        <div>
+          <strong>CLRS Edge Classifications (Directed):</strong>
+          <ul style="margin-left:18px;margin-top:4px;">
+            <li><strong style="color:var(--edge-tree);">Tree (T):</strong> Unvisited (White) neighbor.</li>
+            <li><strong style="color:var(--edge-back);">Back (B):</strong> Ancestor currently on stack (Gray) → <strong>Cycle!</strong></li>
+            <li><strong style="color:var(--edge-forward);">Forward (F):</strong> Finished (Black) descendant where <code>d[u] &lt; d[v]</code>.</li>
+            <li><strong style="color:var(--edge-cross);">Cross (C):</strong> Finished (Black) non-descendant where <code>d[u] &gt; d[v]</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Advanced Algorithms:</strong>
+          <ul style="margin-left:18px;margin-top:4px;">
+            <li><strong>Tarjan's SCC:</strong> Uses <code>disc[u]</code> and <code>low[u]</code>. When <code>low[u] == disc[u]</code>, popping the Tarjan stack yields a Strongly Connected Component.</li>
+            <li><strong>Bridges &amp; Cut Vertices:</strong> In an undirected graph, edge <code>(u,v)</code> is a Bridge if <code>low[v] &gt; disc[u]</code>; vertex <code>u</code> is an Articulation Point if root with ≥2 children or non-root with child <code>low[v] ≥ disc[u]</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Keyboard Shortcuts (Graph Lab):</strong>
+          <code style="background:var(--bg-app);padding:2px 6px;border-radius:4px;">Space</code> Play/Pause &nbsp;
+          <code style="background:var(--bg-app);padding:2px 6px;border-radius:4px;">←</code> / <code style="background:var(--bg-app);padding:2px 6px;border-radius:4px;">→</code> Step &nbsp;
+          <code style="background:var(--bg-app);padding:2px 6px;border-radius:4px;">R</code> Reset
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCloseGuide2" class="btn btn-sm btn-primary">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CORE APPLICATION SCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= -->
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZER
+    // =========================================================================
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      tone(freq, dur = 0.08, type = 'sine', gainVal = 0.08) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + dur);
+        } catch (_) {}
+      }
+      discover() { this.tone(520, 0.07, 'sine', 0.07); }
+      finish() { this.tone(360, 0.08, 'triangle', 0.06); }
+      backEdge() { this.tone(210, 0.14, 'sawtooth', 0.07); }
+      special() { this.tone(680, 0.11, 'triangle', 0.08); setTimeout(() => this.tone(860, 0.12, 'sine', 0.07), 70); }
+      complete() { this.tone(523, 0.09, 'sine', 0.08); setTimeout(() => this.tone(659, 0.09, 'sine', 0.08), 90); setTimeout(() => this.tone(784, 0.16, 'sine', 0.08), 180); }
+      correct() { this.tone(660, 0.09, 'sine', 0.08); }
+      wrong() { this.tone(190, 0.15, 'square', 0.06); }
+    }
+    const sfx = new SoundFX();
+
+    // =========================================================================
+    // 2. PSEUDOCODE LIBRARY
+    // =========================================================================
+    const PSEUDOCODES = {
+      recursive: [
+        'DFS(G):',
+        '  for each u ∈ G.V (alphabetical):',
+        '    if color[u] == WHITE: DFS-VISIT(u)',
+        'DFS-VISIT(u):',
+        '  d[u] ← ++time; color[u] ← GRAY',
+        '  for each v ∈ Adj[u] (alphabetical):',
+        '    if color[v] == WHITE:',
+        '      π[v] ← u; mark(u,v) TREE; DFS-VISIT(v)',
+        '    else classify(u,v) [BACK/FWD/CROSS]',
+        '  color[u] ← BLACK; f[u] ← ++time'
+      ],
+      iterative: [
+        'DFS-ITERATIVE(G):',
+        '  for each s ∈ G.V (if WHITE):',
+        '    push(s, idx=0); d[s] ← ++time; GRAY',
+        '    while Stack not empty:',
+        '      (u, idx) ← Stack.top()',
+        '      if idx < |Adj[u]|: v ← Adj[u][idx++]',
+        '        if WHITE: mark TREE; push(v, 0)',
+        '        else classify(u,v)',
+        '      else: pop(u); BLACK; f[u] ← ++time'
+      ],
+      toposort: [
+        'TOPOLOGICAL-SORT(G):',
+        '  for each u ∈ G.V (if WHITE):',
+        '    DFS-TOPO(u)',
+        'DFS-TOPO(u):',
+        '  d[u] ← ++time; color[u] ← GRAY',
+        '  for each v ∈ Adj[u]:',
+        '    if WHITE: π[v] ← u; DFS-TOPO(v)',
+        '    else if GRAY: CYCLE! (Not a DAG)',
+        '  color[u] ← BLACK; f[u] ← ++time',
+        '  prepend u to TopologicalOrder'
+      ],
+      tarjan: [
+        'TARJAN-SCC(u):',
+        '  disc[u] ← low[u] ← ++time',
+        '  Stack.push(u); onStack[u] ← true',
+        '  for each v ∈ Adj[u]:',
+        '    if disc[v] == ∞:',
+        '      TARJAN-SCC(v); low[u] ← min(low[u], low[v])',
+        '    else if onStack[v]:',
+        '      low[u] ← min(low[u], disc[v])',
+        '  if low[u] == disc[u]:',
+        '    pop Stack until u → New SCC!'
+      ],
+      bridges: [
+        'FIND-BRIDGES-AP(u):',
+        '  disc[u] ← low[u] ← ++time; children ← 0',
+        '  for each v ∈ Adj[u]:',
+        '    if disc[v] == ∞: children++; π[v] ← u',
+        '      FIND-BRIDGES-AP(v); low[u] ← min(low[u], low[v])',
+        '      if low[v] > disc[u]: mark (u,v) BRIDGE',
+        '      if (π[u]≠nil ∧ low[v]≥disc[u]) ∨ (π[u]==nil ∧ children>1): AP(u)',
+        '    else if v ≠ π[u]:',
+        '      low[u] ← min(low[u], disc[v])'
+      ]
+    };
+
+    const SCC_COLORS = [
+      { fill: 'rgba(56, 189, 248, 0.14)', stroke: '#38bdf8' },
+      { fill: 'rgba(168, 85, 247, 0.14)', stroke: '#a855f7' },
+      { fill: 'rgba(16, 185, 129, 0.14)', stroke: '#10b981' },
+      { fill: 'rgba(251, 146, 60, 0.14)', stroke: '#fb923c' },
+      { fill: 'rgba(244, 63, 94, 0.14)', stroke: '#f43f5e' },
+      { fill: 'rgba(234, 179, 8, 0.14)', stroke: '#eab308' }
+    ];
+
+    // =========================================================================
+    // 3. CURATED ACADEMIC PRESETS
+    // =========================================================================
+    const PRESETS = {
+      clrs: {
+        directed: true, algo: 'recursive', startNode: 'A',
+        nodes: [
+          { id: 'A', x: 140, y: 110 }, { id: 'B', x: 320, y: 110 }, { id: 'C', x: 500, y: 110 },
+          { id: 'D', x: 140, y: 290 }, { id: 'E', x: 320, y: 290 }, { id: 'F', x: 500, y: 290 }
+        ],
+        edges: [
+          { source: 'A', target: 'B' }, { source: 'A', target: 'D' }, { source: 'B', target: 'E' },
+          { source: 'E', target: 'D' }, { source: 'D', target: 'B' }, { source: 'C', target: 'E' },
+          { source: 'C', target: 'F' }, { source: 'F', target: 'C' }
+        ]
+      },
+      dag: {
+        directed: true, algo: 'toposort', startNode: 'A',
+        nodes: [
+          { id: 'A', x: 110, y: 120 }, { id: 'B', x: 110, y: 270 }, { id: 'C', x: 280, y: 100 },
+          { id: 'D', x: 280, y: 270 }, { id: 'E', x: 450, y: 120 }, { id: 'F', x: 450, y: 270 }
+        ],
+        edges: [
+          { source: 'A', target: 'C' }, { source: 'A', target: 'D' }, { source: 'B', target: 'D' },
+          { source: 'C', target: 'E' }, { source: 'D', target: 'E' }, { source: 'D', target: 'F' },
+          { source: 'E', target: 'F' }
+        ]
+      },
+      tarjan: {
+        directed: true, algo: 'tarjan', startNode: 'A',
+        nodes: [
+          { id: 'A', x: 110, y: 120 }, { id: 'B', x: 230, y: 90 }, { id: 'C', x: 180, y: 240 },
+          { id: 'D', x: 360, y: 110 }, { id: 'E', x: 490, y: 110 }, { id: 'F', x: 425, y: 250 },
+          { id: 'G', x: 550, y: 260 }
+        ],
+        edges: [
+          { source: 'A', target: 'B' }, { source: 'B', target: 'C' }, { source: 'C', target: 'A' },
+          { source: 'B', target: 'D' }, { source: 'D', target: 'E' }, { source: 'E', target: 'F' },
+          { source: 'F', target: 'D' }, { source: 'E', target: 'G' }
+        ]
+      },
+      bridges: {
+        directed: false, algo: 'bridges', startNode: 'A',
+        nodes: [
+          { id: 'A', x: 110, y: 130 }, { id: 'B', x: 220, y: 90 }, { id: 'C', x: 220, y: 250 },
+          { id: 'D', x: 350, y: 170 }, { id: 'E', x: 470, y: 100 }, { id: 'F', x: 540, y: 210 },
+          { id: 'G', x: 440, y: 280 }
+        ],
+        edges: [
+          { source: 'A', target: 'B' }, { source: 'B', target: 'C' }, { source: 'C', target: 'A' },
+          { source: 'B', target: 'D' }, { source: 'D', target: 'E' }, { source: 'E', target: 'F' },
+          { source: 'F', target: 'G' }, { source: 'G', target: 'E' }
+        ]
+      },
+      binaryTree: {
+        directed: true, algo: 'recursive', startNode: 'A',
+        nodes: [
+          { id: 'A', x: 320, y: 70 }, { id: 'B', x: 185, y: 175 }, { id: 'C', x: 455, y: 175 },
+          { id: 'D', x: 115, y: 290 }, { id: 'E', x: 255, y: 290 }, { id: 'F', x: 385, y: 290 },
+          { id: 'G', x: 525, y: 290 }
+        ],
+        edges: [
+          { source: 'A', target: 'B' }, { source: 'A', target: 'C' }, { source: 'B', target: 'D' },
+          { source: 'B', target: 'E' }, { source: 'C', target: 'F' }, { source: 'C', target: 'G' }
+        ]
+      },
+      disconnected: {
+        directed: true, algo: 'recursive', startNode: 'A',
+        nodes: [
+          { id: 'A', x: 110, y: 110 }, { id: 'B', x: 220, y: 200 }, { id: 'C', x: 110, y: 290 },
+          { id: 'D', x: 340, y: 120 }, { id: 'E', x: 340, y: 280 },
+          { id: 'F', x: 490, y: 120 }, { id: 'G', x: 490, y: 280 }
+        ],
+        edges: [
+          { source: 'A', target: 'B' }, { source: 'B', target: 'C' }, { source: 'C', target: 'A' },
+          { source: 'D', target: 'E' }, { source: 'F', target: 'G' }
+        ]
+      }
+    };
+
+    function generateRandomPreset(kind) {
+      const n = 7;
+      const nodes = [];
+      const cx = 320, cy = 195, r = 135;
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        nodes.push({ id: String.fromCharCode(65 + i), x: Math.round(cx + r * Math.cos(ang)), y: Math.round(cy + r * Math.sin(ang)) });
+      }
+      const edges = [];
+      const seen = new Set();
+      const directed = kind !== 'randomUndirected';
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          if (kind === 'randomDag' && i >= j) continue;
+          if (!directed && i > j) continue;
+          if (Math.random() < (kind === 'randomDag' ? 0.42 : 0.28)) {
+            const key = `${i}-${j}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              edges.push({ source: nodes[i].id, target: nodes[j].id });
+            }
+          }
+        }
+      }
+      return { directed, algo: kind === 'randomDag' ? 'toposort' : (directed ? 'recursive' : 'bridges'), startNode: 'A', nodes, edges };
+    }
+
+    // =========================================================================
+    // 4. GRAPH LAB STATE & TRACE ENGINE
+    // =========================================================================
+    const G = {
+      nodes: [],
+      edges: [],
+      directed: true,
+      algo: 'recursive',
+      fullGraph: true,
+      startNode: 'A',
+      tool: 'select',
+      edgeSourceId: null,
+      draggingId: null,
+      dragOffset: { x: 0, y: 0 },
+
+      snapshots: [],
+      step: 0,
+      playing: false,
+      speed: 1.0,
+      timer: null
+    };
+
+    const eid = (u, v) => `${u}->${v}`;
+
+    function buildAdj(nodes, edges, directed) {
+      const adj = {};
+      [...nodes].sort((a, b) => a.id.localeCompare(b.id)).forEach(n => adj[n.id] = []);
+      edges.forEach(e => {
+        const id = eid(e.source, e.target);
+        if (adj[e.source]) adj[e.source].push({ to: e.target, edgeId: id });
+        if (!directed && e.source !== e.target && adj[e.target]) {
+          adj[e.target].push({ to: e.source, edgeId: id });
+        }
+      });
+      Object.keys(adj).forEach(k => adj[k].sort((a, b) => a.to.localeCompare(b.to)));
+      return adj;
+    }
+
+    function computeTrace() {
+      const snaps = [];
+      const sorted = [...G.nodes].sort((a, b) => a.id.localeCompare(b.id));
+      const adj = buildAdj(G.nodes, G.edges, G.directed);
+
+      const nodeStates = {};
+      sorted.forEach(n => {
+        nodeStates[n.id] = { state: 'UNVISITED', d: null, f: null, low: null, parent: null, onStack: false, isAP: false, sccId: null };
+      });
+      const edgeStates = {};
+      G.edges.forEach(e => { edgeStates[eid(e.source, e.target)] = { type: 'UNEXPLORED', isBridge: false, inCycle: false }; });
+
+      let time = 0;
+      const preOrder = [], postOrder = [], topoOrder = [], stack = [], parens = [], edgeLog = [], sccs = [], bridges = [], aps = new Set();
+      let cycleDetected = false;
+
+      const snap = (activeNode, activeEdge, line, text, sound = null) => {
+        const ns = {};
+        for (const k in nodeStates) ns[k] = { ...nodeStates[k] };
+        const es = {};
+        for (const k in edgeStates) es[k] = { ...edgeStates[k] };
+        snaps.push({
+          nodeStates: ns, edgeStates: es, activeNode, activeEdge, line, text, sound,
+          time, preOrder: [...preOrder], postOrder: [...postOrder], topoOrder: [...topoOrder],
+          stack: stack.map(s => ({ ...s })), parens: [...parens], edgeLog: [...edgeLog],
+          sccs: sccs.map(c => [...c]), bridges: [...bridges], aps: [...aps], cycleDetected
+        });
+      };
+
+      snap(null, null, 1, sorted.length ? `Ready to run ${G.algo.toUpperCase()} starting at ${G.startNode}.` : 'Graph is empty. Add nodes and edges to begin.');
+      if (!sorted.length) return snaps;
+
+      const roots = [];
+      if (nodeStates[G.startNode]) roots.push(G.startNode);
+      if (G.fullGraph) sorted.forEach(n => { if (n.id !== G.startNode) roots.push(n.id); });
+
+      function markCyclePath(u, v, backEdgeId) {
+        edgeStates[backEdgeId].inCycle = true;
+        let curr = u;
+        const path = [v, u];
+        while (curr && curr !== v) {
+          const p = nodeStates[curr].parent;
+          if (!p) break;
+          path.push(p);
+          const e1 = eid(p, curr), e2 = eid(curr, p);
+          if (edgeStates[e1]) edgeStates[e1].inCycle = true;
+          else if (edgeStates[e2]) edgeStates[e2].inCycle = true;
+          curr = p;
+        }
+        return path.reverse().join(' → ');
+      }
+
+      function classifyNonTree(u, v, edgeId) {
+        const vs = nodeStates[v];
+        if (!G.directed) {
+          if (nodeStates[u].parent === v) return { ignored: true, text: `Ignoring (${u}, ${v}): ${v} is immediate parent of ${u}.` };
+          if (vs.state === 'VISITING') {
+            edgeStates[edgeId].type = 'BACK';
+            cycleDetected = true;
+            const cyc = markCyclePath(u, v, edgeId);
+            edgeLog.push({ edge: `${u}—${v}`, type: 'BACK' });
+            return { ignored: false, sound: 'backEdge', text: `Edge (${u}, ${v}) reaches GRAY ancestor ${v} → BACK EDGE! Cycle: ${cyc}` };
+          }
+          return { ignored: true, text: `Edge (${u}, ${v}) already explored.` };
+        } else {
+          if (vs.state === 'VISITING') {
+            edgeStates[edgeId].type = 'BACK';
+            cycleDetected = true;
+            const cyc = markCyclePath(u, v, edgeId);
+            edgeLog.push({ edge: `${u}→${v}`, type: 'BACK' });
+            return { ignored: false, sound: 'backEdge', text: `Edge (${u} → ${v}) points to GRAY ancestor ${v} → BACK EDGE! Cycle: ${cyc}` };
+          } else if (vs.state === 'FINISHED') {
+            if (nodeStates[u].d < vs.d) {
+              edgeStates[edgeId].type = 'FORWARD';
+              edgeLog.push({ edge: `${u}→${v}`, type: 'FORWARD' });
+              return { ignored: false, text: `Edge (${u} → ${v}) points to BLACK descendant (d[${u}]=${nodeStates[u].d} < d[${v}]=${vs.d}) → FORWARD EDGE.` };
+            } else {
+              edgeStates[edgeId].type = 'CROSS';
+              edgeLog.push({ edge: `${u}→${v}`, type: 'CROSS' });
+              return { ignored: false, text: `Edge (${u} → ${v}) points to BLACK non-descendant (d[${u}]=${nodeStates[u].d} > d[${v}]=${vs.d}) → CROSS EDGE.` };
+            }
+          }
+        }
+        return { ignored: true, text: '' };
+      }
+
+      // ---- 1. RECURSIVE DFS & TOPOLOGICAL SORT ----
+      if (G.algo === 'recursive' || G.algo === 'toposort') {
+        const isTopo = G.algo === 'toposort';
+        function dfsVisit(u) {
+          const nbs = adj[u] || [];
+          stack.push({ label: `DFS(${u})`, info: nbs[0] ? `next: ${nbs[0].to}` : 'done' });
+          time++;
+          nodeStates[u].state = 'VISITING';
+          nodeStates[u].d = time;
+          preOrder.push(u);
+          parens.push(`(${u}`);
+          snap(u, null, 5, `Discovered ${u}: d[${u}] = ${time}, color = GRAY.`, 'discover');
+
+          for (let i = 0; i < nbs.length; i++) {
+            const { to: v, edgeId } = nbs[i];
+            stack[stack.length - 1].info = `checking ${v}`;
+            snap(u, edgeId, 6, `Inspecting neighbor ${v} from ${u}.`);
+            if (nodeStates[v].state === 'UNVISITED') {
+              nodeStates[v].parent = u;
+              edgeStates[edgeId].type = 'TREE';
+              edgeLog.push({ edge: `${u}${G.directed ? '→' : '—'}${v}`, type: 'TREE' });
+              snap(u, edgeId, isTopo ? 7 : 8, `${v} is WHITE. Marking (${u}→${v}) TREE EDGE and recursing.`);
+              dfsVisit(v);
+              stack[stack.length - 1].info = nbs[i + 1] ? `next: ${nbs[i + 1].to}` : 'done';
+              snap(u, null, 6, `Backtracked to ${u} from ${v}.`);
+            } else {
+              const res = classifyNonTree(u, v, edgeId);
+              snap(u, edgeId, isTopo ? 8 : 9, res.text, res.sound || null);
+            }
+          }
+          time++;
+          nodeStates[u].state = 'FINISHED';
+          nodeStates[u].f = time;
+          postOrder.push(u);
+          parens.push(`${u})`);
+          if (isTopo) topoOrder.unshift(u);
+          stack.pop();
+          snap(u, null, isTopo ? 10 : 10, `Finished ${u}: f[${u}] = ${time}, color = BLACK.${isTopo ? ` Prepended ${u} to Topological Order.` : ''}`, 'finish');
+        }
+
+        for (const r of roots) {
+          if (nodeStates[r].state === 'UNVISITED') {
+            snap(r, null, 3, `Starting new DFS tree at root ${r}.`);
+            dfsVisit(r);
+          }
+        }
+      }
+      // ---- 2. ITERATIVE DFS (EXPLICIT STACK) ----
+      else if (G.algo === 'iterative') {
+        for (const r of roots) {
+          if (nodeStates[r].state !== 'UNVISITED') continue;
+          stack.push({ nodeId: r, idx: 0, label: `(${r}, idx=0)`, info: 'pushed' });
+          time++;
+          nodeStates[r].state = 'VISITING';
+          nodeStates[r].d = time;
+          preOrder.push(r);
+          parens.push(`(${r}`);
+          snap(r, null, 3, `Pushed (${r}, idx=0) onto Explicit Stack. d[${r}] = ${time}.`, 'discover');
+
+          while (stack.length) {
+            const top = stack[stack.length - 1];
+            const u = top.nodeId;
+            const nbs = adj[u] || [];
+            if (top.idx < nbs.length) {
+              const { to: v, edgeId } = nbs[top.idx++];
+              top.label = `(${u}, idx=${top.idx})`;
+              top.info = `checked ${v}`;
+              snap(u, edgeId, 6, `Stack top ${u}: inspecting neighbor ${v}.`);
+              if (nodeStates[v].state === 'UNVISITED') {
+                nodeStates[v].parent = u;
+                edgeStates[edgeId].type = 'TREE';
+                edgeLog.push({ edge: `${u}${G.directed ? '→' : '—'}${v}`, type: 'TREE' });
+                stack.push({ nodeId: v, idx: 0, label: `(${v}, idx=0)`, info: 'pushed' });
+                time++;
+                nodeStates[v].state = 'VISITING';
+                nodeStates[v].d = time;
+                preOrder.push(v);
+                parens.push(`(${v}`);
+                snap(v, edgeId, 7, `${v} is WHITE. Marked TREE EDGE, discovered ${v} (d=${time}), pushed onto stack.`, 'discover');
+              } else {
+                const res = classifyNonTree(u, v, edgeId);
+                snap(u, edgeId, 8, res.text, res.sound || null);
+              }
+            } else {
+              stack.pop();
+              time++;
+              nodeStates[u].state = 'FINISHED';
+              nodeStates[u].f = time;
+              postOrder.push(u);
+              parens.push(`${u})`);
+              snap(u, null, 9, `All neighbors of ${u} done. Popped ${u}, f[${u}] = ${time}, color = BLACK.`, 'finish');
+            }
+          }
+        }
+      }
+      // ---- 3. TARJAN'S SCC (DIRECTED) ----
+      else if (G.algo === 'tarjan') {
+        function tarjanDfs(u) {
+          time++;
+          nodeStates[u].d = time;
+          nodeStates[u].low = time;
+          nodeStates[u].state = 'VISITING';
+          nodeStates[u].onStack = true;
+          preOrder.push(u);
+          parens.push(`(${u}`);
+          stack.push({ nodeId: u, label: `Tarjan(${u})`, info: `low=${time}` });
+          snap(u, null, 3, `Tarjan: disc[${u}] = low[${u}] = ${time}. Pushed ${u} to Tarjan Stack.`, 'discover');
+
+          for (const { to: v, edgeId } of (adj[u] || [])) {
+            snap(u, edgeId, 4, `Checking edge (${u} → ${v}).`);
+            if (nodeStates[v].d === null) {
+              nodeStates[v].parent = u;
+              edgeStates[edgeId].type = 'TREE';
+              edgeLog.push({ edge: `${u}→${v}`, type: 'TREE' });
+              tarjanDfs(v);
+              nodeStates[u].low = Math.min(nodeStates[u].low, nodeStates[v].low);
+              const sf = stack.find(x => x.nodeId === u);
+              if (sf) sf.info = `low=${nodeStates[u].low}`;
+              snap(u, edgeId, 6, `Returned from ${v}: updated low[${u}] = min(low[${u}], low[${v}]) = ${nodeStates[u].low}.`);
+            } else if (nodeStates[v].onStack) {
+              edgeStates[edgeId].type = 'BACK';
+              cycleDetected = true;
+              nodeStates[u].low = Math.min(nodeStates[u].low, nodeStates[v].d);
+              const sf = stack.find(x => x.nodeId === u);
+              if (sf) sf.info = `low=${nodeStates[u].low}`;
+              snap(u, edgeId, 8, `${v} is on Tarjan Stack! Updated low[${u}] = min(low[${u}], disc[${v}]) = ${nodeStates[u].low}.`, 'backEdge');
+            } else {
+              edgeStates[edgeId].type = 'CROSS';
+              snap(u, edgeId, 7, `${v} already in a finished SCC (not on stack). Ignoring.`);
+            }
+          }
+
+          nodeStates[u].state = 'FINISHED';
+          nodeStates[u].f = time;
+          postOrder.push(u);
+          parens.push(`${u})`);
+
+          if (nodeStates[u].low === nodeStates[u].d) {
+            const comp = [];
+            const sccIdx = sccs.length;
+            while (stack.length) {
+              const popped = stack.pop();
+              nodeStates[popped.nodeId].onStack = false;
+              nodeStates[popped.nodeId].sccId = sccIdx;
+              comp.push(popped.nodeId);
+              if (popped.nodeId === u) break;
+            }
+            sccs.push(comp);
+            snap(u, null, 10, `low[${u}] == disc[${u}] (${nodeStates[u].d})! Popped SCC #${sccIdx + 1}: { ${comp.join(', ')} }.`, 'special');
+          }
+        }
+        for (const r of roots) {
+          if (nodeStates[r].d === null) tarjanDfs(r);
+        }
+      }
+      // ---- 4. BRIDGES & ARTICULATION POINTS (UNDIRECTED) ----
+      else if (G.algo === 'bridges') {
+        function bridgeDfs(u) {
+          time++;
+          nodeStates[u].d = time;
+          nodeStates[u].low = time;
+          nodeStates[u].state = 'VISITING';
+          preOrder.push(u);
+          parens.push(`(${u}`);
+          stack.push({ nodeId: u, label: `DFS(${u})`, info: `low=${time}` });
+          let children = 0;
+          snap(u, null, 2, `Discovered ${u}: disc[${u}] = low[${u}] = ${time}.`, 'discover');
+
+          for (const { to: v, edgeId } of (adj[u] || [])) {
+            if (nodeStates[v].d === null) {
+              children++;
+              nodeStates[v].parent = u;
+              edgeStates[edgeId].type = 'TREE';
+              edgeLog.push({ edge: `${u}—${v}`, type: 'TREE' });
+              snap(u, edgeId, 4, `Tree edge (${u} — ${v}). Recursing on ${v}.`);
+              bridgeDfs(v);
+              nodeStates[u].low = Math.min(nodeStates[u].low, nodeStates[v].low);
+              const sf = stack.find(x => x.nodeId === u);
+              if (sf) sf.info = `low=${nodeStates[u].low}`;
+              snap(u, edgeId, 5, `Returned from ${v}: low[${u}] = ${nodeStates[u].low}.`);
+
+              if (nodeStates[v].low > nodeStates[u].d) {
+                edgeStates[edgeId].isBridge = true;
+                bridges.push(`${u}—${v}`);
+                snap(u, edgeId, 6, `BRIDGE FOUND! low[${v}](${nodeStates[v].low}) > disc[${u}](${nodeStates[u].d}) → (${u} — ${v}) is a Bridge!`, 'special');
+              }
+              if ((nodeStates[u].parent !== null && nodeStates[v].low >= nodeStates[u].d) ||
+                  (nodeStates[u].parent === null && children > 1)) {
+                nodeStates[u].isAP = true;
+                aps.add(u);
+                snap(u, null, 7, `ARTICULATION POINT! ${u} is a Cut Vertex.`, 'special');
+              }
+            } else if (v !== nodeStates[u].parent) {
+              edgeStates[edgeId].type = 'BACK';
+              cycleDetected = true;
+              nodeStates[u].low = Math.min(nodeStates[u].low, nodeStates[v].d);
+              const sf = stack.find(x => x.nodeId === u);
+              if (sf) sf.info = `low=${nodeStates[u].low}`;
+              snap(u, edgeId, 9, `Back edge (${u} — ${v}): updated low[${u}] = min(low[${u}], disc[${v}]) = ${nodeStates[u].low}.`, 'backEdge');
+            }
+          }
+          time++;
+          nodeStates[u].f = time;
+          nodeStates[u].state = 'FINISHED';
+          postOrder.push(u);
+          parens.push(`${u})`);
+          stack.pop();
+          snap(u, null, 1, `Finished ${u} (f[${u}] = ${time}).`, 'finish');
+        }
+        for (const r of roots) {
+          if (nodeStates[r].d === null) bridgeDfs(r);
+        }
+      }
+
+      let finalMsg = `Completed ${G.algo.toUpperCase()}! Total time = ${time}.`;
+      if (G.algo === 'toposort') {
+        finalMsg = cycleDetected ? 'Topological Sort FAILED: Cycle detected (not a DAG).' : `Topological Sort Complete: ${topoOrder.join(' → ')}`;
+      } else if (G.algo === 'tarjan') {
+        finalMsg = `Tarjan's Algorithm Complete: Found ${sccs.length} Strongly Connected Component(s).`;
+      } else if (G.algo === 'bridges') {
+        finalMsg = `Complete: Found ${bridges.length} Bridge(s) and ${aps.size} Articulation Point(s).`;
+      }
+      snap(null, null, 0, finalMsg, 'complete');
+      return snaps;
+    }
+
+    // =========================================================================
+    // 5. GRAPH LAB SVG RENDERER & INSPECTOR
+    // =========================================================================
+    const dom = {
+      svg: document.getElementById('graphSvg'),
+      sccLayer: document.getElementById('sccLayer'),
+      edgesLayer: document.getElementById('edgesLayer'),
+      edgeLabelsLayer: document.getElementById('edgeLabelsLayer'),
+      nodesLayer: document.getElementById('nodesLayer'),
+      toast: document.getElementById('canvasToast'),
+      parenStream: document.getElementById('parenStream'),
+      intervalChart: document.getElementById('intervalChart'),
+      stepPill: document.getElementById('stepPill'),
+      narratorText: document.getElementById('narratorText'),
+      scrubber: document.getElementById('stepScrubber'),
+      pseudoBox: document.getElementById('pseudocodeBox'),
+      pseudoBadge: document.getElementById('pseudoBadge'),
+      stackTitle: document.getElementById('stackTitle'),
+      stackDepth: document.getElementById('stackDepth'),
+      metricTime: document.getElementById('metricTime'),
+      stackBox: document.getElementById('stackBox'),
+      stateTableBody: document.getElementById('stateTableBody'),
+      cycleBadge: document.getElementById('cycleBadge'),
+      preOrderChips: document.getElementById('preOrderChips'),
+      postOrderChips: document.getElementById('postOrderChips'),
+      topoSection: document.getElementById('topoSection'),
+      topoOrderChips: document.getElementById('topoOrderChips'),
+      extraSummaryBox: document.getElementById('extraSummaryBox'),
+      cntTree: document.getElementById('cntTree'),
+      cntBack: document.getElementById('cntBack'),
+      cntFwd: document.getElementById('cntFwd'),
+      cntCross: document.getElementById('cntCross'),
+      edgeLogList: document.getElementById('edgeLogList'),
+      adjListBox: document.getElementById('adjListBox'),
+      adjMatrixBox: document.getElementById('adjMatrixBox')
+    };
+
+    const NODE_R = 23;
+    const svgEl = (tag, attrs = {}) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    };
+
+    function renderGraphSvg(s) {
+      dom.sccLayer.innerHTML = '';
+      dom.edgesLayer.innerHTML = '';
+      dom.edgeLabelsLayer.innerHTML = '';
+      dom.nodesLayer.innerHTML = '';
+
+      const nMap = {};
+      G.nodes.forEach(n => nMap[n.id] = n);
+
+      // 1. SCC Halos (Tarjan)
+      if (G.algo === 'tarjan' && s.sccs.length) {
+        s.sccs.forEach((comp, idx) => {
+          const pts = comp.map(id => nMap[id]).filter(Boolean);
+          if (!pts.length) return;
+          const col = SCC_COLORS[idx % SCC_COLORS.length];
+          const minX = Math.min(...pts.map(p => p.x)) - 38;
+          const maxX = Math.max(...pts.map(p => p.x)) + 38;
+          const minY = Math.min(...pts.map(p => p.y)) - 42;
+          const maxY = Math.max(...pts.map(p => p.y)) + 38;
+          dom.sccLayer.appendChild(svgEl('rect', {
+            x: minX, y: minY, width: maxX - minX, height: maxY - minY, rx: 18,
+            fill: col.fill, stroke: col.stroke, 'stroke-width': 1.8, 'stroke-dasharray': '5,4'
+          }));
+          const lbl = svgEl('text', { x: minX + 10, y: minY + 14, fill: col.stroke, 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--font-mono)' });
+          lbl.textContent = `SCC #${idx + 1}`;
+          dom.sccLayer.appendChild(lbl);
+        });
+      }
+
+      // 2. Edges
+      const edgeSet = new Set(G.edges.map(e => eid(e.source, e.target)));
+      G.edges.forEach(e => {
+        const u = nMap[e.source], v = nMap[e.target];
+        if (!u || !v) return;
+        const id = eid(e.source, e.target);
+        const es = s.edgeStates[id] || { type: 'UNEXPLORED' };
+        const isActive = s.activeEdge === id;
+
+        let stroke = 'var(--edge-unexplored)', width = 2, dash = '', marker = 'url(#arr-unexplored)';
+        if (es.isBridge) { stroke = 'var(--edge-bridge)'; width = 4; dash = '7,4'; }
+        else if (isActive) { stroke = 'var(--edge-active)'; width = 3.6; marker = 'url(#arr-active)'; }
+        else if (es.type === 'TREE') { stroke = 'var(--edge-tree)'; width = 3; marker = 'url(#arr-tree)'; }
+        else if (es.type === 'BACK') { stroke = 'var(--edge-back)'; width = 3; dash = '6,4'; marker = 'url(#arr-back)'; }
+        else if (es.type === 'FORWARD') { stroke = 'var(--edge-forward)'; width = 2.6; dash = '5,4'; marker = 'url(#arr-forward)'; }
+        else if (es.type === 'CROSS') { stroke = 'var(--edge-cross)'; width = 2.6; dash = '3,4'; marker = 'url(#arr-cross)'; }
+
+        const isBidir = G.directed && e.source !== e.target && edgeSet.has(eid(e.target, e.source));
+        const dx = v.x - u.x, dy = v.y - u.y, dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist, uy = dy / dist;
+
+        let d = '', lx = (u.x + v.x) / 2, ly = (u.y + v.y) / 2;
+        if (e.source === e.target) {
+          d = `M ${u.x + 14} ${u.y - 18} C ${u.x + 56} ${u.y - 68}, ${u.x - 56} ${u.y - 68}, ${u.x - 14} ${u.y - 18}`;
+          lx = u.x; ly = u.y - 62;
+        } else if (isBidir) {
+          const cx = (u.x + v.x) / 2 - uy * 28, cy = (u.y + v.y) / 2 + ux * 28;
+          const sd = Math.hypot(cx - u.x, cy - u.y) || 1, ed = Math.hypot(v.x - cx, v.y - cy) || 1;
+          const sx = u.x + ((cx - u.x) / sd) * (NODE_R + 2), sy = u.y + ((cy - u.y) / sd) * (NODE_R + 2);
+          const ex = v.x - ((v.x - cx) / ed) * (NODE_R + 7), ey = v.y - ((v.y - cy) / ed) * (NODE_R + 7);
+          d = `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`;
+          lx = 0.25 * sx + 0.5 * cx + 0.25 * ex; ly = 0.25 * sy + 0.5 * cy + 0.25 * ey;
+        } else {
+          const sx = u.x + ux * (NODE_R + 2), sy = u.y + uy * (NODE_R + 2);
+          const ex = v.x - ux * (NODE_R + (G.directed ? 7 : 2)), ey = v.y - uy * (NODE_R + (G.directed ? 7 : 2));
+          d = `M ${sx} ${sy} L ${ex} ${ey}`;
+          lx = (sx + ex) / 2 - uy * 12; ly = (sy + ey) / 2 + ux * 12;
+        }
+
+        if (es.inCycle) {
+          dom.edgesLayer.appendChild(svgEl('path', { d, fill: 'none', stroke: 'rgba(244,63,94,0.35)', 'stroke-width': 9, 'stroke-linecap': 'round' }));
+        }
+
+        const pAttrs = { d, fill: 'none', stroke, 'stroke-width': width, class: 'svg-edge', 'pointer-events': 'none' };
+        if (dash) pAttrs['stroke-dasharray'] = dash;
+        if (G.directed) pAttrs['marker-end'] = marker;
+        dom.edgesLayer.appendChild(svgEl('path', pAttrs));
+
+        const hit = svgEl('path', { d, fill: 'none', stroke: 'transparent', 'stroke-width': 16, style: G.tool === 'delete' ? 'cursor:pointer;' : '' });
+        hit.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (G.tool === 'delete') {
+            G.edges = G.edges.filter(x => !(x.source === e.source && x.target === e.target));
+            rebuildGraphLab();
+          }
+        });
+        dom.edgesLayer.appendChild(hit);
+
+        if (es.type !== 'UNEXPLORED' || es.isBridge) {
+          const tag = es.isBridge ? 'BR' : { TREE: 'T', BACK: 'B', FORWARD: 'F', CROSS: 'C' }[es.type];
+          const gL = svgEl('g', { 'pointer-events': 'none' });
+          gL.appendChild(svgEl('rect', { x: lx - 10, y: ly - 9, width: 20, height: 18, rx: 5, fill: 'var(--bg-panel)', stroke, 'stroke-width': 1.3 }));
+          const t = svgEl('text', { x: lx, y: ly + 3.5, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: stroke });
+          t.textContent = tag;
+          gL.appendChild(t);
+          dom.edgeLabelsLayer.appendChild(gL);
+        }
+      });
+
+      // 3. Nodes
+      G.nodes.forEach(n => {
+        const ns = s.nodeStates[n.id] || { state: 'UNVISITED', d: null, f: null, low: null };
+        const isActive = s.activeNode === n.id;
+        const isSrc = G.edgeSourceId === n.id;
+
+        let fill = 'var(--node-white-bg)', stroke = 'var(--node-white-stroke)', text = 'var(--node-white-text)';
+        if (ns.state === 'VISITING') { fill = 'var(--node-gray-bg)'; stroke = 'var(--node-gray-stroke)'; text = 'var(--node-gray-text)'; }
+        else if (ns.state === 'FINISHED') { fill = 'var(--node-black-bg)'; stroke = 'var(--node-black-stroke)'; text = 'var(--node-black-text)'; }
+        if (isSrc) stroke = 'var(--accent)';
+
+        const g = svgEl('g', { class: 'svg-node' });
+        if (isActive) {
+          g.appendChild(svgEl('circle', { cx: n.x, cy: n.y, r: NODE_R + 7, fill: 'none', stroke: '#f59e0b', 'stroke-width': 3, class: 'active-ring' }));
+        }
+        if (ns.isAP) {
+          g.appendChild(svgEl('circle', { cx: n.x, cy: n.y, r: NODE_R + 5, fill: 'none', stroke: '#f43f5e', 'stroke-width': 2.5, 'stroke-dasharray': '4,3' }));
+        }
+        g.appendChild(svgEl('circle', { cx: n.x, cy: n.y, r: NODE_R, fill, stroke, 'stroke-width': isActive || isSrc ? 3.2 : 2.4 }));
+
+        const lbl = svgEl('text', { x: n.x, y: n.y + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: text });
+        lbl.textContent = n.id;
+        g.appendChild(lbl);
+
+        // Timestamp or disc/low pill
+        const showLow = G.algo === 'tarjan' || G.algo === 'bridges';
+        const pillStr = showLow
+          ? `${ns.d ?? '–'}|L:${ns.low ?? '–'}`
+          : `${ns.d ?? '–'}/${ns.f ?? '–'}`;
+        const pw = showLow ? 56 : 44;
+        g.appendChild(svgEl('rect', { x: n.x - pw / 2, y: n.y - NODE_R - 20, width: pw, height: 16, rx: 5, fill: 'var(--bg-panel)', stroke: ns.d ? 'var(--accent-border)' : 'var(--border)', 'stroke-width': 1 }));
+        const ts = svgEl('text', { x: n.x, y: n.y - NODE_R - 8.5, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--text-main)' });
+        ts.textContent = pillStr;
+        g.appendChild(ts);
+
+        if (G.startNode === n.id) {
+          const st = svgEl('text', { x: n.x, y: n.y - NODE_R - 24, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: 'var(--accent-hover)' });
+          st.textContent = 'START';
+          g.appendChild(st);
+        }
+
+        g.addEventListener('pointerdown', ev => {
+          if (G.tool !== 'select') return;
+          ev.stopPropagation();
+          const pt = getSvgPt(ev, dom.svg);
+          G.draggingId = n.id;
+          G.dragOffset = { x: n.x - pt.x, y: n.y - pt.y };
+          dom.svg.setPointerCapture(ev.pointerId);
+        });
+        g.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (G.tool === 'select') {
+            if (G.startNode !== n.id) { G.startNode = n.id; rebuildGraphLab(); }
+          } else if (G.tool === 'addEdge') {
+            if (!G.edgeSourceId) {
+              G.edgeSourceId = n.id;
+              showToast(`Click target node to connect from ${n.id}`);
+              renderGraphStep();
+            } else {
+              const src = G.edgeSourceId, tgt = n.id;
+              G.edgeSourceId = null; hideToast();
+              const dup = G.edges.some(e => (e.source === src && e.target === tgt) || (!G.directed && e.source === tgt && e.target === src));
+              if (!dup && (G.directed || src !== tgt)) { G.edges.push({ source: src, target: tgt }); rebuildGraphLab(); }
+              else renderGraphStep();
+            }
+          } else if (G.tool === 'delete') {
+            G.nodes = G.nodes.filter(x => x.id !== n.id);
+            G.edges = G.edges.filter(x => x.source !== n.id && x.target !== n.id);
+            rebuildGraphLab();
+          }
+        });
+        dom.nodesLayer.appendChild(g);
+      });
+    }
+
+    function renderGraphStep(playAudio = false) {
+      const s = G.snapshots[G.step];
+      if (!s) return;
+      if (playAudio && s.sound && sfx[s.sound]) sfx[s.sound]();
+
+      renderGraphSvg(s);
+
+      // Step & Scrubber
+      const max = Math.max(0, G.snapshots.length - 1);
+      dom.stepPill.textContent = `STEP ${G.step} / ${max}`;
+      dom.narratorText.textContent = s.text;
+      dom.scrubber.max = max;
+      dom.scrubber.value = G.step;
+      document.getElementById('btnStepBack').disabled = G.step <= 0;
+      document.getElementById('btnStepFwd').disabled = G.step >= max;
+
+      // Parenthesis Theorem & Interval Chart
+      dom.parenStream.innerHTML = s.parens.length
+        ? s.parens.map(p => `<span class="${p.startsWith('(') ? 'paren-open' : 'paren-close'}">${p}</span>`).join(' ')
+        : '<span style="color:var(--text-dim);">—</span>';
+
+      const maxT = Math.max(2 * G.nodes.length, s.time, 1);
+      const sortedIds = [...G.nodes].map(n => n.id).sort();
+      dom.intervalChart.innerHTML = sortedIds.map(id => {
+        const ns = s.nodeStates[id];
+        const left = ns.d ? ((ns.d - 1) / maxT) * 100 : 0;
+        const right = ns.f ? (ns.f / maxT) * 100 : (ns.d ? (s.time / maxT) * 100 : 0);
+        const w = Math.max(0, right - left);
+        const bg = ns.state === 'FINISHED' ? 'var(--node-black-stroke)' : 'var(--node-gray-stroke)';
+        return `<div class="interval-row"><span style="width:18px;font-weight:700;">${id}</span><div class="interval-track">${ns.d ? `<div class="interval-bar" style="left:${left}%;width:${Math.max(w, 2)}%;background:${bg};"></div>` : ''}</div><span style="width:40px;text-align:right;color:var(--text-muted);">${ns.d ?? '–'}/${ns.f ?? '–'}</span></div>`;
+      }).join('');
+
+      // Pseudocode
+      const lines = PSEUDOCODES[G.algo];
+      dom.pseudoBadge.textContent = G.algo.toUpperCase();
+      dom.pseudoBox.innerHTML = lines.map((l, i) => `<div class="code-line ${s.line === i + 1 ? 'active' : ''}"><span class="code-ln">${i + 1}</span><span>${l}</span></div>`).join('');
+
+      // Stack
+      dom.stackTitle.textContent = G.algo === 'tarjan' ? 'Tarjan SCC Stack' : (G.algo === 'iterative' ? 'Explicit Stack' : 'Recursion Call Stack');
+      dom.stackDepth.textContent = s.stack.length;
+      dom.metricTime.textContent = s.time;
+      dom.stackBox.innerHTML = s.stack.length
+        ? s.stack.map((f, i) => `<div class="stack-frame ${i === s.stack.length - 1 ? 'top' : ''}"><span>${f.label}</span><span style="font-size:10.5px;color:var(--text-muted);">${f.info}</span></div>`).join('')
+        : '<div style="text-align:center;color:var(--text-dim);padding:20px 0;font-size:11.5px;">Stack is empty</div>';
+
+      // State Table
+      dom.stateTableBody.innerHTML = sortedIds.map(id => {
+        const ns = s.nodeStates[id];
+        const col = ns.state === 'FINISHED' ? 'var(--node-black-stroke)' : (ns.state === 'VISITING' ? 'var(--node-gray-stroke)' : 'var(--node-white-stroke)');
+        const lbl = ns.state === 'FINISHED' ? 'BLACK' : (ns.state === 'VISITING' ? 'GRAY' : 'WHITE');
+        return `<tr><td style="font-weight:800;">${id}${ns.isAP ? ' ★' : ''}</td><td><span class="dot-swatch" style="background:${col};"></span>${lbl}</td><td>${ns.d ?? '–'}</td><td>${ns.f ?? '–'}</td><td>${ns.low ?? '–'}</td><td>${ns.parent ?? '∅'}</td></tr>`;
+      }).join('');
+
+      // Orders & Edges
+      dom.cycleBadge.textContent = s.cycleDetected ? 'Cycle Detected' : 'Acyclic / OK';
+      dom.cycleBadge.className = `badge ${s.cycleDetected ? 'badge-danger' : 'badge-ok'}`;
+      dom.preOrderChips.innerHTML = s.preOrder.length ? s.preOrder.map(x => `<span class="chip">${x}</span>`).join('') : '<span style="color:var(--text-dim);">—</span>';
+      dom.postOrderChips.innerHTML = s.postOrder.length ? s.postOrder.map(x => `<span class="chip">${x}</span>`).join('') : '<span style="color:var(--text-dim);">—</span>';
+
+      if (G.algo === 'toposort' || (G.directed && !s.cycleDetected && G.step === max && s.postOrder.length)) {
+        dom.topoSection.style.display = 'block';
+        const order = G.algo === 'toposort' ? s.topoOrder : [...s.postOrder].reverse();
+        dom.topoOrderChips.innerHTML = s.cycleDetected
+          ? '<span style="color:#f43f5e;font-weight:700;">Invalid (Graph contains a cycle)</span>'
+          : (order.length ? order.map(x => `<span class="chip" style="border-color:var(--accent-border);color:var(--accent-hover);">${x}</span>`).join('') : '<span style="color:var(--text-dim);">—</span>');
+      } else {
+        dom.topoSection.style.display = 'none';
+      }
+
+      if (G.algo === 'tarjan') {
+        dom.extraSummaryBox.innerHTML = `<strong>SCCs (${s.sccs.length}):</strong> ` + (s.sccs.length ? s.sccs.map((c, i) => `{${c.join(',')}}`).join(' ') : 'None yet');
+      } else if (G.algo === 'bridges') {
+        dom.extraSummaryBox.innerHTML = `<strong>Bridges:</strong> ${s.bridges.join(', ') || 'None'} &nbsp;|&nbsp; <strong>Cut Vertices:</strong> ${s.aps.join(', ') || 'None'}`;
+      } else {
+        dom.extraSummaryBox.innerHTML = '';
+      }
+
+      let cT = 0, cB = 0, cF = 0, cC = 0;
+      Object.values(s.edgeStates).forEach(e => {
+        if (e.type === 'TREE') cT++; else if (e.type === 'BACK') cB++; else if (e.type === 'FORWARD') cF++; else if (e.type === 'CROSS') cC++;
+      });
+      dom.cntTree.textContent = cT; dom.cntBack.textContent = cB; dom.cntFwd.textContent = cF; dom.cntCross.textContent = cC;
+      dom.edgeLogList.innerHTML = s.edgeLog.map(x => `<div>• <strong>${x.edge}</strong> → ${x.type}</div>`).join('');
+
+      // Adjacency View
+      const adj = buildAdj(G.nodes, G.edges, G.directed);
+      dom.adjListBox.innerHTML = sortedIds.map(u => `<div><strong>${u}:</strong> [ ${adj[u].map(x => x.to).join(', ')} ]</div>`).join('') || 'Empty';
+      const eSet = new Set();
+      G.edges.forEach(e => { eSet.add(eid(e.source, e.target)); if (!G.directed) eSet.add(eid(e.target, e.source)); });
+      dom.adjMatrixBox.innerHTML = sortedIds.length ? `<table class="data-table"><thead><tr><th></th>${sortedIds.map(i => `<th>${i}</th>`).join('')}</tr></thead><tbody>${sortedIds.map(r => `<tr><th>${r}</th>${sortedIds.map(c => `<td style="color:${eSet.has(eid(r, c)) ? 'var(--accent-hover)' : 'var(--text-dim)'};font-weight:${eSet.has(eid(r, c)) ? 800 : 400};">${eSet.has(eid(r, c)) ? 1 : 0}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+    }
+
+    function getSvgPt(ev, svg) {
+      const r = svg.getBoundingClientRect();
+      return { x: Math.max(36, Math.min(r.width - 36, ev.clientX - r.left)), y: Math.max(54, Math.min(r.height - 36, ev.clientY - r.top)) };
+    }
+    function showToast(msg) { dom.toast.textContent = msg; dom.toast.classList.add('show'); }
+    function hideToast() { dom.toast.classList.remove('show'); }
+
+    function pauseGraph() {
+      G.playing = false;
+      clearInterval(G.timer);
+      document.getElementById('btnPlayPause').textContent = '▶ Play';
+    }
+    function playGraph() {
+      if (G.step >= G.snapshots.length - 1) G.step = 0;
+      G.playing = true;
+      document.getElementById('btnPlayPause').textContent = '❚❚ Pause';
+      clearInterval(G.timer);
+      G.timer = setInterval(() => {
+        if (G.step < G.snapshots.length - 1) { G.step++; renderGraphStep(true); }
+        else pauseGraph();
+      }, Math.round(900 / G.speed));
+    }
+
+    function rebuildGraphLab() {
+      pauseGraph();
+      const sorted = [...G.nodes].sort((a, b) => a.id.localeCompare(b.id));
+      if (!sorted.some(n => n.id === G.startNode)) G.startNode = sorted[0] ? sorted[0].id : '';
+      document.getElementById('startNodeSelect').innerHTML = sorted.map(n => `<option value="${n.id}" ${n.id === G.startNode ? 'selected' : ''}>${n.id}</option>`).join('');
+      G.snapshots = computeTrace();
+      G.step = 0;
+      renderGraphStep();
+    }
+
+    function loadPreset(key) {
+      const p = key.startsWith('random') ? generateRandomPreset(key) : PRESETS[key];
+      if (!p) return;
+      G.directed = p.directed;
+      G.algo = p.algo;
+      G.startNode = p.startNode;
+      const r = dom.svg.getBoundingClientRect();
+      const sx = r.width > 120 ? Math.min(1.2, r.width / 640) : 1;
+      const sy = r.height > 120 ? Math.min(1.2, r.height / 390) : 1;
+      const ox = r.width > 120 ? (r.width - 640 * sx) / 2 : 0;
+      const oy = r.height > 120 ? (r.height - 390 * sy) / 2 : 0;
+      G.nodes = p.nodes.map(n => ({ id: n.id, x: Math.round(n.x * sx + ox), y: Math.round(n.y * sy + oy) }));
+      G.edges = p.edges.map(e => ({ ...e }));
+
+      document.getElementById('algoSelect').value = G.algo;
+      document.getElementById('btnDirDirected').classList.toggle('active', G.directed);
+      document.getElementById('btnDirUndirected').classList.toggle('active', !G.directed);
+      rebuildGraphLab();
+    }
+
+    // SVG Drag & Add Node
+    dom.svg.addEventListener('pointermove', ev => {
+      if (!G.draggingId) return;
+      const pt = getSvgPt(ev, dom.svg);
+      const n = G.nodes.find(x => x.id === G.draggingId);
+      if (n) { n.x = pt.x + G.dragOffset.x; n.y = pt.y + G.dragOffset.y; renderGraphSvg(G.snapshots[G.step]); }
+    });
+    dom.svg.addEventListener('pointerup', ev => {
+      if (G.draggingId) { G.draggingId = null; try { dom.svg.releasePointerCapture(ev.pointerId); } catch (_) {} }
+    });
+    dom.svg.addEventListener('click', ev => {
+      if (G.tool === 'addNode') {
+        const pt = getSvgPt(ev, dom.svg);
+        const existing = new Set(G.nodes.map(n => n.id));
+        let id = 'A';
+        for (let i = 0; i < 26; i++) { const c = String.fromCharCode(65 + i); if (!existing.has(c)) { id = c; break; } }
+        if (existing.has(id)) { let k = 1; while (existing.has(`V${k}`)) k++; id = `V${k}`; }
+        G.nodes.push({ id, x: pt.x, y: pt.y });
+        rebuildGraphLab();
+      } else if (G.edgeSourceId) { G.edgeSourceId = null; hideToast(); renderGraphStep(); }
+    });
+
+    // =========================================================================
+    // 6. GRID & MAZE LAB MODE (CANVAS)
+    // =========================================================================
+    const M = {
+      rows: 15, cols: 25, cell: 24,
+      grid: [], // 0 empty, 1 wall
+      start: { r: 1, c: 1 }, goal: { r: 13, c: 23 },
+      tool: 'wall', move8: false, painting: false,
+      running: false, timer: null,
+      stack: [], visited: new Set(), parent: {}, dead: new Set(), path: [],
+      backtracks: 0, found: false
+    };
+    const mCanvas = document.getElementById('mazeCanvas');
+    const mCtx = mCanvas.getContext('2d');
+
+    function initMaze(rows = M.rows, cols = M.cols) {
+      stopMaze();
+      M.rows = rows; M.cols = cols;
+      M.grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+      M.start = { r: 1, c: 1 };
+      M.goal = { r: rows - 2, c: cols - 2 };
+      resetMazeSearch();
+      resizeMazeCanvas();
+    }
+
+    function resizeMazeCanvas() {
+      const stage = mCanvas.parentElement.getBoundingClientRect();
+      const maxW = Math.max(300, stage.width - 28), maxH = Math.max(220, stage.height - 28);
+      M.cell = Math.max(12, Math.floor(Math.min(maxW / M.cols, maxH / M.rows)));
+      mCanvas.width = M.cols * M.cell;
+      mCanvas.height = M.rows * M.cell;
+      drawMaze();
+    }
+
+    function resetMazeSearch() {
+      stopMaze();
+      M.stack = [{ ...M.start }];
+      M.visited = new Set([`${M.start.r},${M.start.c}`]);
+      M.parent = {}; M.dead = new Set(); M.path = [];
+      M.backtracks = 0; M.found = false;
+      updateMazeStats('Ready');
+      drawMaze();
+    }
+
+    function stopMaze() {
+      M.running = false;
+      clearInterval(M.timer);
+      document.getElementById('btnMazeRun').textContent = '▶ Run DFS';
+    }
+
+    function updateMazeStats(status) {
+      document.getElementById('mazeStatus').textContent = status;
+      document.getElementById('mazeVisited').textContent = M.visited.size;
+      document.getElementById('mazeBacktracks').textContent = M.backtracks;
+      document.getElementById('mazePathLen').textContent = M.path.length;
+      document.getElementById('mazeStackLen').textContent = M.stack.length;
+    }
+
+    function drawMaze() {
+      const c = M.cell;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+
+      for (let r = 0; r < M.rows; r++) {
+        for (let col = 0; col < M.cols; col++) {
+          const key = `${r},${col}`;
+          let fill = isDark ? '#0f172a' : '#ffffff';
+          if (M.grid[r][col] === 1) fill = isDark ? '#334155' : '#1e293b';
+          else if (M.dead.has(key)) fill = isDark ? '#1e293b' : '#e2e8f0';
+          else if (M.visited.has(key)) fill = 'rgba(56, 189, 248, 0.35)';
+          mCtx.fillStyle = fill;
+          mCtx.fillRect(col * c, r * c, c, c);
+          mCtx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
+          mCtx.lineWidth = 0.6;
+          mCtx.strokeRect(col * c, r * c, c, c);
+        }
+      }
+
+      // Draw Active Stack
+      mCtx.fillStyle = 'rgba(245, 158, 11, 0.55)';
+      M.stack.forEach(p => mCtx.fillRect(p.c * c + 2, p.r * c + 2, c - 4, c - 4));
+
+      // Draw Final Path
+      if (M.path.length) {
+        mCtx.fillStyle = '#10b981';
+        M.path.forEach(p => mCtx.fillRect(p.c * c + 3, p.r * c + 3, c - 6, c - 6));
+      }
+
+      // Start & Goal
+      mCtx.fillStyle = '#22c55e';
+      mCtx.fillRect(M.start.c * c + 2, M.start.r * c + 2, c - 4, c - 4);
+      mCtx.fillStyle = '#ef4444';
+      mCtx.fillRect(M.goal.c * c + 2, M.goal.r * c + 2, c - 4, c - 4);
+
+      mCtx.fillStyle = '#fff';
+      mCtx.font = `bold ${Math.max(10, c * 0.52)}px system-ui`;
+      mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
+      mCtx.fillText('S', M.start.c * c + c / 2, M.start.r * c + c / 2 + 1);
+      mCtx.fillText('G', M.goal.c * c + c / 2, M.goal.r * c + c / 2 + 1);
+    }
+
+    function stepMazeDfs() {
+      if (M.found || !M.stack.length) {
+        stopMaze();
+        if (!M.found) updateMazeStats('No Path Found');
+        return;
+      }
+      const curr = M.stack[M.stack.length - 1];
+      if (curr.r === M.goal.r && curr.c === M.goal.c) {
+        M.found = true;
+        let k = `${curr.r},${curr.c}`;
+        while (k) {
+          const [rr, cc] = k.split(',').map(Number);
+          M.path.push({ r: rr, c: cc });
+          k = M.parent[k];
+        }
+        M.path.reverse();
+        stopMaze();
+        sfx.complete();
+        updateMazeStats('Goal Reached!');
+        drawMaze();
+        return;
+      }
+
+      const dirs = M.move8
+        ? [[-1,0],[0,1],[1,0],[0,-1],[-1,1],[1,1],[1,-1],[-1,-1]]
+        : [[-1,0],[0,1],[1,0],[0,-1]];
+
+      let moved = false;
+      for (const [dr, dc] of dirs) {
+        const nr = curr.r + dr, nc = curr.c + dc, key = `${nr},${nc}`;
+        if (nr >= 0 && nr < M.rows && nc >= 0 && nc < M.cols && M.grid[nr][nc] === 0 && !M.visited.has(key)) {
+          M.visited.add(key);
+          M.parent[key] = `${curr.r},${curr.c}`;
+          M.stack.push({ r: nr, c: nc });
+          moved = true;
+          break;
+        }
+      }
+      if (!moved) {
+        M.dead.add(`${curr.r},${curr.c}`);
+        M.stack.pop();
+        M.backtracks++;
+      }
+      updateMazeStats('Exploring...');
+      drawMaze();
+    }
+
+    function generateMaze(animated = false) {
+      stopMaze();
+      M.grid = Array.from({ length: M.rows }, () => Array(M.cols).fill(1));
+      const carve = (r, c) => { M.grid[r][c] = 0; };
+      const stack = [{ r: 1, c: 1 }];
+      carve(1, 1);
+
+      const stepCarve = () => {
+        if (!stack.length) {
+          M.grid[M.start.r][M.start.c] = 0;
+          M.grid[M.goal.r][M.goal.c] = 0;
+          resetMazeSearch();
+          return false;
+        }
+        const curr = stack[stack.length - 1];
+        const dirs = [[-2,0],[0,2],[2,0],[0,-2]].sort(() => Math.random() - 0.5);
+        for (const [dr, dc] of dirs) {
+          const nr = curr.r + dr, nc = curr.c + dc;
+          if (nr > 0 && nr < M.rows - 1 && nc > 0 && nc < M.cols - 1 && M.grid[nr][nc] === 1) {
+            carve(curr.r + dr / 2, curr.c + dc / 2);
+            carve(nr, nc);
+            stack.push({ r: nr, c: nc });
+            return true;
+          }
+        }
+        stack.pop();
+        return true;
+      };
+
+      if (!animated) {
+        while (stepCarve()) {}
+      } else {
+        M.timer = setInterval(() => {
+          if (!stepCarve()) clearInterval(M.timer);
+          drawMaze();
+        }, 16);
+      }
+    }
+
+    function handleMazePointer(ev) {
+      const rect = mCanvas.getBoundingClientRect();
+      const c = Math.floor((ev.clientX - rect.left) / M.cell);
+      const r = Math.floor((ev.clientY - rect.top) / M.cell);
+      if (r < 0 || r >= M.rows || c < 0 || c >= M.cols) return;
+      if (M.tool === 'wall' && !(r === M.start.r && c === M.start.c) && !(r === M.goal.r && c === M.goal.c)) M.grid[r][c] = 1;
+      else if (M.tool === 'erase') M.grid[r][c] = 0;
+      else if (M.tool === 'start') { M.start = { r, c }; M.grid[r][c] = 0; }
+      else if (M.tool === 'goal') { M.goal = { r, c }; M.grid[r][c] = 0; }
+      resetMazeSearch();
+    }
+    mCanvas.addEventListener('pointerdown', ev => { M.painting = true; handleMazePointer(ev); });
+    mCanvas.addEventListener('pointermove', ev => { if (M.painting) handleMazePointer(ev); });
+    window.addEventListener('pointerup', () => { M.painting = false; });
+
+    // =========================================================================
+    // 7. HANDS-ON DIY CHALLENGE MODE (EXAM PRACTICE)
+    // =========================================================================
+    const DIY = {
+      nodes: [], edges: [], directed: true,
+      tasks: [], idx: 0, score: 0, attempts: 0, correct: 0, streak: 0,
+      revealedNodes: {}, revealedEdges: {}
+    };
+
+    function initDiy(presetKey = 'clrs') {
+      const p = PRESETS[presetKey] || PRESETS.clrs;
+      const svg = document.getElementById('diySvg');
+      const r = svg.getBoundingClientRect();
+      const sx = r.width > 120 ? Math.min(1.2, r.width / 640) : 1;
+      const sy = r.height > 120 ? Math.min(1.15, r.height / 390) : 1;
+      const ox = r.width > 120 ? (r.width - 640 * sx) / 2 : 0;
+      const oy = r.height > 120 ? (r.height - 390 * sy) / 2 : 0;
+      DIY.nodes = p.nodes.map(n => ({ id: n.id, x: Math.round(n.x * sx + ox), y: Math.round(n.y * sy + oy) }));
+      DIY.edges = p.edges.map(e => ({ ...e }));
+      DIY.directed = true;
+      DIY.score = 0; DIY.attempts = 0; DIY.correct = 0; DIY.streak = 0;
+      DIY.revealedNodes = {}; DIY.revealedEdges = {};
+      DIY.nodes.forEach(n => DIY.revealedNodes[n.id] = 'UNVISITED');
+
+      // Pre-compute CLRS DFS tasks (node discovery + non-tree edge classification)
+      const adj = buildAdj(DIY.nodes, DIY.edges, true);
+      const ns = {};
+      DIY.nodes.forEach(n => ns[n.id] = { state: 'UNVISITED', d: 0 });
+      let t = 0;
+      DIY.tasks = [];
+
+      function sim(u) {
+        t++; ns[u].state = 'VISITING'; ns[u].d = t;
+        DIY.tasks.push({ kind: 'node', expected: u, reason: `Alphabetically first unvisited vertex/neighbor is ${u}.` });
+        for (const { to: v, edgeId } of adj[u]) {
+          if (ns[v].state === 'UNVISITED') {
+            DIY.tasks.push({ kind: 'edge', edgeId, u, v, expected: 'TREE', reason: `${v} is WHITE (unvisited), so (${u}→${v}) is a TREE edge.` });
+            sim(v);
+          } else if (ns[v].state === 'VISITING') {
+            DIY.tasks.push({ kind: 'edge', edgeId, u, v, expected: 'BACK', reason: `${v} is GRAY (on active stack), so (${u}→${v}) is a BACK edge.` });
+          } else {
+            const et = ns[u].d < ns[v].d ? 'FORWARD' : 'CROSS';
+            DIY.tasks.push({ kind: 'edge', edgeId, u, v, expected: et, reason: `${v} is BLACK with d[${u}] ${et === 'FORWARD' ? '<' : '>'} d[${v}], so (${u}→${v}) is a ${et} edge.` });
+          }
+        }
+        ns[u].state = 'FINISHED';
+        DIY.tasks.push({ kind: 'autoFinish', node: u });
+      }
+      [...DIY.nodes].sort((a, b) => a.id.localeCompare(b.id)).forEach(n => { if (ns[n.id].state === 'UNVISITED') sim(n.id); });
+
+      DIY.idx = 0;
+      document.getElementById('diyFeedback').className = 'diy-feedback';
+      advanceDiyAuto();
+      renderDiy();
+    }
+
+    function advanceDiyAuto() {
+      while (DIY.idx < DIY.tasks.length && DIY.tasks[DIY.idx].kind === 'autoFinish') {
+        DIY.revealedNodes[DIY.tasks[DIY.idx].node] = 'FINISHED';
+        DIY.idx++;
+      }
+    }
+
+    function updateDiyScore() {
+      document.getElementById('diyScore').textContent = DIY.score;
+      document.getElementById('diyStreak').textContent = DIY.streak;
+      document.getElementById('diyAcc').textContent = DIY.attempts ? `${Math.round((DIY.correct / DIY.attempts) * 100)}%` : '100%';
+    }
+
+    function handleDiyAnswer(answer) {
+      const task = DIY.tasks[DIY.idx];
+      if (!task) return;
+      DIY.attempts++;
+      const fb = document.getElementById('diyFeedback');
+      if (answer === task.expected) {
+        DIY.correct++; DIY.streak++; DIY.score += 10 + DIY.streak * 2;
+        sfx.correct();
+        fb.textContent = `✓ Correct! ${task.reason}`;
+        fb.className = 'diy-feedback ok';
+        if (task.kind === 'node') DIY.revealedNodes[task.expected] = 'VISITING';
+        else if (task.kind === 'edge') DIY.revealedEdges[task.edgeId] = task.expected;
+        DIY.idx++;
+        advanceDiyAuto();
+      } else {
+        DIY.streak = 0;
+        sfx.wrong();
+        fb.textContent = `✗ Not quite. Hint: ${task.reason}`;
+        fb.className = 'diy-feedback err';
+      }
+      updateDiyScore();
+      renderDiy();
+    }
+
+    function renderDiy() {
+      const eLayer = document.getElementById('diyEdgesLayer');
+      const nLayer = document.getElementById('diyNodesLayer');
+      eLayer.innerHTML = ''; nLayer.innerHTML = '';
+      const nMap = {}; DIY.nodes.forEach(n => nMap[n.id] = n);
+      const task = DIY.tasks[DIY.idx];
+
+      DIY.edges.forEach(e => {
+        const u = nMap[e.source], v = nMap[e.target];
+        const id = eid(e.source, e.target);
+        const type = DIY.revealedEdges[id];
+        const isPromptEdge = task && task.kind === 'edge' && task.edgeId === id;
+        let stroke = 'var(--edge-unexplored)', marker = 'url(#diy-arr-un)', w = 2, dash = '';
+        if (isPromptEdge) { stroke = '#fbbf24'; w = 4; }
+        else if (type === 'TREE') { stroke = 'var(--edge-tree)'; marker = 'url(#diy-arr-tree)'; w = 3; }
+        else if (type === 'BACK') { stroke = 'var(--edge-back)'; marker = 'url(#diy-arr-back)'; w = 3; dash = '6,4'; }
+        else if (type === 'FORWARD') { stroke = 'var(--edge-forward)'; marker = 'url(#diy-arr-fwd)'; w = 2.6; dash = '5,4'; }
+        else if (type === 'CROSS') { stroke = 'var(--edge-cross)'; marker = 'url(#diy-arr-cross)'; w = 2.6; dash = '3,4'; }
+
+        const dx = v.x - u.x, dy = v.y - u.y, dist = Math.hypot(dx, dy) || 1;
+        const sx = u.x + (dx / dist) * (NODE_R + 2), sy = u.y + (dy / dist) * (NODE_R + 2);
+        const ex = v.x - (dx / dist) * (NODE_R + 7), ey = v.y - (dy / dist) * (NODE_R + 7);
+        const p = svgEl('path', { d: `M ${sx} ${sy} L ${ex} ${ey}`, fill: 'none', stroke, 'stroke-width': w, 'marker-end': marker });
+        if (dash) p.setAttribute('stroke-dasharray', dash);
+        eLayer.appendChild(p);
+      });
+
+      DIY.nodes.forEach(n => {
+        const st = DIY.revealedNodes[n.id];
+        let fill = 'var(--node-white-bg)', stroke = 'var(--node-white-stroke)', text = 'var(--node-white-text)';
+        if (st === 'VISITING') { fill = 'var(--node-gray-bg)'; stroke = 'var(--node-gray-stroke)'; text = 'var(--node-gray-text)'; }
+        else if (st === 'FINISHED') { fill = 'var(--node-black-bg)'; stroke = 'var(--node-black-stroke)'; text = 'var(--node-black-text)'; }
+
+        const g = svgEl('g', { style: 'cursor:pointer;' });
+        g.appendChild(svgEl('circle', { cx: n.x, cy: n.y, r: NODE_R, fill, stroke, 'stroke-width': 2.6 }));
+        const t = svgEl('text', { x: n.x, y: n.y + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: text });
+        t.textContent = n.id;
+        g.appendChild(t);
+        g.addEventListener('click', () => {
+          if (task && task.kind === 'node') handleDiyAnswer(n.id);
+        });
+        nLayer.appendChild(g);
+      });
+
+      const title = document.getElementById('diyPromptTitle');
+      const sub = document.getElementById('diyPromptSub');
+      const btns = document.getElementById('diyEdgeButtons');
+      if (!task) {
+        title.textContent = '🎉 Challenge Complete!';
+        sub.textContent = `Final Score: ${DIY.score} | Accuracy: ${document.getElementById('diyAcc').textContent}`;
+        btns.style.display = 'none';
+        sfx.complete();
+      } else if (task.kind === 'node') {
+        title.textContent = 'Click the next vertex DFS will discover!';
+        sub.textContent = 'Follow CLRS alphabetical neighbor tie-breaking.';
+        btns.style.display = 'none';
+      } else {
+        title.textContent = `Classify highlighted edge (${task.u} → ${task.v}):`;
+        sub.textContent = `Node ${task.v} is currently ${DIY.revealedNodes[task.v]}.`;
+        btns.style.display = 'flex';
+      }
+      updateDiyScore();
+    }
+
+    // =========================================================================
+    // 8. GLOBAL EVENT WIRING
+    // =========================================================================
+    // Workspace Tabs
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.workspace').forEach(w => w.classList.remove('active'));
+        tab.classList.add('active');
+        const ws = tab.dataset.workspace;
+        document.getElementById(`ws-${ws}`).classList.add('active');
+        pauseGraph(); stopMaze();
+        if (ws === 'maze') resizeMazeCanvas();
+        if (ws === 'diy' && !DIY.nodes.length) initDiy(document.getElementById('diyPresetSelect').value);
+      });
+    });
+
+    // Graph Controls
+    document.getElementById('algoSelect').addEventListener('change', e => {
+      G.algo = e.target.value;
+      if (G.algo === 'tarjan' || G.algo === 'toposort') G.directed = true;
+      if (G.algo === 'bridges') G.directed = false;
+      document.getElementById('btnDirDirected').classList.toggle('active', G.directed);
+      document.getElementById('btnDirUndirected').classList.toggle('active', !G.directed);
+      rebuildGraphLab();
+    });
+    document.getElementById('presetSelect').addEventListener('change', e => loadPreset(e.target.value));
+    document.getElementById('btnDirDirected').addEventListener('click', () => { G.directed = true; document.getElementById('btnDirDirected').classList.add('active'); document.getElementById('btnDirUndirected').classList.remove('active'); rebuildGraphLab(); });
+    document.getElementById('btnDirUndirected').addEventListener('click', () => { G.directed = false; document.getElementById('btnDirUndirected').classList.add('active'); document.getElementById('btnDirDirected').classList.remove('active'); rebuildGraphLab(); });
+    document.getElementById('btnScopeForest').addEventListener('click', () => { G.fullGraph = true; document.getElementById('btnScopeForest').classList.add('active'); document.getElementById('btnScopeSingle').classList.remove('active'); rebuildGraphLab(); });
+    document.getElementById('btnScopeSingle').addEventListener('click', () => { G.fullGraph = false; document.getElementById('btnScopeSingle').classList.add('active'); document.getElementById('btnScopeForest').classList.remove('active'); rebuildGraphLab(); });
+    document.getElementById('startNodeSelect').addEventListener('change', e => { G.startNode = e.target.value; rebuildGraphLab(); });
+
+    document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => {
+      G.tool = b.dataset.tool; G.edgeSourceId = null; hideToast();
+      document.querySelectorAll('.tool-btn').forEach(x => x.classList.toggle('btn-active', x === b));
+      renderGraphStep();
+    }));
+    document.getElementById('btnClearGraph').addEventListener('click', () => { G.nodes = []; G.edges = []; rebuildGraphLab(); });
+
+    // Playback & Scrubber
+    document.getElementById('btnPlayPause').addEventListener('click', () => G.playing ? pauseGraph() : playGraph());
+    document.getElementById('btnReset').addEventListener('click', () => { pauseGraph(); G.step = 0; renderGraphStep(); });
+    document.getElementById('btnStepBack').addEventListener('click', () => { pauseGraph(); if (G.step > 0) { G.step--; renderGraphStep(true); } });
+    document.getElementById('btnStepFwd').addEventListener('click', () => { pauseGraph(); if (G.step < G.snapshots.length - 1) { G.step++; renderGraphStep(true); } });
+    dom.scrubber.addEventListener('input', e => { pauseGraph(); G.step = Number(e.target.value); renderGraphStep(); });
+    document.getElementById('speedSlider').addEventListener('input', e => {
+      G.speed = parseFloat(e.target.value);
+      document.getElementById('speedVal').textContent = `${G.speed.toFixed(2).replace(/\.00$/, '.0')}x`;
+      if (G.playing) playGraph();
+    });
+    document.getElementById('btnToggleIntervals').addEventListener('click', () => dom.intervalChart.classList.toggle('open'));
+
+    // Inspector Tabs
+    document.querySelectorAll('.insp-tab').forEach(t => t.addEventListener('click', () => {
+      document.querySelectorAll('.insp-tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(`itab-${t.dataset.itab}`).classList.add('active');
+    }));
+
+    // Maze Controls
+    document.getElementById('mazeSizeSelect').addEventListener('change', e => { const [r, c] = e.target.value.split(',').map(Number); initMaze(r, c); });
+    document.querySelectorAll('.maze-tool').forEach(b => b.addEventListener('click', () => {
+      M.tool = b.dataset.mtool;
+      document.querySelectorAll('.maze-tool').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.getElementById('btnMove4').addEventListener('click', () => { M.move8 = false; document.getElementById('btnMove4').classList.add('active'); document.getElementById('btnMove8').classList.remove('active'); });
+    document.getElementById('btnMove8').addEventListener('click', () => { M.move8 = true; document.getElementById('btnMove8').classList.add('active'); document.getElementById('btnMove4').classList.remove('active'); });
+    document.getElementById('btnGenMazeInstant').addEventListener('click', () => generateMaze(false));
+    document.getElementById('btnGenMazeAnim').addEventListener('click', () => generateMaze(true));
+    document.getElementById('btnMazeRun').addEventListener('click', () => {
+      if (M.running) { stopMaze(); return; }
+      if (M.found || !M.stack.length) resetMazeSearch();
+      M.running = true;
+      document.getElementById('btnMazeRun').textContent = '❚❚ Pause';
+      const fps = Number(document.getElementById('mazeSpeed').value);
+      M.timer = setInterval(stepMazeDfs, Math.max(8, Math.round(1000 / fps)));
+    });
+    document.getElementById('btnMazeStep').addEventListener('click', () => { stopMaze(); stepMazeDfs(); });
+    document.getElementById('btnMazeClearPath').addEventListener('click', resetMazeSearch);
+    document.getElementById('btnMazeClearAll').addEventListener('click', () => initMaze(M.rows, M.cols));
+
+    // DIY Controls
+    document.getElementById('btnDiyRestart').addEventListener('click', () => initDiy(document.getElementById('diyPresetSelect').value));
+    document.getElementById('diyPresetSelect').addEventListener('change', e => initDiy(e.target.value));
+    document.querySelectorAll('.diy-edge-choice').forEach(b => b.addEventListener('click', () => handleDiyAnswer(b.dataset.etype)));
+
+    // Global Utilities (Theme, Audio, JSON, Guide, Keyboard)
+    document.getElementById('btnThemeToggle').addEventListener('click', e => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      e.target.textContent = isDark ? '☾ Dark' : '☀ Light';
+      drawMaze();
+    });
+    document.getElementById('btnSoundToggle').addEventListener('click', e => {
+      sfx.enabled = !sfx.enabled;
+      e.target.textContent = sfx.enabled ? '🔊 Audio' : '🔇 Muted';
+      e.target.classList.toggle('btn-active', sfx.enabled);
+    });
+
+    const jsonModal = document.getElementById('jsonModal');
+    document.getElementById('btnJsonModal').addEventListener('click', () => {
+      document.getElementById('jsonTextarea').value = JSON.stringify({ directed: G.directed, startNode: G.startNode, nodes: G.nodes, edges: G.edges }, null, 2);
+      document.getElementById('jsonError').style.display = 'none';
+      jsonModal.classList.add('open');
+    });
+    document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.remove('open'));
+    document.getElementById('btnCopyJson').addEventListener('click', () => {
+      const ta = document.getElementById('jsonTextarea');
+      ta.select(); document.execCommand('copy');
+    });
+    document.getElementById('btnImportJson').addEventListener('click', () => {
+      try {
+        const data = JSON.parse(document.getElementById('jsonTextarea').value);
+        if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error('JSON must contain "nodes" and "edges" arrays.');
+        G.nodes = data.nodes; G.edges = data.edges;
+        if (typeof data.directed === 'boolean') G.directed = data.directed;
+        if (data.startNode) G.startNode = data.startNode;
+        jsonModal.classList.remove('open');
+        rebuildGraphLab();
+      } catch (err) {
+        const el = document.getElementById('jsonError');
+        el.textContent = err.message; el.style.display = 'block';
+      }
+    });
+
+    const guideModal = document.getElementById('guideModal');
+    document.getElementById('btnGuideModal').addEventListener('click', () => guideModal.classList.add('open'));
+    document.getElementById('btnCloseGuide').addEventListener('click', () => guideModal.classList.remove('open'));
+    document.getElementById('btnCloseGuide2').addEventListener('click', () => guideModal.classList.remove('open'));
+
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (!document.getElementById('ws-graph').classList.contains('active')) return;
+      if (e.code === 'Space') { e.preventDefault(); G.playing ? pauseGraph() : playGraph(); }
+      else if (e.code === 'ArrowRight') { pauseGraph(); if (G.step < G.snapshots.length - 1) { G.step++; renderGraphStep(true); } }
+      else if (e.code === 'ArrowLeft') { pauseGraph(); if (G.step > 0) { G.step--; renderGraphStep(true); } }
+      else if (e.key === 'r' || e.key === 'R') { pauseGraph(); G.step = 0; renderGraphStep(); }
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('ws-maze').classList.contains('active')) resizeMazeCanvas();
+    });
+
+    // Boot
+    window.addEventListener('load', () => {
+      loadPreset('clrs');
+      initMaze(15, 25);
+    });
+  })();
+  </script>
+</body>
+</html>

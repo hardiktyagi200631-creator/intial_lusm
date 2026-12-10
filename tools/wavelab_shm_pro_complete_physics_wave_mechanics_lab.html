@@ -1,0 +1,2734 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveLab SHM Pro — Physics & Wave Mechanics Lab</title>
+    <style>
+        /* =====================================================================
+           ZERO-DEPENDENCY LABORATORY DESIGN SYSTEM (CSS VARIABLES & UTILITIES)
+           ===================================================================== */
+        :root {
+            --bg-canvas: #050811;
+            --bg-panel: rgba(12, 19, 34, 0.86);
+            --bg-card: rgba(15, 23, 42, 0.92);
+            --bg-input: #090e1a;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --border-active: rgba(34, 211, 238, 0.45);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --cyan: #22d3ee;
+            --amber: #fbbf24;
+            --rose: #f43f5e;
+            --emerald: #10b981;
+            --violet: #a78bfa;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(circle at 10% 15%, rgba(34, 211, 238, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 85%, rgba(167, 139, 250, 0.06) 0%, transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.4;
+        }
+
+        /* Layout Containers */
+        .app-header {
+            background: var(--bg-panel);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .container {
+            max-width: 1640px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.25));
+            border: 1px solid var(--border-active);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 16px rgba(34, 211, 238, 0.2);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-pro {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.14);
+            color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Workbench Navigation Tabs */
+        .tab-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 16px 0 16px;
+        }
+
+        .tab-btn {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.18s ease;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(14, 165, 233, 0.15));
+            border-color: var(--cyan);
+            color: #fff;
+            box-shadow: 0 0 16px rgba(34, 211, 238, 0.2);
+        }
+
+        .tab-num {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--cyan);
+        }
+
+        /* Utility Toolbar (Practical Scenarios, Missions, Stopwatch, Audio, CSV) */
+        .utility-strip {
+            padding: 8px 16px 0 16px;
+        }
+
+        .utility-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 8px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tool-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-right: 2px;
+        }
+
+        select.lab-select {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-family: var(--font-sans);
+            outline: none;
+            cursor: pointer;
+        }
+
+        select.lab-select:focus {
+            border-color: var(--cyan);
+        }
+
+        /* Buttons */
+        .btn {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 6px 11px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: rgba(51, 65, 85, 0.9);
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+
+        .btn-primary {
+            background: var(--cyan);
+            color: #040812;
+            border-color: var(--cyan);
+            font-weight: 700;
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: #67e8f9;
+        }
+
+        .btn-sm {
+            padding: 4px 9px;
+            font-size: 11px;
+            border-radius: 7px;
+        }
+
+        .btn-pill {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pill:hover {
+            color: #fff;
+            border-color: rgba(148, 163, 184, 0.4);
+        }
+
+        .btn-pill.active {
+            background: rgba(34, 211, 238, 0.18);
+            border-color: var(--cyan);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.2);
+        }
+
+        .btn-pill.active-amber {
+            background: rgba(251, 191, 36, 0.18);
+            border-color: var(--amber);
+            color: #fef3c7;
+        }
+
+        /* Main Grid Workspace */
+        .workspace {
+            padding: 12px 16px 20px 16px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            flex: 1;
+        }
+
+        @media (min-width: 1080px) {
+            .workspace {
+                grid-template-columns: minmax(0, 8fr) minmax(340px, 4fr);
+            }
+        }
+
+        .col-left, .col-right {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Glass Panel Cards */
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .panel-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .dot-live {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        /* Canvas Wrappers */
+        .canvas-box {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            background: rgba(5, 9, 20, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .sub-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 720px) {
+            .sub-grid-2-asym {
+                grid-template-columns: 7fr 5fr;
+            }
+            .sub-grid-2-even {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Telemetry Badges */
+        .telemetry-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+        }
+
+        .stat-chip {
+            background: rgba(9, 14, 26, 0.9);
+            border: 1px solid var(--border-subtle);
+            padding: 4px 9px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-chip span.lbl { color: var(--text-secondary); }
+        .stat-chip span.val-c { color: var(--cyan); font-weight: 700; }
+        .stat-chip span.val-e { color: var(--emerald); font-weight: 700; }
+        .stat-chip span.val-a { color: var(--amber); font-weight: 700; }
+        .stat-chip span.val-v { color: var(--violet); font-weight: 700; }
+        .stat-chip span.val-r { color: var(--rose); font-weight: 700; }
+
+        /* Sliders & Controls */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .control-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .control-label-row label {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .control-readout {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--cyan);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            outline: none;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--cyan);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+        }
+
+        input[type="range"].s-amber::-webkit-slider-thumb {
+            background: var(--amber);
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+        }
+
+        input[type="range"].s-rose::-webkit-slider-thumb {
+            background: var(--rose);
+            box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+        }
+
+        input[type="range"].s-violet::-webkit-slider-thumb {
+            background: var(--violet);
+            box-shadow: 0 0 8px rgba(167, 139, 250, 0.65);
+        }
+
+        /* Energy Bar */
+        .energy-bar-track {
+            width: 100%;
+            height: 14px;
+            border-radius: 999px;
+            background: #090e1a;
+            border: 1px solid var(--border-subtle);
+            padding: 2px;
+            display: flex;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .energy-seg-ke { background: linear-gradient(90deg, #d97706, #fbbf24); border-radius: 999px 0 0 999px; transition: width 0.06s linear; }
+        .energy-seg-pe { background: linear-gradient(90deg, #0284c7, #22d3ee); transition: width 0.06s linear; }
+        .energy-seg-th { background: linear-gradient(90deg, #e11d48, #fb7185); border-radius: 0 999px 999px 0; transition: width 0.06s linear; }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .mini-box {
+            background: rgba(9, 14, 26, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 6px 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        /* Formula Inspector Box */
+        .formula-box {
+            background: rgba(6, 10, 20, 0.92);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            border-left: 3px solid var(--cyan);
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Mission Drawer / Card */
+        .mission-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.9));
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .mission-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .status-pending { background: rgba(251, 191, 36, 0.15); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+        .status-pass { background: rgba(16, 185, 129, 0.2); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.5); }
+
+        /* Floating Stopwatch HUD */
+        .stopwatch-hud {
+            background: rgba(9, 14, 26, 0.95);
+            border: 1px solid var(--border-active);
+            border-radius: 10px;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .hidden { display: none !important; }
+        .checkbox-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11.5px;
+            color: #cbd5e1;
+        }
+        .checkbox-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         TOP HEADER: BRAND, LIVE PHYSICS TELEMETRY & TRANSPORT CONTROLS
+         ===================================================================== -->
+    <header class="app-header">
+        <div class="container header-row">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2">
+                        <path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0" stroke-linecap="round"/>
+                        <circle cx="12" cy="12" r="2.2" fill="#22d3ee"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">
+                        WaveLab SHM Pro
+                        <span class="badge-pro">Full Physics Suite</span>
+                    </div>
+                    <div class="brand-sub">Harmonic Oscillators, Coupled Modes, Spatial Waves & 2D Lissajous</div>
+                </div>
+            </div>
+
+            <!-- Live Global Telemetry -->
+            <div class="telemetry-strip" id="global-telemetry">
+                <div class="stat-chip"><span class="lbl">ω₀:</span><span class="val-c" id="hud-omega">3.16</span><span class="lbl">rad/s</span></div>
+                <div class="stat-chip"><span class="lbl">T:</span><span class="val-e" id="hud-period">1.99</span><span class="lbl">s</span></div>
+                <div class="stat-chip"><span class="lbl">f:</span><span class="val-a" id="hud-freq">0.50</span><span class="lbl">Hz</span></div>
+                <div class="stat-chip"><span class="lbl">ζ:</span><span class="val-v" id="hud-zeta">0.00</span></div>
+                <div class="stat-chip"><span class="lbl">Q:</span><span class="val-r" id="hud-q">∞</span></div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="tool-group">
+                <button id="btn-play" class="btn btn-primary">Pause</button>
+                <button id="btn-step" class="btn" title="Advance 1 physics frame">Step +</button>
+                <button id="btn-reset" class="btn" title="Reset current workbench">Reset</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         WORKBENCH TABS (4 COMPLETE PHYSICS LABS)
+         ===================================================================== -->
+    <nav class="container tab-bar" aria-label="Physics Workbenches">
+        <button class="tab-btn active" data-tab="single">
+            <span class="tab-num">LAB 1</span> Single Oscillator & Resonance
+        </button>
+        <button class="tab-btn" data-tab="coupled">
+            <span class="tab-num">LAB 2</span> Coupled Oscillators & Normal Modes
+        </button>
+        <button class="tab-btn" data-tab="spatial">
+            <span class="tab-num">LAB 3</span> Spatial Wave Tank (Standing & Longitudinal)
+        </button>
+        <button class="tab-btn" data-tab="lissajous">
+            <span class="tab-num">LAB 4</span> 2D Lissajous & Perpendicular SHM
+        </button>
+    </nav>
+
+    <!-- =====================================================================
+         PRACTICAL SCENARIOS, LAB MISSIONS, STOPWATCH, SONIFICATION & CSV EXPORT
+         ===================================================================== -->
+    <section class="container utility-strip">
+        <div class="utility-panel">
+            <!-- Real-World Practical & Engineering Scenarios -->
+            <div class="tool-group">
+                <span class="tool-label">Practical Preset:</span>
+                <select id="select-practical" class="lab-select" aria-label="Practical Engineering Scenarios">
+                    <option value="custom">-- Select Real-World Application --</option>
+                    <option value="car_strut">🚗 Automotive Suspension Strut (Critical Damping)</option>
+                    <option value="car_worn">🚙 Worn Shock Absorber (Underdamped Bounce)</option>
+                    <option value="skyscraper">🏢 Skyscraper Earthquake Resonance (Driven ω_d ≈ ω₀)</option>
+                    <option value="tuning_fork">🎵 Acoustic Tuning Fork Beats (440 Hz + 444 Hz Scaled)</option>
+                    <option value="pendulum_nonlinear">🕰️ Grandfather Clock Pendulum (Large vs Small Angle)</option>
+                    <option value="coupled_transfer">⚛️ Coupled Pendulums (Energy Sloshing / Quantum 2-State)</option>
+                    <option value="guitar_harmonic">🎸 Guitar String 3rd Harmonic Standing Wave</option>
+                    <option value="ultrasound_reflect">🦇 Sonar / Ultrasound Pulse Reflection (Fixed Boundary)</option>
+                    <option value="oscilloscope_cal">📟 Oscilloscope 2:3 Frequency Calibration (Lissajous)</option>
+                </select>
+            </div>
+
+            <!-- Precision Stopwatch, Ruler, Audio & CSV -->
+            <div class="tool-group">
+                <!-- Stopwatch HUD -->
+                <div class="stopwatch-hud" title="Measure oscillation period T experimentally">
+                    <span style="color: var(--amber);">⏱</span>
+                    <span id="stopwatch-display" style="min-width: 58px; font-weight: 700; color: #fff;">0.00 s</span>
+                    <button id="btn-sw-toggle" class="btn btn-sm">Start</button>
+                    <button id="btn-sw-reset" class="btn btn-sm">Zero</button>
+                    <button id="btn-auto-period" class="btn btn-sm" title="Automatically measure 1 full oscillation cycle">Auto-T</button>
+                </div>
+
+                <button id="btn-ruler" class="btn" title="Toggle calibrated pixel ruler overlay">📏 Ruler</button>
+                <button id="btn-audio" class="btn" title="Toggle Web Audio harmonic sonification">🔇 Audio</button>
+                <button id="btn-missions" class="btn" style="border-color: rgba(16,185,129,0.45); color: #6ee7b7;">🎯 Lab Missions (5)</button>
+                <button id="btn-csv" class="btn" title="Export recorded kinematic & energy telemetry to CSV">📥 Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Collapsible Interactive Lab Missions Banner -->
+        <div id="missions-drawer" class="mission-card hidden" style="margin-top: 8px;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 12px; font-weight: 700; color: #6ee7b7; text-transform: uppercase;">Interactive Lab Mission:</span>
+                    <select id="select-mission" class="lab-select">
+                        <option value="0">Mission 1: Tune Critical Damping (ζ = 1.00 ± 0.03)</option>
+                        <option value="1">Mission 2: Trigger Driven Resonance Peak (Amplitude > 2.2 m)</option>
+                        <option value="2">Mission 3: Create a 3rd Harmonic Standing Wave (n = 3)</option>
+                        <option value="3">Mission 4: Calibrate a 2:3 Lissajous Figure at δ = 90°</option>
+                        <option value="4">Mission 5: Achieve Complete Coupled Mode Energy Transfer</option>
+                    </select>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span id="mission-badge" class="mission-status status-pending">IN PROGRESS</span>
+                    <button id="btn-close-missions" class="btn btn-sm">Hide</button>
+                </div>
+            </div>
+            <p id="mission-desc" style="font-size: 12px; color: #cbd5e1;">
+                Adjust the damping coefficient <strong>b</strong> so the damping ratio <strong>ζ = b / (2√mk)</strong> equals <strong>1.00</strong> (within ±0.03), returning the mass to equilibrium fastest without overshoot.
+            </p>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         MAIN WORKSPACE: LEFT VISUALIZATIONS + RIGHT CONTROLS & INSPECTOR
+         ===================================================================== -->
+    <main class="container workspace">
+
+        <!-- =================================================================
+             LEFT COLUMN: WORKBENCH VISUALIZATION VIEWS
+             ================================================================= -->
+        <div class="col-left">
+
+            <!-- ==================== WORKBENCH 1: SINGLE OSCILLATOR ==================== -->
+            <div id="view-single" class="workbench-view" style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- Condition Preset Strip -->
+                <div class="panel" style="padding: 8px 12px;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                        <div class="tool-group" id="single-presets">
+                            <button class="btn-pill active" data-preset="undamped">1. Undamped SHM</button>
+                            <button class="btn-pill" data-preset="underdamped">2. Underdamped</button>
+                            <button class="btn-pill" data-preset="critical">3. Critically Damped</button>
+                            <button class="btn-pill" data-preset="overdamped">4. Overdamped</button>
+                            <button class="btn-pill" data-preset="resonance">5. Driven Resonance</button>
+                            <button class="btn-pill" data-preset="beats">6. Beats (ω₁ + ω₂)</button>
+                        </div>
+                        <div class="tool-group" id="single-modes">
+                            <button class="btn-pill active-amber" data-mode="horizontal">Horizontal Spring</button>
+                            <button class="btn-pill" data-mode="vertical">Vertical Spring</button>
+                            <button class="btn-pill" data-mode="pendulum">Pendulum (Exact vs SHM)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Subgrid: Apparatus + Phasor/Phase Space -->
+                <div class="sub-grid-2 sub-grid-2-asym">
+                    <!-- Apparatus Canvas -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><span class="dot-live"></span> Physical Apparatus</div>
+                            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--cyan);">Drag mass to displace</span>
+                        </div>
+                        <div class="canvas-box" style="height: 270px;">
+                            <canvas id="cvs-single-app"></canvas>
+                        </div>
+                        <div class="grid-3" style="margin-top: 8px;">
+                            <div class="mini-box"><span style="color:var(--cyan)">x(t):</span> <strong id="read-x">+1.20 m</strong></div>
+                            <div class="mini-box"><span style="color:var(--amber)">v(t):</span> <strong id="read-v">0.00 m/s</strong></div>
+                            <div class="mini-box"><span style="color:var(--rose)">a(t):</span> <strong id="read-a">-12.0 m/s²</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Phasor Circle & Phase Portrait (or Resonance Curve) -->
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="panel" style="flex: 1;">
+                            <div class="panel-header">
+                                <div class="panel-title">Phasor Reference Circle</div>
+                                <span style="font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary);">x = A cos(ωt + φ)</span>
+                            </div>
+                            <div class="canvas-box" style="height: 132px;">
+                                <canvas id="cvs-single-phasor"></canvas>
+                            </div>
+                        </div>
+                        <div class="panel" style="flex: 1;">
+                            <div class="panel-header">
+                                <div class="panel-title" id="phase-panel-title">Phase Space Portrait (v vs x)</div>
+                                <span style="font-family: var(--font-mono); font-size: 10.5px; color: var(--violet);" id="phase-panel-sub">Trajectory</span>
+                            </div>
+                            <div class="canvas-box" style="height: 132px;">
+                                <canvas id="cvs-single-phase"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-Channel Oscilloscope -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Multi-Channel Wave Oscilloscope</div>
+                        <div class="checkbox-row">
+                            <label><input type="checkbox" id="chk-x" checked> <span style="color:var(--cyan)">●</span> x(t)</label>
+                            <label><input type="checkbox" id="chk-v" checked> <span style="color:var(--amber)">●</span> v(t)</label>
+                            <label><input type="checkbox" id="chk-a"> <span style="color:var(--rose)">●</span> a(t)</label>
+                            <label><input type="checkbox" id="chk-env" checked> <span style="color:var(--violet)">--</span> Envelope</label>
+                            <label id="lbl-nonlin" class="hidden"><input type="checkbox" id="chk-nonlin" checked> <span style="color:var(--emerald)">--</span> Exact sin(θ)</label>
+                        </div>
+                    </div>
+                    <div class="canvas-box" style="height: 225px;">
+                        <canvas id="cvs-single-scope"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== WORKBENCH 2: COUPLED OSCILLATORS ==================== -->
+            <div id="view-coupled" class="workbench-view hidden" style="flex-direction: column; gap: 12px;">
+                <div class="panel" style="padding: 8px 12px;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                        <div class="tool-group" id="coupled-presets">
+                            <button class="btn-pill active" data-cpreset="transfer">1. Energy Transfer (Displace m₁ only)</button>
+                            <button class="btn-pill" data-cpreset="symmetric">2. Symmetric Mode (In-Phase ω₁)</button>
+                            <button class="btn-pill" data-cpreset="antisymmetric">3. Antisymmetric Mode (Out-of-Phase ω₂)</button>
+                        </div>
+                        <span style="font-family: var(--font-mono); font-size: 11px; color: var(--cyan);">Drag either m₁ or m₂</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span class="dot-live"></span> Coupled Spring-Mass System (Normal Modes)</div>
+                        <div class="telemetry-strip">
+                            <div class="stat-chip"><span class="lbl">ω_sym:</span><span class="val-c" id="hud-wsym">3.16</span></div>
+                            <div class="stat-chip"><span class="lbl">ω_anti:</span><span class="val-v" id="hud-wanti">4.47</span></div>
+                        </div>
+                    </div>
+                    <div class="canvas-box" style="height: 250px;">
+                        <canvas id="cvs-coupled-app"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Coupled Displacements x₁(t) & x₂(t) Oscilloscope</div>
+                        <div style="font-family: var(--font-mono); font-size: 11px;">
+                            <span style="color:var(--cyan);">■ x₁(t)</span> &nbsp;
+                            <span style="color:var(--amber);">■ x₂(t)</span>
+                        </div>
+                    </div>
+                    <div class="canvas-box" style="height: 235px;">
+                        <canvas id="cvs-coupled-scope"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== WORKBENCH 3: SPATIAL WAVE TANK ==================== -->
+            <div id="view-spatial" class="workbench-view hidden" style="flex-direction: column; gap: 12px;">
+                <div class="panel" style="padding: 8px 12px;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                        <div class="tool-group" id="spatial-modes">
+                            <button class="btn-pill active" data-smode="transverse">1. Transverse Traveling Wave</button>
+                            <button class="btn-pill" data-smode="longitudinal">2. Longitudinal Sound Wave</button>
+                            <button class="btn-pill" data-smode="standing">3. Standing Wave Harmonics (n=1..6)</button>
+                            <button class="btn-pill" data-smode="pulse">4. Pulse Reflection (Fixed vs Free)</button>
+                        </div>
+                        <button id="btn-fire-pulse" class="btn btn-sm btn-primary hidden">Fire Wave Packet</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span class="dot-live"></span> Continuous Wave Medium y(x, t)</div>
+                        <div class="telemetry-strip">
+                            <div class="stat-chip"><span class="lbl">Wave Speed v:</span><span class="val-c" id="hud-wave-v">4.00</span><span class="lbl">m/s</span></div>
+                            <div class="stat-chip"><span class="lbl">Wavelength λ:</span><span class="val-e" id="hud-wave-lambda">4.00</span><span class="lbl">m</span></div>
+                            <div class="stat-chip"><span class="lbl">Wave # k:</span><span class="val-a" id="hud-wave-k">1.57</span><span class="lbl">rad/m</span></div>
+                        </div>
+                    </div>
+                    <div class="canvas-box" style="height: 310px;">
+                        <canvas id="cvs-spatial-tank"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Spatial Snapshot / Longitudinal Pressure Profile</div>
+                        <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">y(x,t) = A sin(kx - ωt)</span>
+                    </div>
+                    <div class="canvas-box" style="height: 185px;">
+                        <canvas id="cvs-spatial-profile"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== WORKBENCH 4: 2D LISSAJOUS FIGURES ==================== -->
+            <div id="view-lissajous" class="workbench-view hidden" style="flex-direction: column; gap: 12px;">
+                <div class="panel" style="padding: 8px 12px;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                        <div class="tool-group" id="lissajous-ratios">
+                            <button class="btn-pill active" data-ratio="1:1">1 : 1 (Circle/Ellipse)</button>
+                            <button class="btn-pill" data-ratio="1:2">1 : 2 (Figure-8)</button>
+                            <button class="btn-pill" data-ratio="2:3">2 : 3</button>
+                            <button class="btn-pill" data-ratio="3:4">3 : 4</button>
+                            <button class="btn-pill" data-ratio="4:5">4 : 5</button>
+                            <button class="btn-pill" data-ratio="5:6">5 : 6</button>
+                        </div>
+                        <button id="btn-clear-lissajous" class="btn btn-sm">Clear Phosphor</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span class="dot-live"></span> X-Y Oscilloscope: Perpendicular SHM Superposition</div>
+                        <span style="font-family: var(--font-mono); font-size: 11px; color: var(--cyan);">x = A_x sin(ω_x t + δ), y = A_y sin(ω_y t)</span>
+                    </div>
+                    <div class="canvas-box" style="height: 495px;">
+                        <canvas id="cvs-lissajous"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- =================================================================
+             RIGHT COLUMN: DYNAMIC PARAMETER CONTROLS, ENERGY & FORMULA INSPECTOR
+             ================================================================= -->
+        <div class="col-right">
+
+            <!-- Dynamic Workbench Parameter Card -->
+            <div class="panel">
+                <div class="panel-header" style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    <div class="panel-title" id="ctrl-panel-title">Oscillator Parameters</div>
+                    <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">SI Units</span>
+                </div>
+
+                <!-- CONTROLS FOR LAB 1: SINGLE OSCILLATOR -->
+                <div id="ctrl-single">
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Mass (m)</label><span class="control-readout" id="val-s-m">1.00 kg</span></div>
+                        <input type="range" id="in-s-m" min="0.2" max="5.0" step="0.1" value="1.0">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label id="lbl-s-k">Spring Constant (k)</label><span class="control-readout" id="val-s-k">10.0 N/m</span></div>
+                        <input type="range" id="in-s-k" min="1.0" max="40.0" step="0.5" value="10.0">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Damping Coefficient (b)</label><span class="control-readout" style="color:var(--violet);" id="val-s-b">0.00 N·s/m</span></div>
+                        <input type="range" id="in-s-b" class="s-violet" min="0.0" max="16.0" step="0.05" value="0.0">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Amplitude (A)</label><span class="control-readout" style="color:var(--amber);" id="val-s-a">1.20 m</span></div>
+                        <input type="range" id="in-s-a" class="s-amber" min="0.2" max="2.1" step="0.05" value="1.2">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Initial Phase (φ)</label><span class="control-readout" style="color:var(--amber);" id="val-s-phi">0° (0.00 rad)</span></div>
+                        <input type="range" id="in-s-phi" class="s-amber" min="0" max="360" step="5" value="0">
+                    </div>
+
+                    <!-- Driven Force Sub-Panel -->
+                    <div id="subctrl-driven" class="hidden" style="background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.3); border-radius: 10px; padding: 9px; margin-bottom: 10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-size:11.5px; font-weight:700; color:#fda4af;">Periodic Driver F₀ cos(ω_d t)</span>
+                            <button id="btn-match-w0" class="btn btn-sm" style="border-color:rgba(244,63,94,0.5); color:#fecdd3;">Match ω₀</button>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label-row"><label>Driving Freq (ω_d)</label><span class="control-readout" style="color:var(--rose);" id="val-s-wd">3.16 rad/s</span></div>
+                            <input type="range" id="in-s-wd" class="s-rose" min="0.5" max="9.0" step="0.02" value="3.16">
+                        </div>
+                        <div class="control-group" style="margin-bottom:0;">
+                            <div class="control-label-row"><label>Driving Force (F₀)</label><span class="control-readout" style="color:var(--rose);" id="val-s-f0">2.6 N</span></div>
+                            <input type="range" id="in-s-f0" class="s-rose" min="0.0" max="8.0" step="0.2" value="2.6">
+                        </div>
+                    </div>
+
+                    <!-- Beats Sub-Panel -->
+                    <div id="subctrl-beats" class="hidden" style="background: rgba(34,211,238,0.07); border: 1px solid rgba(34,211,238,0.3); border-radius: 10px; padding: 9px; margin-bottom: 10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-size:11.5px; font-weight:700; color:#67e8f9;">Wave 2 Superposition</span>
+                            <span style="font-family:var(--font-mono); font-size:11px; color:var(--amber);" id="val-beat-hz">f_beat = 0.08 Hz</span>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label-row"><label>Wave 2 Freq (ω₂)</label><span class="control-readout" id="val-s-w2">3.66 rad/s</span></div>
+                            <input type="range" id="in-s-w2" min="1.0" max="8.0" step="0.05" value="3.66">
+                        </div>
+                        <div class="control-group" style="margin-bottom:0;">
+                            <div class="control-label-row"><label>Wave 2 Amp (A₂)</label><span class="control-readout" id="val-s-a2">1.10 m</span></div>
+                            <input type="range" id="in-s-a2" min="0.0" max="1.8" step="0.05" value="1.1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLS FOR LAB 2: COUPLED OSCILLATORS -->
+                <div id="ctrl-coupled" class="hidden">
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Masses (m₁ = m₂)</label><span class="control-readout" id="val-c-m">1.00 kg</span></div>
+                        <input type="range" id="in-c-m" min="0.5" max="4.0" step="0.1" value="1.0">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Wall Springs (k_wall)</label><span class="control-readout" id="val-c-kw">10.0 N/m</span></div>
+                        <input type="range" id="in-c-kw" min="2.0" max="30.0" step="0.5" value="10.0">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Coupling Spring (k_c)</label><span class="control-readout" style="color:var(--violet);" id="val-c-kc">2.5 N/m</span></div>
+                        <input type="range" id="in-c-kc" class="s-violet" min="0.5" max="20.0" step="0.5" value="2.5">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Light Damping (b)</label><span class="control-readout" style="color:var(--amber);" id="val-c-b">0.00 N·s/m</span></div>
+                        <input type="range" id="in-c-b" class="s-amber" min="0.0" max="1.5" step="0.05" value="0.0">
+                    </div>
+                </div>
+
+                <!-- CONTROLS FOR LAB 3: SPATIAL WAVE TANK -->
+                <div id="ctrl-spatial" class="hidden">
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Driver Frequency (f)</label><span class="control-readout" id="val-w-f">1.00 Hz</span></div>
+                        <input type="range" id="in-w-f" min="0.2" max="4.0" step="0.05" value="1.0">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Wave Amplitude (A)</label><span class="control-readout" style="color:var(--amber);" id="val-w-a">0.80 m</span></div>
+                        <input type="range" id="in-w-a" class="s-amber" min="0.1" max="1.4" step="0.05" value="0.8">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>String Tension (T)</label><span class="control-readout" id="val-w-t">16.0 N</span></div>
+                        <input type="range" id="in-w-t" min="4.0" max="64.0" step="1.0" value="16.0">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Linear Mass Density (μ)</label><span class="control-readout" style="color:var(--violet);" id="val-w-mu">1.00 kg/m</span></div>
+                        <input type="range" id="in-w-mu" class="s-violet" min="0.25" max="4.0" step="0.25" value="1.0">
+                    </div>
+                    <div id="subctrl-harmonic" class="control-group hidden">
+                        <div class="control-label-row"><label>Standing Wave Harmonic (n)</label><span class="control-readout" style="color:var(--emerald);" id="val-w-n">n = 3 (3 Antinodes)</span></div>
+                        <input type="range" id="in-w-n" min="1" max="6" step="1" value="3">
+                    </div>
+                    <div id="subctrl-boundary" class="control-group hidden">
+                        <div class="control-label-row"><label>Right Boundary Condition</label></div>
+                        <div class="tool-group">
+                            <button class="btn-pill active" id="btn-bound-fixed">Fixed End (π Inversion)</button>
+                            <button class="btn-pill" id="btn-bound-free">Free Ring (No Inversion)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLS FOR LAB 4: 2D LISSAJOUS -->
+                <div id="ctrl-lissajous" class="hidden">
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Horizontal Freq (ω_x)</label><span class="control-readout" id="val-l-wx">2.0 rad/s</span></div>
+                        <input type="range" id="in-l-wx" min="1" max="8" step="1" value="2">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Vertical Freq (ω_y)</label><span class="control-readout" style="color:var(--amber);" id="val-l-wy">3.0 rad/s</span></div>
+                        <input type="range" id="in-l-wy" class="s-amber" min="1" max="8" step="1" value="3">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label-row"><label>Phase Difference (δ)</label><span class="control-readout" style="color:var(--violet);" id="val-l-delta">90°</span></div>
+                        <input type="range" id="in-l-delta" class="s-violet" min="0" max="360" step="5" value="90">
+                    </div>
+                    <div class="checkbox-row" style="margin-bottom: 8px;">
+                        <label><input type="checkbox" id="chk-l-sweep"> Auto-Sweep Phase δ</label>
+                        <label><input type="checkbox" id="chk-l-drivers" checked> Show X/Y Oscillators</label>
+                    </div>
+                </div>
+
+                <!-- Shared Time Speed & Vector Overlays -->
+                <div style="border-top: 1px solid var(--border-subtle); padding-top: 8px; margin-top: 4px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                    <div class="tool-group" id="speed-btns">
+                        <span style="font-size: 11px; color: var(--text-secondary);">Speed:</span>
+                        <button class="btn-pill" data-spd="0.25">0.25x</button>
+                        <button class="btn-pill" data-spd="0.5">0.5x</button>
+                        <button class="btn-pill active" data-spd="1">1.0x</button>
+                        <button class="btn-pill" data-spd="2">2.0x</button>
+                    </div>
+                    <div class="checkbox-row" id="vector-toggle-wrap">
+                        <label><input type="checkbox" id="chk-vec" checked> Force/Vel Vectors</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Mechanical Energy Bar -->
+            <div class="panel" id="energy-panel">
+                <div class="panel-header">
+                    <div class="panel-title" id="energy-panel-title">Mechanical Energy Telemetry</div>
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--emerald); font-weight: 700;" id="val-e-tot">E_mech = 7.20 J</span>
+                </div>
+                <div class="energy-bar-track" style="margin-bottom: 8px;">
+                    <div class="energy-seg-ke" id="bar-ke" style="width: 0%;"></div>
+                    <div class="energy-seg-pe" id="bar-pe" style="width: 100%;"></div>
+                    <div class="energy-seg-th" id="bar-th" style="width: 0%;"></div>
+                </div>
+                <div class="grid-3">
+                    <div class="mini-box"><div style="color:var(--amber);" id="lbl-e1">Kinetic (KE)</div><strong id="val-ke">0.00 J</strong></div>
+                    <div class="mini-box"><div style="color:var(--cyan);" id="lbl-e2">Potential (PE)</div><strong id="val-pe">7.20 J</strong></div>
+                    <div class="mini-box"><div style="color:var(--rose);" id="lbl-e3">Dissipated</div><strong id="val-th">0.00 J</strong></div>
+                </div>
+            </div>
+
+            <!-- Live Analytical Formula & Concept Inspector -->
+            <div class="panel" style="flex: 1;">
+                <div class="panel-header">
+                    <div class="panel-title">Live Equation & Concept Inspector</div>
+                    <span style="font-family: var(--font-mono); font-size: 10.5px; color: var(--cyan);">Analytical Model</span>
+                </div>
+                <div class="formula-box" id="live-formula-box">
+                    <div id="eq-line-1" style="color: var(--cyan); font-weight: 700;">x(t) = 1.20 · cos(3.16t + 0.00)</div>
+                    <div id="eq-line-2" style="color: var(--amber);">v(t) = -3.79 · sin(3.16t + 0.00)</div>
+                    <div id="eq-line-3" style="color: var(--text-secondary); font-size: 11px;">ODE: m·x'' + k·x = 0</div>
+                </div>
+                <p id="concept-explanation" style="font-size: 12px; color: #cbd5e1; margin-top: 9px; line-height: 1.48;">
+                    Ideal undamped simple harmonic motion: restoring force F = -kx is directly proportional to displacement and opposite in direction. Velocity leads displacement by 90°, and total mechanical energy E = ½kA² remains strictly conserved.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         CORE PHYSICS, WAVE ENGINE, AUDIO SONIFICATION & RENDERING SCRIPT
+         ===================================================================== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // =================================================================
+            // 1. MASTER APPLICATION STATE
+            // =================================================================
+            const app = {
+                activeTab: 'single', // 'single' | 'coupled' | 'spatial' | 'lissajous'
+                paused: false,
+                timeScale: 1.0,
+                showVectors: true,
+                showRuler: false,
+                audioEnabled: false,
+                audioCtx: null,
+                oscNode: null,
+                gainNode: null,
+
+                // Stopwatch & Auto-Period Timer
+                swRunning: false,
+                swElapsed: 0,
+                autoPeriodActive: false,
+                autoPeriodStage: 0,
+                autoPeriodStart: 0,
+                prevSignX: 1,
+
+                // Lab 1: Single Oscillator State
+                single: {
+                    preset: 'undamped',
+                    mode: 'horizontal', // 'horizontal' | 'vertical' | 'pendulum'
+                    m: 1.0,
+                    k: 10.0,
+                    b: 0.0,
+                    A: 1.2,
+                    phi: 0.0,
+                    driven: false,
+                    omegaD: 3.16,
+                    F0: 2.6,
+                    beats: false,
+                    omega2: 3.66,
+                    A2: 1.1,
+                    t: 0,
+                    x: 1.2,
+                    v: 0,
+                    a: -12.0,
+                    xNonlin: 1.2, // Exact pendulum sin(theta) state
+                    vNonlin: 0,
+                    x1: 1.2,
+                    x2: 1.1,
+                    dissipated: 0,
+                    showX: true,
+                    showV: true,
+                    showA: false,
+                    showEnv: true,
+                    showNonlin: true,
+                    history: [],
+                    phaseTrail: [],
+                    dragging: false,
+                    massScreen: { x: 0, y: 0 }
+                },
+
+                // Lab 2: Coupled Oscillators State
+                coupled: {
+                    preset: 'transfer',
+                    m: 1.0,
+                    kw: 10.0,
+                    kc: 2.5,
+                    b: 0.0,
+                    t: 0,
+                    x1: 1.3,
+                    v1: 0,
+                    x2: 0.0,
+                    v2: 0,
+                    history: [],
+                    draggingIdx: 0, // 0 = none, 1 = mass 1, 2 = mass 2
+                    m1Screen: { x: 0, y: 0 },
+                    m2Screen: { x: 0, y: 0 }
+                },
+
+                // Lab 3: Spatial Wave Tank State
+                spatial: {
+                    mode: 'transverse', // 'transverse' | 'longitudinal' | 'standing' | 'pulse'
+                    f: 1.0,
+                    A: 0.8,
+                    T: 16.0,
+                    mu: 1.0,
+                    harmonicN: 3,
+                    fixedEnd: true,
+                    t: 0,
+                    pulseActive: false,
+                    pulseStartT: 0
+                },
+
+                // Lab 4: 2D Lissajous State
+                lissajous: {
+                    wx: 2,
+                    wy: 3,
+                    deltaDeg: 90,
+                    autoSweep: false,
+                    showDrivers: true,
+                    t: 0,
+                    trail: []
+                }
+            };
+
+            // =================================================================
+            // 2. CANVAS REGISTRY & HIGH-DPI SCALING
+            // =================================================================
+            const cvs = {
+                sApp: document.getElementById('cvs-single-app'),
+                sPhasor: document.getElementById('cvs-single-phasor'),
+                sPhase: document.getElementById('cvs-single-phase'),
+                sScope: document.getElementById('cvs-single-scope'),
+                cApp: document.getElementById('cvs-coupled-app'),
+                cScope: document.getElementById('cvs-coupled-scope'),
+                wTank: document.getElementById('cvs-spatial-tank'),
+                wProf: document.getElementById('cvs-spatial-profile'),
+                liss: document.getElementById('cvs-lissajous')
+            };
+
+            const ctx = {};
+            Object.keys(cvs).forEach(k => ctx[k] = cvs[k].getContext('2d'));
+
+            function resizeCanvases() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                Object.keys(cvs).forEach(k => {
+                    const el = cvs[k];
+                    const rect = el.parentElement.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) {
+                        el.width = Math.floor(rect.width * dpr);
+                        el.height = Math.floor(rect.height * dpr);
+                        ctx[k].setTransform(dpr, 0, 0, dpr, 0, 0);
+                    }
+                });
+            }
+            window.addEventListener('resize', resizeCanvases);
+
+            // =================================================================
+            // 3. PHYSICS ENGINES (RK4 INTEGRATORS & ANALYTICAL SOLVERS)
+            // =================================================================
+            function getSingleMetrics() {
+                const s = app.single;
+                const w0 = Math.sqrt(s.k / s.m);
+                const T = (2 * Math.PI) / w0;
+                const f = 1 / T;
+                const bCrit = 2 * Math.sqrt(s.m * s.k);
+                const zeta = s.b / bCrit;
+                const Q = zeta > 0.001 ? (1 / (2 * zeta)) : Infinity;
+                const gamma = s.b / (2 * s.m);
+                return { w0, T, f, bCrit, zeta, Q, gamma };
+            }
+
+            function resetSingle() {
+                const s = app.single;
+                const { w0 } = getSingleMetrics();
+                s.t = 0;
+                s.dissipated = 0;
+                s.history = [];
+                s.phaseTrail = [];
+
+                if (s.beats) {
+                    s.x1 = s.A * Math.cos(s.phi);
+                    s.x2 = s.A2;
+                    s.x = (s.x1 + s.x2) * 0.65;
+                    s.v = (-s.A * w0 * Math.sin(s.phi)) * 0.65;
+                } else if (s.driven) {
+                    s.x = 0.05;
+                    s.v = 0;
+                } else {
+                    s.x = s.A * Math.cos(s.phi);
+                    s.v = -s.A * w0 * Math.sin(s.phi);
+                }
+                s.xNonlin = s.x;
+                s.vNonlin = s.v;
+                s.a = (-s.k * s.x - s.b * s.v + (s.driven ? s.F0 : 0)) / s.m;
+                recordSinglePoint();
+            }
+
+            function recordSinglePoint() {
+                const s = app.single;
+                const { w0, gamma, zeta } = getSingleMetrics();
+                let envPos = null, envNeg = null;
+
+                if (s.beats) {
+                    const env = Math.sqrt(s.A * s.A + s.A2 * s.A2 + 2 * s.A * s.A2 * Math.cos((w0 - s.omega2) * s.t + s.phi)) * 0.65;
+                    envPos = env;
+                    envNeg = -env;
+                } else if (!s.driven && s.b > 0 && zeta < 1.0) {
+                    const wd = Math.sqrt(Math.max(0.0001, w0 * w0 - gamma * gamma));
+                    const aEff = Math.sqrt(s.x * s.x + Math.pow((s.v + gamma * s.x) / wd, 2));
+                    envPos = aEff;
+                    envNeg = -aEff;
+                } else if (!s.driven && s.b === 0) {
+                    envPos = s.A;
+                    envNeg = -s.A;
+                }
+
+                s.history.push({
+                    t: s.t, x: s.x, v: s.v, a: s.a,
+                    xNonlin: s.xNonlin,
+                    envPos, envNeg,
+                    x1: s.x1 * 0.65, x2: s.x2 * 0.65
+                });
+                if (s.history.length > 620) s.history.shift();
+
+                s.phaseTrail.push({ x: s.x, v: s.v });
+                if (s.phaseTrail.length > 300) s.phaseTrail.shift();
+            }
+
+            function stepSingle(dt) {
+                const s = app.single;
+                const { w0 } = getSingleMetrics();
+
+                if (s.dragging) {
+                    s.v = 0;
+                    s.vNonlin = 0;
+                    s.xNonlin = s.x;
+                    s.a = (-s.k * s.x) / s.m;
+                    s.dissipated = 0;
+                    recordSinglePoint();
+                    return;
+                }
+
+                if (s.beats) {
+                    s.t += dt;
+                    s.x1 = s.A * Math.cos(w0 * s.t + s.phi);
+                    s.x2 = s.A2 * Math.cos(s.omega2 * s.t);
+                    s.x = (s.x1 + s.x2) * 0.65;
+                    s.v = (-s.A * w0 * Math.sin(w0 * s.t + s.phi) - s.A2 * s.omega2 * Math.sin(s.omega2 * s.t)) * 0.65;
+                    s.a = (-s.A * w0 * w0 * Math.cos(w0 * s.t + s.phi) - s.A2 * s.omega2 * s.omega2 * Math.cos(s.omega2 * s.t)) * 0.65;
+                    recordSinglePoint();
+                    return;
+                }
+
+                const accel = (t, x, v) => (-s.k * x - s.b * v + (s.driven ? s.F0 * Math.cos(s.omegaD * t) : 0)) / s.m;
+                // Nonlinear pendulum equation: theta'' = -(g/L)*sin(theta) - (b/m)*theta'
+                const accelNonlin = (x, v) => {
+                    const theta = x * 0.72; // map meters to realistic large angle up to ~1.5 rad (85 deg)
+                    return -(w0 * w0 * Math.sin(theta)) / 0.72 - (s.b / s.m) * v;
+                };
+
+                const sub = 4;
+                const h = dt / sub;
+                for (let i = 0; i < sub; i++) {
+                    const t0 = s.t, x0 = s.x, v0 = s.v;
+                    const k1x = v0, k1v = accel(t0, x0, v0);
+                    const k2x = v0 + 0.5 * h * k1v, k2v = accel(t0 + 0.5 * h, x0 + 0.5 * h * k1x, k2x);
+                    const k3x = v0 + 0.5 * h * k2v, k3v = accel(t0 + 0.5 * h, x0 + 0.5 * h * k2x, k3x);
+                    const k4x = v0 + h * k3v, k4v = accel(t0 + h, x0 + h * k3x, k4x);
+
+                    s.x = x0 + (h / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+                    s.v = v0 + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+
+                    // Parallel nonlinear pendulum integration
+                    const nx0 = s.xNonlin, nv0 = s.vNonlin;
+                    const nk1x = nv0, nk1v = accelNonlin(nx0, nv0);
+                    const nk2x = nv0 + 0.5 * h * nk1v, nk2v = accelNonlin(nx0 + 0.5 * h * nk1x, nk2x);
+                    const nk3x = nv0 + 0.5 * h * nk2v, nk3v = accelNonlin(nx0 + 0.5 * h * nk2x, nk3x);
+                    const nk4x = nv0 + h * nk3v, nk4v = accelNonlin(nx0 + h * nk3x, nk4x);
+                    s.xNonlin = nx0 + (h / 6) * (nk1x + 2 * nk2x + 2 * nk3x + nk4x);
+                    s.vNonlin = nv0 + (h / 6) * (nk1v + 2 * nk2v + 2 * nk3v + nk4v);
+
+                    s.t = t0 + h;
+                    s.dissipated += s.b * s.v * s.v * h;
+
+                    if (Math.abs(s.x) > 3.1) {
+                        s.x = Math.sign(s.x) * 3.1;
+                        s.v *= 0.85;
+                    }
+                }
+                s.a = accel(s.t, s.x, s.v);
+                recordSinglePoint();
+            }
+
+            // Lab 2: Coupled Oscillators RK4
+            function resetCoupled(presetName) {
+                const c = app.coupled;
+                if (presetName) c.preset = presetName;
+                c.t = 0;
+                c.v1 = 0;
+                c.v2 = 0;
+                c.history = [];
+                if (c.preset === 'symmetric') {
+                    c.x1 = 1.1; c.x2 = 1.1;
+                } else if (c.preset === 'antisymmetric') {
+                    c.x1 = 1.1; c.x2 = -1.1;
+                } else {
+                    c.x1 = 1.35; c.x2 = 0.0;
+                }
+            }
+
+            function stepCoupled(dt) {
+                const c = app.coupled;
+                const a1Fn = (x1, v1, x2) => (-c.kw * x1 - c.kc * (x1 - x2) - c.b * v1) / c.m;
+                const a2Fn = (x1, x2, v2) => (-c.kw * x2 - c.kc * (x2 - x1) - c.b * v2) / c.m;
+
+                const sub = 4;
+                const h = dt / sub;
+                for (let i = 0; i < sub; i++) {
+                    if (c.draggingIdx === 1) { c.v1 = 0; }
+                    if (c.draggingIdx === 2) { c.v2 = 0; }
+
+                    const x1 = c.x1, v1 = c.v1, x2 = c.x2, v2 = c.v2;
+                    const k1_v1 = c.draggingIdx === 1 ? 0 : a1Fn(x1, v1, x2);
+                    const k1_v2 = c.draggingIdx === 2 ? 0 : a2Fn(x1, x2, v2);
+
+                    const m_x1 = x1 + 0.5 * h * v1, m_v1 = v1 + 0.5 * h * k1_v1;
+                    const m_x2 = x2 + 0.5 * h * v2, m_v2 = v2 + 0.5 * h * k1_v2;
+                    const k2_v1 = c.draggingIdx === 1 ? 0 : a1Fn(m_x1, m_v1, m_x2);
+                    const k2_v2 = c.draggingIdx === 2 ? 0 : a2Fn(m_x1, m_x2, m_v2);
+
+                    if (c.draggingIdx !== 1) {
+                        c.x1 += h * m_v1;
+                        c.v1 += h * k2_v1;
+                    }
+                    if (c.draggingIdx !== 2) {
+                        c.x2 += h * m_v2;
+                        c.v2 += h * k2_v2;
+                    }
+                    c.t += h;
+                }
+
+                c.history.push({ t: c.t, x1: c.x1, x2: c.x2 });
+                if (c.history.length > 520) c.history.shift();
+            }
+
+            // =================================================================
+            // 4. SHARED DRAWING HELPERS (SPRINGS, VECTORS, RULER)
+            // =================================================================
+            function drawArrow(c, x1, y1, x2, y2, color, label) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const len = Math.hypot(dx, dy);
+                if (len < 6) return;
+                const ang = Math.atan2(dy, dx);
+                const head = Math.min(9, len * 0.35);
+
+                c.save();
+                c.strokeStyle = color;
+                c.fillStyle = color;
+                c.lineWidth = 2.2;
+                c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+
+                c.beginPath();
+                c.moveTo(x2, y2);
+                c.lineTo(x2 - head * Math.cos(ang - 0.52), y2 - head * Math.sin(ang - 0.52));
+                c.lineTo(x2 - head * Math.cos(ang + 0.52), y2 - head * Math.sin(ang + 0.52));
+                c.closePath();
+                c.fill();
+
+                if (label) {
+                    c.font = '600 11px monospace';
+                    c.fillText(label, x2 + (dx >= 0 ? 5 : -24), y2 - 5);
+                }
+                c.restore();
+            }
+
+            function drawSpring(c, x1, y1, x2, y2, coils, rad) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const dist = Math.hypot(dx, dy);
+                const ang = Math.atan2(dy, dx);
+                c.save();
+                c.translate(x1, y1);
+                c.rotate(ang);
+
+                const lead = Math.min(14, dist * 0.12);
+                const body = Math.max(8, dist - 2 * lead);
+                const step = body / coils;
+
+                c.beginPath();
+                c.moveTo(0, 0);
+                c.lineTo(lead, 0);
+                for (let i = 0; i < coils; i++) {
+                    const sx = lead + i * step;
+                    c.lineTo(sx + step * 0.25, -rad);
+                    c.lineTo(sx + step * 0.75, rad);
+                }
+                c.lineTo(dist - lead, 0);
+                c.lineTo(dist, 0);
+
+                const grad = c.createLinearGradient(0, -rad, 0, rad);
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(0.5, '#f1f5f9');
+                grad.addColorStop(1, '#0284c7');
+                c.strokeStyle = grad;
+                c.lineWidth = 2.8;
+                c.lineJoin = 'round';
+                c.stroke();
+                c.restore();
+            }
+
+            function drawRulerOverlay(c, w, h) {
+                if (!app.showRuler) return;
+                c.save();
+                c.fillStyle = 'rgba(251, 191, 36, 0.12)';
+                c.fillRect(0, h - 26, w, 26);
+                c.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+                c.lineWidth = 1;
+                c.beginPath(); c.moveTo(0, h - 26); c.lineTo(w, h - 26); c.stroke();
+
+                c.fillStyle = '#fbbf24';
+                c.font = '10px monospace';
+                for (let x = 20; x < w - 10; x += 20) {
+                    const major = x % 100 === 0;
+                    c.beginPath();
+                    c.moveTo(x, h - 26);
+                    c.lineTo(x, h - (major ? 14 : 20));
+                    c.stroke();
+                    if (major) c.fillText(`${x}px`, x - 12, h - 4);
+                }
+                c.restore();
+            }
+
+            // =================================================================
+            // 5. RENDERERS FOR ALL 4 WORKBENCHES
+            // =================================================================
+            function renderSingleWorkbench() {
+                const s = app.single;
+                const { w0 } = getSingleMetrics();
+
+                // --- 1A: Physical Apparatus ---
+                const c = ctx.sApp;
+                const w = cvs.sApp.clientWidth, h = cvs.sApp.clientHeight;
+                c.clearRect(0, 0, w, h);
+
+                // Grid
+                c.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+                for (let gx = 0; gx < w; gx += 24) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, h); c.stroke(); }
+                for (let gy = 0; gy < h; gy += 24) { c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke(); }
+
+                const maxM = 2.3;
+                if (s.mode === 'horizontal') {
+                    const cx = w * 0.54, cy = h * 0.52;
+                    const ppm = (w * 0.36) / maxM;
+                    const mx = cx + s.x * ppm;
+                    const wallX = 34;
+                    const bSize = 42 + s.m * 3.5;
+                    const floorY = cy + bSize / 2 + 4;
+
+                    // Floor & Wall
+                    c.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    c.lineWidth = 2;
+                    c.beginPath(); c.moveTo(wallX, floorY); c.lineTo(w - 16, floorY); c.stroke();
+                    c.fillStyle = '#1e293b';
+                    c.fillRect(wallX - 12, cy - 60, 12, floorY - (cy - 60));
+
+                    // Equilibrium & ±A markers
+                    c.save();
+                    c.setLineDash([4, 4]);
+                    c.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+                    c.beginPath(); c.moveTo(cx, cy - 65); c.lineTo(cx, floorY + 14); c.stroke();
+                    c.fillStyle = '#22d3ee'; c.font = '10.5px monospace'; c.textAlign = 'center';
+                    c.fillText('x=0', cx, floorY + 25);
+
+                    const aPx = s.A * ppm;
+                    c.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+                    [cx - aPx, cx + aPx].forEach((px, i) => {
+                        if (px > wallX + 8 && px < w - 12) {
+                            c.beginPath(); c.moveTo(px, cy - 48); c.lineTo(px, floorY + 10); c.stroke();
+                            c.fillStyle = '#fbbf24';
+                            c.fillText(i === 0 ? '-A' : '+A', px, floorY + 21);
+                        }
+                    });
+                    c.restore();
+
+                    // Oil Dashpot Damper visual
+                    if (s.b > 0.01) {
+                        const dy = cy + 12;
+                        c.strokeStyle = 'rgba(167, 139, 250, 0.7)';
+                        c.lineWidth = 2;
+                        c.beginPath(); c.moveTo(wallX, dy); c.lineTo(mx - bSize / 2, dy); c.stroke();
+                        c.fillStyle = 'rgba(167, 139, 250, 0.25)';
+                        c.fillRect(wallX + (mx - bSize / 2 - wallX) * 0.42, dy - 6, 26, 12);
+                        c.strokeRect(wallX + (mx - bSize / 2 - wallX) * 0.42, dy - 6, 26, 12);
+                    }
+
+                    drawSpring(c, wallX, s.b > 0.01 ? cy - 8 : cy, mx - bSize / 2, s.b > 0.01 ? cy - 8 : cy, 14, 12);
+
+                    // Mass Block
+                    s.massScreen = { x: mx, y: cy };
+                    c.save();
+                    const g = c.createLinearGradient(mx - bSize / 2, cy - bSize / 2, mx + bSize / 2, cy + bSize / 2);
+                    g.addColorStop(0, '#0ea5e9'); g.addColorStop(1, '#1d4ed8');
+                    c.fillStyle = g;
+                    c.shadowColor = 'rgba(14,165,233,0.45)'; c.shadowBlur = 12;
+                    c.beginPath(); c.roundRect(mx - bSize / 2, cy - bSize / 2, bSize, bSize, 9); c.fill();
+                    c.strokeStyle = '#7dd3fc'; c.stroke();
+                    c.shadowBlur = 0; c.fillStyle = '#fff'; c.font = '700 11px monospace';
+                    c.textAlign = 'center'; c.textBaseline = 'middle';
+                    c.fillText(`${s.m.toFixed(1)}kg`, mx, cy);
+                    c.restore();
+
+                    if (app.showVectors) {
+                        drawArrow(c, mx, cy - bSize / 2 - 8, mx + (-s.k * s.x) * 3.0, cy - bSize / 2 - 8, '#f43f5e', 'F');
+                        drawArrow(c, mx, cy + bSize / 2 + 12, mx + s.v * 13, cy + bSize / 2 + 12, '#fbbf24', 'v');
+                    }
+
+                } else if (s.mode === 'vertical') {
+                    const cx = w * 0.5, cy = h * 0.54;
+                    const ppm = (h * 0.34) / maxM;
+                    const my = cy + s.x * ppm;
+                    const ceilY = 20;
+                    const bSize = 40 + s.m * 3;
+
+                    c.fillStyle = '#1e293b'; c.fillRect(cx - 55, ceilY - 8, 110, 8);
+                    c.save();
+                    c.setLineDash([4, 4]);
+                    c.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+                    c.beginPath(); c.moveTo(cx - 80, cy); c.lineTo(cx + 80, cy); c.stroke();
+                    c.fillStyle = '#22d3ee'; c.font = '10px monospace';
+                    c.fillText('x=0 (mg/k)', cx + 85, cy + 4);
+                    c.restore();
+
+                    drawSpring(c, cx, ceilY, cx, my - bSize / 2, 13, 12);
+
+                    s.massScreen = { x: cx, y: my };
+                    c.save();
+                    c.fillStyle = '#0284c7'; c.strokeStyle = '#7dd3fc';
+                    c.beginPath(); c.roundRect(cx - bSize / 2, my - bSize / 2, bSize, bSize, 9); c.fill(); c.stroke();
+                    c.fillStyle = '#fff'; c.font = '700 11px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                    c.fillText(`${s.m.toFixed(1)}kg`, cx, my);
+                    c.restore();
+
+                    if (app.showVectors) {
+                        drawArrow(c, cx - bSize / 2 - 12, my, cx - bSize / 2 - 12, my + (-s.k * s.x) * 2.6, '#f43f5e', 'F');
+                        drawArrow(c, cx + bSize / 2 + 12, my, cx + bSize / 2 + 12, my + s.v * 11, '#fbbf24', 'v');
+                    }
+
+                } else {
+                    // Pendulum Mode (with Ghost Nonlinear sin(theta) Bob!)
+                    const px = w * 0.5, py = 24;
+                    const rod = Math.min(h * 0.72, w * 0.42);
+                    const theta = s.x * 0.72;
+                    const bx = px + rod * Math.sin(theta);
+                    const by = py + rod * Math.cos(theta);
+                    const bRad = 16 + s.m * 2;
+
+                    c.save();
+                    c.setLineDash([4, 4]);
+                    c.strokeStyle = 'rgba(34,211,238,0.35)';
+                    c.beginPath(); c.moveTo(px, py); c.lineTo(px, py + rod + 18); c.stroke();
+                    c.restore();
+
+                    // Ghost Exact Nonlinear Pendulum Bob (Emerald)
+                    if (s.showNonlin) {
+                        const nTheta = s.xNonlin * 0.72;
+                        const nbx = px + rod * Math.sin(nTheta);
+                        const nby = py + rod * Math.cos(nTheta);
+                        c.save();
+                        c.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+                        c.setLineDash([3, 3]);
+                        c.beginPath(); c.moveTo(px, py); c.lineTo(nbx, nby); c.stroke();
+                        c.fillStyle = 'rgba(16, 185, 129, 0.35)';
+                        c.strokeStyle = '#10b981';
+                        c.beginPath(); c.arc(nbx, nby, bRad * 0.88, 0, Math.PI * 2); c.fill(); c.stroke();
+                        c.restore();
+                    }
+
+                    // Linear SHM Bob (Cyan)
+                    c.strokeStyle = '#94a3b8'; c.lineWidth = 2.5;
+                    c.beginPath(); c.moveTo(px, py); c.lineTo(bx, by); c.stroke();
+                    s.massScreen = { x: bx, y: by };
+
+                    c.fillStyle = '#0ea5e9'; c.strokeStyle = '#7dd3fc';
+                    c.beginPath(); c.arc(bx, by, bRad, 0, Math.PI * 2); c.fill(); c.stroke();
+
+                    c.fillStyle = '#94a3b8'; c.font = '10.5px monospace';
+                    c.fillText(`θ = ${(theta * 180 / Math.PI).toFixed(1)}°`, 12, 18);
+                }
+                drawRulerOverlay(c, w, h);
+
+                // --- 1B: Phasor Circle ---
+                const cp = ctx.sPhasor;
+                const pw = cvs.sPhasor.clientWidth, ph = cvs.sPhasor.clientHeight;
+                cp.clearRect(0, 0, pw, ph);
+                const pcx = pw * 0.5, pcy = ph * 0.5;
+                const maxR = Math.min(pw, ph) * 0.37;
+                const scaleR = maxR / 2.1;
+                const instAmp = Math.min(2.1, Math.hypot(s.x, s.v / w0));
+                const rPx = Math.max(6, instAmp * scaleR);
+                const ang = Math.atan2(-s.v / w0, s.x);
+
+                cp.strokeStyle = 'rgba(148,163,184,0.16)';
+                cp.beginPath(); cp.moveTo(10, pcy); cp.lineTo(pw - 10, pcy); cp.moveTo(pcx, 10); cp.lineTo(pcx, ph - 10); cp.stroke();
+
+                cp.strokeStyle = 'rgba(34,211,238,0.45)';
+                cp.beginPath(); cp.arc(pcx, pcy, rPx, 0, Math.PI * 2); cp.stroke();
+
+                const dotX = pcx + rPx * Math.cos(ang), dotY = pcy + rPx * Math.sin(ang);
+                cp.save(); cp.setLineDash([3, 3]); cp.strokeStyle = '#fbbf24';
+                cp.beginPath(); cp.moveTo(dotX, dotY); cp.lineTo(dotX, pcy); cp.stroke(); cp.restore();
+
+                cp.strokeStyle = '#22d3ee'; cp.lineWidth = 2.8;
+                cp.beginPath(); cp.moveTo(pcx, pcy); cp.lineTo(dotX, pcy); cp.stroke();
+
+                cp.strokeStyle = '#a78bfa'; cp.lineWidth = 1.8;
+                cp.beginPath(); cp.moveTo(pcx, pcy); cp.lineTo(dotX, dotY); cp.stroke();
+
+                cp.fillStyle = '#a78bfa'; cp.beginPath(); cp.arc(dotX, dotY, 4.5, 0, Math.PI * 2); cp.fill();
+                cp.fillStyle = '#22d3ee'; cp.beginPath(); cp.arc(dotX, pcy, 4, 0, Math.PI * 2); cp.fill();
+
+                // --- 1C: Phase Space Portrait OR Resonance Response Curve ---
+                const cph = ctx.sPhase;
+                const fhw = cvs.sPhase.clientWidth, fhh = cvs.sPhase.clientHeight;
+                cph.clearRect(0, 0, fhw, fhh);
+
+                if (s.driven) {
+                    // Draw Theoretical Resonance Amplitude Curve A(ω_d)
+                    document.getElementById('phase-panel-title').textContent = 'Resonance Amplitude Curve A(ω_d)';
+                    document.getElementById('phase-panel-sub').textContent = 'Peak at ω_d ≈ ω₀';
+
+                    const padL = 24, padR = 12, padT = 14, padB = 18;
+                    const plotW = fhw - padL - padR, plotH = fhh - padT - padB;
+                    cph.strokeStyle = 'rgba(148,163,184,0.25)';
+                    cph.beginPath(); cph.moveTo(padL, padT); cph.lineTo(padL, fhh - padB); cph.lineTo(fhw - padR, fhh - padB); cph.stroke();
+
+                    const maxW = 9.0;
+                    const effB = Math.max(0.25, s.b);
+                    const peakA = s.F0 / (effB * w0);
+                    const scaleY = plotH / Math.max(2.5, peakA * 1.15);
+
+                    cph.strokeStyle = '#f43f5e';
+                    cph.lineWidth = 2;
+                    cph.beginPath();
+                    for (let i = 0; i <= 100; i++) {
+                        const wd = 0.5 + (i / 100) * (maxW - 0.5);
+                        const denom = Math.sqrt(Math.pow(s.k - s.m * wd * wd, 2) + Math.pow(effB * wd, 2));
+                        const amp = Math.min(peakA * 1.15, s.F0 / denom);
+                        const px = padL + (wd / maxW) * plotW;
+                        const py = (fhh - padB) - amp * scaleY;
+                        if (i === 0) cph.moveTo(px, py); else cph.lineTo(px, py);
+                    }
+                    cph.stroke();
+
+                    // Current Driving Frequency Marker
+                    const curDenom = Math.sqrt(Math.pow(s.k - s.m * s.omegaD * s.omegaD, 2) + Math.pow(effB * s.omegaD, 2));
+                    const curAmp = Math.min(peakA * 1.15, s.F0 / curDenom);
+                    const markerX = padL + (s.omegaD / maxW) * plotW;
+                    const markerY = (fhh - padB) - curAmp * scaleY;
+                    cph.fillStyle = '#22d3ee';
+                    cph.beginPath(); cph.arc(markerX, markerY, 4.5, 0, Math.PI * 2); cph.fill();
+                    cph.fillStyle = '#94a3b8'; cph.font = '10px monospace';
+                    cph.fillText('ω₀', padL + (w0 / maxW) * plotW - 6, fhh - 5);
+                } else {
+                    document.getElementById('phase-panel-title').textContent = 'Phase Space Portrait (v vs x)';
+                    document.getElementById('phase-panel-sub').textContent = 'State Trajectory';
+                    const fcx = fhw * 0.5, fcy = fhh * 0.5;
+                    const sx = (fhw * 0.4) / 2.2;
+                    const sv = (fhh * 0.4) / (2.2 * Math.max(2.5, w0));
+
+                    cph.strokeStyle = 'rgba(148,163,184,0.16)';
+                    cph.beginPath(); cph.moveTo(8, fcy); cph.lineTo(fhw - 8, fcy); cph.moveTo(fcx, 8); cph.lineTo(fcx, fhh - 8); cph.stroke();
+
+                    if (s.phaseTrail.length > 1) {
+                        for (let i = 1; i < s.phaseTrail.length; i++) {
+                            const p0 = s.phaseTrail[i - 1], p1 = s.phaseTrail[i];
+                            cph.strokeStyle = `rgba(167, 139, 250, ${(i / s.phaseTrail.length) * 0.9})`;
+                            cph.lineWidth = 1.8;
+                            cph.beginPath();
+                            cph.moveTo(fcx + p0.x * sx, fcy - p0.v * sv);
+                            cph.lineTo(fcx + p1.x * sx, fcy - p1.v * sv);
+                            cph.stroke();
+                        }
+                    }
+                    cph.fillStyle = '#22d3ee';
+                    cph.beginPath(); cph.arc(fcx + s.x * sx, fcy - s.v * sv, 4, 0, Math.PI * 2); cph.fill();
+                }
+
+                // --- 1D: Multi-Channel Oscilloscope ---
+                const cs = ctx.sScope;
+                const sw = cvs.sScope.clientWidth, sh = cvs.sScope.clientHeight;
+                cs.clearRect(0, 0, sw, sh);
+                const midY = sh * 0.5;
+
+                cs.strokeStyle = 'rgba(34,211,238,0.06)';
+                for (let i = 1; i < 12; i++) { const gx = (sw / 12) * i; cs.beginPath(); cs.moveTo(gx, 0); cs.lineTo(gx, sh); cs.stroke(); }
+                cs.strokeStyle = 'rgba(148,163,184,0.3)';
+                cs.beginPath(); cs.moveTo(0, midY); cs.lineTo(sw, midY); cs.stroke();
+
+                const hist = s.history;
+                if (hist.length > 1) {
+                    const stepX = (sw - 22) / 619;
+                    const startIdx = 620 - hist.length;
+                    const scX = (sh * 0.38) / 2.2;
+                    const scV = (sh * 0.38) / (2.2 * Math.max(2.5, w0));
+                    const scA = (sh * 0.38) / (2.2 * Math.max(6.0, w0 * w0));
+
+                    const plot = (fn, sc, col, lw, dash = false) => {
+                        cs.save();
+                        cs.strokeStyle = col; cs.lineWidth = lw;
+                        if (dash) cs.setLineDash([4, 4]);
+                        cs.beginPath();
+                        let ok = false;
+                        for (let i = 0; i < hist.length; i++) {
+                            const val = fn(hist[i]);
+                            if (val === null || val === undefined) continue;
+                            const px = (startIdx + i) * stepX, py = midY - val * sc;
+                            if (!ok) { cs.moveTo(px, py); ok = true; } else cs.lineTo(px, py);
+                        }
+                        cs.stroke();
+                        cs.restore();
+                    };
+
+                    if (s.beats) {
+                        plot(d => d.x1, scX, 'rgba(34,211,238,0.25)', 1.2);
+                        plot(d => d.x2, scX, 'rgba(251,191,36,0.25)', 1.2);
+                    }
+                    if (s.showEnv) {
+                        plot(d => d.envPos, scX, 'rgba(167,139,250,0.65)', 1.4, true);
+                        plot(d => d.envNeg, scX, 'rgba(167,139,250,0.65)', 1.4, true);
+                    }
+                    if (s.mode === 'pendulum' && s.showNonlin) {
+                        plot(d => d.xNonlin, scX, '#10b981', 1.8, true);
+                    }
+                    if (s.showA) plot(d => d.a, scA, '#f43f5e', 1.7);
+                    if (s.showV) plot(d => d.v, scV, '#fbbf24', 1.9);
+                    if (s.showX) plot(d => d.x, scX, '#22d3ee', 2.5);
+                }
+                cs.fillStyle = '#64748b'; cs.font = '10.5px monospace';
+                cs.fillText(`t = ${s.t.toFixed(2)} s`, 10, 16);
+            }
+
+            // =================================================================
+            // WORKBENCH 2 RENDERER: COUPLED OSCILLATORS
+            // =================================================================
+            function renderCoupledWorkbench() {
+                const cObj = app.coupled;
+                const c = ctx.cApp;
+                const w = cvs.cApp.clientWidth, h = cvs.cApp.clientHeight;
+                c.clearRect(0, 0, w, h);
+
+                const cy = h * 0.52;
+                const leftWall = 30, rightWall = w - 30;
+                const eq1 = leftWall + (rightWall - leftWall) * 0.34;
+                const eq2 = leftWall + (rightWall - leftWall) * 0.66;
+                const ppm = (rightWall - leftWall) * 0.13;
+
+                const m1x = eq1 + cObj.x1 * ppm;
+                const m2x = eq2 + cObj.x2 * ppm;
+                const bSize = 44;
+
+                // Walls & Track
+                c.fillStyle = '#1e293b';
+                c.fillRect(leftWall - 12, cy - 55, 12, 95);
+                c.fillRect(rightWall, cy - 55, 12, 95);
+                c.strokeStyle = 'rgba(148,163,184,0.3)';
+                c.beginPath(); c.moveTo(leftWall, cy + bSize / 2 + 4); c.lineTo(rightWall, cy + bSize / 2 + 4); c.stroke();
+
+                // Equilibrium dashed markers
+                c.save(); c.setLineDash([4, 4]); c.strokeStyle = 'rgba(148,163,184,0.3)';
+                c.beginPath(); c.moveTo(eq1, cy - 50); c.lineTo(eq1, cy + 45);
+                c.moveTo(eq2, cy - 50); c.lineTo(eq2, cy + 45); c.stroke(); c.restore();
+
+                // Three Springs
+                drawSpring(c, leftWall, cy, m1x - bSize / 2, cy, 10, 11);
+                drawSpring(c, m1x + bSize / 2, cy, m2x - bSize / 2, cy, 10, 9);
+                drawSpring(c, m2x + bSize / 2, cy, rightWall, cy, 10, 11);
+
+                // Mass 1 (Cyan)
+                cObj.m1Screen = { x: m1x, y: cy };
+                c.fillStyle = '#0284c7'; c.strokeStyle = '#7dd3fc';
+                c.beginPath(); c.roundRect(m1x - bSize / 2, cy - bSize / 2, bSize, bSize, 9); c.fill(); c.stroke();
+                c.fillStyle = '#fff'; c.font = '700 12px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillText('m₁', m1x, cy);
+
+                // Mass 2 (Amber)
+                cObj.m2Screen = { x: m2x, y: cy };
+                c.fillStyle = '#d97706'; c.strokeStyle = '#fde68a';
+                c.beginPath(); c.roundRect(m2x - bSize / 2, cy - bSize / 2, bSize, bSize, 9); c.fill(); c.stroke();
+                c.fillStyle = '#fff';
+                c.fillText('m₂', m2x, cy);
+
+                drawRulerOverlay(c, w, h);
+
+                // Coupled Oscilloscope
+                const cs = ctx.cScope;
+                const sw = cvs.cScope.clientWidth, sh = cvs.cScope.clientHeight;
+                cs.clearRect(0, 0, sw, sh);
+                const midY = sh * 0.5;
+                cs.strokeStyle = 'rgba(148,163,184,0.28)';
+                cs.beginPath(); cs.moveTo(0, midY); cs.lineTo(sw, midY); cs.stroke();
+
+                const hist = cObj.history;
+                if (hist.length > 1) {
+                    const stepX = (sw - 20) / 519;
+                    const startIdx = 520 - hist.length;
+                    const sc = (sh * 0.38) / 1.8;
+
+                    const drawTrace = (key, col) => {
+                        cs.strokeStyle = col; cs.lineWidth = 2.3;
+                        cs.beginPath();
+                        hist.forEach((pt, i) => {
+                            const px = (startIdx + i) * stepX, py = midY - pt[key] * sc;
+                            if (i === 0) cs.moveTo(px, py); else cs.lineTo(px, py);
+                        });
+                        cs.stroke();
+                    };
+                    drawTrace('x1', '#22d3ee');
+                    drawTrace('x2', '#fbbf24');
+                }
+            }
+
+            // =================================================================
+            // WORKBENCH 3 RENDERER: SPATIAL WAVE TANK
+            // =================================================================
+            function renderSpatialWorkbench() {
+                const sp = app.spatial;
+                const v = Math.sqrt(sp.T / sp.mu);
+                const lambda = v / sp.f;
+                const k = (2 * Math.PI) / lambda;
+                const omega = 2 * Math.PI * sp.f;
+
+                document.getElementById('hud-wave-v').textContent = v.toFixed(2);
+                document.getElementById('hud-wave-lambda').textContent = lambda.toFixed(2);
+                document.getElementById('hud-wave-k').textContent = k.toFixed(2);
+
+                const c = ctx.wTank;
+                const w = cvs.wTank.clientWidth, h = cvs.wTank.clientHeight;
+                c.clearRect(0, 0, w, h);
+
+                const padL = 48, padR = 36;
+                const spanW = w - padL - padR;
+                const midY = h * 0.52;
+                const L_meters = 8.0; // tank represents 8 meters
+                const ampPx = sp.A * (h * 0.28);
+
+                // Equilibrium center line
+                c.strokeStyle = 'rgba(148,163,184,0.22)';
+                c.setLineDash([4, 4]);
+                c.beginPath(); c.moveTo(padL, midY); c.lineTo(w - padR, midY); c.stroke();
+                c.setLineDash([]);
+
+                const numBeads = 72;
+
+                if (sp.mode === 'transverse') {
+                    // Piston Driver at x = 0
+                    const y0 = midY - ampPx * Math.sin(-omega * sp.t);
+                    c.fillStyle = '#334155'; c.fillRect(padL - 14, 24, 6, h - 48);
+                    c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(padL - 11, y0, 7, 0, Math.PI * 2); c.fill();
+
+                    // Continuous string + highlighted particles (showing vertical SHM only!)
+                    c.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+                    c.lineWidth = 2.5;
+                    c.beginPath();
+                    for (let i = 0; i <= numBeads; i++) {
+                        const xm = (i / numBeads) * L_meters;
+                        const px = padL + (i / numBeads) * spanW;
+                        const py = midY - ampPx * Math.sin(k * xm - omega * sp.t);
+                        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+                    }
+                    c.stroke();
+
+                    for (let i = 0; i <= numBeads; i += 2) {
+                        const xm = (i / numBeads) * L_meters;
+                        const px = padL + (i / numBeads) * spanW;
+                        const py = midY - ampPx * Math.sin(k * xm - omega * sp.t);
+                        const highlight = i % 12 === 0;
+                        c.fillStyle = highlight ? '#fbbf24' : '#22d3ee';
+                        c.beginPath(); c.arc(px, py, highlight ? 5 : 3, 0, Math.PI * 2); c.fill();
+                    }
+
+                    // Wavelength λ bracket indicator
+                    const lamPx = (lambda / L_meters) * spanW;
+                    if (lamPx < spanW * 0.9) {
+                        c.strokeStyle = '#10b981'; c.lineWidth = 1.5;
+                        c.beginPath(); c.moveTo(padL, 28); c.lineTo(padL + lamPx, 28); c.stroke();
+                        c.fillStyle = '#10b981'; c.font = '11px monospace';
+                        c.fillText(`λ = ${lambda.toFixed(2)} m`, padL + lamPx * 0.35, 22);
+                    }
+
+                } else if (sp.mode === 'longitudinal') {
+                    // Acoustic Air Column Particles oscillating horizontally
+                    c.strokeStyle = 'rgba(148,163,184,0.35)';
+                    c.strokeRect(padL, midY - 55, spanW, 110);
+
+                    // Speaker diaphragm at left
+                    const disp0 = Math.sin(-omega * sp.t) * 14;
+                    c.fillStyle = '#fbbf24';
+                    c.fillRect(padL + disp0 - 4, midY - 52, 8, 104);
+
+                    for (let row = -2; row <= 2; row++) {
+                        const baseY = midY + row * 20;
+                        for (let i = 1; i < numBeads; i++) {
+                            const xm = (i / numBeads) * L_meters;
+                            const dx = (sp.A * 22) * Math.sin(k * xm - omega * sp.t);
+                            const px = padL + (i / numBeads) * spanW + dx;
+                            const isTracked = i % 14 === 0;
+                            c.fillStyle = isTracked ? '#fbbf24' : '#22d3ee';
+                            c.beginPath(); c.arc(px, baseY, isTracked ? 4.2 : 2.6, 0, Math.PI * 2); c.fill();
+                        }
+                    }
+
+                } else if (sp.mode === 'standing') {
+                    // Standing Wave Harmonics: y(x,t) = 2A sin(n*pi*x/L) cos(omega*t)
+                    const n = sp.harmonicN;
+                    const kn = (n * Math.PI) / L_meters;
+
+                    // Fixed boundary clamps
+                    c.fillStyle = '#475569';
+                    c.fillRect(padL - 8, midY - 30, 8, 60);
+                    c.fillRect(w - padR, midY - 30, 8, 60);
+
+                    // Envelope curves
+                    c.save(); c.setLineDash([4, 4]); c.strokeStyle = 'rgba(167,139,250,0.45)';
+                    [-1, 1].forEach(sign => {
+                        c.beginPath();
+                        for (let i = 0; i <= 100; i++) {
+                            const xm = (i / 100) * L_meters;
+                            const px = padL + (i / 100) * spanW;
+                            const py = midY - sign * ampPx * Math.sin(kn * xm);
+                            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+                        }
+                        c.stroke();
+                    });
+                    c.restore();
+
+                    // Active Standing Wave
+                    c.strokeStyle = '#22d3ee'; c.lineWidth = 3;
+                    c.beginPath();
+                    for (let i = 0; i <= 120; i++) {
+                        const xm = (i / 120) * L_meters;
+                        const px = padL + (i / 120) * spanW;
+                        const py = midY - ampPx * Math.sin(kn * xm) * Math.cos(omega * sp.t);
+                        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+                    }
+                    c.stroke();
+
+                    // Mark Nodes (N) and Antinodes (A)
+                    c.font = '700 11px monospace'; c.textAlign = 'center';
+                    for (let m = 0; m <= n; m++) {
+                        const nx = padL + (m / n) * spanW;
+                        c.fillStyle = '#f43f5e';
+                        c.beginPath(); c.arc(nx, midY, 4.5, 0, Math.PI * 2); c.fill();
+                        c.fillText('N', nx, midY + 18);
+                        if (m < n) {
+                            const ax = padL + ((m + 0.5) / n) * spanW;
+                            c.fillStyle = '#10b981';
+                            c.fillText('A', ax, midY - ampPx - 10);
+                        }
+                    }
+
+                } else {
+                    // Pulse Reflection (Fixed End = Phase Inversion, Free End = Same Side)
+                    const tau = sp.t - sp.pulseStartT;
+                    const sigma = 0.45;
+                    const pulseVal = (xm) => {
+                        if (!sp.pulseActive) return 0;
+                        const c1 = v * tau;
+                        const inc = Math.exp(-Math.pow((xm - c1) / sigma, 2));
+                        const c2 = 2 * L_meters - v * tau;
+                        const refSign = sp.fixedEnd ? -1 : 1;
+                        const ref = refSign * Math.exp(-Math.pow((xm - c2) / sigma, 2));
+                        return ampPx * (inc + ref);
+                    };
+
+                    // Right boundary visual (Clamp vs Free Sliding Ring)
+                    const rx = w - padR;
+                    const endY = midY - pulseVal(L_meters);
+                    if (sp.fixedEnd) {
+                        c.fillStyle = '#f43f5e'; c.fillRect(rx, midY - 35, 10, 70);
+                    } else {
+                        c.strokeStyle = '#94a3b8'; c.lineWidth = 3;
+                        c.beginPath(); c.moveTo(rx, midY - 75); c.lineTo(rx, midY + 75); c.stroke();
+                        c.strokeStyle = '#10b981'; c.beginPath(); c.arc(rx, endY, 7, 0, Math.PI * 2); c.stroke();
+                    }
+
+                    c.strokeStyle = '#22d3ee'; c.lineWidth = 3;
+                    c.beginPath();
+                    for (let i = 0; i <= 160; i++) {
+                        const xm = (i / 160) * L_meters;
+                        const px = padL + (i / 160) * spanW;
+                        const py = midY - pulseVal(xm);
+                        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+                    }
+                    c.stroke();
+                }
+
+                // Bottom Spatial Profile Canvas
+                const cp = ctx.wProf;
+                const pw = cvs.wProf.clientWidth, ph = cvs.wProf.clientHeight;
+                cp.clearRect(0, 0, pw, ph);
+                const pMid = ph * 0.5;
+                cp.strokeStyle = 'rgba(148,163,184,0.25)';
+                cp.beginPath(); cp.moveTo(padL, pMid); cp.lineTo(pw - padR, pMid); cp.stroke();
+
+                cp.strokeStyle = '#fbbf24'; cp.lineWidth = 2;
+                cp.beginPath();
+                for (let i = 0; i <= 140; i++) {
+                    const xm = (i / 140) * L_meters;
+                    const px = padL + (i / 140) * spanW;
+                    const val = sp.mode === 'standing'
+                        ? Math.sin((sp.harmonicN * Math.PI / L_meters) * xm) * Math.cos(omega * sp.t)
+                        : Math.sin(k * xm - omega * sp.t);
+                    const py = pMid - val * (ph * 0.36) * (sp.A / 1.4);
+                    if (i === 0) cp.moveTo(px, py); else cp.lineTo(px, py);
+                }
+                cp.stroke();
+                cp.fillStyle = '#94a3b8'; cp.font = '10.5px monospace';
+                cp.fillText('Instantaneous Displacement / Acoustic Pressure Profile vs Position x', padL, 16);
+            }
+
+            // =================================================================
+            // WORKBENCH 4 RENDERER: 2D LISSAJOUS FIGURES
+            // =================================================================
+            function renderLissajousWorkbench() {
+                const l = app.lissajous;
+                const c = ctx.liss;
+                const w = cvs.liss.clientWidth, h = cvs.liss.clientHeight;
+                c.clearRect(0, 0, w, h);
+
+                const cx = w * 0.52, cy = h * 0.46;
+                const radius = Math.min(w * 0.34, h * 0.34);
+                const delta = (l.deltaDeg * Math.PI) / 180;
+
+                // Oscilloscope screen frame
+                c.strokeStyle = 'rgba(34, 211, 238, 0.25)';
+                c.lineWidth = 1.5;
+                c.strokeRect(cx - radius - 14, cy - radius - 14, (radius + 14) * 2, (radius + 14) * 2);
+
+                // Crosshairs
+                c.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                c.beginPath();
+                c.moveTo(cx - radius - 14, cy); c.lineTo(cx + radius + 14, cy);
+                c.moveTo(cx, cy - radius - 14); c.lineTo(cx, cy + radius + 14);
+                c.stroke();
+
+                // Full Analytical Closed Curve Preview (Subtle)
+                c.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+                c.lineWidth = 1.5;
+                c.beginPath();
+                for (let i = 0; i <= 400; i++) {
+                    const tau = (i / 400) * Math.PI * 2;
+                    const px = cx + radius * Math.sin(l.wx * tau + delta);
+                    const py = cy - radius * Math.sin(l.wy * tau);
+                    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+                }
+                c.stroke();
+
+                // Glowing Phosphor Trail
+                if (l.trail.length > 1) {
+                    for (let i = 1; i < l.trail.length; i++) {
+                        const p0 = l.trail[i - 1], p1 = l.trail[i];
+                        const alpha = i / l.trail.length;
+                        c.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
+                        c.lineWidth = 2.6;
+                        c.beginPath();
+                        c.moveTo(cx + p0.x * radius, cy - p0.y * radius);
+                        c.lineTo(cx + p1.x * radius, cy - p1.y * radius);
+                        c.stroke();
+                    }
+                }
+
+                const curX = Math.sin(l.wx * l.t + delta);
+                const curY = Math.sin(l.wy * l.t);
+                const dotX = cx + curX * radius;
+                const dotY = cy - curY * radius;
+
+                // Animated Perpendicular Driver Oscillators (Bottom X & Left Y)
+                if (l.showDrivers) {
+                    const botY = cy + radius + 34;
+                    const leftX = cx - radius - 34;
+
+                    // Bottom X-driver track
+                    c.strokeStyle = 'rgba(251,191,36,0.35)';
+                    c.beginPath(); c.moveTo(cx - radius, botY); c.lineTo(cx + radius, botY); c.stroke();
+                    c.fillStyle = '#fbbf24';
+                    c.beginPath(); c.arc(dotX, botY, 6, 0, Math.PI * 2); c.fill();
+
+                    // Left Y-driver track
+                    c.strokeStyle = 'rgba(167,139,250,0.35)';
+                    c.beginPath(); c.moveTo(leftX, cy - radius); c.lineTo(leftX, cy + radius); c.stroke();
+                    c.fillStyle = '#a78bfa';
+                    c.beginPath(); c.arc(leftX, dotY, 6, 0, Math.PI * 2); c.fill();
+
+                    // Dashed projection beams
+                    c.save(); c.setLineDash([3, 3]);
+                    c.strokeStyle = 'rgba(251,191,36,0.45)';
+                    c.beginPath(); c.moveTo(dotX, botY); c.lineTo(dotX, dotY); c.stroke();
+                    c.strokeStyle = 'rgba(167,139,250,0.45)';
+                    c.beginPath(); c.moveTo(leftX, dotY); c.lineTo(dotX, dotY); c.stroke();
+                    c.restore();
+                }
+
+                // Bright Electron Beam Spot
+                c.save();
+                c.fillStyle = '#ffffff';
+                c.shadowColor = '#22d3ee';
+                c.shadowBlur = 16;
+                c.beginPath(); c.arc(dotX, dotY, 5.5, 0, Math.PI * 2); c.fill();
+                c.restore();
+            }
+
+            // =================================================================
+            // 6. TELEMETRY, ENERGY, LIVE FORMULAS, MISSIONS & AUDIO
+            // =================================================================
+            function updateTelemetryAndEquations() {
+                if (app.activeTab === 'single') {
+                    const s = app.single;
+                    const { w0, T, f, zeta, Q } = getSingleMetrics();
+
+                    document.getElementById('hud-omega').textContent = w0.toFixed(2);
+                    document.getElementById('hud-period').textContent = T.toFixed(2);
+                    document.getElementById('hud-freq').textContent = f.toFixed(2);
+                    document.getElementById('hud-zeta').textContent = zeta.toFixed(2);
+                    document.getElementById('hud-q').textContent = Q === Infinity ? '∞' : Q.toFixed(1);
+
+                    document.getElementById('read-x').textContent = `${s.x >= 0 ? '+' : ''}${s.x.toFixed(2)} m`;
+                    document.getElementById('read-v').textContent = `${s.v >= 0 ? '+' : ''}${s.v.toFixed(2)} m/s`;
+                    document.getElementById('read-a').textContent = `${s.a >= 0 ? '+' : ''}${s.a.toFixed(2)} m/s²`;
+
+                    const ke = 0.5 * s.m * s.v * s.v;
+                    const pe = 0.5 * s.k * s.x * s.x;
+                    const mech = ke + pe;
+                    const tot = Math.max(0.001, mech + (s.driven ? 0 : s.dissipated));
+
+                    document.getElementById('bar-ke').style.width = `${(ke / tot) * 100}%`;
+                    document.getElementById('bar-pe').style.width = `${(pe / tot) * 100}%`;
+                    document.getElementById('bar-th').style.width = `${s.driven ? 0 : (s.dissipated / tot) * 100}%`;
+
+                    document.getElementById('lbl-e1').textContent = 'Kinetic (KE)';
+                    document.getElementById('lbl-e2').textContent = 'Potential (PE)';
+                    document.getElementById('lbl-e3').textContent = 'Dissipated';
+                    document.getElementById('val-ke').textContent = `${ke.toFixed(2)} J`;
+                    document.getElementById('val-pe').textContent = `${pe.toFixed(2)} J`;
+                    document.getElementById('val-th').textContent = s.driven ? 'Driven' : `${s.dissipated.toFixed(2)} J`;
+                    document.getElementById('val-e-tot').textContent = `E_mech = ${mech.toFixed(2)} J`;
+
+                    // Live Analytical Formulas
+                    document.getElementById('eq-line-1').textContent = `x(t) = ${s.A.toFixed(2)} · cos(${w0.toFixed(2)}t + ${s.phi.toFixed(2)})`;
+                    document.getElementById('eq-line-2').textContent = `v(t) = -${(s.A * w0).toFixed(2)} · sin(${w0.toFixed(2)}t + ${s.phi.toFixed(2)})`;
+                    document.getElementById('eq-line-3').textContent = s.driven
+                        ? `ODE: ${s.m.toFixed(1)}x'' + ${s.b.toFixed(2)}x' + ${s.k.toFixed(1)}x = ${s.F0.toFixed(1)}cos(${s.omegaD.toFixed(2)}t)`
+                        : `ODE: ${s.m.toFixed(1)}x'' + ${s.b.toFixed(2)}x' + ${s.k.toFixed(1)}x = 0`;
+
+                } else if (app.activeTab === 'coupled') {
+                    const c = app.coupled;
+                    const wSym = Math.sqrt(c.kw / c.m);
+                    const wAnti = Math.sqrt((c.kw + 2 * c.kc) / c.m);
+                    document.getElementById('hud-wsym').textContent = wSym.toFixed(2);
+                    document.getElementById('hud-wanti').textContent = wAnti.toFixed(2);
+
+                    const e1 = 0.5 * c.m * c.v1 * c.v1 + 0.5 * c.kw * c.x1 * c.x1;
+                    const e2 = 0.5 * c.m * c.v2 * c.v2 + 0.5 * c.kw * c.x2 * c.x2;
+                    const ec = 0.5 * c.kc * Math.pow(c.x1 - c.x2, 2);
+                    const tot = Math.max(0.001, e1 + e2 + ec);
+
+                    document.getElementById('bar-ke').style.width = `${(e1 / tot) * 100}%`;
+                    document.getElementById('bar-pe').style.width = `${(e2 / tot) * 100}%`;
+                    document.getElementById('bar-th').style.width = `${(ec / tot) * 100}%`;
+                    document.getElementById('lbl-e1').textContent = 'Mass 1 (E₁)';
+                    document.getElementById('lbl-e2').textContent = 'Mass 2 (E₂)';
+                    document.getElementById('lbl-e3').textContent = 'Coupling (E_c)';
+                    document.getElementById('val-ke').textContent = `${e1.toFixed(2)} J`;
+                    document.getElementById('val-pe').textContent = `${e2.toFixed(2)} J`;
+                    document.getElementById('val-th').textContent = `${ec.toFixed(2)} J`;
+                    document.getElementById('val-e-tot').textContent = `E_tot = ${tot.toFixed(2)} J`;
+
+                    document.getElementById('eq-line-1').textContent = `ω_sym = √(k/m) = ${wSym.toFixed(2)} rad/s`;
+                    document.getElementById('eq-line-2').textContent = `ω_anti = √((k + 2k_c)/m) = ${wAnti.toFixed(2)} rad/s`;
+                    document.getElementById('eq-line-3').textContent = `Beat Period T_beat = 2π / (ω_anti - ω_sym) = ${((2 * Math.PI) / Math.max(0.01, wAnti - wSym)).toFixed(2)} s`;
+                }
+
+                evaluateMissions();
+                updateAudioSonification();
+            }
+
+            // Auto-Graded Lab Missions Verification
+            function evaluateMissions() {
+                const idx = parseInt(document.getElementById('select-mission').value, 10);
+                const badge = document.getElementById('mission-badge');
+                let passed = false;
+
+                if (idx === 0) {
+                    const { zeta } = getSingleMetrics();
+                    passed = app.activeTab === 'single' && Math.abs(zeta - 1.0) <= 0.03;
+                } else if (idx === 1) {
+                    passed = app.activeTab === 'single' && app.single.driven && Math.abs(app.single.x) > 2.2;
+                } else if (idx === 2) {
+                    passed = app.activeTab === 'spatial' && app.spatial.mode === 'standing' && app.spatial.harmonicN === 3;
+                } else if (idx === 3) {
+                    const l = app.lissajous;
+                    passed = app.activeTab === 'lissajous' && l.wx === 2 && l.wy === 3 && Math.abs(l.deltaDeg - 90) <= 5;
+                } else if (idx === 4) {
+                    passed = app.activeTab === 'coupled' && Math.abs(app.coupled.x2) > 1.05 && Math.abs(app.coupled.x1) < 0.25;
+                }
+
+                badge.textContent = passed ? '✓ MISSION COMPLETE!' : 'IN PROGRESS';
+                badge.className = passed ? 'mission-status status-pass' : 'mission-status status-pending';
+            }
+
+            // Web Audio API Sonification (Gentle Frequency-Modulated Sine)
+            function updateAudioSonification() {
+                if (!app.audioEnabled || !app.audioCtx || !app.oscNode) return;
+                const baseFreq = 220;
+                if (app.activeTab === 'single') {
+                    app.oscNode.frequency.setTargetAtTime(baseFreq + app.single.x * 55, app.audioCtx.currentTime, 0.03);
+                } else if (app.activeTab === 'lissajous') {
+                    app.oscNode.frequency.setTargetAtTime(baseFreq + app.lissajous.wx * 35, app.audioCtx.currentTime, 0.03);
+                }
+            }
+
+            // =================================================================
+            // 7. EVENT WIRING (TABS, PRACTICAL SCENARIOS, CONTROLS, DRAGGING)
+            // =================================================================
+            function switchTab(tabName) {
+                app.activeTab = tabName;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+                document.querySelectorAll('.workbench-view').forEach(v => v.classList.add('hidden'));
+                document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+                ['single', 'coupled', 'spatial', 'lissajous'].forEach(k => {
+                    document.getElementById(`ctrl-${k}`).classList.toggle('hidden', k !== tabName);
+                });
+
+                const titles = {
+                    single: 'Single Oscillator Parameters',
+                    coupled: 'Coupled System Parameters',
+                    spatial: 'Wave Medium Parameters',
+                    lissajous: 'Perpendicular SHM Parameters'
+                };
+                document.getElementById('ctrl-panel-title').textContent = titles[tabName];
+                resizeCanvases();
+            }
+
+            function applySinglePreset(name) {
+                const s = app.single;
+                s.preset = name;
+                s.driven = false;
+                s.beats = false;
+                document.querySelectorAll('#single-presets .btn-pill').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+                document.getElementById('subctrl-driven').classList.add('hidden');
+                document.getElementById('subctrl-beats').classList.add('hidden');
+
+                const { w0, bCrit } = getSingleMetrics();
+                if (name === 'undamped') { s.b = 0; s.A = 1.25; }
+                if (name === 'underdamped') { s.b = Number((0.14 * bCrit).toFixed(2)); s.A = 1.5; }
+                if (name === 'critical') { s.b = Number(bCrit.toFixed(2)); s.A = 1.5; }
+                if (name === 'overdamped') { s.b = Number(Math.min(16, 1.85 * bCrit).toFixed(2)); s.A = 1.5; }
+                if (name === 'resonance') {
+                    s.driven = true;
+                    s.b = Number((0.06 * bCrit).toFixed(2));
+                    s.omegaD = Number(w0.toFixed(2));
+                    s.F0 = 2.8;
+                    document.getElementById('subctrl-driven').classList.remove('hidden');
+                }
+                if (name === 'beats') {
+                    s.beats = true;
+                    s.b = 0;
+                    s.A = 1.1; s.A2 = 1.1;
+                    s.omega2 = Number((w0 + 0.55).toFixed(2));
+                    document.getElementById('subctrl-beats').classList.remove('hidden');
+                }
+                syncUIInputs();
+                resetSingle();
+            }
+
+            function syncUIInputs() {
+                const s = app.single;
+                document.getElementById('in-s-m').value = s.m;
+                document.getElementById('val-s-m').textContent = `${s.m.toFixed(2)} kg`;
+                document.getElementById('in-s-k').value = s.k;
+                document.getElementById('val-s-k').textContent = `${s.k.toFixed(1)} N/m`;
+                document.getElementById('in-s-b').value = s.b;
+                document.getElementById('val-s-b').textContent = `${s.b.toFixed(2)} N·s/m`;
+                document.getElementById('in-s-a').value = s.A;
+                document.getElementById('val-s-a').textContent = `${s.A.toFixed(2)} m`;
+                const deg = Math.round((s.phi * 180) / Math.PI);
+                document.getElementById('in-s-phi').value = deg;
+                document.getElementById('val-s-phi').textContent = `${deg}° (${s.phi.toFixed(2)} rad)`;
+                document.getElementById('in-s-wd').value = s.omegaD;
+                document.getElementById('val-s-wd').textContent = `${s.omegaD.toFixed(2)} rad/s`;
+                document.getElementById('in-s-f0').value = s.F0;
+                document.getElementById('val-s-f0').textContent = `${s.F0.toFixed(1)} N`;
+                document.getElementById('in-s-w2').value = s.omega2;
+                document.getElementById('val-s-w2').textContent = `${s.omega2.toFixed(2)} rad/s`;
+                document.getElementById('in-s-a2').value = s.A2;
+                document.getElementById('val-s-a2').textContent = `${s.A2.toFixed(2)} m`;
+            }
+
+            function bindAllEvents() {
+                // Workbench tabs
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // Practical Real-World Presets Dropdown
+                document.getElementById('select-practical').addEventListener('change', e => {
+                    const val = e.target.value;
+                    if (val === 'car_strut') {
+                        switchTab('single');
+                        app.single.m = 2.5; app.single.k = 25.0;
+                        applySinglePreset('critical');
+                        document.getElementById('concept-explanation').textContent = 'Automotive Suspension Strut: Tuned to critical damping (ζ = 1) so hitting a pothole compresses the spring and returns smoothly to ride height in minimum time without bouncing.';
+                    } else if (val === 'car_worn') {
+                        switchTab('single');
+                        app.single.m = 2.5; app.single.k = 25.0;
+                        applySinglePreset('underdamped');
+                        document.getElementById('concept-explanation').textContent = 'Worn Shock Absorber: Low damping (ζ ≈ 0.14) causes the vehicle chassis to bounce repeatedly after a bump.';
+                    } else if (val === 'skyscraper') {
+                        switchTab('single');
+                        app.single.m = 3.0; app.single.k = 18.0;
+                        applySinglePreset('resonance');
+                        document.getElementById('concept-explanation').textContent = 'Earthquake Structural Resonance: When seismic ground frequency ω_d matches a building’s natural frequency ω₀, oscillation amplitude amplifies dangerously unless absorbed by a Tuned Mass Damper.';
+                    } else if (val === 'tuning_fork') {
+                        switchTab('single');
+                        applySinglePreset('beats');
+                        document.getElementById('concept-explanation').textContent = 'Acoustic Tuning Fork Beats: Two slightly detuned sound waves interfere constructively and destructively, producing throbbing volume beats at f_beat = |f₁ - f₂|.';
+                    } else if (val === 'pendulum_nonlinear') {
+                        switchTab('single');
+                        applySinglePreset('undamped');
+                        app.single.A = 1.95;
+                        resetSingle();
+                        document.querySelector('#single-modes [data-mode="pendulum"]').click();
+                        document.getElementById('concept-explanation').textContent = 'Large-Angle Pendulum vs Ideal SHM: Notice how the emerald exact sin(θ) bob lags behind the cyan small-angle SHM approximation at large swing amplitudes (isochronism breakdown).';
+                    } else if (val === 'coupled_transfer') {
+                        switchTab('coupled');
+                        resetCoupled('transfer');
+                        document.getElementById('concept-explanation').textContent = 'Coupled Oscillators: Displacing m₁ excites a superposition of symmetric and antisymmetric normal modes, causing vibrational energy to transfer completely back and forth between m₁ and m₂.';
+                    } else if (val === 'guitar_harmonic') {
+                        switchTab('spatial');
+                        document.querySelector('#spatial-modes [data-smode="standing"]').click();
+                        app.spatial.harmonicN = 3;
+                        document.getElementById('in-w-n').value = 3;
+                        document.getElementById('val-w-n').textContent = 'n = 3 (3 Antinodes)';
+                    } else if (val === 'ultrasound_reflect') {
+                        switchTab('spatial');
+                        document.querySelector('#spatial-modes [data-smode="pulse"]').click();
+                        document.getElementById('btn-fire-pulse').click();
+                    } else if (val === 'oscilloscope_cal') {
+                        switchTab('lissajous');
+                        app.lissajous.wx = 2; app.lissajous.wy = 3; app.lissajous.deltaDeg = 90;
+                        app.lissajous.trail = [];
+                    }
+                });
+
+                // Single oscillator presets & modes
+                document.querySelectorAll('#single-presets .btn-pill').forEach(b => {
+                    b.addEventListener('click', () => applySinglePreset(b.dataset.preset));
+                });
+
+                document.querySelectorAll('#single-modes .btn-pill').forEach(b => {
+                    b.addEventListener('click', () => {
+                        app.single.mode = b.dataset.mode;
+                        document.querySelectorAll('#single-modes .btn-pill').forEach(x => x.classList.toggle('active-amber', x === b));
+                        document.getElementById('lbl-nonlin').classList.toggle('hidden', app.single.mode !== 'pendulum');
+                    });
+                });
+
+                // Lab 1 Sliders
+                document.getElementById('in-s-m').addEventListener('input', e => {
+                    app.single.m = parseFloat(e.target.value);
+                    if (app.single.preset === 'critical') app.single.b = Number((2 * Math.sqrt(app.single.m * app.single.k)).toFixed(2));
+                    syncUIInputs();
+                });
+                document.getElementById('in-s-k').addEventListener('input', e => {
+                    app.single.k = parseFloat(e.target.value);
+                    if (app.single.preset === 'critical') app.single.b = Number((2 * Math.sqrt(app.single.m * app.single.k)).toFixed(2));
+                    syncUIInputs();
+                });
+                document.getElementById('in-s-b').addEventListener('input', e => { app.single.b = parseFloat(e.target.value); syncUIInputs(); });
+                document.getElementById('in-s-a').addEventListener('input', e => { app.single.A = parseFloat(e.target.value); syncUIInputs(); resetSingle(); });
+                document.getElementById('in-s-phi').addEventListener('input', e => { app.single.phi = (parseFloat(e.target.value) * Math.PI) / 180; syncUIInputs(); resetSingle(); });
+                document.getElementById('in-s-wd').addEventListener('input', e => { app.single.omegaD = parseFloat(e.target.value); syncUIInputs(); });
+                document.getElementById('in-s-f0').addEventListener('input', e => { app.single.F0 = parseFloat(e.target.value); syncUIInputs(); });
+                document.getElementById('btn-match-w0').addEventListener('click', () => { app.single.omegaD = Number(getSingleMetrics().w0.toFixed(2)); syncUIInputs(); });
+                document.getElementById('in-s-w2').addEventListener('input', e => { app.single.omega2 = parseFloat(e.target.value); syncUIInputs(); });
+                document.getElementById('in-s-a2').addEventListener('input', e => { app.single.A2 = parseFloat(e.target.value); syncUIInputs(); });
+
+                // Oscilloscope toggles
+                document.getElementById('chk-x').addEventListener('change', e => app.single.showX = e.target.checked);
+                document.getElementById('chk-v').addEventListener('change', e => app.single.showV = e.target.checked);
+                document.getElementById('chk-a').addEventListener('change', e => app.single.showA = e.target.checked);
+                document.getElementById('chk-env').addEventListener('change', e => app.single.showEnv = e.target.checked);
+                document.getElementById('chk-nonlin').addEventListener('change', e => app.single.showNonlin = e.target.checked);
+
+                // Lab 2 Coupled Controls
+                document.querySelectorAll('#coupled-presets .btn-pill').forEach(b => {
+                    b.addEventListener('click', () => {
+                        document.querySelectorAll('#coupled-presets .btn-pill').forEach(x => x.classList.toggle('active', x === b));
+                        resetCoupled(b.dataset.cpreset);
+                    });
+                });
+                document.getElementById('in-c-m').addEventListener('input', e => { app.coupled.m = parseFloat(e.target.value); document.getElementById('val-c-m').textContent = `${app.coupled.m.toFixed(2)} kg`; });
+                document.getElementById('in-c-kw').addEventListener('input', e => { app.coupled.kw = parseFloat(e.target.value); document.getElementById('val-c-kw').textContent = `${app.coupled.kw.toFixed(1)} N/m`; });
+                document.getElementById('in-c-kc').addEventListener('input', e => { app.coupled.kc = parseFloat(e.target.value); document.getElementById('val-c-kc').textContent = `${app.coupled.kc.toFixed(1)} N/m`; });
+                document.getElementById('in-c-b').addEventListener('input', e => { app.coupled.b = parseFloat(e.target.value); document.getElementById('val-c-b').textContent = `${app.coupled.b.toFixed(2)} N·s/m`; });
+
+                // Lab 3 Spatial Controls
+                document.querySelectorAll('#spatial-modes .btn-pill').forEach(b => {
+                    b.addEventListener('click', () => {
+                        app.spatial.mode = b.dataset.smode;
+                        document.querySelectorAll('#spatial-modes .btn-pill').forEach(x => x.classList.toggle('active', x === b));
+                        document.getElementById('subctrl-harmonic').classList.toggle('hidden', app.spatial.mode !== 'standing');
+                        document.getElementById('subctrl-boundary').classList.toggle('hidden', app.spatial.mode !== 'pulse');
+                        document.getElementById('btn-fire-pulse').classList.toggle('hidden', app.spatial.mode !== 'pulse');
+                    });
+                });
+                document.getElementById('in-w-f').addEventListener('input', e => { app.spatial.f = parseFloat(e.target.value); document.getElementById('val-w-f').textContent = `${app.spatial.f.toFixed(2)} Hz`; });
+                document.getElementById('in-w-a').addEventListener('input', e => { app.spatial.A = parseFloat(e.target.value); document.getElementById('val-w-a').textContent = `${app.spatial.A.toFixed(2)} m`; });
+                document.getElementById('in-w-t').addEventListener('input', e => { app.spatial.T = parseFloat(e.target.value); document.getElementById('val-w-t').textContent = `${app.spatial.T.toFixed(1)} N`; });
+                document.getElementById('in-w-mu').addEventListener('input', e => { app.spatial.mu = parseFloat(e.target.value); document.getElementById('val-w-mu').textContent = `${app.spatial.mu.toFixed(2)} kg/m`; });
+                document.getElementById('in-w-n').addEventListener('input', e => {
+                    app.spatial.harmonicN = parseInt(e.target.value, 10);
+                    document.getElementById('val-w-n').textContent = `n = ${app.spatial.harmonicN} (${app.spatial.harmonicN} Antinodes)`;
+                });
+                document.getElementById('btn-fire-pulse').addEventListener('click', () => {
+                    app.spatial.pulseActive = true;
+                    app.spatial.pulseStartT = app.spatial.t;
+                });
+                document.getElementById('btn-bound-fixed').addEventListener('click', () => {
+                    app.spatial.fixedEnd = true;
+                    document.getElementById('btn-bound-fixed').classList.add('active');
+                    document.getElementById('btn-bound-free').classList.remove('active');
+                });
+                document.getElementById('btn-bound-free').addEventListener('click', () => {
+                    app.spatial.fixedEnd = false;
+                    document.getElementById('btn-bound-free').classList.add('active');
+                    document.getElementById('btn-bound-fixed').classList.remove('active');
+                });
+
+                // Lab 4 Lissajous Controls
+                document.querySelectorAll('#lissajous-ratios .btn-pill').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const [wx, wy] = b.dataset.ratio.split(':').map(Number);
+                        app.lissajous.wx = wx; app.lissajous.wy = wy; app.lissajous.trail = [];
+                        document.getElementById('in-l-wx').value = wx; document.getElementById('val-l-wx').textContent = `${wx}.0 rad/s`;
+                        document.getElementById('in-l-wy').value = wy; document.getElementById('val-l-wy').textContent = `${wy}.0 rad/s`;
+                        document.querySelectorAll('#lissajous-ratios .btn-pill').forEach(x => x.classList.toggle('active', x === b));
+                    });
+                });
+                document.getElementById('in-l-wx').addEventListener('input', e => { app.lissajous.wx = parseInt(e.target.value, 10); app.lissajous.trail = []; document.getElementById('val-l-wx').textContent = `${app.lissajous.wx}.0 rad/s`; });
+                document.getElementById('in-l-wy').addEventListener('input', e => { app.lissajous.wy = parseInt(e.target.value, 10); app.lissajous.trail = []; document.getElementById('val-l-wy').textContent = `${app.lissajous.wy}.0 rad/s`; });
+                document.getElementById('in-l-delta').addEventListener('input', e => { app.lissajous.deltaDeg = parseInt(e.target.value, 10); app.lissajous.trail = []; document.getElementById('val-l-delta').textContent = `${app.lissajous.deltaDeg}°`; });
+                document.getElementById('chk-l-sweep').addEventListener('change', e => app.lissajous.autoSweep = e.target.checked);
+                document.getElementById('chk-l-drivers').addEventListener('change', e => app.lissajous.showDrivers = e.target.checked);
+                document.getElementById('btn-clear-lissajous').addEventListener('click', () => app.lissajous.trail = []);
+
+                // Global Transport & Speed
+                document.getElementById('btn-play').addEventListener('click', e => {
+                    app.paused = !app.paused;
+                    e.target.textContent = app.paused ? 'Resume' : 'Pause';
+                });
+                document.getElementById('btn-step').addEventListener('click', () => {
+                    app.paused = true;
+                    document.getElementById('btn-play').textContent = 'Resume';
+                    stepAllPhysics(0.025);
+                });
+                document.getElementById('btn-reset').addEventListener('click', () => {
+                    if (app.activeTab === 'single') resetSingle();
+                    if (app.activeTab === 'coupled') resetCoupled();
+                    if (app.activeTab === 'spatial') app.spatial.t = 0;
+                    if (app.activeTab === 'lissajous') { app.lissajous.t = 0; app.lissajous.trail = []; }
+                });
+                document.querySelectorAll('#speed-btns .btn-pill').forEach(b => {
+                    b.addEventListener('click', () => {
+                        app.timeScale = parseFloat(b.dataset.spd);
+                        document.querySelectorAll('#speed-btns .btn-pill').forEach(x => x.classList.toggle('active', x === b));
+                    });
+                });
+                document.getElementById('chk-vec').addEventListener('change', e => app.showVectors = e.target.checked);
+
+                // Stopwatch, Ruler, Audio, Missions, CSV
+                document.getElementById('btn-sw-toggle').addEventListener('click', e => {
+                    app.swRunning = !app.swRunning;
+                    e.target.textContent = app.swRunning ? 'Stop' : 'Start';
+                });
+                document.getElementById('btn-sw-reset').addEventListener('click', () => {
+                    app.swElapsed = 0;
+                    document.getElementById('stopwatch-display').textContent = '0.00 s';
+                });
+                document.getElementById('btn-auto-period').addEventListener('click', () => {
+                    app.autoPeriodActive = true;
+                    app.autoPeriodStage = 0;
+                    app.swRunning = false;
+                    document.getElementById('stopwatch-display').textContent = 'Waiting...';
+                });
+                document.getElementById('btn-ruler').addEventListener('click', e => {
+                    app.showRuler = !app.showRuler;
+                    e.target.classList.toggle('active-amber', app.showRuler);
+                });
+                document.getElementById('btn-audio').addEventListener('click', e => {
+                    app.audioEnabled = !app.audioEnabled;
+                    if (app.audioEnabled) {
+                        if (!app.audioCtx) {
+                            app.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                            app.oscNode = app.audioCtx.createOscillator();
+                            app.gainNode = app.audioCtx.createGain();
+                            app.oscNode.type = 'sine';
+                            app.gainNode.gain.value = 0.04;
+                            app.oscNode.connect(app.gainNode);
+                            app.gainNode.connect(app.audioCtx.destination);
+                            app.oscNode.start();
+                        } else if (app.audioCtx.state === 'suspended') {
+                            app.audioCtx.resume();
+                        }
+                        app.gainNode.gain.setTargetAtTime(0.04, app.audioCtx.currentTime, 0.02);
+                        e.target.textContent = '🔊 Audio On';
+                    } else {
+                        if (app.gainNode) app.gainNode.gain.setTargetAtTime(0, app.audioCtx.currentTime, 0.02);
+                        e.target.textContent = '🔇 Audio';
+                    }
+                });
+
+                document.getElementById('btn-missions').addEventListener('click', () => {
+                    document.getElementById('missions-drawer').classList.toggle('hidden');
+                });
+                document.getElementById('btn-close-missions').addEventListener('click', () => {
+                    document.getElementById('missions-drawer').classList.add('hidden');
+                });
+                document.getElementById('select-mission').addEventListener('change', e => {
+                    const descriptions = [
+                        'Adjust the damping coefficient b so the damping ratio ζ = b / (2√mk) equals 1.00 (within ±0.03), returning the mass to equilibrium fastest without overshoot.',
+                        'Switch to Driven Resonance mode and tune ω_d close to ω₀ so oscillation amplitude exceeds 2.20 m!',
+                        'Go to Lab 3 (Spatial Wave Tank) → Standing Wave Harmonics, and set harmonic n = 3 (3 antinodes, 4 nodes).',
+                        'Go to Lab 4 (2D Lissajous) and configure frequency ratio 2 : 3 with phase difference δ = 90°.',
+                        'Go to Lab 2 (Coupled Oscillators) → Energy Transfer mode and observe m₂ reach peak amplitude (> 1.05 m) while m₁ comes momentarily to rest (< 0.25 m).'
+                    ];
+                    document.getElementById('mission-desc').textContent = descriptions[parseInt(e.target.value, 10)];
+                });
+
+                // CSV Data Export
+                document.getElementById('btn-csv').addEventListener('click', () => {
+                    const s = app.single;
+                    let csv = 'time_s,displacement_m,velocity_m_s,acceleration_m_s2,kinetic_J,potential_J\n';
+                    s.history.forEach(pt => {
+                        const ke = 0.5 * s.m * pt.v * pt.v;
+                        const pe = 0.5 * s.k * pt.x * pt.x;
+                        csv += `${pt.t.toFixed(4)},${pt.x.toFixed(4)},${pt.v.toFixed(4)},${pt.a.toFixed(4)},${ke.toFixed(4)},${pe.toFixed(4)}\n`;
+                    });
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `wavelab_shm_telemetry_${Date.now()}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+
+                // Interactive Canvas Dragging (Lab 1 & Lab 2)
+                const getPos = (el, evt) => {
+                    const r = el.getBoundingClientRect();
+                    const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+                    const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+                    return { x: cx - r.left, y: cy - r.top, w: r.width, h: r.height };
+                };
+
+                cvs.sApp.addEventListener('mousedown', e => {
+                    const p = getPos(cvs.sApp, e);
+                    if (Math.hypot(p.x - app.single.massScreen.x, p.y - app.single.massScreen.y) < 46) app.single.dragging = true;
+                });
+                cvs.cApp.addEventListener('mousedown', e => {
+                    const p = getPos(cvs.cApp, e);
+                    if (Math.hypot(p.x - app.coupled.m1Screen.x, p.y - app.coupled.m1Screen.y) < 40) app.coupled.draggingIdx = 1;
+                    else if (Math.hypot(p.x - app.coupled.m2Screen.x, p.y - app.coupled.m2Screen.y) < 40) app.coupled.draggingIdx = 2;
+                });
+
+                window.addEventListener('mousemove', e => {
+                    if (app.single.dragging) {
+                        const p = getPos(cvs.sApp, e);
+                        const s = app.single;
+                        if (s.mode === 'horizontal') s.x = Math.max(-2.1, Math.min(2.1, (p.x - p.w * 0.54) / ((p.w * 0.36) / 2.3)));
+                        else if (s.mode === 'vertical') s.x = Math.max(-2.1, Math.min(2.1, (p.y - p.h * 0.54) / ((p.h * 0.34) / 2.3)));
+                        else s.x = Math.max(-2.1, Math.min(2.1, Math.atan2(p.x - p.w * 0.5, p.y - 24) / 0.72));
+                        s.A = Math.max(0.2, Math.min(2.1, Math.abs(s.x)));
+                        syncUIInputs();
+                    }
+                    if (app.coupled.draggingIdx > 0) {
+                        const p = getPos(cvs.cApp, e);
+                        const span = p.w - 60;
+                        const ppm = span * 0.13;
+                        if (app.coupled.draggingIdx === 1) app.coupled.x1 = Math.max(-1.6, Math.min(1.6, (p.x - (30 + span * 0.34)) / ppm));
+                        if (app.coupled.draggingIdx === 2) app.coupled.x2 = Math.max(-1.6, Math.min(1.6, (p.x - (30 + span * 0.66)) / ppm));
+                    }
+                });
+
+                window.addEventListener('mouseup', () => {
+                    if (app.single.dragging) { app.single.dragging = false; app.single.phaseTrail = []; }
+                    app.coupled.draggingIdx = 0;
+                });
+            }
+
+            // =================================================================
+            // 8. MAIN SIMULATION LOOP
+            // =================================================================
+            function stepAllPhysics(dt) {
+                if (app.swRunning) {
+                    app.swElapsed += dt;
+                    document.getElementById('stopwatch-display').textContent = `${app.swElapsed.toFixed(2)} s`;
+                }
+
+                if (app.activeTab === 'single') {
+                    const prevX = app.single.x;
+                    stepSingle(dt);
+
+                    // Auto-Period Zero-Crossing Detector (measures 1 full oscillation period T)
+                    if (app.autoPeriodActive) {
+                        if (prevX < 0 && app.single.x >= 0) {
+                            if (app.autoPeriodStage === 0) {
+                                app.autoPeriodStage = 1;
+                                app.autoPeriodStart = app.single.t;
+                                document.getElementById('stopwatch-display').textContent = 'Timing...';
+                            } else if (app.autoPeriodStage === 1) {
+                                const measuredT = app.single.t - app.autoPeriodStart;
+                                app.autoPeriodActive = false;
+                                document.getElementById('stopwatch-display').textContent = `T=${measuredT.toFixed(2)}s`;
+                            }
+                        }
+                    }
+                } else if (app.activeTab === 'coupled') {
+                    stepCoupled(dt);
+                } else if (app.activeTab === 'spatial') {
+                    app.spatial.t += dt;
+                } else if (app.activeTab === 'lissajous') {
+                    const l = app.lissajous;
+                    l.t += dt * 1.4;
+                    if (l.autoSweep) {
+                        l.deltaDeg = (l.deltaDeg + dt * 35) % 360;
+                        document.getElementById('in-l-delta').value = Math.round(l.deltaDeg);
+                        document.getElementById('val-l-delta').textContent = `${Math.round(l.deltaDeg)}°`;
+                    }
+                    const delta = (l.deltaDeg * Math.PI) / 180;
+                    l.trail.push({ x: Math.sin(l.wx * l.t + delta), y: Math.sin(l.wy * l.t) });
+                    if (l.trail.length > 260) l.trail.shift();
+                }
+            }
+
+            let lastTime = null;
+            function loop(ts) {
+                if (!lastTime) lastTime = ts;
+                const dt = Math.min(0.05, (ts - lastTime) / 1000);
+                lastTime = ts;
+
+                if (!app.paused) stepAllPhysics(dt * app.timeScale);
+
+                if (app.activeTab === 'single') renderSingleWorkbench();
+                else if (app.activeTab === 'coupled') renderCoupledWorkbench();
+                else if (app.activeTab === 'spatial') renderSpatialWorkbench();
+                else if (app.activeTab === 'lissajous') renderLissajousWorkbench();
+
+                updateTelemetryAndEquations();
+                requestAnimationFrame(loop);
+            }
+
+            window.addEventListener('load', () => {
+                resizeCanvases();
+                bindAllEvents();
+                applySinglePreset('undamped');
+                resetCoupled('transfer');
+                requestAnimationFrame(loop);
+            });
+        })();
+    </script>
+</body>
+</html>

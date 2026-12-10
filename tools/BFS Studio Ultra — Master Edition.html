@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BFS Studio Ultra — Master Edition</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (Dark & Light IDE-Grade Themes)
+       ========================================================================= */
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-panel-elevated: #1e293b;
+      --bg-glass: rgba(15, 23, 42, 0.86);
+      --bg-canvas: #0b1120;
+      --bg-code: #070b13;
+      --grid-dot: rgba(148, 163, 184, 0.14);
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.16);
+      --gold: #facc15;
+      --node-unvisited-fill: #1e293b;
+      --node-unvisited-stroke: #64748b;
+      --node-unvisited-text: #e2e8f0;
+      --edge-default: #334155;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-panel-elevated: #f8fafc;
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --bg-canvas: #f8fafc;
+      --bg-code: #0f172a;
+      --grid-dot: rgba(100, 116, 139, 0.22);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.14);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --purple: #9333ea;
+      --purple-soft: rgba(147, 51, 234, 0.12);
+      --gold: #eab308;
+      --node-unvisited-fill: #ffffff;
+      --node-unvisited-stroke: #64748b;
+      --node-unvisited-text: #0f172a;
+      --edge-default: #cbd5e1;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= */
+    .topbar {
+      position: sticky; top: 0; z-index: 45;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+    .brand-title { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 0.4rem; }
+    .ultra-badge {
+      font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.1rem 0.4rem; border-radius: 99px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8); color: #090d16;
+    }
+    .brand-sub { font-size: 0.7rem; color: var(--text-secondary); }
+
+    .mode-nav {
+      display: flex; align-items: center; background: var(--bg-panel-elevated);
+      border: 1px solid var(--border); padding: 3px; border-radius: var(--radius-md); gap: 2px;
+      overflow-x: auto; max-width: 100%;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--text-secondary);
+      font-family: inherit; font-size: 0.78rem; font-weight: 600;
+      padding: 0.42rem 0.78rem; border-radius: 7px; cursor: pointer;
+      transition: var(--transition); white-space: nowrap; display: flex; align-items: center; gap: 0.38rem;
+    }
+    .mode-btn:hover { color: var(--text-primary); }
+    .mode-btn.active { background: var(--bg-panel); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 0.35rem; }
+
+    /* =========================================================================
+       CONTROLS, BUTTONS & INPUTS
+       ========================================================================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      font-family: inherit; font-size: 0.76rem; font-weight: 600;
+      padding: 0.38rem 0.66rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-panel-elevated);
+      color: var(--text-primary); cursor: pointer; transition: var(--transition); white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.12); color: #fff; }
+    .btn-icon { padding: 0.36rem; width: 31px; height: 31px; }
+    .btn-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn-danger:hover { border-color: var(--rose); color: var(--rose); }
+    .btn-gold { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+    select.ctrl-select {
+      font-family: inherit; font-size: 0.76rem; font-weight: 600;
+      padding: 0.38rem 0.6rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-panel-elevated);
+      color: var(--text-primary); cursor: pointer; outline: none;
+    }
+    select.ctrl-select:focus { border-color: var(--accent); }
+
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.74rem; font-weight: 600; color: var(--text-secondary);
+      background: var(--bg-panel-elevated); border: 1px solid var(--border);
+      padding: 0.34rem 0.56rem; border-radius: var(--radius-sm); cursor: pointer; user-select: none;
+    }
+    .toggle-pill input { accent-color: var(--accent); cursor: pointer; }
+
+    /* =========================================================================
+       LAYOUTS & PANELS
+       ========================================================================= */
+    .mode-view { display: none; flex: 1; padding: 0.75rem; max-width: 1740px; width: 100%; margin: 0 auto; }
+    .mode-view.active { display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .panel {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.45rem; padding: 0.55rem 0.75rem;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.32rem; }
+
+    .studio-grid { display: grid; grid-template-columns: 1fr 430px; gap: 0.75rem; flex: 1; min-height: 0; }
+    @media (max-width: 1200px) { .studio-grid { grid-template-columns: 1fr; } }
+
+    /* =========================================================================
+       NARRATOR, CANVAS STAGE & PAN/ZOOM
+       ========================================================================= */
+    .narrator-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
+      padding: 0.55rem 0.85rem; background: var(--indigo-soft);
+      border: 1px solid rgba(129, 140, 248, 0.35); border-radius: var(--radius-md); font-size: 0.81rem;
+    }
+    .narrator-badge {
+      flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--indigo); color: #fff; font-weight: 800; font-size: 0.7rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-pill {
+      font-family: var(--font-mono); font-size: 0.73rem; font-weight: 700;
+      padding: 0.22rem 0.55rem; border-radius: var(--radius-sm);
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      color: var(--accent); white-space: nowrap;
+    }
+
+    .canvas-stage {
+      position: relative; background: var(--bg-canvas);
+      background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      display: flex; flex-direction: column; flex: 1; min-height: 410px; overflow: hidden;
+    }
+    .canvas-hint {
+      position: absolute; top: 10px; left: 12px; z-index: 5;
+      font-size: 0.71rem; font-weight: 500; color: var(--text-secondary);
+      background: var(--bg-glass); backdrop-filter: blur(6px);
+      padding: 0.24rem 0.58rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); pointer-events: none;
+    }
+    .canvas-zoom-ctrls {
+      position: absolute; top: 10px; right: 12px; z-index: 6;
+      display: flex; gap: 4px; background: var(--bg-glass); padding: 3px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+    }
+    .svg-canvas { width: 100%; height: 100%; min-height: 380px; flex: 1; display: block; user-select: none; }
+
+    .legend-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.8rem;
+      padding: 0.42rem 0.7rem; background: var(--bg-panel); border-top: 1px solid var(--border);
+      font-size: 0.71rem; color: var(--text-secondary);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 0.32rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 2px solid transparent; }
+
+    /* SVG Glow & Transitions */
+    .node-circle { transition: fill 0.22s, stroke 0.22s, stroke-width 0.18s; }
+    .edge-path { transition: stroke 0.22s, stroke-width 0.22s; }
+    @keyframes popChip { 0% { transform: scale(0.75); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    /* =========================================================================
+       LIVE DATA STRUCTURE STRIP (QUEUE / DEQUE)
+       ========================================================================= */
+    .ds-strip { padding: 0.65rem 0.85rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .section-title {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-secondary); display: flex; align-items: center; gap: 0.38rem;
+    }
+    .queue-track {
+      display: flex; align-items: center; gap: 0.35rem;
+      background: var(--bg-canvas); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.42rem 0.5rem; min-height: 42px; overflow-x: auto;
+    }
+    .queue-tag {
+      font-size: 0.64rem; font-weight: 800; padding: 0.16rem 0.38rem; border-radius: 4px; flex-shrink: 0;
+    }
+    .queue-chip {
+      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
+      padding: 0.2rem 0.52rem; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: var(--bg-panel-elevated); color: var(--text-primary);
+      animation: popChip 0.18s ease-out; flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.28rem;
+    }
+    .queue-chip.front { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .queue-chip.push-front { background: var(--gold); border-color: #ca8a04; color: #090d16; }
+    .chip-lvl { font-size: 0.62rem; opacity: 0.75; }
+    .visit-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; font-family: var(--font-mono); font-size: 0.72rem; }
+    .visit-chip {
+      padding: 0.1rem 0.4rem; border-radius: 4px; background: var(--emerald-soft);
+      color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.3); font-weight: 600;
+    }
+
+    /* =========================================================================
+       RIGHT INSPECTOR (4 TABS)
+       ========================================================================= */
+    .inspector { display: flex; flex-direction: column; gap: 0.65rem; min-height: 0; }
+    .inspector-tabs {
+      display: flex; border-bottom: 1px solid var(--border); background: var(--bg-panel-elevated);
+      padding: 0.3rem 0.4rem 0; gap: 0.15rem; overflow-x: auto;
+    }
+    .itab {
+      border: none; background: transparent; color: var(--text-secondary);
+      font-family: inherit; font-size: 0.73rem; font-weight: 600;
+      padding: 0.45rem 0.65rem; border-bottom: 2px solid transparent; cursor: pointer;
+      transition: var(--transition); white-space: nowrap;
+    }
+    .itab:hover { color: var(--text-primary); }
+    .itab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .itab-content { display: none; padding: 0.65rem; flex: 1; overflow-y: auto; max-height: 540px; }
+    .itab-content.active { display: block; }
+
+    /* Code & Watch */
+    .watch-bar {
+      display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.55rem;
+      padding: 0.45rem; background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 0.7rem;
+    }
+    .watch-pill { padding: 0.14rem 0.42rem; border-radius: 4px; background: var(--bg-panel-elevated); border: 1px solid var(--border); }
+    .watch-pill strong { color: var(--accent); }
+    .inv-ok { background: var(--emerald-soft); border-color: rgba(52,211,153,0.4); color: var(--emerald); font-weight: 700; }
+
+    .lang-pills { display: flex; gap: 0.25rem; margin-bottom: 0.45rem; flex-wrap: wrap; }
+    .lang-btn {
+      border: 1px solid var(--border); background: var(--bg-panel-elevated); color: var(--text-secondary);
+      font-size: 0.69rem; font-weight: 600; padding: 0.2rem 0.48rem; border-radius: 5px; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .code-box {
+      background: var(--bg-code); color: #e2e8f0; font-family: var(--font-mono);
+      font-size: 0.71rem; line-height: 1.55; padding: 0.5rem; border-radius: var(--radius-sm);
+      border: 1px solid #1e293b; overflow-x: auto;
+    }
+    .code-line { padding: 1px 6px; border-radius: 4px; border-left: 3px solid transparent; white-space: pre; }
+    .code-line.active { background: rgba(56, 189, 248, 0.22); border-left-color: #38bdf8; color: #fff; }
+    .code-ln { color: #475569; margin-right: 8px; user-select: none; }
+
+    /* Tables & Event Log */
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.73rem; font-family: var(--font-mono); }
+    table.data-table th {
+      text-align: left; padding: 0.36rem 0.45rem; background: var(--bg-panel-elevated);
+      color: var(--text-secondary); font-family: var(--font-sans); font-weight: 700;
+      border-bottom: 1px solid var(--border); position: sticky; top: 0;
+    }
+    table.data-table td { padding: 0.32rem 0.45rem; border-bottom: 1px solid var(--border); }
+    table.data-table tr { cursor: pointer; }
+    table.data-table tr:hover { background: var(--bg-panel-elevated); }
+    table.data-table tr.row-active { background: var(--accent-soft); }
+
+    .trace-log {
+      margin-top: 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      max-height: 170px; overflow-y: auto; background: var(--bg-canvas);
+    }
+    .trace-item {
+      padding: 0.3rem 0.5rem; font-size: 0.71rem; border-bottom: 1px solid var(--border);
+      cursor: pointer; display: flex; gap: 0.4rem; align-items: baseline;
+    }
+    .trace-item:hover { background: var(--bg-panel-elevated); }
+    .trace-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    /* Adjacency */
+    .adj-list-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+      padding: 0.28rem 0.45rem; border-radius: 5px; font-family: var(--font-mono); font-size: 0.72rem;
+      margin-bottom: 3px; background: var(--bg-canvas); border: 1px solid var(--border);
+    }
+    .adj-node { font-weight: 700; color: var(--accent); min-width: 24px; }
+    .adj-nbr { padding: 1px 5px; border-radius: 4px; background: var(--bg-panel-elevated); border: 1px solid var(--border); }
+    .adj-nbr.inspecting { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-weight: 700; }
+    .matrix-table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.68rem; margin-top: 0.4rem; width: 100%; }
+    .matrix-table th, .matrix-table td { border: 1px solid var(--border); text-align: center; padding: 0.2rem; }
+    .matrix-cell.inspecting { background: var(--amber-soft); color: var(--amber); font-weight: 800; }
+
+    /* Analytics */
+    .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.7rem; }
+    .stat-card {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 0.55rem 0.65rem; display: flex; flex-direction: column; gap: 0.15rem;
+    }
+    .stat-lbl { font-size: 0.68rem; color: var(--text-secondary); font-weight: 600; }
+    .stat-val { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 800; color: var(--accent); }
+
+    /* =========================================================================
+       PLAYBACK DOCK
+       ========================================================================= */
+    .playback-dock { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem 0.85rem; }
+    .playback-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+    .scrubber-wrap { display: flex; align-items: center; gap: 0.55rem; flex: 1; min-width: 170px; }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    .metric-pill {
+      display: inline-flex; align-items: center; gap: 0.32rem;
+      background: var(--bg-canvas); border: 1px solid var(--border);
+      padding: 0.22rem 0.52rem; border-radius: var(--radius-sm); font-size: 0.73rem;
+    }
+    .metric-pill strong { font-family: var(--font-mono); color: var(--accent); }
+
+    /* =========================================================================
+       TAB 2: ALGORITHM ARENA (3-WAY RACE)
+       ========================================================================= */
+    .arena-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; flex: 1; }
+    @media (max-width: 1120px) { .arena-grid { grid-template-columns: 1fr; } }
+    .arena-card { display: flex; flex-direction: column; padding: 0.7rem; gap: 0.5rem; }
+    .badge-opt { font-size: 0.66rem; font-weight: 800; padding: 0.14rem 0.45rem; border-radius: 99px; }
+    .badge-yes { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(52,211,153,0.4); }
+    .badge-no { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(251,113,133,0.4); }
+
+    /* =========================================================================
+       TAB 3: GRID & MAZE LAB
+       ========================================================================= */
+    .grid-layout { display: grid; grid-template-columns: 1fr 310px; gap: 0.75rem; flex: 1; }
+    @media (max-width: 1024px) { .grid-layout { grid-template-columns: 1fr; } }
+    .maze-grid-wrap {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 0.65rem; display: flex; align-items: center; justify-content: center;
+    }
+    .maze-grid {
+      display: grid; gap: 2px; background: var(--border); padding: 2px;
+      border-radius: var(--radius-sm); width: 100%; max-width: 900px; aspect-ratio: 28 / 16; user-select: none;
+    }
+    .maze-cell {
+      background: var(--bg-panel); border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 0.58rem; font-weight: 700; cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .maze-cell:hover { filter: brightness(1.18); }
+    .maze-cell.wall { background: #334155; }
+    [data-theme="light"] .maze-cell.wall { background: #1e293b; }
+    .maze-cell.ice { background: rgba(56, 189, 248, 0.22); border: 1px dashed #38bdf8; }
+    .maze-cell.start { background: #059669 !important; color: #fff !important; }
+    .maze-cell.target { background: #e11d48 !important; color: #fff !important; }
+    .maze-cell.meet { background: #c084fc !important; color: #fff !important; }
+    .maze-cell.path { background: #facc15 !important; color: #090d16 !important; }
+
+    /* =========================================================================
+       TAB 4: MASTERY & PRACTICE LAB
+       ========================================================================= */
+    .proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0.85rem; }
+    .proof-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .proof-formula {
+      font-family: var(--font-mono); font-size: 0.78rem; padding: 0.6rem 0.75rem;
+      background: var(--bg-canvas); border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm); color: var(--accent);
+    }
+    .quiz-card { max-width: 780px; width: 100%; margin: 0 auto; padding: 1.4rem; }
+    .quiz-option {
+      width: 100%; text-align: left; padding: 0.75rem 0.95rem; margin-bottom: 0.5rem;
+      border-radius: var(--radius-md); border: 1px solid var(--border-strong);
+      background: var(--bg-panel-elevated); color: var(--text-primary);
+      font-family: inherit; font-size: 0.86rem; font-weight: 500; cursor: pointer;
+      transition: var(--transition); display: flex; align-items: center; gap: 0.65rem;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .quiz-option.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 600; }
+    .quiz-option.wrong { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+
+    /* =========================================================================
+       MODALS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.68);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); max-width: 600px; width: 100%; max-height: 88vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .modal-header {
+      padding: 0.85rem 1.15rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 700;
+    }
+    .modal-body { padding: 1rem 1.15rem; overflow-y: auto; font-size: 0.84rem; color: var(--text-secondary); }
+    .modal-footer { padding: 0.7rem 1.15rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.5rem; }
+    textarea.json-area {
+      width: 100%; min-height: 200px; background: var(--bg-canvas); color: var(--text-primary);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 0.6rem; font-family: var(--font-mono); font-size: 0.75rem; resize: vertical;
+    }
+    .kbd {
+      font-family: var(--font-mono); font-size: 0.7rem; padding: 0.14rem 0.42rem;
+      border-radius: 4px; background: var(--bg-panel-elevated); border: 1px solid var(--border-strong); color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">BFS</div>
+      <div>
+        <div class="brand-title">BFS Studio <span class="ultra-badge">Ultra</span></div>
+        <div class="brand-sub">Master Edition • Interactive Algorithm Lab</div>
+      </div>
+    </div>
+
+    <nav class="mode-nav" aria-label="Primary Modes">
+      <button class="mode-btn active" data-mode="studio" onclick="switchMode('studio')">Graph Studio</button>
+      <button class="mode-btn" data-mode="arena" onclick="switchMode('arena')">Algorithm Arena (Race)</button>
+      <button class="mode-btn" data-mode="grid" onclick="switchMode('grid')">Grid &amp; Maze Lab</button>
+      <button class="mode-btn" data-mode="practice" onclick="switchMode('practice')">Mastery &amp; Practice</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn" onclick="openModal('modal-guide')" title="Quick-Start Guide">Guide</button>
+      <button id="btn-sound" class="btn btn-icon" onclick="toggleSound()" title="Toggle Depth-Pitched Web Audio">
+        <svg id="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <svg id="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button class="btn btn-icon" onclick="toggleTheme()" title="Toggle Dark/Light Theme">☀</button>
+      <button class="btn btn-icon" onclick="openModal('modal-shortcuts')" title="Keyboard Shortcuts (?)"><strong>?</strong></button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       TAB 1: GRAPH STUDIO
+       ========================================================================= -->
+  <section id="view-studio" class="mode-view active">
+    <div class="toolbar">
+      <div class="tool-group">
+        <select id="studio-preset" class="ctrl-select" onchange="loadStudioPreset(this.value)" title="8 Academic Graph Presets">
+          <option value="clrs">CLRS Fig 22.3 Classic</option>
+          <option value="tree">Binary Tree (3 Levels)</option>
+          <option value="bipartite">Bipartite K3,3</option>
+          <option value="nonbipartite">Odd-Cycle Non-Bipartite</option>
+          <option value="disconnected">Disconnected Islands</option>
+          <option value="zeroone">Weighted 0-1 Graph</option>
+          <option value="dag">DAG (Kahn's Topo Sort)</option>
+          <option value="social">Social Network</option>
+        </select>
+
+        <select id="studio-variant" class="ctrl-select" onchange="setStudioVariant(this.value)" title="6 BFS Algorithm Variants">
+          <option value="standard">1. Standard CLRS BFS</option>
+          <option value="shortest">2. Shortest Path (s → t)</option>
+          <option value="bipartite">3. Bipartite 2-Coloring</option>
+          <option value="components">4. Connected Components</option>
+          <option value="zeroone">5. 0-1 BFS (Deque)</option>
+          <option value="kahn">6. Topological Sort (Kahn's)</option>
+        </select>
+
+        <label id="early-term-wrap" class="toggle-pill" style="display:none;"><input id="studio-early" type="checkbox" checked onchange="studioReset()"> Early Stop</label>
+        <button id="btn-edge-weight" class="btn btn-gold" style="display:none;" onclick="toggleEdgeWeightMode()" title="Weight for newly created edges">New Edge: w=0</button>
+      </div>
+
+      <div class="tool-group">
+        <button class="btn btn-active studio-tool" data-tool="select" onclick="setStudioTool('select')">Select/Drag</button>
+        <button class="btn studio-tool" data-tool="add-node" onclick="setStudioTool('add-node')">+ Node</button>
+        <button class="btn studio-tool" data-tool="add-edge" onclick="setStudioTool('add-edge')">+ Edge</button>
+        <button class="btn studio-tool btn-danger" data-tool="delete" onclick="setStudioTool('delete')">Delete</button>
+        <button class="btn studio-tool" data-tool="set-start" onclick="setStudioTool('set-start')">Start (s)</button>
+        <button class="btn studio-tool" data-tool="set-target" onclick="setStudioTool('set-target')">Target (t)</button>
+      </div>
+
+      <div class="tool-group">
+        <button class="btn btn-icon" onclick="studioUndo()" title="Undo (Ctrl+Z)">↶</button>
+        <button class="btn btn-icon" onclick="studioRedo()" title="Redo (Ctrl+Y)">↷</button>
+        <label class="toggle-pill"><input id="studio-directed" type="checkbox" onchange="toggleStudioDirected(this.checked)"> Directed</label>
+        <button id="btn-tree-layout" class="btn" onclick="toggleTreeLayout()">BFS Tree</button>
+        <button class="btn" onclick="autoArrangeCircular()">Arrange</button>
+        <button class="btn" onclick="openModal('modal-random')">Random</button>
+        <button class="btn" onclick="openJsonModal()">JSON</button>
+        <button class="btn" onclick="downloadSVG()">SVG</button>
+        <button class="btn btn-danger" onclick="clearStudioCanvas()">Clear</button>
+      </div>
+    </div>
+
+    <div class="studio-grid">
+      <!-- Left Column: Narrator + Pan/Zoom SVG Canvas + Live Queue/Deque + Playback -->
+      <div style="display:flex; flex-direction:column; gap:0.6rem; min-width:0;">
+        <div class="narrator-bar">
+          <div style="display:flex; align-items:center; gap:0.55rem;">
+            <span class="narrator-badge">i</span>
+            <span id="studio-narrator">Ready to run BFS Studio Ultra. Press <strong>Play</strong> or <strong>Space</strong>.</span>
+          </div>
+          <span class="step-pill">Step <span id="studio-step-cur">0</span> / <span id="studio-step-tot">0</span></span>
+        </div>
+
+        <div class="canvas-stage" id="studio-stage">
+          <div id="studio-hint" class="canvas-hint">Drag nodes • Drag background to pan • Scroll to zoom</div>
+          <div class="canvas-zoom-ctrls">
+            <button class="btn btn-icon" onclick="zoomCanvas(1.18)" title="Zoom In">+</button>
+            <button class="btn btn-icon" onclick="zoomCanvas(0.85)" title="Zoom Out">−</button>
+            <button class="btn" style="padding:0.25rem 0.5rem;font-size:0.7rem;" onclick="resetZoom()" title="Fit to View">Fit</button>
+          </div>
+          <svg id="studio-svg" class="svg-canvas" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <filter id="glow-active" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <marker id="arr-def" viewBox="0 0 10 10" refX="27" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b"/></marker>
+              <marker id="arr-tree" viewBox="0 0 10 10" refX="27" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#38bdf8"/></marker>
+              <marker id="arr-chk" viewBox="0 0 10 10" refX="27" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#fbbf24"/></marker>
+              <marker id="arr-path" viewBox="0 0 10 10" refX="27" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#facc15"/></marker>
+              <marker id="arr-err" viewBox="0 0 10 10" refX="27" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#fb7185"/></marker>
+            </defs>
+            <g id="studio-viewport">
+              <g id="studio-edges"></g>
+              <g id="studio-nodes"></g>
+            </g>
+          </svg>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot" style="background:var(--node-unvisited-fill);border-color:var(--node-unvisited-stroke)"></span>White (Unvisited)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--amber-soft);border-color:var(--amber)"></span>Gray (Frontier)</span>
+            <span class="legend-item"><span class="dot" style="background:#0284c7;border-color:#38bdf8"></span>Active (u)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--emerald-soft);border-color:var(--emerald)"></span>Black (Explored)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--gold);border-color:#ca8a04"></span>Shortest Path / w=0</span>
+          </div>
+        </div>
+
+        <!-- Live Data Structure Strip (Queue / Deque) -->
+        <div class="panel ds-strip">
+          <div class="section-header">
+            <span id="ds-title" class="section-title"><span class="dot" style="background:var(--amber)"></span> Live FIFO Queue (FRONT → REAR)</span>
+            <span id="studio-q-size" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);">Size: 0</span>
+          </div>
+          <div class="queue-track">
+            <span id="ds-tag-left" class="queue-tag" style="background:var(--amber-soft);color:var(--amber);">FRONT</span>
+            <div id="studio-queue-chips" style="display:flex;gap:0.35rem;flex:1;align-items:center;">
+              <span style="font-size:0.74rem;color:var(--text-muted);font-style:italic;">Empty</span>
+            </div>
+            <span id="ds-tag-right" class="queue-tag" style="background:var(--bg-panel-elevated);color:var(--text-secondary);">REAR</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span id="order-label" style="font-size:0.71rem;color:var(--text-secondary);font-weight:700;">Visit Order:</span>
+            <div id="studio-visit-order" class="visit-strip">
+              <span style="color:var(--text-muted);font-style:italic;font-family:var(--font-sans);">None yet</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playback Dock -->
+        <div class="panel playback-dock">
+          <div class="playback-row">
+            <div class="tool-group">
+              <button class="btn btn-icon" onclick="studioJump(0)" title="Jump to Start">⏮</button>
+              <button class="btn" onclick="studioStep(-1)" title="Step Back (←)">◀</button>
+              <button id="studio-play-btn" class="btn btn-primary" onclick="studioTogglePlay()" style="min-width:86px">▶ Play</button>
+              <button class="btn" onclick="studioStep(1)" title="Step Forward (→)">▶</button>
+              <button class="btn btn-icon" onclick="studioJump(-1)" title="Jump to End">⏭</button>
+              <button class="btn" onclick="studioReset()" title="Reset (R)">Reset</button>
+            </div>
+            <div class="scrubber-wrap">
+              <input id="studio-scrubber" type="range" min="0" max="0" value="0" oninput="studioScrub(this.value)" style="flex:1">
+            </div>
+            <div class="tool-group">
+              <span style="font-size:0.71rem;color:var(--text-secondary);font-weight:600;">Speed</span>
+              <input id="studio-speed" type="range" min="1" max="5" value="3" oninput="setStudioSpeed(this.value)" style="width:78px">
+              <span id="studio-speed-lbl" style="font-family:var(--font-mono);font-size:0.72rem;min-width:34px;color:var(--accent);">1x</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: 4-Tab Educational Inspector -->
+      <aside class="inspector">
+        <div class="panel" style="flex:1; display:flex; flex-direction:column;">
+          <div class="inspector-tabs">
+            <button class="itab active" data-itab="code" onclick="switchInspectorTab('code')">Code &amp; Watch</button>
+            <button class="itab" data-itab="state" onclick="switchInspectorTab('state')">State &amp; Trace</button>
+            <button class="itab" data-itab="adj" onclick="switchInspectorTab('adj')">Adjacency</button>
+            <button class="itab" data-itab="analytics" onclick="switchInspectorTab('analytics')">Analytics</button>
+          </div>
+
+          <!-- Inspector Tab 1: Code & Variable Watch -->
+          <div id="itab-code" class="itab-content active">
+            <div class="watch-bar">
+              <span class="watch-pill">u: <strong id="w-u">—</strong></span>
+              <span class="watch-pill">v: <strong id="w-v">—</strong></span>
+              <span class="watch-pill">|Q|: <strong id="w-q">0</strong></span>
+              <span class="watch-pill">d: <strong id="w-d">—</strong></span>
+              <span id="w-inv" class="watch-pill inv-ok">Invariant: Queue Monotonicity OK</span>
+            </div>
+            <div class="lang-pills">
+              <button class="lang-btn active" data-lang="clrs" onclick="setCodeLang('clrs')">CLRS</button>
+              <button class="lang-btn" data-lang="python" onclick="setCodeLang('python')">Python</button>
+              <button class="lang-btn" data-lang="cpp" onclick="setCodeLang('cpp')">C++</button>
+              <button class="lang-btn" data-lang="java" onclick="setCodeLang('java')">Java</button>
+              <button class="lang-btn" data-lang="js" onclick="setCodeLang('js')">JS</button>
+            </div>
+            <div id="studio-code-box" class="code-box"></div>
+          </div>
+
+          <!-- Inspector Tab 2: State Table & Clickable Event Trace -->
+          <div id="itab-state" class="itab-content">
+            <table class="data-table">
+              <thead>
+                <tr><th>V</th><th>State</th><th>d[v]</th><th>π[v]</th><th id="th-extra">Info</th></tr>
+              </thead>
+              <tbody id="studio-state-tbody"></tbody>
+            </table>
+            <div style="font-size:0.7rem;font-weight:700;color:var(--text-secondary);margin-top:0.75rem;margin-bottom:0.25rem;">EXECUTION EVENT LOG (Click to jump)</div>
+            <div id="studio-trace-log" class="trace-log"></div>
+          </div>
+
+          <!-- Inspector Tab 3: Adjacency List & Matrix -->
+          <div id="itab-adj" class="itab-content">
+            <div style="font-size:0.71rem;font-weight:700;color:var(--text-secondary);margin-bottom:0.35rem;">ADJACENCY LIST</div>
+            <div id="studio-adj-list"></div>
+            <div style="font-size:0.71rem;font-weight:700;color:var(--text-secondary);margin-top:0.75rem;margin-bottom:0.25rem;">ADJACENCY MATRIX</div>
+            <div id="studio-adj-matrix" style="overflow-x:auto;"></div>
+          </div>
+
+          <!-- Inspector Tab 4: Complexity & Live Analytics -->
+          <div id="itab-analytics" class="itab-content">
+            <div class="analytics-grid">
+              <div class="stat-card"><span class="stat-lbl">Time Complexity</span><span class="stat-val">O(V + E)</span></div>
+              <div class="stat-card"><span class="stat-lbl">Space Complexity</span><span class="stat-val">O(V)</span></div>
+              <div class="stat-card"><span class="stat-lbl">Edge Checks</span><span id="an-edges" class="stat-val">0</span></div>
+              <div class="stat-card"><span class="stat-lbl">Queue Ops (Enq+Deq)</span><span id="an-qops" class="stat-val">0</span></div>
+              <div class="stat-card"><span class="stat-lbl">Peak Frontier Width</span><span id="an-peak" class="stat-val">0</span></div>
+              <div class="stat-card"><span class="stat-lbl">Graph Size |V| + |E|</span><span id="an-ve" class="stat-val">0</span></div>
+            </div>
+            <div style="font-size:0.71rem;font-weight:700;color:var(--text-secondary);margin-bottom:0.35rem;">CUMULATIVE OPERATIONS VS O(V + E) BOUND</div>
+            <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.5rem;">
+              <svg id="analytics-chart" width="100%" height="150" viewBox="0 0 360 150"></svg>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 2: ALGORITHM ARENA (3-WAY RACE)
+       ========================================================================= -->
+  <section id="view-arena" class="mode-view">
+    <div class="toolbar">
+      <div class="tool-group">
+        <span style="font-size:0.76rem;font-weight:700;color:var(--text-secondary);">Arena Preset:</span>
+        <select id="arena-preset" class="ctrl-select" onchange="loadArenaPreset(this.value)">
+          <option value="wide-tree">Wide Tree</option>
+          <option value="corridor">Deep Corridor</option>
+          <option value="mesh">Grid Mesh (4×4)</option>
+          <option value="diamond">Diamond Graph</option>
+        </select>
+        <button class="btn" onclick="syncArenaFromStudio()">Sync from Graph Studio</button>
+      </div>
+      <div class="tool-group">
+        <button class="btn" onclick="arenaReset()">Reset</button>
+        <button class="btn" onclick="arenaStep(-1)">◀ Back</button>
+        <button id="arena-play-btn" class="btn btn-primary" onclick="arenaTogglePlay()">▶ Race All 3</button>
+        <button class="btn" onclick="arenaStep(1)">Next ▶</button>
+      </div>
+      <div class="scrubber-wrap" style="max-width:240px;">
+        <input id="arena-scrubber" type="range" min="0" max="0" value="0" oninput="arenaScrub(this.value)" style="width:100%">
+        <span id="arena-step-lbl" class="step-pill">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="arena-grid">
+      <!-- 1. BFS -->
+      <div class="panel arena-card">
+        <div class="section-header">
+          <span class="section-title" style="color:var(--accent);">1. BFS (FIFO Queue)</span>
+          <span id="ar-bfs-opt" class="badge-opt badge-yes">Optimal: Yes</span>
+        </div>
+        <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
+          <svg id="ar-bfs-svg" class="svg-canvas" style="min-height:240px;" viewBox="0 0 800 460"></svg>
+        </div>
+        <div class="queue-track" style="min-height:36px;">
+          <span class="queue-tag" style="background:var(--amber-soft);color:var(--amber);">Q</span>
+          <div id="ar-bfs-ds" style="display:flex;gap:0.25rem;flex:1;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+          <span class="metric-pill">Status: <strong id="ar-bfs-st">Ready</strong></span>
+          <span class="metric-pill">Visited: <strong id="ar-bfs-vis">0</strong></span>
+          <span class="metric-pill">Peak: <strong id="ar-bfs-pk">0</strong></span>
+          <span class="metric-pill">Path: <strong id="ar-bfs-pl">—</strong></span>
+        </div>
+      </div>
+
+      <!-- 2. DFS -->
+      <div class="panel arena-card">
+        <div class="section-header">
+          <span class="section-title" style="color:var(--rose);">2. DFS (LIFO Stack)</span>
+          <span id="ar-dfs-opt" class="badge-opt badge-no">Optimal: —</span>
+        </div>
+        <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
+          <svg id="ar-dfs-svg" class="svg-canvas" style="min-height:240px;" viewBox="0 0 800 460"></svg>
+        </div>
+        <div class="queue-track" style="min-height:36px;">
+          <span class="queue-tag" style="background:var(--rose-soft);color:var(--rose);">STK</span>
+          <div id="ar-dfs-ds" style="display:flex;gap:0.25rem;flex:1;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+          <span class="metric-pill">Status: <strong id="ar-dfs-st">Ready</strong></span>
+          <span class="metric-pill">Visited: <strong id="ar-dfs-vis">0</strong></span>
+          <span class="metric-pill">Peak: <strong id="ar-dfs-pk">0</strong></span>
+          <span class="metric-pill">Path: <strong id="ar-dfs-pl">—</strong></span>
+        </div>
+      </div>
+
+      <!-- 3. Bidirectional BFS -->
+      <div class="panel arena-card">
+        <div class="section-header">
+          <span class="section-title" style="color:var(--purple);">3. Bidirectional BFS</span>
+          <span id="ar-bi-opt" class="badge-opt badge-yes">Optimal: Yes</span>
+        </div>
+        <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
+          <svg id="ar-bi-svg" class="svg-canvas" style="min-height:240px;" viewBox="0 0 800 460"></svg>
+        </div>
+        <div class="queue-track" style="min-height:36px;">
+          <span class="queue-tag" style="background:var(--purple-soft);color:var(--purple);">Q1+Q2</span>
+          <div id="ar-bi-ds" style="display:flex;gap:0.25rem;flex:1;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+          <span class="metric-pill">Status: <strong id="ar-bi-st">Ready</strong></span>
+          <span class="metric-pill">Visited: <strong id="ar-bi-vis">0</strong></span>
+          <span class="metric-pill">Peak: <strong id="ar-bi-pk">0</strong></span>
+          <span class="metric-pill">Path: <strong id="ar-bi-pl">—</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 3: GRID & MAZE LAB
+       ========================================================================= -->
+  <section id="view-grid" class="mode-view">
+    <div class="toolbar">
+      <div class="tool-group">
+        <select id="grid-algo" class="ctrl-select" onchange="setGridAlgo(this.value)">
+          <option value="standard">1. Standard BFS (Heatmap)</option>
+          <option value="bidirectional">2. Bidirectional BFS (S ↔ T)</option>
+          <option value="multisource">3. Multi-Source (Voronoi)</option>
+          <option value="zeroone">4. 0-1 Grid BFS (Ice/Highway)</option>
+        </select>
+        <button class="btn btn-active grid-tool" data-gtool="wall" onclick="setGridTool('wall')">Wall</button>
+        <button class="btn grid-tool" data-gtool="ice" onclick="setGridTool('ice')" title="Weight-0 terrain for 0-1 Grid BFS">Ice (w=0)</button>
+        <button class="btn grid-tool" data-gtool="erase" onclick="setGridTool('erase')">Erase</button>
+        <button class="btn grid-tool" data-gtool="start" onclick="setGridTool('start')">Start (S)</button>
+        <button class="btn grid-tool" data-gtool="target" onclick="setGridTool('target')">Target (T)</button>
+      </div>
+      <div class="tool-group">
+        <label class="toggle-pill"><input id="grid-8way" type="checkbox" onchange="toggleGrid8Way(this.checked)"> 8-Way</label>
+        <button class="btn" onclick="generateMaze()">Backtracker Maze</button>
+        <button class="btn" onclick="generateRooms()">Rooms &amp; Corridors</button>
+        <button class="btn" onclick="generateRandomWalls()">Random 30%</button>
+        <button class="btn btn-danger" onclick="clearGridWalls()">Clear</button>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        <div class="narrator-bar">
+          <span id="grid-narrator">Paint walls or ice cells, then press <strong>Play</strong>.</span>
+          <span class="step-pill">Step <span id="grid-step-cur">0</span> / <span id="grid-step-tot">0</span></span>
+        </div>
+        <div class="maze-grid-wrap"><div id="maze-grid" class="maze-grid"></div></div>
+        <div class="panel playback-dock">
+          <div class="playback-row">
+            <div class="tool-group">
+              <button class="btn" onclick="gridReset()">Reset</button>
+              <button class="btn" onclick="gridStep(-1)">◀ Back</button>
+              <button id="grid-play-btn" class="btn btn-primary" onclick="gridTogglePlay()" style="min-width:86px">▶ Play</button>
+              <button class="btn" onclick="gridStep(1)">Next ▶</button>
+            </div>
+            <div class="scrubber-wrap">
+              <input id="grid-scrubber" type="range" min="0" max="0" value="0" oninput="gridScrub(this.value)" style="flex:1">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel" style="padding:0.85rem;display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="section-title">Live Grid Telemetry</div>
+        <div class="analytics-grid" style="margin-bottom:0;">
+          <div class="stat-card"><span class="stat-lbl">Cells Explored</span><span id="gm-explored" class="stat-val">0</span></div>
+          <div class="stat-card"><span class="stat-lbl">Shortest Cost</span><span id="gm-path" class="stat-val" style="color:var(--gold);">—</span></div>
+          <div class="stat-card"><span class="stat-lbl">Current Wave</span><span id="gm-wave" class="stat-val">0</span></div>
+          <div class="stat-card"><span class="stat-lbl">Frontier Size</span><span id="gm-qsize" class="stat-val" style="color:var(--amber);">0</span></div>
+        </div>
+        <div id="gm-saved-box" style="display:none;padding:0.55rem 0.7rem;border-radius:var(--radius-sm);background:var(--emerald-soft);border:1px solid rgba(52,211,153,0.4);font-size:0.78rem;color:var(--emerald);font-weight:700;">
+          Cells Saved vs Standard BFS: <span id="gm-saved-pct">0%</span>
+        </div>
+        <div style="font-size:0.77rem;color:var(--text-secondary);line-height:1.5;border-top:1px solid var(--border);padding-top:0.65rem;">
+          <strong>Mode Guide:</strong>
+          <p id="grid-edu-note" style="margin-top:0.3rem;">Standard BFS expands in concentric Manhattan-distance waves, guaranteeing the shortest path in unweighted grids.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 4: MASTERY & PRACTICE LAB
+       ========================================================================= -->
+  <section id="view-practice" class="mode-view">
+    <div class="toolbar">
+      <div class="tool-group">
+        <button id="sub-predict" class="btn btn-primary" onclick="switchPracticeSub('predict')">1. "You Be the Queue" Trainer</button>
+        <button id="sub-proofs" class="btn" onclick="switchPracticeSub('proofs')">2. Visual Proofs &amp; Invariants</button>
+        <button id="sub-quiz" class="btn" onclick="switchPracticeSub('quiz')">3. 12-Question Mastery Quiz</button>
+      </div>
+      <div id="predict-stats" class="tool-group">
+        <span class="metric-pill">Streak: <strong id="pr-streak">0</strong></span>
+        <span class="metric-pill">Score: <strong id="pr-score">0</strong></span>
+        <span class="metric-pill">Accuracy: <strong id="pr-acc">100%</strong></span>
+        <button class="btn" onclick="initPredictTrainer()">New Graph</button>
+      </div>
+    </div>
+
+    <!-- Sub-tab 1: You Be the Queue -->
+    <div id="practice-predict" class="studio-grid" style="grid-template-columns:1fr 370px;">
+      <div class="canvas-stage">
+        <div class="canvas-hint">Click directly on the graph vertex (alphabetical tie-breaking)</div>
+        <svg id="predict-svg" class="svg-canvas" viewBox="0 0 800 460"></svg>
+      </div>
+      <div class="panel" style="padding:0.95rem;display:flex;flex-direction:column;gap:0.8rem;">
+        <div class="section-title">Interactive Queue Challenge</div>
+        <div id="pr-prompt" style="font-size:0.9rem;font-weight:600;background:var(--indigo-soft);padding:0.75rem;border-radius:var(--radius-md);border:1px solid rgba(129,140,248,0.35);">Loading...</div>
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:var(--text-secondary);margin-bottom:0.25rem;">CURRENT FIFO QUEUE (FRONT → REAR)</div>
+          <div id="pr-queue" class="queue-track"></div>
+        </div>
+        <div id="pr-feedback" style="font-size:0.81rem;padding:0.65rem;border-radius:var(--radius-sm);display:none;"></div>
+        <div style="margin-top:auto;display:flex;gap:0.5rem;">
+          <button class="btn" onclick="showPredictHint()">Show Hint</button>
+          <button class="btn" onclick="initPredictTrainer()">Reset Trainer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-tab 2: Visual Proofs & Invariants Explorer -->
+    <div id="practice-proofs" style="display:none;">
+      <div class="proof-grid">
+        <div class="panel proof-card">
+          <div class="section-title" style="color:var(--accent);">1. Queue Monotonicity Lemma (CLRS 22.3)</div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);">At any point during BFS, if the FIFO queue contains vertices ⟨v₁, v₂, …, vᵣ⟩, their distances satisfy:</p>
+          <div class="proof-formula">d[v₁] ≤ d[v₂] ≤ … ≤ d[vᵣ] ≤ d[v₁] + 1</div>
+          <p style="font-size:0.8rem;color:var(--text-secondary);"><strong>Why it holds:</strong> By induction, when v₁ is dequeued, all newly discovered neighbors receive distance d[v₁] + 1 and are pushed to the rear. Thus the queue contains at most two consecutive distance layers at any instant.</p>
+        </div>
+        <div class="panel proof-card">
+          <div class="section-title" style="color:var(--emerald);">2. Shortest-Path Optimality (Unweighted)</div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);">For every vertex v reachable from source s in an unweighted graph, BFS computes:</p>
+          <div class="proof-formula">d[v] = δ(s, v)  (exact minimum edge count)</div>
+          <p style="font-size:0.8rem;color:var(--text-secondary);"><strong>Proof sketch:</strong> Because vertices are dequeued in non-decreasing order of distance, the very first time v is discovered from some u, u must have the minimum possible distance δ(s, v) − 1.</p>
+        </div>
+        <div class="panel proof-card">
+          <div class="section-title" style="color:var(--gold);">3. Why 0-1 BFS Works with a Deque</div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);">When edge weights are restricted to {0, 1}, a Double-Ended Queue (Deque) replaces Dijkstra's Min-Heap:</p>
+          <div class="proof-formula">w(u,v) = 0 ⇒ push_front(v) | w(u,v) = 1 ⇒ push_back(v)</div>
+          <p style="font-size:0.8rem;color:var(--text-secondary);"><strong>Complexity win:</strong> Pushing 0-weight neighbors to the front preserves the sorted invariant (at most two distinct distances in the deque), achieving <strong>O(V + E)</strong> instead of O(E log V).</p>
+        </div>
+        <div class="panel proof-card">
+          <div class="section-title" style="color:var(--purple);">4. Adjacency List O(V+E) vs Matrix O(V²)</div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);">Graph representation directly governs BFS runtime:</p>
+          <div class="proof-formula">Adj List: O(V + E)  vs  Adj Matrix: O(V²)</div>
+          <p style="font-size:0.8rem;color:var(--text-secondary);"><strong>Why:</strong> With an Adjacency List, BFS only iterates over existing edges (sum of degrees = 2|E|). With an Adjacency Matrix, scanning all |V| columns for each of the |V| vertices forces |V|² checks even on sparse graphs.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-tab 3: 12-Question Mastery Quiz -->
+    <div id="practice-quiz" style="display:none;">
+      <div class="panel quiz-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+          <span class="section-title">BFS Mastery Quiz (12 Questions)</span>
+          <span id="quiz-progress" class="step-pill">Question 1 / 12</span>
+        </div>
+        <h3 id="quiz-question" style="font-size:1.02rem;margin-bottom:0.95rem;line-height:1.5;"></h3>
+        <div id="quiz-options"></div>
+        <div id="quiz-explanation" style="display:none;margin-top:0.8rem;padding:0.8rem;border-radius:var(--radius-md);background:var(--bg-canvas);border:1px solid var(--border-strong);font-size:0.82rem;color:var(--text-secondary);"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;">
+          <span id="quiz-score-lbl" style="font-size:0.82rem;font-weight:700;color:var(--accent);">Score: 0 / 12</span>
+          <button id="quiz-next-btn" class="btn btn-primary" onclick="nextQuizQuestion()" style="display:none;">Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MODALS (JSON, Random Generator, Shortcuts, Quick-Start Guide)
+       ========================================================================= -->
+  <div id="modal-json" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><span>Graph JSON Import / Export</span><button class="btn btn-icon" onclick="closeModal('modal-json')">✕</button></div>
+      <div class="modal-body">
+        <textarea id="json-textarea" class="json-area"></textarea>
+        <div id="json-error" style="color:var(--rose);font-size:0.76rem;margin-top:0.35rem;display:none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="copyJson()">Copy JSON</button>
+        <button class="btn btn-primary" onclick="importJson()">Import Graph</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-random" class="modal-backdrop">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header"><span>Random Graph Generator</span><button class="btn btn-icon" onclick="closeModal('modal-random')">✕</button></div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div>
+          <label style="font-weight:600;display:flex;justify-content:space-between;"><span>Vertices (N):</span><strong id="rnd-n-lbl">8</strong></label>
+          <input id="rnd-n" type="range" min="4" max="14" value="8" style="width:100%" oninput="document.getElementById('rnd-n-lbl').textContent=this.value">
+        </div>
+        <div>
+          <label style="font-weight:600;display:flex;justify-content:space-between;"><span>Edge Density (%):</span><strong id="rnd-d-lbl">35%</strong></label>
+          <input id="rnd-d" type="range" min="15" max="80" value="35" style="width:100%" oninput="document.getElementById('rnd-d-lbl').textContent=this.value+'%'">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-random')">Cancel</button>
+        <button class="btn btn-primary" onclick="generateRandomGraph()">Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-shortcuts" class="modal-backdrop">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header"><span>Keyboard Shortcuts</span><button class="btn btn-icon" onclick="closeModal('modal-shortcuts')">✕</button></div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:0.55rem;">
+        <div style="display:flex;justify-content:space-between;"><span>Play / Pause</span><span class="kbd">Space</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Step Forward / Backward</span><span><span class="kbd">→</span> / <span class="kbd">←</span></span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Reset Simulation</span><span class="kbd">R</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Undo / Redo Graph Edit</span><span><span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span></span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Open Shortcuts</span><span class="kbd">?</span></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-shortcuts')">Close</button></div>
+    </div>
+  </div>
+
+  <div id="modal-guide" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><span>Quick-Start Guide — BFS Studio Ultra</span><button class="btn btn-icon" onclick="closeModal('modal-guide')">✕</button></div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:0.65rem;">
+        <p><strong>1. Graph Studio:</strong> Choose from 8 academic presets and 6 BFS variants (including <strong>0-1 BFS Deque</strong> and <strong>Kahn's Topological Sort</strong>). Drag nodes, pan/zoom the canvas, inspect live multi-language code, and view real-time O(V+E) analytics.</p>
+        <p><strong>2. Algorithm Arena:</strong> Watch <strong>BFS</strong>, <strong>DFS</strong>, and <strong>Bidirectional BFS</strong> race side-by-side on the exact same graph with live optimality badges.</p>
+        <p><strong>3. Grid &amp; Maze Lab:</strong> Paint walls or weight-0 Ice highways, generate mazes or rooms, and compare Standard, Bidirectional, Multi-Source Voronoi, and 0-1 Grid BFS.</p>
+        <p><strong>4. Mastery &amp; Practice:</strong> Train your intuition with "You Be the Queue", explore formal proofs, and take the 12-question Mastery Quiz.</p>
+      </div>
+      <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-guide')">Let's Explore</button></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE, THEME, AUDIO & SHORTCUTS
+    // =========================================================================
+    let activeMode = 'studio';
+    let soundEnabled = false, audioCtx = null;
+
+    function toggleTheme() {
+      const h = document.documentElement;
+      h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('icon-sound-off').style.display = soundEnabled ? 'none' : 'block';
+      document.getElementById('icon-sound-on').style.display = soundEnabled ? 'block' : 'none';
+      if (soundEnabled && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    function playDepthTone(level = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+        osc.type = 'sine';
+        osc.frequency.value = scale[Math.max(0, Math.min(level, scale.length - 1))];
+        gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function switchMode(mode) {
+      studioPause(); arenaPause(); gridPause();
+      activeMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.querySelectorAll('.mode-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + mode));
+      if (mode === 'arena' && aBFS.length === 0) loadArenaPreset('wide-tree');
+      if (mode === 'grid' && gridSteps.length === 0) gridReset();
+      if (mode === 'practice' && !prState) initPredictTrainer();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (activeMode === 'studio') studioUndo(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); if (activeMode === 'studio') studioRedo(); return; }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (activeMode === 'studio') studioTogglePlay();
+        else if (activeMode === 'arena') arenaTogglePlay();
+        else if (activeMode === 'grid') gridTogglePlay();
+      } else if (e.code === 'ArrowRight') {
+        if (activeMode === 'studio') studioStep(1);
+        else if (activeMode === 'arena') arenaStep(1);
+        else if (activeMode === 'grid') gridStep(1);
+      } else if (e.code === 'ArrowLeft') {
+        if (activeMode === 'studio') studioStep(-1);
+        else if (activeMode === 'arena') arenaStep(-1);
+        else if (activeMode === 'grid') gridStep(-1);
+      } else if (e.key === 'r' || e.key === 'R') {
+        if (activeMode === 'studio') studioReset();
+        else if (activeMode === 'arena') arenaReset();
+        else if (activeMode === 'grid') gridReset();
+      } else if (e.key === '?') { openModal('modal-shortcuts'); }
+    });
+
+    // =========================================================================
+    // 2. ACADEMIC PRESETS & CODE TEMPLATES
+    // =========================================================================
+    const PRESETS = {
+      clrs: {
+        start: 's', target: 'y', directed: false,
+        nodes: [{id:'r',x:140,y:120},{id:'s',x:310,y:120},{id:'t',x:480,y:120},{id:'u',x:650,y:120},{id:'v',x:140,y:330},{id:'w',x:310,y:330},{id:'x',x:480,y:330},{id:'y',x:650,y:330}],
+        edges: [{from:'r',to:'v',w:1},{from:'r',to:'s',w:1},{from:'s',to:'w',w:1},{from:'w',to:'t',w:1},{from:'w',to:'x',w:1},{from:'t',to:'x',w:1},{from:'t',to:'u',w:1},{from:'x',to:'u',w:1},{from:'x',to:'y',w:1},{from:'u',to:'y',w:1}]
+      },
+      tree: {
+        start: 'A', target: 'G', directed: false,
+        nodes: [{id:'A',x:400,y:65},{id:'B',x:220,y:175},{id:'C',x:580,y:175},{id:'D',x:130,y:295},{id:'E',x:310,y:295},{id:'F',x:490,y:295},{id:'G',x:670,y:295},{id:'H',x:85,y:405},{id:'I',x:175,y:405},{id:'J',x:265,y:405},{id:'K',x:355,y:405}],
+        edges: [{from:'A',to:'B',w:1},{from:'A',to:'C',w:1},{from:'B',to:'D',w:1},{from:'B',to:'E',w:1},{from:'C',to:'F',w:1},{from:'C',to:'G',w:1},{from:'D',to:'H',w:1},{from:'D',to:'I',w:1},{from:'E',to:'J',w:1},{from:'E',to:'K',w:1}]
+      },
+      bipartite: {
+        start: 'A', target: 'F', directed: false,
+        nodes: [{id:'A',x:220,y:95},{id:'B',x:220,y:230},{id:'C',x:220,y:365},{id:'D',x:580,y:95},{id:'E',x:580,y:230},{id:'F',x:580,y:365}],
+        edges: [{from:'A',to:'D',w:1},{from:'A',to:'E',w:1},{from:'A',to:'F',w:1},{from:'B',to:'D',w:1},{from:'B',to:'E',w:1},{from:'B',to:'F',w:1},{from:'C',to:'D',w:1},{from:'C',to:'E',w:1},{from:'C',to:'F',w:1}]
+      },
+      nonbipartite: {
+        start: 'A', target: 'D', directed: false,
+        nodes: [{id:'A',x:400,y:75},{id:'B',x:610,y:190},{id:'C',x:530,y:380},{id:'D',x:270,y:380},{id:'E',x:190,y:190}],
+        edges: [{from:'A',to:'B',w:1},{from:'B',to:'C',w:1},{from:'C',to:'D',w:1},{from:'D',to:'E',w:1},{from:'E',to:'A',w:1}]
+      },
+      disconnected: {
+        start: 'A', target: 'H', directed: false,
+        nodes: [{id:'A',x:110,y:140},{id:'B',x:230,y:140},{id:'C',x:170,y:270},{id:'D',x:370,y:120},{id:'E',x:470,y:220},{id:'F',x:370,y:320},{id:'G',x:620,y:150},{id:'H',x:700,y:290}],
+        edges: [{from:'A',to:'B',w:1},{from:'B',to:'C',w:1},{from:'C',to:'A',w:1},{from:'D',to:'E',w:1},{from:'E',to:'F',w:1},{from:'G',to:'H',w:1}]
+      },
+      zeroone: {
+        start: 'S', target: 'T', directed: false,
+        nodes: [{id:'S',x:100,y:230},{id:'A',x:270,y:105},{id:'B',x:270,y:355},{id:'C',x:480,y:105},{id:'D',x:480,y:355},{id:'T',x:680,y:230}],
+        edges: [{from:'S',to:'A',w:1},{from:'S',to:'B',w:0},{from:'A',to:'C',w:0},{from:'B',to:'D',w:1},{from:'B',to:'A',w:0},{from:'C',to:'T',w:0},{from:'D',to:'T',w:1},{from:'C',to:'D',w:1}]
+      },
+      dag: {
+        start: 'A', target: 'G', directed: true,
+        nodes: [{id:'A',x:110,y:140},{id:'B',x:110,y:320},{id:'C',x:290,y:140},{id:'D',x:290,y:320},{id:'E',x:480,y:230},{id:'F',x:660,y:140},{id:'G',x:660,y:320}],
+        edges: [{from:'A',to:'C',w:1},{from:'A',to:'D',w:1},{from:'B',to:'D',w:1},{from:'C',to:'E',w:1},{from:'D',to:'E',w:1},{from:'E',to:'F',w:1},{from:'E',to:'G',w:1},{from:'C',to:'F',w:1}]
+      },
+      social: {
+        start: 'You', target: 'CEO', directed: false,
+        nodes: [{id:'You',x:110,y:230},{id:'Ava',x:260,y:105},{id:'Ben',x:260,y:355},{id:'Cai',x:440,y:105},{id:'Dan',x:440,y:230},{id:'Eva',x:440,y:355},{id:'CEO',x:670,y:230}],
+        edges: [{from:'You',to:'Ava',w:1},{from:'You',to:'Ben',w:1},{from:'Ava',to:'Cai',w:1},{from:'Ava',to:'Dan',w:1},{from:'Ben',to:'Dan',w:1},{from:'Ben',to:'Eva',w:1},{from:'Cai',to:'CEO',w:1},{from:'Dan',to:'CEO',w:1},{from:'Eva',to:'CEO',w:1}]
+      }
+    };
+
+    const CODE_STD = {
+      clrs: [
+        'BFS(G, s):',
+        '  for u ∈ G.V: color[u] ← WHITE; d[u] ← ∞; π[u] ← NIL',
+        '  color[s] ← GRAY; d[s] ← 0; Q ← {s}',
+        '  while Q ≠ ∅:',
+        '    u ← DEQUEUE(Q)',
+        '    if u == target: return PRINT-PATH(s, u)',
+        '    for each v ∈ G.Adj[u]:',
+        '      if color[v] == WHITE:',
+        '        color[v] ← GRAY; d[v] ← d[u] + 1; π[v] ← u',
+        '        ENQUEUE(Q, v)',
+        '    color[u] ← BLACK'
+      ],
+      python: [
+        'def bfs(adj, s, target=None):',
+        '    color, d, pi = {u:"WHITE" for u in adj}, {u:inf}, {}',
+        '    color[s], d[s], q = "GRAY", 0, deque([s])',
+        '    while q:',
+        '        u = q.popleft()',
+        '        if u == target: return build_path(pi, u)',
+        '        for v in adj[u]:',
+        '            if color[v] == "WHITE":',
+        '                color[v], d[v], pi[v] = "GRAY", d[u]+1, u',
+        '                q.append(v)',
+        '        color[u] = "BLACK"'
+      ],
+      cpp: [
+        'void BFS(Graph& G, int s, int target) {',
+        '  fill(color, WHITE); fill(d, INF); fill(pi, -1);',
+        '  color[s] = GRAY; d[s] = 0; queue<int> Q; Q.push(s);',
+        '  while (!Q.empty()) {',
+        '    int u = Q.front(); Q.pop();',
+        '    if (u == target) return printPath(pi, u);',
+        '    for (int v : G.adj[u]) {',
+        '      if (color[v] == WHITE) {',
+        '        color[v] = GRAY; d[v] = d[u] + 1; pi[v] = u;',
+        '        Q.push(v);',
+        '    }} color[u] = BLACK;'
+      ],
+      java: [
+        'void bfs(Map<String, List<String>> adj, String s) {',
+        '  Map<String, Integer> d = new HashMap<>();',
+        '  d.put(s, 0); Queue<String> q = new LinkedList<>(); q.offer(s);',
+        '  while (!q.isEmpty()) {',
+        '    String u = q.poll();',
+        '    if (u.equals(target)) return path(pi, u);',
+        '    for (String v : adj.get(u)) {',
+        '      if (!d.containsKey(v)) {',
+        '        d.put(v, d.get(u) + 1); pi.put(v, u);',
+        '        q.offer(v);',
+        '    }} // mark u BLACK'
+      ],
+      js: [
+        'function bfs(adj, s, target) {',
+        '  const color = {}, d = {}, pi = {};',
+        '  color[s] = "GRAY"; d[s] = 0; const q = [s];',
+        '  while (q.length) {',
+        '    const u = q.shift();',
+        '    if (u === target) return getPath(pi, u);',
+        '    for (const v of adj[u]) {',
+        '      if (!color[v]) {',
+        '        color[v] = "GRAY"; d[v] = d[u] + 1; pi[v] = u;',
+        '        q.push(v);',
+        '    }} color[u] = "BLACK";'
+      ]
+    };
+
+    const CODE_01 = {
+      clrs: [
+        'ZERO-ONE-BFS(G, s):',
+        '  for u ∈ G.V: d[u] ← ∞; π[u] ← NIL',
+        '  d[s] ← 0; Deque D ← {s}',
+        '  while D ≠ ∅:',
+        '    u ← POP-FRONT(D)',
+        '    if u == target: return PRINT-PATH(s, u)',
+        '    for each (v, w) ∈ G.Adj[u]:',
+        '      if d[u] + w < d[v]:',
+        '        d[v] ← d[u] + w; π[v] ← u',
+        '        if w == 0: PUSH-FRONT(D, v) else: PUSH-BACK(D, v)',
+        '    mark u SETTLED'
+      ]
+    };
+    const CODE_KAHN = {
+      clrs: [
+        'KAHN-TOPO-SORT(G):',
+        '  compute in_deg[u] for all u ∈ G.V',
+        '  Q ← { u ∈ G.V | in_deg[u] == 0 }',
+        '  while Q ≠ ∅:',
+        '    u ← DEQUEUE(Q); append u to TopoOrder',
+        '    // Inspect outgoing edges of u',
+        '    for each v ∈ G.Adj[u]:',
+        '      in_deg[v] ← in_deg[v] - 1',
+        '      if in_deg[v] == 0:',
+        '        ENQUEUE(Q, v)',
+        '  if |TopoOrder| < |V|: CYCLE DETECTED!'
+      ]
+    };
+
+    // =========================================================================
+    // 3. TAB 1: GRAPH STUDIO ENGINE (6 VARIANTS, UNDO/REDO, PAN/ZOOM)
+    // =========================================================================
+    let sNodes = [], sEdges = [], sStart = 's', sTarget = 'y', sDirected = false;
+    let sTool = 'select', sVariant = 'standard', sEdgeSrc = null, sDragId = null, sNewEdgeW = 0;
+    let sTreeLayout = false, sSavedPos = {}, sHoverNode = null;
+    let sSteps = [], sIdx = 0, sPlaying = false, sTimer = null, sSpeedMs = 500, sCodeLang = 'clrs';
+    let sUndoStack = [], sRedoStack = [];
+    let vpX = 0, vpY = 0, vpScale = 1, isPanning = false, panStart = { x: 0, y: 0 };
+
+    const COMP_COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#c084fc', '#fb7185'];
+    function eKey(u, v, dir) { return dir ? `${u}->${v}` : [u, v].sort().join('--'); }
+
+    function pushUndo() {
+      sUndoStack.push(JSON.stringify({ nodes: sNodes, edges: sEdges, start: sStart, target: sTarget, directed: sDirected }));
+      if (sUndoStack.length > 40) sUndoStack.shift();
+      sRedoStack = [];
+    }
+    function studioUndo() {
+      if (!sUndoStack.length) return;
+      sRedoStack.push(JSON.stringify({ nodes: sNodes, edges: sEdges, start: sStart, target: sTarget, directed: sDirected }));
+      const st = JSON.parse(sUndoStack.pop());
+      sNodes = st.nodes; sEdges = st.edges; sStart = st.start; sTarget = st.target; sDirected = st.directed;
+      document.getElementById('studio-directed').checked = sDirected;
+      studioReset();
+    }
+    function studioRedo() {
+      if (!sRedoStack.length) return;
+      sUndoStack.push(JSON.stringify({ nodes: sNodes, edges: sEdges, start: sStart, target: sTarget, directed: sDirected }));
+      const st = JSON.parse(sRedoStack.pop());
+      sNodes = st.nodes; sEdges = st.edges; sStart = st.start; sTarget = st.target; sDirected = st.directed;
+      document.getElementById('studio-directed').checked = sDirected;
+      studioReset();
+    }
+
+    function buildAdj(nodes, edges, directed) {
+      const adj = {};
+      nodes.forEach(n => adj[n.id] = []);
+      edges.forEach(e => {
+        const w = e.w !== undefined ? e.w : 1;
+        if (adj[e.from] && !adj[e.from].some(x => x.to === e.to)) adj[e.from].push({ to: e.to, w });
+        if (!directed && adj[e.to] && !adj[e.to].some(x => x.to === e.from)) adj[e.to].push({ to: e.from, w });
+      });
+      Object.keys(adj).forEach(k => adj[k].sort((a, b) => a.to.localeCompare(b.to)));
+      return adj;
+    }
+
+    function recordStudioBFS() {
+      const steps = [];
+      if (!sNodes.length) return steps;
+      const adj = buildAdj(sNodes, sEdges, sDirected);
+      const state = {}, dist = {}, parent = {}, extra = {};
+      sNodes.forEach(n => { state[n.id] = 'white'; dist[n.id] = '∞'; parent[n.id] = null; extra[n.id] = '—'; });
+
+      const queue = [], order = [], treeEdges = new Set(), pathEdges = new Set();
+      let conflictEdge = null, edgesInspected = 0, qOps = 0, peakQ = 0, curLevel = 0, lastPushSide = null;
+
+      const snap = (line, narrator, activeU = null, inspectEdge = null) => {
+        // Check Queue Monotonicity invariant
+        let monoOk = true;
+        if (sVariant !== 'kahn' && queue.length > 1) {
+          const d0 = dist[queue[0]];
+          for (let i = 1; i < queue.length; i++) {
+            if (dist[queue[i]] < dist[queue[i - 1]] || dist[queue[i]] > d0 + 1) monoOk = false;
+          }
+        }
+        steps.push({
+          line, narrator, activeU, inspectEdge, lastPushSide, monoOk,
+          queue: [...queue], order: [...order],
+          state: { ...state }, dist: { ...dist }, parent: { ...parent }, extra: { ...extra },
+          treeEdges: new Set(treeEdges), pathEdges: new Set(pathEdges), conflictEdge,
+          telemetry: { visited: order.length, edgesInspected, qOps, peakQ, curLevel }
+        });
+        lastPushSide = null;
+      };
+
+      // --- VARIANT 6: KAHN'S TOPOLOGICAL SORT ---
+      if (sVariant === 'kahn') {
+        const inDeg = {};
+        sNodes.forEach(n => inDeg[n.id] = 0);
+        sEdges.forEach(e => { if (inDeg[e.to] !== undefined) inDeg[e.to]++; });
+        sNodes.forEach(n => extra[n.id] = `in:${inDeg[n.id]}`);
+        snap(2, `Kahn's Topological Sort: computed in-degrees for all ${sNodes.length} vertices.`);
+
+        sNodes.map(n => n.id).sort().forEach(id => {
+          if (inDeg[id] === 0) { state[id] = 'gray'; dist[id] = 0; queue.push(id); qOps++; }
+        });
+        peakQ = Math.max(peakQ, queue.length);
+        snap(3, `Enqueued all 0-in-degree vertices: [${queue.join(', ') || 'None'}].`);
+
+        while (queue.length > 0) {
+          const u = queue.shift(); qOps++;
+          state[u] = 'active'; order.push(u);
+          snap(5, `Dequeued ${u} (in-degree 0) and appended to Topological Order.`, u);
+
+          for (const { to: v } of (adj[u] || [])) {
+            edgesInspected++;
+            inDeg[v]--; extra[v] = `in:${inDeg[v]}`;
+            if (inDeg[v] === 0) {
+              state[v] = 'gray'; dist[v] = (dist[u] || 0) + 1; parent[v] = u;
+              treeEdges.add(eKey(u, v, true));
+              queue.push(v); qOps++; peakQ = Math.max(peakQ, queue.length);
+              snap(10, `Decremented in-deg[${v}] to 0 → ENQUEUE(${v}).`, u, { from: u, to: v });
+            } else {
+              snap(8, `Decremented in-deg[${v}] to ${inDeg[v]} (still > 0).`, u, { from: u, to: v });
+            }
+          }
+          state[u] = 'black';
+        }
+        if (order.length < sNodes.length) {
+          snap(11, `CYCLE DETECTED! Only ${order.length}/${sNodes.length} vertices ordered. Remaining vertices form a cycle.`);
+        } else {
+          snap(11, `Topological Sort complete! Valid order: ${order.join(' → ')}.`);
+        }
+        return steps;
+      }
+
+      // --- VARIANT 5: 0-1 BFS (DEQUE) ---
+      if (sVariant === 'zeroone') {
+        if (!sStart) return steps;
+        snap(2, `0-1 BFS initialized. Using Double-Ended Queue (Deque) for O(V+E) shortest paths.`);
+        dist[sStart] = 0; state[sStart] = 'gray'; queue.push(sStart); qOps++; peakQ = 1;
+        snap(3, `Pushed start ${sStart} to Deque with d[${sStart}] = 0.`, sStart);
+
+        while (queue.length > 0) {
+          const u = queue.shift(); qOps++;
+          if (state[u] === 'black') continue;
+          curLevel = dist[u]; state[u] = 'active'; order.push(u);
+          snap(5, `Popped ${u} (cost d=${curLevel}) from FRONT of Deque.`, u);
+
+          if (sTarget && u === sTarget) {
+            let c = u, pNodes = [];
+            while (c !== null) { pNodes.unshift(c); if (parent[c]) pathEdges.add(eKey(parent[c], c, sDirected)); c = parent[c]; }
+            pNodes.forEach(id => state[id] = 'path');
+            snap(6, `Target ${sTarget} reached! Min-cost path: ${pNodes.join(' → ')} (cost = ${dist[u]}).`, u);
+            return steps;
+          }
+
+          for (const { to: v, w } of (adj[u] || [])) {
+            edgesInspected++;
+            const nd = dist[u] + w;
+            if (dist[v] === '∞' || nd < dist[v]) {
+              dist[v] = nd; parent[v] = u; state[v] = 'gray';
+              treeEdges.add(eKey(u, v, sDirected));
+              if (w === 0) { queue.unshift(v); lastPushSide = 'front'; }
+              else { queue.push(v); lastPushSide = 'back'; }
+              qOps++; peakQ = Math.max(peakQ, queue.length);
+              snap(10, `Edge (${u},${v}) has weight ${w}: improved d[${v}] = ${nd} → PUSH-${w === 0 ? 'FRONT' : 'BACK'}(${v}).`, u, { from: u, to: v });
+            } else {
+              snap(8, `Edge (${u},${v}) w=${w}: ${nd} ≥ d[${v}] (${dist[v]}), no relaxation.`, u, { from: u, to: v });
+            }
+          }
+          state[u] = 'black';
+          snap(11, `Settled ${u} with optimal 0-1 cost d[${u}] = ${dist[u]}.`, u);
+        }
+        snap(4, `0-1 BFS complete! All reachable vertices settled.`);
+        return steps;
+      }
+
+      // --- VARIANTS 1-4: STANDARD, SHORTEST PATH, BIPARTITE, COMPONENTS ---
+      if (!sStart) return steps;
+      const earlyStop = document.getElementById('studio-early').checked;
+      snap(2, `Initialized ${sVariant.toUpperCase()} BFS. All vertices WHITE with d = ∞.`);
+
+      const runFrom = (root, compIdx) => {
+        state[root] = 'gray'; dist[root] = 0; parent[root] = null;
+        if (sVariant === 'bipartite') extra[root] = 'Cyan';
+        if (sVariant === 'components') extra[root] = `C${compIdx}`;
+        queue.push(root); qOps++; peakQ = Math.max(peakQ, queue.length);
+        snap(3, `Enqueued ${root}: color = GRAY, d[${root}] = 0.`, root);
+
+        while (queue.length > 0) {
+          const u = queue.shift(); qOps++;
+          curLevel = dist[u]; state[u] = 'active'; order.push(u);
+          snap(5, `Dequeued ${u} (Level d=${curLevel}) from FRONT of FIFO queue.`, u);
+
+          if (sVariant === 'shortest' && earlyStop && sTarget && u === sTarget) {
+            const pNodes = []; let c = u;
+            while (c !== null) { pNodes.unshift(c); if (parent[c]) pathEdges.add(eKey(parent[c], c, sDirected)); c = parent[c]; }
+            pNodes.forEach(id => state[id] = 'path');
+            snap(6, `Target ${sTarget} found! Shortest path: ${pNodes.join(' → ')} (${dist[u]} edges).`, u);
+            return true;
+          }
+
+          for (const { to: v } of (adj[u] || [])) {
+            edgesInspected++;
+            const ie = { from: u, to: v };
+            if (state[v] === 'white') {
+              state[v] = 'gray'; dist[v] = dist[u] + 1; parent[v] = u;
+              if (sVariant === 'bipartite') extra[v] = extra[u] === 'Cyan' ? 'Amber' : 'Cyan';
+              if (sVariant === 'components') extra[v] = `C${compIdx}`;
+              treeEdges.add(eKey(u, v, sDirected));
+              queue.push(v); qOps++; peakQ = Math.max(peakQ, queue.length);
+              snap(10, `Discovered WHITE neighbor ${v}: d[${v}] = ${dist[v]}, π[${v}] = ${u} → ENQUEUE(${v}).`, u, ie);
+            } else {
+              if (sVariant === 'bipartite' && extra[v] === extra[u]) {
+                conflictEdge = eKey(u, v, sDirected);
+                snap(8, `ODD-CYCLE CONFLICT! Edge (${u}, ${v}) connects two ${extra[u]} vertices. NOT Bipartite!`, u, ie);
+                return true;
+              }
+              snap(8, `Neighbor ${v} already ${state[v].toUpperCase()} (cross/back edge), skipping.`, u, ie);
+            }
+          }
+          state[u] = 'black';
+          snap(11, `Finished all neighbors of ${u}. Marked ${u} BLACK (explored).`, u);
+        }
+        return false;
+      };
+
+      const halted = runFrom(sStart, 1);
+      if (!halted && (sVariant === 'components' || sVariant === 'bipartite')) {
+        let comp = 2;
+        for (const n of sNodes) {
+          if (state[n.id] === 'white') {
+            snap(4, `Starting new BFS from unvisited vertex ${n.id} (Component C${comp}).`);
+            if (runFrom(n.id, comp)) break;
+            comp++;
+          }
+        }
+      }
+      if (!halted) {
+        if (sVariant === 'shortest' && sTarget && dist[sTarget] !== '∞') {
+          let c = sTarget, pNodes = [];
+          while (c !== null) { pNodes.unshift(c); if (parent[c]) pathEdges.add(eKey(parent[c], c, sDirected)); c = parent[c]; }
+          pNodes.forEach(id => state[id] = 'path');
+          snap(6, `BFS complete! Shortest path: ${pNodes.join(' → ')} (${dist[sTarget]} edges).`);
+        } else if (sVariant === 'bipartite') snap(4, `Zero conflicts! Graph IS Bipartite (2-colorable).`);
+        else if (sVariant === 'components') snap(4, `Found all Connected Components!`);
+        else snap(4, `BFS complete! Explored ${order.length} of ${sNodes.length} vertices.`);
+      }
+      return steps;
+    }
+
+    function loadStudioPreset(key) {
+      studioPause();
+      const p = PRESETS[key];
+      sNodes = p.nodes.map(n => ({ ...n }));
+      sEdges = p.edges.map(e => ({ ...e, w: e.w !== undefined ? e.w : 1 }));
+      sStart = p.start; sTarget = p.target; sDirected = p.directed;
+      document.getElementById('studio-directed').checked = sDirected;
+      if (key === 'zeroone') { document.getElementById('studio-variant').value = 'zeroone'; setStudioVariant('zeroone'); return; }
+      if (key === 'dag') { document.getElementById('studio-variant').value = 'kahn'; setStudioVariant('kahn'); return; }
+      sTreeLayout = false; document.getElementById('btn-tree-layout').classList.remove('btn-active');
+      resetZoom(); studioReset();
+    }
+
+    function setStudioVariant(v) {
+      sVariant = v;
+      document.getElementById('early-term-wrap').style.display = v === 'shortest' ? 'inline-flex' : 'none';
+      document.getElementById('btn-edge-weight').style.display = v === 'zeroone' ? 'inline-flex' : 'none';
+      document.getElementById('th-extra').textContent = v === 'kahn' ? 'In-Deg' : (v === 'bipartite' ? 'Color' : (v === 'components' ? 'Comp' : 'Info'));
+      document.getElementById('order-label').textContent = v === 'kahn' ? 'Topo Order:' : 'Visit Order:';
+      if (v === 'kahn' && !sDirected) { sDirected = true; document.getElementById('studio-directed').checked = true; }
+      if (v === 'zeroone') {
+        document.getElementById('ds-title').innerHTML = '<span class="dot" style="background:var(--gold)"></span> Live 0-1 Deque (FRONT ⇄ REAR)';
+        document.getElementById('ds-tag-left').textContent = 'FRONT (w=0)';
+        document.getElementById('ds-tag-right').textContent = 'BACK (w=1)';
+      } else {
+        document.getElementById('ds-title').innerHTML = '<span class="dot" style="background:var(--amber)"></span> Live FIFO Queue (FRONT → REAR)';
+        document.getElementById('ds-tag-left').textContent = 'FRONT';
+        document.getElementById('ds-tag-right').textContent = 'REAR';
+      }
+      studioReset();
+    }
+
+    function toggleEdgeWeightMode() {
+      sNewEdgeW = sNewEdgeW === 0 ? 1 : 0;
+      document.getElementById('btn-edge-weight').textContent = `New Edge: w=${sNewEdgeW}`;
+    }
+
+    function setStudioTool(t) {
+      sTool = t; sEdgeSrc = null;
+      document.querySelectorAll('.studio-tool').forEach(b => b.classList.toggle('btn-active', b.dataset.tool === t));
+      renderStudio();
+    }
+
+    function toggleStudioDirected(chk) { pushUndo(); sDirected = chk; studioReset(); }
+    function clearStudioCanvas() { pushUndo(); sNodes = []; sEdges = []; sStart = null; sTarget = null; studioReset(); }
+
+    function generateRandomGraph() {
+      pushUndo();
+      const N = Number(document.getElementById('rnd-n').value);
+      const dens = Number(document.getElementById('rnd-d').value) / 100;
+      const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      sNodes = []; sEdges = [];
+      const cx = 400, cy = 230, r = Math.min(185, 85 + N * 9);
+      for (let i = 0; i < N; i++) {
+        const a = (2 * Math.PI * i) / N - Math.PI / 2;
+        sNodes.push({ id: alpha[i], x: Math.round(cx + r * Math.cos(a)), y: Math.round(cy + r * Math.sin(a)) });
+      }
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          if (Math.random() < dens) sEdges.push({ from: sNodes[i].id, to: sNodes[j].id, w: Math.random() < 0.4 ? 0 : 1 });
+        }
+      }
+      sStart = sNodes[0].id; sTarget = sNodes[N - 1].id;
+      closeModal('modal-random');
+      studioReset();
+    }
+
+    function autoArrangeCircular() {
+      pushUndo();
+      const cx = 400, cy = 230, r = Math.min(185, 90 + sNodes.length * 9);
+      sNodes.forEach((n, i) => {
+        const a = (2 * Math.PI * i) / sNodes.length - Math.PI / 2;
+        n.x = Math.round(cx + r * Math.cos(a)); n.y = Math.round(cy + r * Math.sin(a));
+      });
+      sTreeLayout = false; document.getElementById('btn-tree-layout').classList.remove('btn-active');
+      renderStudio();
+    }
+
+    function toggleTreeLayout() {
+      sTreeLayout = !sTreeLayout;
+      document.getElementById('btn-tree-layout').classList.toggle('btn-active', sTreeLayout);
+      if (sTreeLayout) {
+        sSavedPos = {}; sNodes.forEach(n => sSavedPos[n.id] = { x: n.x, y: n.y });
+        const last = sSteps[sSteps.length - 1], layers = {};
+        sNodes.forEach(n => {
+          const d = last && last.dist[n.id] !== '∞' ? last.dist[n.id] : 'un';
+          if (!layers[d]) layers[d] = [];
+          layers[d].push(n);
+        });
+        const keys = Object.keys(layers).sort((a, b) => a === 'un' ? 1 : (b === 'un' ? -1 : Number(a) - Number(b)));
+        const dy = Math.min(100, 360 / Math.max(1, keys.length));
+        keys.forEach((k, li) => {
+          const arr = layers[k], dx = 700 / (arr.length + 1);
+          arr.forEach((n, ni) => { n.x = Math.round(50 + dx * (ni + 1)); n.y = Math.round(60 + li * dy); });
+        });
+      } else {
+        sNodes.forEach(n => { if (sSavedPos[n.id]) { n.x = sSavedPos[n.id].x; n.y = sSavedPos[n.id].y; } });
+      }
+      renderStudio();
+    }
+
+    // Pan & Zoom
+    function updateViewportTransform() {
+      document.getElementById('studio-viewport').setAttribute('transform', `translate(${vpX}, ${vpY}) scale(${vpScale})`);
+    }
+    function zoomCanvas(factor) { vpScale = Math.max(0.45, Math.min(2.5, vpScale * factor)); updateViewportTransform(); }
+    function resetZoom() { vpX = 0; vpY = 0; vpScale = 1; updateViewportTransform(); }
+
+    // Studio Playback
+    function studioReset() {
+      studioPause();
+      sSteps = recordStudioBFS(); sIdx = 0;
+      const scr = document.getElementById('studio-scrubber');
+      scr.max = Math.max(0, sSteps.length - 1); scr.value = 0;
+      renderStudio();
+    }
+    function studioTogglePlay() {
+      if (sPlaying) studioPause();
+      else {
+        if (sIdx >= sSteps.length - 1) sIdx = 0;
+        sPlaying = true; document.getElementById('studio-play-btn').textContent = '⏸ Pause';
+        studioTick();
+      }
+    }
+    function studioPause() { sPlaying = false; clearTimeout(sTimer); document.getElementById('studio-play-btn').textContent = '▶ Play'; }
+    function studioTick() {
+      if (!sPlaying) return;
+      sTimer = setTimeout(() => {
+        if (sIdx < sSteps.length - 1) { sIdx++; renderStudio(true); studioTick(); } else studioPause();
+      }, sSpeedMs);
+    }
+    function studioStep(d) { studioPause(); sIdx = Math.max(0, Math.min(sSteps.length - 1, sIdx + d)); renderStudio(d > 0); }
+    function studioJump(pos) { studioPause(); sIdx = pos === 0 ? 0 : Math.max(0, sSteps.length - 1); renderStudio(); }
+    function studioScrub(v) { studioPause(); sIdx = Number(v); renderStudio(); }
+    function setStudioSpeed(v) {
+      const m = { 1: [1100, '0.25x'], 2: [750, '0.5x'], 3: [460, '1x'], 4: [220, '2x'], 5: [95, '4x'] };
+      sSpeedMs = m[v][0]; document.getElementById('studio-speed-lbl').textContent = m[v][1];
+    }
+
+    function switchInspectorTab(tab) {
+      document.querySelectorAll('.itab').forEach(b => b.classList.toggle('active', b.dataset.itab === tab));
+      document.querySelectorAll('.itab-content').forEach(c => c.classList.toggle('active', c.id === 'itab-' + tab));
+    }
+    function setCodeLang(lang) {
+      sCodeLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      renderStudioCode(sSteps[sIdx]);
+    }
+
+    function renderStudioCode(step) {
+      let lines = CODE_STD[sCodeLang] || CODE_STD.clrs;
+      if (sVariant === 'zeroone' && sCodeLang === 'clrs') lines = CODE_01.clrs;
+      if (sVariant === 'kahn' && sCodeLang === 'clrs') lines = CODE_KAHN.clrs;
+      const act = step ? step.line : 0;
+      document.getElementById('studio-code-box').innerHTML = lines.map((txt, i) =>
+        `<div class="code-line ${i + 1 === act ? 'active' : ''}"><span class="code-ln">${String(i + 1).padStart(2, '0')}</span>${txt.replace(/</g, '&lt;')}</div>`
+      ).join('');
+    }
+
+    function renderAnalyticsChart(step) {
+      const svg = document.getElementById('analytics-chart');
+      const ve = Math.max(1, sNodes.length + sEdges.length);
+      const ops = step ? (step.telemetry.edgesInspected + step.telemetry.qOps) : 0;
+      const maxVal = Math.max(ve * 2, ops, 10);
+      const wOps = Math.min(260, (ops / maxVal) * 260);
+      const wVE = Math.min(260, (ve / maxVal) * 260);
+      svg.innerHTML = `
+        <text x="10" y="26" fill="var(--text-secondary)" font-size="11" font-family="sans-serif">Cumulative Ops (${ops})</text>
+        <rect x="10" y="34" width="${wOps}" height="24" rx="5" fill="#38bdf8"/>
+        <text x="10" y="88" fill="var(--text-secondary)" font-size="11" font-family="sans-serif">Theoretical |V| + |E| (${ve})</text>
+        <rect x="10" y="96" width="${wVE}" height="24" rx="5" fill="#818cf8"/>
+        <text x="10" y="140" fill="var(--text-muted)" font-size="10" font-family="monospace">Linear O(V + E) growth verified</text>
+      `;
+    }
+
+    function renderStudio(withSound = false) {
+      const step = sSteps[sIdx];
+      document.getElementById('studio-step-cur').textContent = sIdx;
+      document.getElementById('studio-step-tot').textContent = Math.max(0, sSteps.length - 1);
+      document.getElementById('studio-scrubber').value = sIdx;
+
+      if (!step) {
+        document.getElementById('studio-narrator').textContent = 'Add vertices to begin.';
+        renderGraphSVG('studio-edges', 'studio-nodes', sNodes, sEdges, null, sStart, sTarget, sDirected, true);
+        return;
+      }
+
+      if (withSound) playDepthTone(step.telemetry.curLevel);
+      document.getElementById('studio-narrator').innerHTML = step.narrator;
+
+      // Watch Bar
+      document.getElementById('w-u').textContent = step.activeU || '—';
+      document.getElementById('w-v').textContent = step.inspectEdge ? step.inspectEdge.to : '—';
+      document.getElementById('w-q').textContent = step.queue.length;
+      document.getElementById('w-d').textContent = step.telemetry.curLevel;
+      const invEl = document.getElementById('w-inv');
+      invEl.textContent = sVariant === 'kahn' ? 'Invariant: In-Degree = 0' : (step.monoOk ? 'Invariant: Queue Monotonicity OK' : 'Deque Reordered (0-1)');
+
+      // Queue / Deque Strip
+      document.getElementById('studio-q-size').textContent = `Size: ${step.queue.length}`;
+      document.getElementById('studio-queue-chips').innerHTML = step.queue.length
+        ? step.queue.map((id, i) => {
+            const cls = (i === 0 && step.lastPushSide === 'front') ? 'push-front' : (i === 0 ? 'front' : '');
+            return `<span class="queue-chip ${cls}">${id}<span class="chip-lvl">d=${step.dist[id]}</span></span>`;
+          }).join('')
+        : '<span style="font-size:0.74rem;color:var(--text-muted);font-style:italic;">Empty</span>';
+
+      document.getElementById('studio-visit-order').innerHTML = step.order.length
+        ? step.order.map(id => `<span class="visit-chip">${id}</span>`).join('<span style="color:var(--text-muted)">→</span>')
+        : '<span style="color:var(--text-muted);font-style:italic;font-family:var(--font-sans);">None yet</span>';
+
+      renderStudioCode(step);
+
+      // State Table + Hover Highlight
+      document.getElementById('studio-state-tbody').innerHTML = sNodes.map(n => {
+        const st = step.state[n.id] || 'white';
+        return `<tr class="${step.activeU === n.id ? 'row-active' : ''}" onmouseenter="sHoverNode='${n.id}';renderStudio()" onmouseleave="sHoverNode=null;renderStudio()">
+          <td><strong>${n.id}</strong></td><td style="text-transform:uppercase;font-size:0.67rem;">${st}</td>
+          <td>${step.dist[n.id]}</td><td>${step.parent[n.id] || 'NIL'}</td><td>${step.extra[n.id]}</td>
+        </tr>`;
+      }).join('');
+
+      // Clickable Trace Log
+      document.getElementById('studio-trace-log').innerHTML = sSteps.map((st, idx) =>
+        `<div class="trace-item ${idx === sIdx ? 'active' : ''}" onclick="studioScrub(${idx})"><span style="font-family:var(--font-mono);opacity:0.6;">#${idx}</span><span>${st.narrator}</span></div>`
+      ).join('');
+
+      // Adjacency List & Matrix
+      const adj = buildAdj(sNodes, sEdges, sDirected);
+      const ie = step.inspectEdge;
+      document.getElementById('studio-adj-list').innerHTML = sNodes.map(n => {
+        const nbrs = adj[n.id] || [];
+        return `<div class="adj-list-row"><span class="adj-node">${n.id} →</span>${nbrs.length ? nbrs.map(x => {
+          const hit = ie && ie.from === n.id && ie.to === x.to;
+          return `<span class="adj-nbr ${hit ? 'inspecting' : ''}">${x.to}${sVariant === 'zeroone' ? `(w:${x.w})` : ''}</span>`;
+        }).join('') : '<span style="color:var(--text-muted)">∅</span>'}</div>`;
+      }).join('');
+
+      const ids = sNodes.map(n => n.id);
+      let mHtml = `<table class="matrix-table"><tr><th></th>${ids.map(id => `<th>${id}</th>`).join('')}</tr>`;
+      ids.forEach(r => {
+        mHtml += `<tr><th>${r}</th>`;
+        ids.forEach(c => {
+          const found = (adj[r] || []).find(x => x.to === c);
+          const hit = ie && ((ie.from === r && ie.to === c) || (!sDirected && ie.from === c && ie.to === r));
+          mHtml += `<td class="matrix-cell ${hit ? 'inspecting' : ''}" style="color:${found ? 'var(--text-primary)' : 'var(--text-muted)'}">${found ? (sVariant === 'zeroone' ? found.w : 1) : 0}</td>`;
+        });
+        mHtml += '</tr>';
+      });
+      document.getElementById('studio-adj-matrix').innerHTML = mHtml + '</table>';
+
+      // Analytics
+      document.getElementById('an-edges').textContent = step.telemetry.edgesInspected;
+      document.getElementById('an-qops').textContent = step.telemetry.qOps;
+      document.getElementById('an-peak').textContent = step.telemetry.peakQ;
+      document.getElementById('an-ve').textContent = sNodes.length + sEdges.length;
+      renderAnalyticsChart(step);
+
+      renderGraphSVG('studio-edges', 'studio-nodes', sNodes, sEdges, step, sStart, sTarget, sDirected, true);
+    }
+
+    function renderGraphSVG(edgesId, nodesId, nodes, edges, step, startId, targetId, directed, interactive) {
+      const eG = document.getElementById(edgesId), nG = document.getElementById(nodesId);
+      eG.innerHTML = ''; nG.innerHTML = '';
+      const map = {}; nodes.forEach(n => map[n.id] = n);
+
+      edges.forEach(e => {
+        const u = map[e.from], v = map[e.to]; if (!u || !v) return;
+        const k = eKey(e.from, e.to, directed);
+        const isConf = step && step.conflictEdge === k;
+        const isPath = step && step.pathEdges && step.pathEdges.has(k);
+        const isTree = step && step.treeEdges && step.treeEdges.has(k);
+        const isChk = step && step.inspectEdge && ((step.inspectEdge.from === e.from && step.inspectEdge.to === e.to) || (!directed && step.inspectEdge.from === e.to && step.inspectEdge.to === e.from));
+
+        let stroke = 'var(--edge-default)', sw = 2.4, dash = '', marker = directed ? 'url(#arr-def)' : '';
+        if (interactive && sVariant === 'zeroone' && e.w === 0) { stroke = '#facc15'; dash = '6,4'; sw = 3; }
+        if (isConf) { stroke = '#fb7185'; sw = 5; if (directed) marker = 'url(#arr-err)'; }
+        else if (isPath) { stroke = '#facc15'; sw = 4.6; if (directed) marker = 'url(#arr-path)'; }
+        else if (isChk) { stroke = '#fbbf24'; sw = 4; if (directed) marker = 'url(#arr-chk)'; }
+        else if (isTree) { stroke = '#38bdf8'; sw = 3.2; if (directed) marker = 'url(#arr-tree)'; }
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', u.x); line.setAttribute('y1', u.y); line.setAttribute('x2', v.x); line.setAttribute('y2', v.y);
+        line.setAttribute('stroke', stroke); line.setAttribute('stroke-width', sw);
+        if (dash) line.setAttribute('stroke-dasharray', dash);
+        if (marker) line.setAttribute('marker-end', marker);
+        line.setAttribute('class', 'edge-path');
+        if (interactive) {
+          line.style.cursor = 'pointer';
+          line.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (sTool === 'delete') { pushUndo(); sEdges = sEdges.filter(x => !(x.from === e.from && x.to === e.to)); studioReset(); }
+            else if (sVariant === 'zeroone') { pushUndo(); e.w = e.w === 0 ? 1 : 0; studioReset(); }
+          });
+        }
+        eG.appendChild(line);
+
+        if (interactive && sVariant === 'zeroone') {
+          const mx = (u.x + v.x) / 2, my = (u.y + v.y) / 2;
+          const wt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          wt.setAttribute('x', mx); wt.setAttribute('y', my - 6); wt.setAttribute('text-anchor', 'middle');
+          wt.setAttribute('fill', e.w === 0 ? '#facc15' : '#94a3b8'); wt.setAttribute('font-size', '11'); wt.setAttribute('font-weight', '800');
+          wt.textContent = e.w;
+          eG.appendChild(wt);
+        }
+      });
+
+      nodes.forEach(n => {
+        const st = step ? (step.state[n.id] || 'white') : 'white';
+        const d = step ? step.dist[n.id] : '∞';
+        const ex = step && step.extra ? step.extra[n.id] : '—';
+
+        let fill = 'var(--node-unvisited-fill)', stroke = 'var(--node-unvisited-stroke)', txt = 'var(--node-unvisited-text)', sw = 2.5;
+        if (st === 'gray') { fill = 'var(--amber-soft)'; stroke = '#fbbf24'; txt = '#fbbf24'; sw = 3; }
+        else if (st === 'active') { fill = '#0284c7'; stroke = '#38bdf8'; txt = '#ffffff'; sw = 3.5; }
+        else if (st === 'black') { fill = 'var(--emerald-soft)'; stroke = '#34d399'; txt = '#34d399'; sw = 2.8; }
+        else if (st === 'path') { fill = '#facc15'; stroke = '#ca8a04'; txt = '#090d16'; sw = 3.6; }
+        else if (st === 'bi1') { fill = 'rgba(56,189,248,0.25)'; stroke = '#38bdf8'; txt = '#38bdf8'; sw = 3; }
+        else if (st === 'bi2') { fill = 'rgba(192,132,252,0.25)'; stroke = '#c084fc'; txt = '#c084fc'; sw = 3; }
+
+        if (interactive && sVariant === 'bipartite' && (ex === 'Cyan' || ex === 'Amber')) {
+          stroke = ex === 'Cyan' ? '#38bdf8' : '#fbbf24';
+          if (st !== 'active') { fill = ex === 'Cyan' ? 'rgba(56,189,248,0.22)' : 'rgba(251,191,36,0.22)'; txt = stroke; }
+        }
+        if (interactive && sVariant === 'components' && ex && ex.startsWith('C')) {
+          stroke = COMP_COLORS[(parseInt(ex.slice(1), 10) - 1) % COMP_COLORS.length];
+          if (st === 'black') txt = stroke;
+        }
+        if (interactive && (sEdgeSrc === n.id || sHoverNode === n.id)) { stroke = '#ec4899'; sw = 4; }
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-group');
+        g.style.cursor = interactive ? (sTool === 'select' ? 'grab' : 'pointer') : 'default';
+        if (interactive) {
+          g.addEventListener('mousedown', (ev) => { if (sTool === 'select') { ev.stopPropagation(); sDragId = n.id; } });
+          g.addEventListener('click', (ev) => handleStudioNodeClick(n.id, ev));
+        }
+
+        if (n.id === startId || n.id === targetId) {
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ring.setAttribute('cx', n.x); ring.setAttribute('cy', n.y); ring.setAttribute('r', 27);
+          ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', n.id === startId ? '#34d399' : '#fb7185');
+          ring.setAttribute('stroke-width', 2); ring.setAttribute('stroke-dasharray', '4,3');
+          g.appendChild(ring);
+        }
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', n.x); c.setAttribute('cy', n.y); c.setAttribute('r', 21);
+        c.setAttribute('fill', fill); c.setAttribute('stroke', stroke); c.setAttribute('stroke-width', sw);
+        if (st === 'active') c.setAttribute('filter', 'url(#glow-active)');
+        c.setAttribute('class', 'node-circle');
+        g.appendChild(c);
+
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', n.x); t.setAttribute('y', n.y + 5); t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', txt); t.setAttribute('font-size', n.id.length > 2 ? '11' : '14'); t.setAttribute('font-weight', '700');
+        t.textContent = n.id;
+        g.appendChild(t);
+
+        const badgeText = (interactive && sVariant === 'kahn' && ex !== '—') ? ex : (d !== '∞' && d !== undefined ? `d=${d}` : null);
+        if (badgeText) {
+          const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          bg.setAttribute('x', n.x + 12); bg.setAttribute('y', n.y - 29); bg.setAttribute('width', 32); bg.setAttribute('height', 16); bg.setAttribute('rx', 8);
+          bg.setAttribute('fill', '#0f172a'); bg.setAttribute('stroke', '#334155');
+          g.appendChild(bg);
+          const dt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          dt.setAttribute('x', n.x + 28); dt.setAttribute('y', n.y - 18); dt.setAttribute('text-anchor', 'middle');
+          dt.setAttribute('fill', '#38bdf8'); dt.setAttribute('font-size', '9.5'); dt.setAttribute('font-family', 'monospace'); dt.setAttribute('font-weight', '700');
+          dt.textContent = badgeText;
+          g.appendChild(dt);
+        }
+        nG.appendChild(g);
+      });
+    }
+
+    function handleStudioNodeClick(id, e) {
+      e.stopPropagation();
+      if (sTool === 'delete') {
+        pushUndo(); sNodes = sNodes.filter(n => n.id !== id); sEdges = sEdges.filter(ed => ed.from !== id && ed.to !== id);
+        if (sStart === id) sStart = sNodes[0] ? sNodes[0].id : null;
+        if (sTarget === id) sTarget = null;
+        studioReset();
+      } else if (sTool === 'set-start') { pushUndo(); sStart = id; studioReset(); }
+      else if (sTool === 'set-target') { pushUndo(); sTarget = (sTarget === id) ? null : id; studioReset(); }
+      else if (sTool === 'add-edge') {
+        if (!sEdgeSrc) { sEdgeSrc = id; renderStudio(); }
+        else if (sEdgeSrc === id) { sEdgeSrc = null; renderStudio(); }
+        else {
+          pushUndo();
+          const exists = sEdges.some(ed => (ed.from === sEdgeSrc && ed.to === id) || (!sDirected && ed.from === id && ed.to === sEdgeSrc));
+          if (!exists) sEdges.push({ from: sEdgeSrc, to: id, w: sVariant === 'zeroone' ? sNewEdgeW : 1 });
+          sEdgeSrc = null; studioReset();
+        }
+      }
+    }
+
+    (function setupStudioCanvasEvents() {
+      const svg = document.getElementById('studio-svg');
+      const getPt = (e) => {
+        const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        return { x: (p.x - vpX) / vpScale, y: (p.y - vpY) / vpScale };
+      };
+      svg.addEventListener('wheel', (e) => { e.preventDefault(); zoomCanvas(e.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
+      svg.addEventListener('mousedown', (e) => {
+        if (e.target === svg && sTool === 'select') { isPanning = true; panStart = { x: e.clientX - vpX, y: e.clientY - vpY }; }
+      });
+      svg.addEventListener('click', (e) => {
+        if (sTool === 'add-node' && e.target === svg) {
+          pushUndo(); const pt = getPt(e);
+          const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          let id = [...alpha].find(c => !sNodes.some(n => n.id === c)) || ('V' + (sNodes.length + 1));
+          sNodes.push({ id, x: Math.round(pt.x), y: Math.round(pt.y) });
+          if (!sStart) sStart = id;
+          studioReset();
+        }
+      });
+      svg.addEventListener('mousemove', (e) => {
+        if (sDragId) {
+          const pt = getPt(e), n = sNodes.find(x => x.id === sDragId);
+          if (n) { n.x = pt.x; n.y = pt.y; renderStudio(); }
+        } else if (isPanning) {
+          vpX = e.clientX - panStart.x; vpY = e.clientY - panStart.y; updateViewportTransform();
+        }
+      });
+      window.addEventListener('mouseup', () => { sDragId = null; isPanning = false; });
+    })();
+
+    function openJsonModal() {
+      document.getElementById('json-textarea').value = JSON.stringify({ start: sStart, target: sTarget, directed: sDirected, nodes: sNodes, edges: sEdges }, null, 2);
+      document.getElementById('json-error').style.display = 'none'; openModal('modal-json');
+    }
+    function copyJson() { const t = document.getElementById('json-textarea'); t.select(); document.execCommand('copy'); }
+    function importJson() {
+      try {
+        const d = JSON.parse(document.getElementById('json-textarea').value);
+        if (!Array.isArray(d.nodes) || !Array.isArray(d.edges)) throw new Error('Missing nodes/edges arrays');
+        pushUndo(); sNodes = d.nodes; sEdges = d.edges; sStart = d.start || (sNodes[0] && sNodes[0].id); sTarget = d.target || null; sDirected = !!d.directed;
+        document.getElementById('studio-directed').checked = sDirected; closeModal('modal-json'); studioReset();
+      } catch (err) { const el = document.getElementById('json-error'); el.textContent = err.message; el.style.display = 'block'; }
+    }
+    function downloadSVG() {
+      const blob = new Blob([document.getElementById('studio-svg').outerHTML], { type: 'image/svg+xml' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bfs_studio_ultra.svg'; a.click();
+    }
+
+    // =========================================================================
+    // 4. TAB 2: ALGORITHM ARENA (3-WAY RACE: BFS vs DFS vs BIDIRECTIONAL BFS)
+    // =========================================================================
+    const ARENA_PRESETS = {
+      'wide-tree': PRESETS.tree,
+      corridor: {
+        start: 'A', target: 'H', directed: false,
+        nodes: [{id:'A',x:80,y:230},{id:'B',x:180,y:130},{id:'C',x:180,y:330},{id:'D',x:320,y:130},{id:'E',x:320,y:330},{id:'F',x:480,y:130},{id:'G',x:480,y:330},{id:'H',x:680,y:230}],
+        edges: [{from:'A',to:'B'},{from:'A',to:'C'},{from:'B',to:'D'},{from:'D',to:'F'},{from:'F',to:'H'},{from:'C',to:'E'},{from:'E',to:'G'},{from:'G',to:'H'},{from:'B',to:'C'},{from:'D',to:'E'}]
+      },
+      mesh: (() => {
+        const nodes = [], edges = [], ids = 'ABCDEFGHIJKLMNOP';
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+          const i = r * 4 + c; nodes.push({ id: ids[i], x: 160 + c * 160, y: 80 + r * 100 });
+          if (c < 3) edges.push({ from: ids[i], to: ids[i + 1] });
+          if (r < 3) edges.push({ from: ids[i], to: ids[i + 4] });
+        }
+        return { start: 'A', target: 'P', directed: false, nodes, edges };
+      })(),
+      diamond: PRESETS.clrs
+    };
+
+    let aNodes = [], aEdges = [], aStart = 'A', aTarget = 'G', aDir = false;
+    let aBFS = [], aDFS = [], aBI = [], aIdx = 0, aPlaying = false, aTimer = null;
+
+    function loadArenaPreset(key) {
+      const p = ARENA_PRESETS[key];
+      aNodes = p.nodes.map(n => ({ ...n })); aEdges = p.edges.map(e => ({ ...e }));
+      aStart = p.start; aTarget = p.target; aDir = p.directed;
+      arenaReset();
+    }
+    function syncArenaFromStudio() {
+      aNodes = sNodes.map(n => ({ ...n })); aEdges = sEdges.map(e => ({ ...e }));
+      aStart = sStart; aTarget = sTarget || (aNodes[aNodes.length - 1] && aNodes[aNodes.length - 1].id); aDir = sDirected;
+      arenaReset();
+    }
+
+    function recordArena() {
+      const adj = buildAdj(aNodes, aEdges, aDir);
+      // 1. BFS
+      const bfs = [], bSt = {}, bD = {}, bP = {}, bQ = [], bOrd = [], bTr = new Set(), bPa = new Set();
+      let bPk = 0, bPl = null, bStatus = 'Running';
+      aNodes.forEach(n => { bSt[n.id] = 'white'; bD[n.id] = '∞'; bP[n.id] = null; });
+      const snapB = () => bfs.push({ state:{...bSt}, dist:{...bD}, ds:[...bQ], vis:bOrd.length, pk:bPk, pl:bPl, st:bStatus, treeEdges:new Set(bTr), pathEdges:new Set(bPa) });
+      snapB();
+      if (aStart) {
+        bSt[aStart]='gray'; bD[aStart]=0; bQ.push(aStart); bPk=1; snapB();
+        while (bQ.length) {
+          const u = bQ.shift(); bSt[u]='active'; bOrd.push(u); snapB();
+          if (aTarget && u === aTarget) {
+            bPl = bD[u]; bStatus = 'Found!';
+            let c = u; while (c) { bSt[c]='path'; if (bP[c]) bPa.add(eKey(bP[c],c,aDir)); c=bP[c]; }
+            snapB(); break;
+          }
+          for (const {to:v} of (adj[u]||[])) {
+            if (bSt[v]==='white') { bSt[v]='gray'; bD[v]=bD[u]+1; bP[v]=u; bTr.add(eKey(u,v,aDir)); bQ.push(v); bPk=Math.max(bPk,bQ.length); snapB(); }
+          }
+          bSt[u]='black'; snapB();
+        }
+        if (bPl === null) { bStatus = 'Done'; snapB(); }
+      }
+
+      // 2. DFS
+      const dfs = [], dSt = {}, dD = {}, dP = {}, dS = [], dOrd = [], dTr = new Set(), dPa = new Set();
+      let dPk = 0, dPl = null, dStatus = 'Running';
+      aNodes.forEach(n => { dSt[n.id] = 'white'; dD[n.id] = '∞'; dP[n.id] = null; });
+      const snapD = () => dfs.push({ state:{...dSt}, dist:{...dD}, ds:[...dS].reverse(), vis:dOrd.length, pk:dPk, pl:dPl, st:dStatus, treeEdges:new Set(dTr), pathEdges:new Set(dPa) });
+      snapD();
+      if (aStart) {
+        dS.push(aStart); dD[aStart]=0; dPk=1; snapD();
+        while (dS.length) {
+          const u = dS.pop(); if (dSt[u]==='black') continue;
+          dSt[u]='active'; dOrd.push(u); snapD();
+          if (aTarget && u === aTarget) {
+            dPl = dD[u]; dStatus = 'Found!';
+            let c = u; while (c) { dSt[c]='path'; if (dP[c]) dPa.add(eKey(dP[c],c,aDir)); c=dP[c]; }
+            snapD(); break;
+          }
+          for (const {to:v} of [...(adj[u]||[])].reverse()) {
+            if (dSt[v]==='white') { dSt[v]='gray'; dD[v]=dD[u]+1; dP[v]=u; dTr.add(eKey(u,v,aDir)); dS.push(v); dPk=Math.max(dPk,dS.length); snapD(); }
+          }
+          dSt[u]='black'; snapD();
+        }
+        if (dPl === null) { dStatus = 'Done'; snapD(); }
+      }
+
+      // 3. Bidirectional BFS
+      const bi = [], iSt = {}, iD = {}, p1 = {}, p2 = {}, q1 = [], q2 = [], iTr = new Set(), iPa = new Set();
+      let iVis = 0, iPk = 0, iPl = null, iStatus = 'Running', meet = null;
+      aNodes.forEach(n => { iSt[n.id] = 'white'; iD[n.id] = '∞'; });
+      const snapI = () => bi.push({ state:{...iSt}, dist:{...iD}, ds:[...q1,'|',...q2], vis:iVis, pk:iPk, pl:iPl, st:iStatus, treeEdges:new Set(iTr), pathEdges:new Set(iPa) });
+      snapI();
+      if (aStart && aTarget) {
+        q1.push(aStart); q2.push(aTarget); iSt[aStart]='bi1'; iSt[aTarget]='bi2'; iD[aStart]=0; iD[aTarget]=0; p1[aStart]=null; p2[aTarget]=null; iPk=2; snapI();
+        while (q1.length && q2.length && !meet) {
+          const u1 = q1.shift(); iVis++;
+          for (const {to:v} of (adj[u1]||[])) {
+            if (iSt[v]==='bi2') { p1[v]=u1; meet=v; iPl=iD[u1]+1+iD[v]; break; }
+            if (iSt[v]==='white') { iSt[v]='bi1'; iD[v]=iD[u1]+1; p1[v]=u1; iTr.add(eKey(u1,v,aDir)); q1.push(v); }
+          }
+          iPk = Math.max(iPk, q1.length + q2.length); snapI();
+          if (meet) break;
+          const u2 = q2.shift(); iVis++;
+          for (const {to:v} of (adj[u2]||[])) {
+            if (iSt[v]==='bi1') { p2[v]=u2; meet=v; iPl=iD[u2]+1+iD[v]; break; }
+            if (iSt[v]==='white') { iSt[v]='bi2'; iD[v]=iD[u2]+1; p2[v]=u2; iTr.add(eKey(u2,v,aDir)); q2.push(v); }
+          }
+          iPk = Math.max(iPk, q1.length + q2.length); snapI();
+        }
+        if (meet) {
+          iStatus = 'Met!';
+          let c = meet; while (c) { iSt[c]='path'; if (p1[c]) iPa.add(eKey(p1[c],c,aDir)); c=p1[c]; }
+          c = meet; while (c) { iSt[c]='path'; if (p2[c]) iPa.add(eKey(p2[c],c,aDir)); c=p2[c]; }
+          snapI();
+        } else { iStatus = 'Done'; snapI(); }
+      }
+      return { bfs, dfs, bi };
+    }
+
+    function arenaReset() {
+      arenaPause();
+      const r = recordArena(); aBFS = r.bfs; aDFS = r.dfs; aBI = r.bi; aIdx = 0;
+      const mx = Math.max(aBFS.length, aDFS.length, aBI.length) - 1;
+      document.getElementById('arena-scrubber').max = Math.max(0, mx); document.getElementById('arena-scrubber').value = 0;
+      renderArena();
+    }
+    function arenaTogglePlay() {
+      if (aPlaying) arenaPause();
+      else {
+        const mx = Math.max(aBFS.length, aDFS.length, aBI.length) - 1;
+        if (aIdx >= mx) aIdx = 0;
+        aPlaying = true; document.getElementById('arena-play-btn').textContent = '⏸ Pause'; arenaTick();
+      }
+    }
+    function arenaPause() { aPlaying = false; clearTimeout(aTimer); document.getElementById('arena-play-btn').textContent = '▶ Race All 3'; }
+    function arenaTick() {
+      if (!aPlaying) return;
+      const mx = Math.max(aBFS.length, aDFS.length, aBI.length) - 1;
+      aTimer = setTimeout(() => { if (aIdx < mx) { aIdx++; renderArena(); arenaTick(); } else arenaPause(); }, 350);
+    }
+    function arenaStep(d) { arenaPause(); const mx = Math.max(aBFS.length, aDFS.length, aBI.length) - 1; aIdx = Math.max(0, Math.min(mx, aIdx + d)); renderArena(); }
+    function arenaScrub(v) { arenaPause(); aIdx = Number(v); renderArena(); }
+
+    function renderArena() {
+      const mx = Math.max(aBFS.length, aDFS.length, aBI.length) - 1;
+      document.getElementById('arena-scrubber').value = aIdx;
+      document.getElementById('arena-step-lbl').textContent = `${aIdx} / ${Math.max(0, mx)}`;
+      const optLen = aBFS.length ? aBFS[aBFS.length - 1].pl : null;
+
+      [['ar-bfs', aBFS], ['ar-dfs', aDFS], ['ar-bi', aBI]].forEach(([pfx, arr]) => {
+        const st = arr[Math.min(aIdx, arr.length - 1)]; if (!st) return;
+        const svg = document.getElementById(pfx + '-svg');
+        if (!svg.querySelector('.eg')) svg.innerHTML = `<g class="eg" id="${pfx}-e"></g><g class="ng" id="${pfx}-n"></g>`;
+        renderGraphSVG(pfx + '-e', pfx + '-n', aNodes, aEdges, st, aStart, aTarget, aDir, false);
+        document.getElementById(pfx + '-ds').innerHTML = st.ds.map(x => `<span class="queue-chip" style="padding:0.12rem 0.38rem;font-size:0.7rem;">${x}</span>`).join('');
+        document.getElementById(pfx + '-st').textContent = st.st;
+        document.getElementById(pfx + '-vis').textContent = st.vis;
+        document.getElementById(pfx + '-pk').textContent = st.pk;
+        document.getElementById(pfx + '-pl').textContent = st.pl !== null ? st.pl : '—';
+        if (pfx === 'ar-dfs' && st.pl !== null && optLen !== null) {
+          const el = document.getElementById('ar-dfs-opt');
+          const ok = st.pl === optLen;
+          el.className = 'badge-opt ' + (ok ? 'badge-yes' : 'badge-no');
+          el.textContent = ok ? 'Optimal: Yes' : 'Optimal: No';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. TAB 3: GRID & MAZE LAB (4 MODES INCLUDING 0-1 GRID BFS & VORONOI)
+    // =========================================================================
+    const GR = 16, GC = 28;
+    let gAlgo = 'standard', gTool = 'wall', g8Way = false;
+    let gWalls = new Set(), gIce = new Set(), gStarts = [{ r: 7, c: 4 }], gTarget = { r: 7, c: 23 };
+    let gridSteps = [], gIdx = 0, gPlaying = false, gTimer = null, gDown = false;
+    const VORONOI_HUES = [195, 325, 145, 42, 275];
+
+    function initMazeDOM() {
+      const wrap = document.getElementById('maze-grid');
+      wrap.style.gridTemplateColumns = `repeat(${GC}, 1fr)`; wrap.innerHTML = '';
+      for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) {
+        const d = document.createElement('div'); d.id = `mc-${r}-${c}`; d.className = 'maze-cell';
+        d.addEventListener('mousedown', (e) => { e.preventDefault(); gDown = true; applyGridBrush(r, c); });
+        d.addEventListener('mouseenter', () => { if (gDown && (gTool === 'wall' || gTool === 'ice' || gTool === 'erase')) applyGridBrush(r, c); });
+        wrap.appendChild(d);
+      }
+      window.addEventListener('mouseup', () => gDown = false);
+      for (let r = 2; r <= 13; r++) if (r !== 7) gWalls.add(`${r},13`);
+    }
+
+    function setGridAlgo(a) {
+      gAlgo = a;
+      const notes = {
+        standard: 'Standard BFS expands in concentric waves, guaranteeing the shortest unweighted path.',
+        bidirectional: 'Bidirectional BFS expands from S (cyan) and T (magenta) simultaneously, highlighting the meeting cell and % cells saved.',
+        multisource: 'Multi-Source BFS expands from all Start nodes at d=0, coloring each cell by its nearest source (Voronoi regions).',
+        zeroone: '0-1 Grid BFS uses a Deque: moving into Ice (w=0) cells costs 0 and pushes to FRONT; normal cells cost 1 and push to BACK.'
+      };
+      document.getElementById('grid-edu-note').textContent = notes[a];
+      document.getElementById('gm-saved-box').style.display = a === 'bidirectional' ? 'block' : 'none';
+      if (a === 'multisource' && gStarts.length === 1) gStarts.push({ r: 2, c: 22 }, { r: 13, c: 20 });
+      if (a !== 'multisource' && gStarts.length > 1) gStarts = [gStarts[0]];
+      if (a === 'zeroone' && gIce.size === 0) { for (let c = 5; c <= 22; c++) gIce.add(`4,${c}`); }
+      gridReset();
+    }
+
+    function setGridTool(t) { gTool = t; document.querySelectorAll('.grid-tool').forEach(b => b.classList.toggle('btn-active', b.dataset.gtool === t)); }
+    function applyGridBrush(r, c) {
+      const k = `${r},${c}`, isT = r === gTarget.r && c === gTarget.c, sHit = gStarts.findIndex(s => s.r === r && s.c === c);
+      if (gTool === 'wall' && !isT && sHit === -1) { gIce.delete(k); gWalls.add(k); gridReset(); }
+      else if (gTool === 'ice' && !isT && sHit === -1) { gWalls.delete(k); gIce.add(k); gridReset(); }
+      else if (gTool === 'erase') { gWalls.delete(k); gIce.delete(k); if (gAlgo === 'multisource' && sHit !== -1 && gStarts.length > 1) gStarts.splice(sHit, 1); gridReset(); }
+      else if (gTool === 'start' && !isT) { gWalls.delete(k); if (gAlgo === 'multisource') { if (sHit === -1) gStarts.push({ r, c }); } else gStarts = [{ r, c }]; gridReset(); }
+      else if (gTool === 'target' && sHit === -1) { gWalls.delete(k); gTarget = { r, c }; gridReset(); }
+    }
+    function toggleGrid8Way(chk) { g8Way = chk; gridReset(); }
+    function clearGridWalls() { gWalls.clear(); gIce.clear(); gridReset(); }
+    function generateRandomWalls() {
+      gWalls.clear();
+      for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) {
+        if (gStarts.some(s => s.r === r && s.c === c) || (r === gTarget.r && c === gTarget.c)) continue;
+        if (Math.random() < 0.3) gWalls.add(`${r},${c}`);
+      }
+      gridReset();
+    }
+    function generateRooms() {
+      gWalls.clear();
+      for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) {
+        if ((c === 9 || c === 18) && r !== 4 && r !== 12) gWalls.add(`${r},${c}`);
+        if (r === 8 && c > 9 && c < 18 && c !== 13) gWalls.add(`${r},${c}`);
+      }
+      gridReset();
+    }
+    function generateMaze() {
+      gWalls.clear();
+      for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) gWalls.add(`${r},${c}`);
+      const vis = new Set();
+      function carve(r, c) {
+        vis.add(`${r},${c}`); gWalls.delete(`${r},${c}`);
+        for (const [dr, dc] of [[-2,0],[2,0],[0,-2],[0,2]].sort(() => Math.random() - 0.5)) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < GR && nc >= 0 && nc < GC && !vis.has(`${nr},${nc}`)) { gWalls.delete(`${r+dr/2},${c+dc/2}`); carve(nr, nc); }
+        }
+      }
+      carve(gStarts[0].r, gStarts[0].c); gWalls.delete(`${gTarget.r},${gTarget.c}`);
+      if (gTarget.c > 0) gWalls.delete(`${gTarget.r},${gTarget.c - 1}`);
+      gridReset();
+    }
+
+    function recordGridBFS() {
+      const steps = [], dirs = g8Way ? [[-1,0],[-1,1],[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1]] : [[-1,0],[0,1],[1,0],[0,-1]];
+      const cells = {}, dist = {}, par = {}, srcOwner = {}, tKey = `${gTarget.r},${gTarget.c}`;
+      let explored = 0, wave = 0, pathLen = null;
+
+      if (gAlgo === 'bidirectional') {
+        // Compute standard explored count for "% saved" comparison
+        let stdExp = 0;
+        { const sq = [`${gStarts[0].r},${gStarts[0].c}`], sv = new Set(sq);
+          while (sq.length) { const u = sq.shift(); stdExp++; if (u === tKey) break; const [r,c]=u.split(',').map(Number);
+            for (const [dr,dc] of dirs) { const nr=r+dr,nc=c+dc,nk=`${nr},${nc}`; if (nr>=0&&nr<GR&&nc>=0&&nc<GC&&!gWalls.has(nk)&&!sv.has(nk)) { sv.add(nk); sq.push(nk); } } }
+        }
+        const q1 = [`${gStarts[0].r},${gStarts[0].c}`], q2 = [tKey];
+        const p1 = { [q1[0]]: null }, p2 = { [tKey]: null }, d1 = { [q1[0]]: 0 }, d2 = { [tKey]: 0 };
+        cells[q1[0]] = 'f1'; cells[tKey] = 'f2';
+        steps.push({ cells:{...cells}, dist:{...d1,...d2}, srcOwner:{}, explored, wave, qSize:2, pathLen, saved:0, msg:'Bidirectional BFS initialized.' });
+        let meet = null;
+        while (q1.length && q2.length && !meet) {
+          const u1 = q1.shift(), [r1,c1] = u1.split(',').map(Number); cells[u1] = 'v1'; explored++; wave = d1[u1];
+          for (const [dr,dc] of dirs) {
+            const nr=r1+dr, nc=c1+dc, nk=`${nr},${nc}`;
+            if (nr<0||nr>=GR||nc<0||nc>=GC||gWalls.has(nk)) continue;
+            if (cells[nk]==='v2'||cells[nk]==='f2') { p1[nk]=u1; d1[nk]=d1[u1]+1; meet=nk; break; }
+            if (!cells[nk]) { cells[nk]='f1'; d1[nk]=d1[u1]+1; p1[nk]=u1; q1.push(nk); }
+          }
+          if (meet) break;
+          const u2 = q2.shift(), [r2,c2] = u2.split(',').map(Number); cells[u2] = 'v2'; explored++;
+          for (const [dr,dc] of dirs) {
+            const nr=r2+dr, nc=c2+dc, nk=`${nr},${nc}`;
+            if (nr<0||nr>=GR||nc<0||nc>=GC||gWalls.has(nk)) continue;
+            if (cells[nk]==='v1'||cells[nk]==='f1') { p2[nk]=u2; d2[nk]=d2[u2]+1; meet=nk; break; }
+            if (!cells[nk]) { cells[nk]='f2'; d2[nk]=d2[u2]+1; p2[nk]=u2; q2.push(nk); }
+          }
+          steps.push({ cells:{...cells}, dist:{...d1,...d2}, srcOwner:{}, explored, wave, qSize:q1.length+q2.length, pathLen, saved:Math.max(0,Math.round((1-explored/Math.max(1,stdExp))*100)), msg:`Bidirectional wave d=${wave}.` });
+        }
+        if (meet) {
+          pathLen = (d1[meet]||0)+(d2[meet]||0);
+          let c = meet; while (c) { cells[c]='path'; c=p1[c]; }
+          c = meet; while (c) { cells[c]='path'; c=p2[c]; }
+          cells[meet] = 'meet';
+          const saved = Math.max(0, Math.round((1 - explored / Math.max(1, stdExp)) * 100));
+          steps.push({ cells:{...cells}, dist:{...d1,...d2}, srcOwner:{}, explored, wave, qSize:0, pathLen, saved, msg:`Frontiers met at (${meet})! Shortest path: ${pathLen} steps (${saved}% cells saved).` });
+        }
+        return steps;
+      }
+
+      // Standard, Multi-Source Voronoi, and 0-1 Grid BFS
+      const q = [];
+      gStarts.forEach((s, idx) => { const k = `${s.r},${s.c}`; cells[k]='f1'; dist[k]=0; par[k]=null; srcOwner[k]=idx; q.push(k); });
+      steps.push({ cells:{...cells}, dist:{...dist}, srcOwner:{...srcOwner}, explored, wave, qSize:q.length, pathLen, msg:`Enqueued ${gStarts.length} source(s).` });
+
+      while (q.length) {
+        const u = q.shift(); if (cells[u] === 'v1') continue;
+        const [r,c] = u.split(',').map(Number); wave = dist[u]; explored++;
+        if (gAlgo !== 'multisource' && u === tKey) {
+          pathLen = dist[u]; let cur = u; while (cur) { cells[cur]='path'; cur=par[cur]; }
+          steps.push({ cells:{...cells}, dist:{...dist}, srcOwner:{...srcOwner}, explored, wave, qSize:q.length, pathLen, msg:`Target reached! Minimum cost: ${pathLen}.` });
+          return steps;
+        }
+        for (const [dr,dc] of dirs) {
+          const nr=r+dr, nc=c+dc, nk=`${nr},${nc}`;
+          if (nr<0||nr>=GR||nc<0||nc>=GC||gWalls.has(nk)) continue;
+          const w = (gAlgo === 'zeroone' && gIce.has(nk)) ? 0 : 1;
+          const nd = dist[u] + w;
+          if (dist[nk] === undefined || nd < dist[nk]) {
+            dist[nk] = nd; par[nk] = u; cells[nk] = 'f1'; srcOwner[nk] = srcOwner[u];
+            if (w === 0) q.unshift(nk); else q.push(nk);
+          }
+        }
+        cells[u] = 'v1';
+        steps.push({ cells:{...cells}, dist:{...dist}, srcOwner:{...srcOwner}, explored, wave, qSize:q.length, pathLen, msg:`Expanded (${r},${c}) with cost d=${wave}.` });
+      }
+      steps.push({ cells:{...cells}, dist:{...dist}, srcOwner:{...srcOwner}, explored, wave, qSize:0, pathLen, msg:'Grid BFS complete!' });
+      return steps;
+    }
+
+    function gridReset() {
+      gridPause(); gridSteps = recordGridBFS(); gIdx = 0;
+      document.getElementById('grid-scrubber').max = Math.max(0, gridSteps.length - 1); document.getElementById('grid-scrubber').value = 0;
+      renderGrid();
+    }
+    function gridTogglePlay() {
+      if (gPlaying) gridPause();
+      else { if (gIdx >= gridSteps.length - 1) gIdx = 0; gPlaying = true; document.getElementById('grid-play-btn').textContent = '⏸ Pause'; gridTick(); }
+    }
+    function gridPause() { gPlaying = false; clearTimeout(gTimer); document.getElementById('grid-play-btn').textContent = '▶ Play'; }
+    function gridTick() { if (!gPlaying) return; gTimer = setTimeout(() => { if (gIdx < gridSteps.length - 1) { gIdx++; renderGrid(); gridTick(); } else gridPause(); }, 22); }
+    function gridStep(d) { gridPause(); gIdx = Math.max(0, Math.min(gridSteps.length - 1, gIdx + d)); renderGrid(); }
+    function gridScrub(v) { gridPause(); gIdx = Number(v); renderGrid(); }
+
+    function renderGrid() {
+      const st = gridSteps[gIdx]; if (!st) return;
+      document.getElementById('grid-step-cur').textContent = gIdx;
+      document.getElementById('grid-step-tot').textContent = Math.max(0, gridSteps.length - 1);
+      document.getElementById('grid-scrubber').value = gIdx;
+      document.getElementById('grid-narrator').textContent = st.msg;
+      document.getElementById('gm-explored').textContent = st.explored;
+      document.getElementById('gm-path').textContent = st.pathLen !== null ? st.pathLen : '—';
+      document.getElementById('gm-wave').textContent = st.wave;
+      document.getElementById('gm-qsize').textContent = st.qSize;
+      if (st.saved !== undefined) document.getElementById('gm-saved-pct').textContent = st.saved + '%';
+
+      for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) {
+        const k = `${r},${c}`, el = document.getElementById(`mc-${r}-${c}`);
+        const isS = gStarts.some(s => s.r === r && s.c === c), isT = gAlgo !== 'multisource' && r === gTarget.r && c === gTarget.c;
+        const val = st.cells[k], d = st.dist[k];
+        el.className = 'maze-cell'; el.style.background = ''; el.style.color = ''; el.textContent = '';
+        if (gWalls.has(k)) { el.classList.add('wall'); continue; }
+        if (gIce.has(k) && gAlgo === 'zeroone') el.classList.add('ice');
+        if (val === 'meet') { el.classList.add('meet'); el.textContent = '★'; }
+        else if (val === 'path') { el.classList.add('path'); el.textContent = d ?? ''; }
+        else if (val === 'f1') { el.style.background = '#fbbf24'; el.style.color = '#090d16'; el.textContent = d ?? ''; }
+        else if (val === 'f2') { el.style.background = '#f472b6'; el.style.color = '#090d16'; el.textContent = d ?? ''; }
+        else if (val === 'v1') {
+          const hue = gAlgo === 'multisource' ? VORONOI_HUES[(st.srcOwner[k] || 0) % VORONOI_HUES.length] : Math.max(190, 225 - (d || 0) * 2.2);
+          el.style.background = `hsla(${hue}, 82%, 52%, 0.34)`; el.style.color = 'var(--text-primary)'; el.textContent = d ?? '';
+        } else if (val === 'v2') { el.style.background = 'rgba(236,72,153,0.3)'; el.style.color = 'var(--text-primary)'; el.textContent = d ?? ''; }
+        if (isS) { el.classList.add('start'); el.textContent = 'S'; }
+        if (isT) { el.classList.add('target'); el.textContent = 'T'; }
+      }
+    }
+
+    // =========================================================================
+    // 6. TAB 4: MASTERY & PRACTICE LAB
+    // =========================================================================
+    let prState = null, prStreak = 0, prScore = 0, prCorrect = 0, prTotal = 0;
+
+    function switchPracticeSub(sub) {
+      ['predict', 'proofs', 'quiz'].forEach(k => {
+        document.getElementById('sub-' + k).className = k === sub ? 'btn btn-primary' : 'btn';
+        document.getElementById('practice-' + k).style.display = k === sub ? (k === 'predict' ? 'grid' : 'block') : 'none';
+      });
+      document.getElementById('predict-stats').style.display = sub === 'predict' ? 'flex' : 'none';
+      if (sub === 'quiz') renderQuizQuestion();
+    }
+
+    function initPredictTrainer() {
+      const p = Math.random() < 0.5 ? PRESETS.clrs : PRESETS.tree;
+      const adj = buildAdj(p.nodes, p.edges, false);
+      prState = { nodes: p.nodes, edges: p.edges, adj, start: p.start, state: {}, dist: {}, queue: [p.start], phase: 'dequeue', curU: null, expected: [p.start], done: false };
+      p.nodes.forEach(n => { prState.state[n.id] = 'white'; prState.dist[n.id] = '∞'; });
+      prState.state[p.start] = 'gray'; prState.dist[p.start] = 0;
+      document.getElementById('pr-feedback').style.display = 'none';
+      renderPredict();
+    }
+
+    function renderPredict() {
+      const svg = document.getElementById('predict-svg');
+      svg.innerHTML = '<g id="pr-e"></g><g id="pr-n"></g>';
+      renderGraphSVG('pr-e', 'pr-n', prState.nodes, prState.edges, { state: prState.state, dist: prState.dist, treeEdges: new Set(), pathEdges: new Set() }, prState.start, null, false, false);
+      svg.querySelectorAll('#pr-n .node-group').forEach((g, idx) => {
+        const id = prState.nodes[idx].id; g.style.cursor = 'pointer';
+        g.addEventListener('click', () => handlePredictClick(id));
+      });
+      document.getElementById('pr-queue').innerHTML = prState.queue.length
+        ? prState.queue.map((id, i) => `<span class="queue-chip ${i === 0 ? 'front' : ''}">${id}</span>`).join('')
+        : '<span style="font-size:0.74rem;color:var(--text-muted)">Empty</span>';
+      document.getElementById('pr-prompt').textContent = prState.done
+        ? '🎉 Traversal Complete! Click "New Graph" to continue training.'
+        : (prState.phase === 'dequeue'
+          ? 'Which vertex will be DEQUEUED next from the FRONT of the FIFO Queue? Click it.'
+          : `Active u = ${prState.curU}. Click the next UNVISITED (White) neighbor to ENQUEUE (alphabetical tie-breaking).`);
+    }
+
+    function handlePredictClick(id) {
+      if (prState.done) return;
+      prTotal++;
+      const fb = document.getElementById('pr-feedback'); fb.style.display = 'block';
+      if (prState.phase === 'dequeue') {
+        if (id === prState.queue[0]) {
+          prCorrect++; prStreak++; prScore += 10;
+          fb.style.background = 'var(--emerald-soft)'; fb.style.color = 'var(--emerald)';
+          fb.textContent = `✓ Correct! ${id} is at the FRONT of the FIFO queue.`;
+          prState.queue.shift(); prState.curU = id; prState.state[id] = 'active';
+          const unvis = prState.adj[id].map(x => x.to).filter(v => prState.state[v] === 'white').sort();
+          if (unvis.length) { prState.phase = 'enqueue'; prState.expected = unvis; }
+          else { prState.state[id] = 'black'; if (!prState.queue.length) prState.done = true; }
+        } else {
+          prStreak = 0; fb.style.background = 'var(--rose-soft)'; fb.style.color = 'var(--rose)';
+          fb.textContent = `✗ FIFO Rule: always dequeue the leftmost vertex (${prState.queue[0]}).`;
+        }
+      } else {
+        if (id === prState.expected[0]) {
+          prCorrect++; prStreak++; prScore += 10;
+          prState.state[id] = 'gray'; prState.dist[id] = prState.dist[prState.curU] + 1;
+          prState.queue.push(id); prState.expected.shift();
+          fb.style.background = 'var(--emerald-soft)'; fb.style.color = 'var(--emerald)';
+          fb.textContent = `✓ Correct! Enqueued ${id} (d=${prState.dist[id]}).`;
+          if (!prState.expected.length) { prState.state[prState.curU] = 'black'; prState.phase = 'dequeue'; if (!prState.queue.length) prState.done = true; }
+        } else {
+          prStreak = 0; fb.style.background = 'var(--rose-soft)'; fb.style.color = 'var(--rose)';
+          fb.textContent = `✗ Expected ${prState.expected[0]} (first alphabetical unvisited neighbor of ${prState.curU}).`;
+        }
+      }
+      document.getElementById('pr-streak').textContent = prStreak;
+      document.getElementById('pr-score').textContent = prScore;
+      document.getElementById('pr-acc').textContent = Math.round((prCorrect / prTotal) * 100) + '%';
+      renderPredict();
+    }
+    function showPredictHint() {
+      const fb = document.getElementById('pr-feedback'); fb.style.display = 'block';
+      fb.style.background = 'var(--amber-soft)'; fb.style.color = 'var(--amber)';
+      fb.textContent = prState.phase === 'dequeue' ? `Hint: Click FRONT of Queue (${prState.queue[0]}).` : `Hint: Click ${prState.expected[0]}.`;
+    }
+
+    // 12-Question Mastery Quiz
+    const QUIZ_QS = [
+      { q: 'Which data structure powers standard Breadth-First Search?', opts: ['LIFO Stack', 'FIFO Queue', 'Binary Min-Heap', 'Trie'], ans: 1, exp: 'BFS uses a FIFO Queue so vertices are explored strictly in non-decreasing order of distance.' },
+      { q: 'What is the time complexity of BFS using an Adjacency List?', opts: ['O(V)', 'O(E)', 'O(V + E)', 'O(V²)'], ans: 2, exp: 'Each vertex is enqueued/dequeued at most once O(V), and each adjacency list is scanned once O(E).' },
+      { q: 'What is the time complexity of BFS using an Adjacency Matrix?', opts: ['O(V + E)', 'O(V²)', 'O(E log V)', 'O(V log V)'], ans: 1, exp: 'Checking all V columns for each of the V vertices takes O(V²) regardless of edge count.' },
+      { q: 'According to the Queue Monotonicity Lemma, how many distinct distance values can exist in the BFS queue simultaneously?', opts: ['At most 1', 'At most 2 (d and d+1)', 'Up to |V|', 'Up to log V'], ans: 1, exp: 'd[v₁] ≤ … ≤ d[vᵣ] ≤ d[v₁] + 1, so the queue holds at most two consecutive distance levels.' },
+      { q: 'When does standard BFS guarantee finding the shortest path?', opts: ['All graphs with positive weights', 'Unweighted (or equal-weight) graphs', 'Only trees', 'Graphs with negative cycles'], ans: 1, exp: 'Standard BFS minimizes edge count, which equals shortest path only when all edges have equal weight.' },
+      { q: 'Which data structure enables 0-1 BFS to run in O(V + E) time?', opts: ['FIFO Queue', 'Double-Ended Queue (Deque)', 'Fibonacci Heap', 'Union-Find'], ans: 1, exp: '0-1 BFS pushes 0-weight neighbors to the FRONT and 1-weight neighbors to the BACK of a Deque.' },
+      { q: 'How does BFS detect if an undirected graph is NOT Bipartite?', opts: ['Queue becomes empty early', 'An edge connects two vertices of the same color (odd cycle)', 'A vertex has degree > 2', 'The graph is disconnected'], ans: 1, exp: 'A graph is bipartite iff it has no odd-length cycles, which manifest as same-color adjacent vertices.' },
+      { q: 'In Kahn’s BFS Topological Sort, which vertices are enqueued initially?', opts: ['Vertices with out-degree 0', 'Vertices with in-degree 0', 'Random source vertex', 'Highest-degree vertex'], ans: 1, exp: 'Vertices with in-degree 0 have no unmet prerequisites and can be placed first in topological order.' },
+      { q: 'How does Kahn’s algorithm detect a directed cycle?', opts: ['Queue overflows', 'Fewer than |V| vertices are added to the topological order', 'A negative in-degree occurs', 'It cannot detect cycles'], ans: 1, exp: 'Vertices inside a cycle never reach in-degree 0, so the queue empties before all |V| vertices are processed.' },
+      { q: 'Why is Bidirectional BFS significantly faster than standard BFS on large unweighted graphs?', opts: ['It uses a Stack', 'It reduces search space from O(b^d) to O(b^(d/2))', 'It skips walls', 'It ignores edge weights'], ans: 1, exp: 'Expanding two frontiers of radius d/2 explores exponentially fewer nodes than one frontier of radius d.' },
+      { q: 'In Multi-Source BFS (e.g., wildfire / rotting oranges), how are sources initialized?', opts: ['Run separate BFS from each source', 'Enqueue all sources at d = 0 before starting the main loop', 'Connect sources with 0-weight edges only', 'Use DFS instead'], ans: 1, exp: 'Enqueuing all sources at d=0 simultaneously computes exact shortest distance from the nearest source in one O(V+E) pass.' },
+      { q: 'What is the worst-case auxiliary space complexity of BFS on a graph with |V| vertices?', opts: ['O(1)', 'O(log V)', 'O(V)', 'O(V²)'], ans: 2, exp: 'The queue, color, distance, and parent structures each store at most |V| elements → O(V) space.' }
+    ];
+    let qIdx = 0, qScore = 0, qAnswered = false;
+
+    function renderQuizQuestion() {
+      const item = QUIZ_QS[qIdx]; qAnswered = false;
+      document.getElementById('quiz-progress').textContent = `Question ${qIdx + 1} / ${QUIZ_QS.length}`;
+      document.getElementById('quiz-question').textContent = item.q;
+      document.getElementById('quiz-explanation').style.display = 'none';
+      document.getElementById('quiz-next-btn').style.display = 'none';
+      document.getElementById('quiz-score-lbl').textContent = `Score: ${qScore} / ${QUIZ_QS.length}`;
+      document.getElementById('quiz-options').innerHTML = item.opts.map((o, i) =>
+        `<button class="quiz-option" onclick="answerQuiz(${i}, this)"><strong>${String.fromCharCode(65 + i)}.</strong> <span>${o}</span></button>`
+      ).join('');
+    }
+    function answerQuiz(choice, btn) {
+      if (qAnswered) return; qAnswered = true;
+      const item = QUIZ_QS[qIdx];
+      const btns = document.querySelectorAll('.quiz-option'); btns.forEach(b => b.disabled = true);
+      if (choice === item.ans) { qScore++; btn.classList.add('correct'); }
+      else { btn.classList.add('wrong'); btns[item.ans].classList.add('correct'); }
+      const exp = document.getElementById('quiz-explanation');
+      exp.innerHTML = `<strong>Explanation:</strong> ${item.exp}`; exp.style.display = 'block';
+      document.getElementById('quiz-score-lbl').textContent = `Score: ${qScore} / ${QUIZ_QS.length}`;
+      const nxt = document.getElementById('quiz-next-btn');
+      nxt.textContent = qIdx < QUIZ_QS.length - 1 ? 'Next Question →' : `Finish & Restart (${Math.round((qScore/QUIZ_QS.length)*100)}% Mastery)`;
+      nxt.style.display = 'inline-flex';
+    }
+    function nextQuizQuestion() {
+      if (qIdx < QUIZ_QS.length - 1) qIdx++; else { qIdx = 0; qScore = 0; }
+      renderQuizQuestion();
+    }
+
+    // =========================================================================
+    // 7. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initMazeDOM();
+      loadStudioPreset('clrs');
+    });
+  </script>
+</body>
+</html>

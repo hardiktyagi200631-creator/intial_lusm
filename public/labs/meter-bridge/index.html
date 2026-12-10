@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meter Bridge (Slide Wire Bridge) — Interactive Physics Lab Simulator</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --amber: #d97706;
+    --emerald: #059669;
+    --rose: #dc2626;
+    --dark-panel: #0f172a;
+    --dark-card: #1e293b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  header {
+    background: var(--dark-panel);
+    color: #f8fafc;
+    border-bottom: 1px solid #334155;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .header-inner {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; color: #fff;
+    box-shadow: 0 2px 6px rgba(245,158,11,0.35);
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { font-size: 11px; color: #94a3b8; }
+
+  .mode-bar {
+    display: flex;
+    background: #1e293b;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .mode-btn.active { background: var(--primary); color: #fff; box-shadow: 0 1px 4px rgba(37,99,235,0.4); }
+
+  .top-toggles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill-toggle {
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #cbd5e1;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .pill-toggle:hover { background: #334155; color: #fff; }
+  .pill-toggle.on { background: rgba(16,185,129,0.18); border-color: #10b981; color: #6ee7b7; }
+  .pill-toggle.warn { background: rgba(245,158,11,0.2); border-color: #f59e0b; color: #fcd34d; }
+
+  /* Main Container */
+  main {
+    max-width: 1560px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  /* Top Grid: Workbench + Instruments */
+  .top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(300px, 0.95fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+  @media (max-width: 1080px) {
+    .top-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Lower Grid: Resistance Box + Mode/Circuit + Graphs/Table */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .bottom-grid { grid-template-columns: 1fr 1fr; }
+    .bottom-grid > :last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .bottom-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-header {
+    padding: 8px 12px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-amber { background: #fef3c7; color: #b45309; }
+  .badge-green { background: #d1fae5; color: #047857; }
+  .badge-red { background: #fee2e2; color: #b91c1c; }
+  .badge-slate { background: #e2e8f0; color: #334155; }
+
+  /* Workbench SVG */
+  .bench-wrap {
+    position: relative;
+    background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+    padding: 6px 8px;
+    user-select: none;
+  }
+  #benchSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: none;
+  }
+  .svg-interactive { cursor: pointer; transition: filter 0.12s; }
+  .svg-interactive:hover { filter: brightness(1.08) drop-shadow(0 0 4px rgba(37,99,235,0.45)); }
+  .jockey-group { cursor: grab; }
+  .jockey-group:active { cursor: grabbing; }
+
+  /* Diagnostic Bar */
+  .diag-bar {
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--border-light);
+    background: #f8fafc;
+  }
+  .diag-bar.ok { background: #ecfdf5; color: #065f46; }
+  .diag-bar.warn { background: #fffbeb; color: #92400e; }
+  .diag-bar.err { background: #fef2f2; color: #991b1b; }
+
+  /* Jockey Control Bar */
+  .jockey-bar {
+    padding: 8px 12px;
+    background: var(--surface-alt);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .btn-emerald:hover { background: #047857; }
+  .btn-amber { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .btn-amber:hover { background: #fde68a; }
+  .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+  .btn-danger:hover { background: #fecaca; }
+
+  .digital-pill {
+    background: #0f172a;
+    color: #fbbf24;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    min-width: 82px;
+    text-align: center;
+  }
+
+  /* Instruments Column */
+  .inst-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .galv-body {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .canvas-box {
+    width: 100%;
+    position: relative;
+  }
+  canvas { display: block; width: 100%; touch-action: none; }
+
+  .led-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .led-item { display: flex; align-items: center; gap: 4px; color: #64748b; }
+  .led-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #cbd5e1;
+    border: 1px solid rgba(0,0,0,0.2);
+    transition: all 0.15s;
+  }
+  .led-dot.red-on { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  .led-dot.green-on { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+  .galv-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-light);
+    flex-wrap: wrap;
+  }
+
+  /* Resistance Box */
+  .rbox-card {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #f8fafc;
+    border-color: #334155;
+  }
+  .rbox-card .card-header {
+    background: rgba(15,23,42,0.7);
+    border-bottom-color: #334155;
+  }
+  .rbox-card .card-title { color: #fbbf24; }
+  .rbox-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  .plug-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    background: #111827;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid #374151;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .plug-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .plug-knob {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid #92400e;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s, background 0.16s;
+    position: relative;
+  }
+  .plug-knob.in {
+    background: radial-gradient(circle at 32% 32%, #fef08a, #eab308 55%, #a16207 100%);
+    color: #422006;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.6), 0 4px 6px rgba(0,0,0,0.55);
+    transform: translateY(0);
+  }
+  .plug-knob.out {
+    background: radial-gradient(circle at 50% 50%, #0f172a, #020617 85%);
+    color: #fbbf24;
+    border-color: #475569;
+    box-shadow: inset 0 4px 8px rgba(0,0,0,0.9), 0 1px 1px rgba(255,255,255,0.12);
+    transform: translateY(2px) scale(0.94);
+  }
+  .plug-knob:hover { filter: brightness(1.1); }
+  .plug-state { font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; }
+  .plug-state.in { color: #64748b; }
+  .plug-state.out { color: #fbbf24; }
+
+  .rbox-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rbox-presets .btn {
+    background: #334155;
+    border-color: #475569;
+    color: #e2e8f0;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .rbox-presets .btn:hover { background: #475569; color: #fff; }
+
+  /* Forms & Inputs */
+  .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .form-row { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .form-row-inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  input[type="number"], select {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    background: #fff;
+    color: var(--text);
+  }
+  .info-box {
+    background: #f1f5f9;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .info-box.blue { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+  .info-box.amber { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+  .info-box.purple { background: #faf5ff; border-color: #e9d5ff; color: #581c87; }
+  .info-box.emerald { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--surface-alt);
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
+
+  .sub-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .sub-tab {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    padding: 5px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+  }
+  .sub-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Table */
+  .table-wrap {
+    max-height: 230px;
+    overflow: auto;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { padding: 6px 7px; text-align: left; border-bottom: 1px solid var(--border-light); }
+  th { background: #f1f5f9; position: sticky; top: 0; font-weight: 700; color: #334155; }
+  tr:hover td { background: #f8fafc; }
+
+  /* Live Telemetry Strip */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: #0f172a;
+    padding: 8px;
+    border-radius: 8px;
+    color: #f8fafc;
+    text-align: center;
+  }
+  .tel-label { font-size: 10px; color: #94a3b8; }
+  .tel-val { font-size: 12px; font-weight: 700; }
+
+  .hidden { display: none !important; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 60;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    border-left: 4px solid #3b82f6;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.25s;
+    max-width: 340px;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">Ω</div>
+      <div>
+        <h1>Meter Bridge Physics Lab</h1>
+        <p>Slide Wire Wheatstone Bridge • Exact 3×3 Kirchhoff Nodal Solver</p>
+      </div>
+    </div>
+
+    <div class="mode-bar" role="tablist">
+      <button class="mode-btn active" id="m-explore" onclick="setMode('explore')">1. Explore &amp; ρ</button>
+      <button class="mode-btn" id="m-mystery" onclick="setMode('mystery')">2. Mystery X Exam</button>
+      <button class="mode-btn" id="m-series" onclick="setMode('series')">3. Series &amp; Parallel</button>
+      <button class="mode-btn" id="m-enderr" onclick="setMode('enderr')">4. End-Error Lab</button>
+    </div>
+
+    <div class="top-toggles">
+      <button class="pill-toggle on" id="tog-contact" onclick="toggleContactMode()" title="Switch between Slide & Hold (Auto-Contact) and Strict Tap-Only Lab Discipline">
+        ⚡ Slide &amp; Hold
+      </button>
+      <button class="pill-toggle on" id="tog-current" onclick="toggleCurrentFlow()" title="Toggle Animated Branch Current Flow Overlay">
+        ➤ Current Flow
+      </button>
+      <button class="pill-toggle on" id="tog-sound" onclick="toggleSound()" title="Toggle Synthesized Tactile Audio Feedback">
+        🔊 Sound
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="toast"></div>
+
+<main>
+  <!-- TOP GRID: DIRECT-MANIPULATION WORKBENCH + GALVANOMETER & LOUPE -->
+  <section class="top-grid">
+
+    <!-- INTERACTIVE WORKBENCH -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          Interactive Meter Bridge Workbench
+          <span class="badge badge-blue" id="gap-badge">Normal: R (Left) | X (Right)</span>
+        </div>
+        <div style="font-size:11px; color:#64748b;">
+          Drag <b>Jockey</b>, <b>Rheostat</b>, click <b>Key K₁</b>, or <b>Swap R ↔ X</b> directly on bench
+        </div>
+      </div>
+
+      <div class="bench-wrap">
+        <svg id="benchSvg" viewBox="0 0 920 355" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Warm Teakwood Baseboard -->
+            <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c98a52" />
+              <stop offset="50%" stop-color="#b4723c" />
+              <stop offset="100%" stop-color="#8c5324" />
+            </linearGradient>
+            <!-- Brushed Copper Strips -->
+            <linearGradient id="copperGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f0a26c" />
+              <stop offset="50%" stop-color="#c86b36" />
+              <stop offset="100%" stop-color="#9a481c" />
+            </linearGradient>
+            <!-- Brass Hardware -->
+            <radialGradient id="brassGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="55%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#854d0e" />
+            </radialGradient>
+            <!-- Wooden Scale -->
+            <linearGradient id="scaleGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef9c3" />
+              <stop offset="100%" stop-color="#fde68a" />
+            </linearGradient>
+          </defs>
+
+          <!-- EXTERNAL BATTERY CIRCUIT WIRES (TOP) -->
+          <path id="wire-ext-left" d="M 90 155 L 90 36 L 235 36" fill="none" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" />
+          <path id="wire-ext-mid1" d="M 325 36 L 420 36" fill="none" stroke="#334155" stroke-width="3.2" />
+          <path id="wire-ext-mid2" d="M 490 36 L 585 36" fill="none" stroke="#334155" stroke-width="3.2" />
+          <path id="wire-ext-right" d="M 735 36 L 830 36 L 830 155" fill="none" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" />
+
+          <!-- ANIMATED CURRENT OVERLAY: EXTERNAL CIRCUIT -->
+          <g id="curr-ext-group">
+            <path id="curr-ext-path" d="M 830 155 L 830 36 L 90 36 L 90 155" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 14" opacity="0.9" />
+          </g>
+
+          <!-- BATTERY (E) -->
+          <g transform="translate(235, 12)">
+            <rect x="0" y="0" width="90" height="48" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <line x1="28" y1="11" x2="28" y2="37" stroke="#ef4444" stroke-width="3" />
+            <line x1="40" y1="17" x2="40" y2="31" stroke="#cbd5e1" stroke-width="5" />
+            <text x="16" y="19" fill="#ef4444" font-size="11" font-weight="800">+</text>
+            <text x="48" y="19" fill="#94a3b8" font-size="11" font-weight="800">−</text>
+            <text id="svg-emf-label" x="64" y="31" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle" class="mono">2.0V</text>
+            <text x="45" y="60" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">Battery (E)</text>
+          </g>
+
+          <!-- CLICKABLE ONE-WAY PLUG KEY (K1) -->
+          <g id="svg-key-k1" class="svg-interactive" transform="translate(420, 12)" onclick="toggleKeyK1()">
+            <rect x="0" y="2" width="70" height="44" rx="7" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+            <!-- Left & Right Brass Blocks -->
+            <rect x="6" y="16" width="22" height="16" rx="2" fill="url(#brassGrad)" />
+            <rect x="42" y="16" width="22" height="16" rx="2" fill="url(#brassGrad)" />
+            <!-- Brass Plug (Animated) -->
+            <g id="svg-key-plug" transform="translate(0, 0)">
+              <circle cx="35" cy="24" r="9" fill="url(#brassGrad)" stroke="#713f12" stroke-width="1.5" />
+              <circle cx="35" cy="24" r="4" fill="#1e293b" />
+            </g>
+            <text id="svg-key-status" x="35" y="58" fill="#059669" font-size="10.5" font-weight="800" text-anchor="middle">Key K₁: CLOSED</text>
+          </g>
+
+          <!-- INTERACTIVE SLIDING RHEOSTAT (Rh) -->
+          <g id="svg-rheostat" transform="translate(585, 8)">
+            <rect x="0" y="12" width="150" height="32" rx="6" fill="#334155" stroke="#1e293b" stroke-width="1.5" />
+            <!-- Wound Coil Lines -->
+            <g stroke="#94a3b8" stroke-width="1.5">
+              <line x1="14" y1="14" x2="14" y2="42" /><line x1="22" y1="14" x2="22" y2="42" />
+              <line x1="30" y1="14" x2="30" y2="42" /><line x1="38" y1="14" x2="38" y2="42" />
+              <line x1="46" y1="14" x2="46" y2="42" /><line x1="54" y1="14" x2="54" y2="42" />
+              <line x1="62" y1="14" x2="62" y2="42" /><line x1="70" y1="14" x2="70" y2="42" />
+              <line x1="78" y1="14" x2="78" y2="42" /><line x1="86" y1="14" x2="86" y2="42" />
+              <line x1="94" y1="14" x2="94" y2="42" /><line x1="102" y1="14" x2="102" y2="42" />
+              <line x1="110" y1="14" x2="110" y2="42" /><line x1="118" y1="14" x2="118" y2="42" />
+              <line x1="126" y1="14" x2="126" y2="42" /><line x1="134" y1="14" x2="134" y2="42" />
+            </g>
+            <!-- Top Guide Rod -->
+            <line x1="8" y1="6" x2="142" y2="6" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" />
+            <!-- Draggable Slider Knob -->
+            <g id="svg-rh-knob" class="svg-interactive" transform="translate(25, 0)" style="cursor:ew-resize;">
+              <rect x="-10" y="0" width="20" height="16" rx="4" fill="url(#brassGrad)" stroke="#713f12" stroke-width="1.5" />
+              <polygon points="-4,16 4,16 0,22" fill="#fbbf24" />
+            </g>
+            <text id="svg-rh-label" x="75" y="58" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">Rheostat Rh = 2.0 Ω (Drag)</text>
+          </g>
+
+          <!-- WOODEN METER BRIDGE BASEBOARD -->
+          <rect x="42" y="88" width="836" height="252" rx="14" fill="url(#woodGrad)" stroke="#6b3d18" stroke-width="3" />
+          <rect x="48" y="94" width="824" height="240" rx="10" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+
+          <!-- COPPER STRIPS -->
+          <!-- Left L-Strip (Node A) -->
+          <path d="M 74 114 H 190 V 138 H 104 V 256 H 74 Z" fill="url(#copperGrad)" stroke="#7c2d12" stroke-width="1.6" />
+          <!-- Center Strip (Node B) -->
+          <rect x="335" y="114" width="250" height="24" rx="2" fill="url(#copperGrad)" stroke="#7c2d12" stroke-width="1.6" />
+          <!-- Right L-Strip (Node C) -->
+          <path d="M 730 114 H 846 V 256 H 816 V 138 H 730 Z" fill="url(#copperGrad)" stroke="#7c2d12" stroke-width="1.6" />
+
+          <!-- LEFT GAP COMPONENT -->
+          <g id="svg-left-gap">
+            <line x1="190" y1="126" x2="335" y2="126" stroke="#1e293b" stroke-width="3.5" />
+            <rect id="left-gap-box" x="212" y="106" width="100" height="40" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+            <text id="left-gap-title" x="262" y="122" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">KNOWN BOX (R)</text>
+            <text id="left-gap-val" x="262" y="138" fill="#fbbf24" font-size="13" font-weight="800" text-anchor="middle" class="mono">5.0 Ω</text>
+          </g>
+
+          <!-- RIGHT GAP COMPONENT -->
+          <g id="svg-right-gap">
+            <line x1="585" y1="126" x2="730" y2="126" stroke="#1e293b" stroke-width="3.5" />
+            <rect id="right-gap-box" x="608" y="106" width="100" height="40" rx="7" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+            <text id="right-gap-title" x="658" y="122" fill="#bfdbfe" font-size="10" font-weight="700" text-anchor="middle">UNKNOWN (X)</text>
+            <text id="right-gap-val" x="658" y="138" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" class="mono">6.4 Ω</text>
+          </g>
+
+          <!-- CLICKABLE SWAP GAPS BUTTON (R <-> X) -->
+          <g id="svg-swap-btn" class="svg-interactive" transform="translate(415, 146)" onclick="swapGaps()">
+            <rect x="0" y="0" width="90" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+            <text x="45" y="15.5" fill="#92400e" font-size="10.5" font-weight="800" text-anchor="middle">⇄ Swap R ↔ X</text>
+          </g>
+
+          <!-- BRASS BINDING SCREWS -->
+          <g fill="url(#brassGrad)" stroke="#713f12" stroke-width="1.5">
+            <circle cx="90" cy="126" r="7" />
+            <circle cx="182" cy="126" r="6" />
+            <circle cx="343" cy="126" r="6" />
+            <circle cx="460" cy="126" r="7.5" /> <!-- Terminal B -->
+            <circle cx="577" cy="126" r="6" />
+            <circle cx="738" cy="126" r="6" />
+            <circle cx="830" cy="126" r="7" />
+            <circle cx="90" cy="246" r="7" />  <!-- Terminal A -->
+            <circle cx="830" cy="246" r="7" /> <!-- Terminal C -->
+          </g>
+          <text x="72" y="250" fill="#fef3c7" font-size="12" font-weight="800" text-anchor="end">A</text>
+          <text x="460" y="108" fill="#fef3c7" font-size="12" font-weight="800" text-anchor="middle">B</text>
+          <text x="848" y="250" fill="#fef3c7" font-size="12" font-weight="800" text-anchor="start">C</text>
+
+          <!-- GRADUATED WOODEN METER SCALE (0 to 100 cm, x=90 to x=830 => 740px) -->
+          <rect x="90" y="260" width="740" height="48" rx="3" fill="url(#scaleGrad)" stroke="#78350f" stroke-width="1.5" />
+          <g id="scale-ticks"></g>
+
+          <!-- 100 CM RESISTANCE WIRE -->
+          <line id="bridge-wire-bg" x1="90" y1="246" x2="830" y2="246" stroke="#cbd5e1" stroke-width="4" />
+          <line id="bridge-wire" x1="90" y1="246" x2="830" y2="246" stroke="#64748b" stroke-width="2.6" />
+
+          <!-- ANIMATED CURRENT OVERLAY: WIRE & TOP BRANCH -->
+          <g id="curr-bridge-group">
+            <line id="curr-wire-left" x1="90" y1="246" x2="460" y2="246" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 14" />
+            <line id="curr-wire-right" x1="460" y1="246" x2="830" y2="246" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 14" />
+          </g>
+
+          <!-- GALVANOMETER FLEXIBLE LEAD WIRE (B -> Jockey) -->
+          <path id="galv-lead" d="M 460 133 C 460 190, 460 185, 460 202" fill="none" stroke="#0284c7" stroke-width="2.8" />
+          <path id="curr-galv-path" d="M 460 133 C 460 190, 460 185, 460 202" fill="none" stroke="#f43f5e" stroke-width="2.8" stroke-dasharray="5 11" />
+
+          <!-- WIDE INVISIBLE HIT AREA OVER WIRE & SCALE FOR EASY DRAGGING -->
+          <rect id="wire-hit-area" x="80" y="218" width="760" height="96" fill="transparent" style="cursor:ew-resize;" />
+
+          <!-- DRAGGABLE BRASS JOCKEY -->
+          <g id="jockey-group" class="jockey-group" transform="translate(460, 246)">
+            <!-- Null Halo -->
+            <circle id="jockey-null-halo" cx="0" cy="0" r="11" fill="rgba(16,185,129,0.45)" opacity="0" />
+            <!-- Knife Edge Tip -->
+            <polygon id="jockey-tip" points="0,0 -7,-16 7,-16" fill="url(#brassGrad)" stroke="#451a03" stroke-width="1.2" />
+            <!-- Insulated Ebonite Handle -->
+            <rect x="-8" y="-48" width="16" height="32" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+            <line x1="-4" y1="-40" x2="4" y2="-40" stroke="#475569" stroke-width="1.5" />
+            <line x1="-4" y1="-34" x2="4" y2="-34" stroke="#475569" stroke-width="1.5" />
+            <line x1="-4" y1="-28" x2="4" y2="-28" stroke="#475569" stroke-width="1.5" />
+            <!-- Terminal Cap -->
+            <circle cx="0" cy="-50" r="4.5" fill="url(#brassGrad)" stroke="#713f12" stroke-width="1" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- LIVE CIRCUIT DIAGNOSTICS -->
+      <div class="diag-bar ok" id="diag-bar">
+        <span id="diag-text">Ready — Drag the brass jockey along the 100 cm wire to find the null point.</span>
+        <span class="mono" id="diag-err-badge" style="font-size:11px;">|ΔX/X| = 0.40%</span>
+      </div>
+
+      <!-- JOCKEY PRECISION CONTROLS -->
+      <div class="jockey-bar">
+        <div class="btn-group">
+          <span style="font-size:12px; font-weight:700; color:#475569; margin-right:2px;">Jockey <i>l</i>:</span>
+          <button class="btn mono" onclick="nudgeJockey(-1)">-1</button>
+          <button class="btn mono" onclick="nudgeJockey(-0.1)">-0.1</button>
+          <div class="digital-pill mono" id="jockey-readout">50.0 cm</div>
+          <button class="btn mono" onclick="nudgeJockey(0.1)">+0.1</button>
+          <button class="btn mono" onclick="nudgeJockey(1)">+1</button>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-tap"
+            onpointerdown="setTapDown(true)" onpointerup="setTapDown(false)" onpointerleave="setTapDown(false)" onpointercancel="setTapDown(false)">
+            👇 Hold to Tap (Space)
+          </button>
+          <button class="btn" onclick="quickTap(1.0)" title="Test deflection near 0 cm end">Tap 0 cm</button>
+          <button class="btn" onclick="quickTap(99.0)" title="Test deflection near 100 cm end">Tap 100 cm</button>
+          <button class="btn btn-emerald" onclick="recordReading()">+ Record Reading</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT INSTRUMENTS COLUMN: ANALOG GALVANOMETER + OPTICAL LOUPE -->
+    <div class="inst-col">
+
+      <!-- SPRING-DAMPED ANALOG GALVANOMETER -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Galvanometer (30-0-30)</div>
+          <div class="led-row">
+            <div class="led-item"><span class="led-dot" id="led-null"></span> NULL</div>
+            <div class="led-item"><span class="led-dot" id="led-over"></span> OVERLOAD</div>
+          </div>
+        </div>
+        <div class="galv-body">
+          <div class="canvas-box">
+            <canvas id="galvCanvas" height="165"></canvas>
+          </div>
+          <div class="galv-footer">
+            <div class="mono" style="font-size:12.5px;">
+              <span style="color:#64748b;">I<sub>g</sub>:</span>
+              <strong id="ig-readout" style="color:#0f172a;">0.0 µA</strong>
+            </div>
+            <button class="btn btn-amber" id="btn-k2" onclick="toggleK2()" title="Switch between 500 Ω Series Protection (Coarse) and Direct 0 Ω (High Sensitivity Null)">
+              K₂: Protected (500Ω)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE OPTICAL MAGNIFYING LOUPE -->
+      <div class="card" style="flex:1;">
+        <div class="card-header">
+          <div class="card-title">Optical Magnifying Loupe (0.1 cm)</div>
+          <span class="badge badge-slate" id="loupe-status">Contact Active</span>
+        </div>
+        <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px; flex:1; justify-content:center;">
+          <div class="canvas-box">
+            <canvas id="loupeCanvas" height="92" style="border-radius:10px; border:2px solid #94a3b8; cursor:ew-resize;"></canvas>
+          </div>
+          <div class="telemetry-grid mono">
+            <div><div class="tel-label">V<sub>B</sub> (Top)</div><div class="tel-val" id="tel-vb" style="color:#38bdf8;">0.000V</div></div>
+            <div><div class="tel-label">V<sub>D</sub> (Wire)</div><div class="tel-val" id="tel-vd" style="color:#fbbf24;">0.000V</div></div>
+            <div><div class="tel-label">ΔV</div><div class="tel-val" id="tel-dv">0.000V</div></div>
+            <div><div class="tel-label">I<sub>total</sub></div><div class="tel-val" id="tel-itot" style="color:#34d399;">0.00A</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BOTTOM GRID: RESISTANCE BOX + MODE/CIRCUIT CONTROLS + GRAPHS & TABLE -->
+  <section class="bottom-grid">
+
+    <!-- 1. CLICKABLE PLUG-TYPE RESISTANCE BOX -->
+    <div class="card rbox-card">
+      <div class="card-header">
+        <div class="card-title">Plug-Type Resistance Box (R)</div>
+        <div class="digital-pill mono" id="rbox-total" style="background:#020617; border:1px solid #475569;">5 Ω</div>
+      </div>
+      <div class="rbox-body">
+        <div style="font-size:11.5px; color:#cbd5e1;">
+          Click brass plugs to <b>pull out</b> (inserts resistance) or <b>push in</b> (shorts to 0 Ω).
+        </div>
+        <div class="plug-grid" id="plug-grid"></div>
+        <div class="rbox-presets">
+          <span style="font-size:11px; color:#94a3b8; font-weight:600;">Quick R:</span>
+          <div class="btn-group">
+            <button class="btn" onclick="setRPreset(0)">All In (0Ω)</button>
+            <button class="btn" onclick="setRPreset(2)">2 Ω</button>
+            <button class="btn" onclick="setRPreset(5)">5 Ω</button>
+            <button class="btn" onclick="setRPreset(10)">10 Ω</button>
+            <button class="btn" onclick="setRPreset(20)">20 Ω</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. MODE CONTROLS & CIRCUIT PARAMETERS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="mode-card-title">Explore &amp; Resistivity (ρ)</div>
+      </div>
+      <div class="panel-body">
+
+        <!-- MODE 1: EXPLORE & RESISTIVITY -->
+        <div id="panel-explore" class="info-box blue" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="form-row-inline">
+            <strong>Unknown Resistor (X)</strong>
+            <span class="mono" id="explore-x-disp" style="font-weight:800; font-size:13px;">6.40 Ω</span>
+          </div>
+          <input type="range" id="slider-x" min="0.5" max="50" step="0.1" value="6.4" oninput="setExploreX(this.value)" />
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Wire Length L (cm)</label>
+              <input type="number" id="inp-L" value="50" min="5" max="300" oninput="updateResistivity()" class="mono" />
+            </div>
+            <div class="form-row">
+              <label>Diameter d (mm)</label>
+              <input type="number" id="inp-d" value="0.40" min="0.05" max="3" step="0.05" oninput="updateResistivity()" class="mono" />
+            </div>
+          </div>
+          <div class="form-row-inline" style="padding-top:4px; border-top:1px solid #bfdbfe;">
+            <span>Specific Resistance ρ = X·πd²/(4L):</span>
+            <strong class="mono" id="rho-out">1.61 × 10⁻⁶ Ω·m</strong>
+          </div>
+        </div>
+
+        <!-- MODE 2: MYSTERY X EXAM -->
+        <div id="panel-mystery" class="info-box amber hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="form-row-inline">
+            <strong>Mystery Coil Exam</strong>
+            <select id="mystery-select" onchange="selectMysteryCoil(this.value)">
+              <option value="0">Mystery Coil A</option>
+              <option value="1">Mystery Coil B</option>
+              <option value="2">Mystery Coil C</option>
+              <option value="3">Mystery Coil D</option>
+            </select>
+          </div>
+          <div style="font-size:11.5px; display:flex; flex-direction:column; gap:3px;">
+            <div id="chk-1">○ 1. Balance null point within 40–60 cm.</div>
+            <div id="chk-2">○ 2. Switch K₂ to Direct (0 Ω) for sharp null.</div>
+            <div id="chk-3">○ 3. Swap R ↔ X &amp; record both readings.</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="mystery-guess" step="0.01" placeholder="Your Mean X (Ω)" style="flex:1;" class="mono" />
+            <button class="btn btn-primary" onclick="gradeMystery()">Grade</button>
+          </div>
+          <div id="mystery-result" class="hidden" style="font-size:11.5px; font-weight:700; padding:6px; border-radius:6px; background:#fff;"></div>
+        </div>
+
+        <!-- MODE 3: SERIES & PARALLEL -->
+        <div id="panel-series" class="info-box purple hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Coil R₁ (Ω)</label>
+              <input type="number" id="sp-r1" value="6.0" min="1" max="50" step="0.5" onchange="updateSP()" class="mono" />
+            </div>
+            <div class="form-row">
+              <label>Coil R₂ (Ω)</label>
+              <input type="number" id="sp-r2" value="12.0" min="1" max="50" step="0.5" onchange="updateSP()" class="mono" />
+            </div>
+          </div>
+          <div class="sub-tabs" style="margin-bottom:0;">
+            <button class="sub-tab active" id="sp-b-r1" onclick="setSP('r1')">R₁ Only</button>
+            <button class="sub-tab" id="sp-b-r2" onclick="setSP('r2')">R₂ Only</button>
+            <button class="sub-tab" id="sp-b-ser" onclick="setSP('ser')">Series</button>
+            <button class="sub-tab" id="sp-b-par" onclick="setSP('par')">Parallel</button>
+          </div>
+          <div class="form-row-inline">
+            <span>Theoretical Equivalent X:</span>
+            <strong class="mono" id="sp-theo">6.00 Ω</strong>
+          </div>
+        </div>
+
+        <!-- MODE 4: END-ERROR CALIBRATION -->
+        <div id="panel-enderr" class="info-box emerald hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:11.5px;">
+            Find hidden end corrections <b>α</b> (0 cm end) and <b>β</b> (100 cm end) using known standard resistor <b>X = 10.0 Ω</b> and two different R values (e.g. R=5Ω &amp; R=20Ω).
+          </div>
+          <div class="grid-2">
+            <input type="number" id="guess-alpha" step="0.1" placeholder="Est. α (cm)" class="mono" />
+            <input type="number" id="guess-beta" step="0.1" placeholder="Est. β (cm)" class="mono" />
+          </div>
+          <div class="form-row-inline">
+            <button class="btn btn-emerald" onclick="gradeEndErrors()">Verify α &amp; β</button>
+            <button class="btn" onclick="randomizeEndErrors()">New Hidden α, β</button>
+          </div>
+          <div id="enderr-result" class="hidden" style="font-size:11.5px; font-weight:700; padding:6px; border-radius:6px; background:#fff;"></div>
+        </div>
+
+        <!-- CIRCUIT & WIRE PARAMETERS -->
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Battery Source (EMF)</label>
+            <select id="sel-emf" onchange="updateCircuitSettings()">
+              <option value="1.5">Leclanché Cell (1.5 V)</option>
+              <option value="1.08">Daniel Cell (1.08 V)</option>
+              <option value="2.0" selected>Regulated DC (2.0 V)</option>
+              <option value="4.0">Regulated DC (4.0 V)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>100 cm Wire Material</label>
+            <select id="sel-mat" onchange="updateCircuitSettings()">
+              <option value="constantan">Constantan (2.5 Ω/m)</option>
+              <option value="manganin">Manganin (2.2 Ω/m)</option>
+              <option value="nichrome">Nichrome (5.5 Ω/m)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="font-size:11.5px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; background:#f8fafc; padding:6px 8px; border-radius:6px; border:1px solid var(--border-light);">
+            <input type="checkbox" id="chk-enderr" checked onchange="updateCircuitSettings()" />
+            <span>End Errors (α, β)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; background:#f8fafc; padding:6px 8px; border-radius:6px; border:1px solid var(--border-light);">
+            <input type="checkbox" id="chk-heat" onchange="updateCircuitSettings()" />
+            <span>Joule Heating Drift <span id="temp-disp" class="mono" style="color:#d97706;"></span></span>
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3. TABBED LIVE GRAPHS & OBSERVATION TABLE -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="rtab-graphs" onclick="setRightTab('graphs')">Live Scientific Graphs</button>
+        <button class="tab-btn" id="rtab-table" onclick="setRightTab('table')">Observation Table (<span id="obs-count">0</span>)</button>
+      </div>
+
+      <!-- GRAPHS PANEL -->
+      <div id="rpanel-graphs" class="panel-body">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="gtab-ig" onclick="setGraphTab('ig')">I<sub>g</sub> vs. l</button>
+          <button class="sub-tab" id="gtab-vx" onclick="setGraphTab('vx')">Potential V(x)</button>
+          <button class="sub-tab" id="gtab-err" onclick="setGraphTab('err')">Error |ΔX/X|</button>
+        </div>
+        <div class="canvas-box">
+          <canvas id="graphCanvas" height="205" style="border:1px solid var(--border-light); border-radius:8px; background:#fff;"></canvas>
+        </div>
+        <div id="graph-caption" style="font-size:11.5px; color:#475569;">
+          Galvanometer current <b>I<sub>g</sub></b> crosses zero exactly at the balance length <b>l<sub>null</sub></b>.
+        </div>
+      </div>
+
+      <!-- OBSERVATION TABLE PANEL -->
+      <div id="rpanel-table" class="panel-body hidden">
+        <div class="form-row-inline">
+          <span style="font-size:11.5px; color:#475569;">Mean X: <strong class="mono" id="mean-x" style="color:#047857; font-size:13px;">—</strong> <span id="mae-x" class="mono" style="font-size:11px; color:#64748b;"></span></span>
+          <div class="btn-group">
+            <button class="btn" onclick="exportCSV()">Export CSV</button>
+            <button class="btn btn-danger" onclick="clearTable()">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Gap</th><th>R (Ω)</th><th>l (cm)</th><th>100-l</th><th>X (Ω)</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="obs-body" class="mono">
+              <tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:18px; font-family:var(--sans);">Click "+ Record Reading" at null point to log trials.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script>
+/*****************************************************************************
+ * 1. STATE & CONSTANTS
+ *****************************************************************************/
+const PLUG_VALS = [1, 2, 2, 5, 10, 20, 20, 50, 100, Infinity];
+const MATERIALS = {
+  constantan: { name: 'Constantan', Rw: 2.5, alphaT: 0.00001, color: '#64748b' },
+  manganin:   { name: 'Manganin',   Rw: 2.2, alphaT: 0.000015, color: '#78716c' },
+  nichrome:   { name: 'Nichrome',   Rw: 5.5, alphaT: 0.0004,  color: '#475569' }
+};
+const MYSTERY_COILS = [4.2, 7.8, 12.6, 18.5];
+
+const state = {
+  mode: 'explore',          // 'explore' | 'mystery' | 'series' | 'enderr'
+  rightTab: 'graphs',       // 'graphs' | 'table'
+  graphTab: 'ig',           // 'ig' | 'vx' | 'err'
+
+  // Interactive Controls
+  keyK1: true,              // Starts CLOSED for immediate responsiveness
+  k2Protected: true,        // 500 Ohm series protection
+  slideAutoContact: true,   // Starts in Slide & Hold (Auto-Contact)
+  tapDown: false,
+  currentFlowOn: true,
+  soundOn: true,
+  swapped: false,           // false: R left, X right | true: X left, R right
+
+  // Physical Positions & Values
+  jockeyPos: 50.0,          // 0.0 to 100.0 cm
+  emf: 2.0,
+  rInt: 0.4,
+  rh: 2.0,                  // 0 to 20 Ohm
+  material: 'constantan',
+  endErrorsOn: true,
+  alpha: 1.4,               // cm at 0 cm end
+  beta: 0.9,                // cm at 100 cm end
+  G: 50.0,                  // Galvanometer coil resistance
+
+  // Heating Drift
+  heatingOn: false,
+  wireTemp: 25.0,           // Celsius
+
+  // Resistance Box Plugs (true = OUT / resistance inserted)
+  plugsOut: [false, false, false, true, false, false, false, false, false, false], // 5 Ohm out
+  R: 5.0,
+
+  // Mode-specific X
+  exploreX: 6.4,
+  mysteryIdx: 0,
+  spR1: 6.0,
+  spR2: 12.0,
+  spConfig: 'r1',           // 'r1' | 'r2' | 'ser' | 'par'
+
+  // Mystery Checklist
+  mBal4060: false,
+  mDirectNull: false,
+  mRecNormal: false,
+  mRecSwapped: false,
+
+  // Solved Nodal Physics
+  VA: 0, VB: 0, VC: 0, VD: 0,
+  Ig: 0, Itotal: 0, Itop: 0, IwireL: 0, IwireR: 0,
+
+  // Galvanometer 2nd-Order Spring-Damper
+  needleDiv: 0,
+  needleVel: 0,
+  inNullZone: false,
+
+  // Animation
+  dashOffsetExt: 0,
+  dashOffsetWireL: 0,
+  dashOffsetWireR: 0,
+  dashOffsetGalv: 0,
+
+  // Observations
+  observations: []
+};
+
+/*****************************************************************************
+ * 2. WEB AUDIO SYNTHESIZED TACTILE FEEDBACK
+ *****************************************************************************/
+let audioCtx = null;
+function ensureAudio() {
+  if (!state.soundOn) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playClick(freq = 620, dur = 0.035, vol = 0.08) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.4, ctx.currentTime + dur);
+  gain.gain.setValueAtTime(vol, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + dur);
+}
+
+function playNullChime() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(880, ctx.currentTime);
+  gain.gain.setValueAtTime(0.05, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.14);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/*****************************************************************************
+ * 3. EXACT 3x3 KIRCHHOFF NODAL CIRCUIT ENGINE
+ *****************************************************************************/
+function getActiveX() {
+  if (state.mode === 'explore') return state.exploreX;
+  if (state.mode === 'mystery') return MYSTERY_COILS[state.mysteryIdx];
+  if (state.mode === 'enderr') return 10.0;
+  if (state.spConfig === 'r1') return state.spR1;
+  if (state.spConfig === 'r2') return state.spR2;
+  if (state.spConfig === 'ser') return state.spR1 + state.spR2;
+  return (state.spR1 * state.spR2) / (state.spR1 + state.spR2);
+}
+
+function getContactActive() {
+  return state.slideAutoContact || state.tapDown;
+}
+
+function solveCircuitAt(l, isContact) {
+  if (!state.keyK1) {
+    return { VA: 0, VB: 0, VC: 0, VD: 0, Ig: 0, Itotal: 0, Itop: 0, IwireL: 0, IwireR: 0 };
+  }
+
+  const X = Math.max(0.001, getActiveX());
+  const R = state.R; // can be 0 or Infinity
+  const R1 = state.swapped ? X : R;
+  const R2 = state.swapped ? R : X;
+
+  const mat = MATERIALS[state.material];
+  const tempFactor = 1 + mat.alphaT * (state.wireTemp - 25.0);
+  const Rw = mat.Rw * tempFactor;
+
+  const alpha = state.endErrorsOn ? state.alpha : 0;
+  const beta  = state.endErrorsOn ? state.beta  : 0;
+
+  const P = Math.max(1e-4, (Rw / 100.0) * (l + alpha));
+  const Q = Math.max(1e-4, (Rw / 100.0) * ((100.0 - l) + beta));
+
+  const Rsrc = Math.max(0.05, state.rInt + state.rh);
+  const Rg = state.G + (state.k2Protected ? 500.0 : 0.0);
+
+  // Conductances (handles R = 0 -> 0.001 Ohm, R = Infinity -> G = 0)
+  const gSrc = 1.0 / Rsrc;
+  const g1 = !isFinite(R1) ? 0.0 : 1.0 / Math.max(0.001, R1);
+  const g2 = !isFinite(R2) ? 0.0 : 1.0 / Math.max(0.001, R2);
+  const gP = 1.0 / P;
+  const gQ = 1.0 / Q;
+  const gG = isContact ? (1.0 / Rg) : 0.0;
+
+  // 3x3 Nodal Matrix: [VA, VB, VD] with VC = 0
+  const a11 = gSrc + g1 + gP, a12 = -g1,           a13 = -gP;
+  const a21 = -g1,            a22 = g1 + g2 + gG,  a23 = -gG;
+  const a31 = -gP,            a32 = -gG,           a33 = gP + gQ + gG;
+  const b1 = state.emf * gSrc;
+
+  // Guard if node B is completely floating (both g1=0, g2=0, gG=0)
+  const det = a11 * (a22 * a33 - a23 * a32)
+            - a12 * (a21 * a33 - a23 * a31)
+            + a13 * (a21 * a32 - a22 * a31);
+
+  if (Math.abs(det) < 1e-18) {
+    return { VA: state.emf, VB: 0, VC: 0, VD: 0, Ig: 0, Itotal: 0, Itop: 0, IwireL: 0, IwireR: 0 };
+  }
+
+  const VA =  b1 * (a22 * a33 - a23 * a32) / det;
+  const VB = -b1 * (a21 * a33 - a23 * a31) / det;
+  const VD =  b1 * (a21 * a32 - a22 * a31) / det;
+
+  const Ig = isContact ? (VB - VD) * gG : 0.0;
+  const Itotal = (state.emf - VA) * gSrc;
+  const Itop = (VA - VB) * g1;
+  const IwireL = (VA - VD) * gP;
+  const IwireR = (VD - 0) * gQ;
+
+  return { VA, VB, VC: 0, VD, Ig, Itotal, Itop, IwireL, IwireR };
+}
+
+function updatePhysics() {
+  const isContact = getContactActive();
+  const res = solveCircuitAt(state.jockeyPos, isContact);
+  Object.assign(state, res);
+
+  // Null zone detection (< 1 µA)
+  const nowNull = state.keyK1 && isContact && Math.abs(state.Ig) < 1e-6;
+  if (nowNull && !state.inNullZone) {
+    playNullChime();
+  }
+  state.inNullZone = nowNull;
+
+  // Mystery Checklist Progress
+  if (state.mode === 'mystery' && state.keyK1 && isContact && Math.abs(state.Ig) < 5e-6) {
+    if (state.jockeyPos >= 40 && state.jockeyPos <= 60) state.mBal4060 = true;
+    if (!state.k2Protected && Math.abs(state.Ig) < 1.5e-6) state.mDirectNull = true;
+  }
+
+  updateUI();
+  if (state.rightTab === 'graphs') drawGraph();
+}
+
+/*****************************************************************************
+ * 4. UI & SVG WORKBENCH UPDATES
+ *****************************************************************************/
+function initScaleTicks() {
+  const g = document.getElementById('scale-ticks');
+  let html = '';
+  for (let cm = 0; cm <= 100; cm++) {
+    const x = 90 + cm * 7.4;
+    const isTen = cm % 10 === 0;
+    const isFive = cm % 5 === 0;
+    const h = isTen ? 16 : (isFive ? 11 : 6);
+    html += `<line x1="${x}" y1="260" x2="${x}" y2="${260 + h}" stroke="#451a03" stroke-width="${isTen ? 1.5 : 0.9}" />`;
+    if (isTen) {
+      html += `<text x="${x}" y="294" fill="#451a03" font-size="11" font-weight="700" text-anchor="middle" class="mono">${cm}</text>`;
+    }
+  }
+  g.innerHTML = html;
+}
+
+function updateUI() {
+  const isContact = getContactActive();
+
+  // Jockey Position on SVG
+  const jx = 90 + state.jockeyPos * 7.4;
+  const jy = isContact ? 246 : 233;
+  document.getElementById('jockey-group').setAttribute('transform', `translate(${jx.toFixed(1)}, ${jy})`);
+  document.getElementById('jockey-null-halo').setAttribute('opacity', state.inNullZone ? '1' : '0');
+
+  // Flexible Lead Wire B -> Jockey
+  const leadD = `M 460 133 C 460 192, ${jx.toFixed(1)} 178, ${jx.toFixed(1)} ${jy - 50}`;
+  document.getElementById('galv-lead').setAttribute('d', leadD);
+  document.getElementById('curr-galv-path').setAttribute('d', leadD);
+
+  // Wire Current Segments
+  document.getElementById('curr-wire-left').setAttribute('x2', jx.toFixed(1));
+  document.getElementById('curr-wire-right').setAttribute('x1', jx.toFixed(1));
+  document.getElementById('curr-ext-group').style.display = state.currentFlowOn && state.keyK1 ? 'block' : 'none';
+  document.getElementById('curr-bridge-group').style.display = state.currentFlowOn && state.keyK1 ? 'block' : 'none';
+  document.getElementById('curr-galv-path').style.display = (state.currentFlowOn && state.keyK1 && isContact && Math.abs(state.Ig) > 1e-6) ? 'block' : 'none';
+
+  // Wire Material Color
+  document.getElementById('bridge-wire').setAttribute('stroke', MATERIALS[state.material].color);
+
+  // Key K1 SVG
+  document.getElementById('svg-key-plug').setAttribute('transform', state.keyK1 ? 'translate(0, 0)' : 'translate(0, -14)');
+  const k1Txt = document.getElementById('svg-key-status');
+  k1Txt.textContent = state.keyK1 ? 'Key K₁: CLOSED' : 'Key K₁: OPEN';
+  k1Txt.setAttribute('fill', state.keyK1 ? '#059669' : '#dc2626');
+
+  // Rheostat Knob SVG (0 to 20 Ohm => x from 14 to 136)
+  const rhX = 14 + (state.rh / 20.0) * 122;
+  document.getElementById('svg-rh-knob').setAttribute('transform', `translate(${rhX.toFixed(1)}, 0)`);
+  document.getElementById('svg-rh-label').textContent = `Rheostat Rh = ${state.rh.toFixed(1)} Ω (Drag)`;
+  document.getElementById('svg-emf-label').textContent = `${state.emf.toFixed(2).replace(/\.00$/, '.0')}V`;
+
+  // Left & Right Gap Boxes
+  const rText = !isFinite(state.R) ? '∞ Ω' : `${state.R.toFixed(0)} Ω`;
+  const xText = state.mode === 'mystery' ? '??? Ω' : `${getActiveX().toFixed(1)} Ω`;
+
+  const setGapBox = (prefix, isR) => {
+    document.getElementById(`${prefix}-gap-box`).setAttribute('fill', isR ? '#0f172a' : '#1d4ed8');
+    document.getElementById(`${prefix}-gap-box`).setAttribute('stroke', isR ? '#f59e0b' : '#93c5fd');
+    document.getElementById(`${prefix}-gap-title`).textContent = isR ? 'KNOWN BOX (R)' : 'UNKNOWN (X)';
+    document.getElementById(`${prefix}-gap-val`).textContent = isR ? rText : xText;
+    document.getElementById(`${prefix}-gap-val`).setAttribute('fill', isR ? '#fbbf24' : '#ffffff');
+  };
+  setGapBox('left', !state.swapped);
+  setGapBox('right', state.swapped);
+
+  // Digital Readouts
+  document.getElementById('jockey-readout').textContent = `${state.jockeyPos.toFixed(1)} cm`;
+  document.getElementById('tel-vb').textContent = `${state.VB.toFixed(3)}V`;
+  document.getElementById('tel-vd').textContent = `${state.VD.toFixed(3)}V`;
+  const dv = state.VB - state.VD;
+  document.getElementById('tel-dv').textContent = `${dv >= 0 ? '+' : ''}${dv.toFixed(3)}V`;
+  document.getElementById('tel-itot').textContent = `${state.Itotal.toFixed(2)}A`;
+
+  const igMicro = state.Ig * 1e6;
+  document.getElementById('ig-readout').textContent =
+    Math.abs(igMicro) >= 1000 ? `${(state.Ig * 1e3).toFixed(2)} mA` : `${igMicro.toFixed(1)} µA`;
+
+  // Loupe Status
+  const ls = document.getElementById('loupe-status');
+  if (!state.keyK1) { ls.className = 'badge badge-red'; ls.textContent = 'Key K₁ Open'; }
+  else if (!isContact) { ls.className = 'badge badge-slate'; ls.textContent = 'Jockey Lifted'; }
+  else if (state.inNullZone) { ls.className = 'badge badge-green'; ls.textContent = '✓ NULL POINT'; }
+  else { ls.className = 'badge badge-amber'; ls.textContent = state.Ig > 0 ? 'Deflect Right →' : '← Deflect Left'; }
+
+  // Fractional Error Badge
+  const lc = Math.min(99.5, Math.max(0.5, state.jockeyPos));
+  const fracErr = (10 / (lc * (100 - lc))) * 100;
+  document.getElementById('diag-err-badge').textContent = `|ΔX/X| = ${fracErr.toFixed(2)}%`;
+
+  // Live Circuit Diagnostics
+  const dBar = document.getElementById('diag-bar');
+  const dTxt = document.getElementById('diag-text');
+  if (!state.keyK1) {
+    dBar.className = 'diag-bar err';
+    dTxt.textContent = 'K₁ Open — Click the brass plug key K₁ in the top circuit to close the battery circuit.';
+  } else if (!isFinite(state.R)) {
+    dBar.className = 'diag-bar warn';
+    dTxt.textContent = 'Infinity (∞) plug pulled in Resistance Box R — Left/Right gap is open circuit.';
+  } else if (!isContact) {
+    dBar.className = 'diag-bar';
+    dTxt.textContent = 'Strict Tap-Only Mode — Press & hold Spacebar or "Hold to Tap" to touch the wire.';
+  } else if (state.inNullZone) {
+    if (state.k2Protected) {
+      dBar.className = 'diag-bar warn';
+      dTxt.textContent = 'Near Null in Protected Mode (500 Ω) — Switch K₂ to Direct (0 Ω) for exact high-sensitivity null!';
+    } else {
+      dBar.className = 'diag-bar ok';
+      dTxt.textContent = `✓ Exact Null Point Achieved at l = ${state.jockeyPos.toFixed(1)} cm! Click "+ Record Reading" to log.`;
+    }
+  } else {
+    // Check one-sided deflection (ends have same sign)
+    const ig0 = solveCircuitAt(1.0, true).Ig;
+    const ig100 = solveCircuitAt(99.0, true).Ig;
+    if (ig0 * ig100 > 0) {
+      dBar.className = 'diag-bar warn';
+      dTxt.textContent = 'One-sided deflection: R is too far from X. Adjust plugs in the Resistance Box.';
+    } else if (state.jockeyPos < 30 || state.jockeyPos > 70) {
+      dBar.className = 'diag-bar warn';
+      dTxt.textContent = 'Tip: Adjust Resistance Box R so the null point falls in the optimal 40–60 cm central zone.';
+    } else {
+      dBar.className = 'diag-bar';
+      dTxt.textContent = 'Good range (40–60 cm). Fine-tune jockey position until galvanometer reads 0.';
+    }
+  }
+
+  // Mystery Checklist UI
+  if (state.mode === 'mystery') {
+    document.getElementById('chk-1').innerHTML = `${state.mBal4060 ? '<b style="color:#059669;">✓</b>' : '○'} 1. Balance null point within 40–60 cm.`;
+    document.getElementById('chk-2').innerHTML = `${state.mDirectNull ? '<b style="color:#059669;">✓</b>' : '○'} 2. Switch K₂ to Direct (0 Ω) for sharp null.`;
+    const both = state.mRecNormal && state.mRecSwapped;
+    document.getElementById('chk-3').innerHTML = `${both ? '<b style="color:#059669;">✓</b>' : '○'} 3. Swap R ↔ X &amp; record both readings.`;
+  }
+}
+
+/*****************************************************************************
+ * 5. DIRECT MANIPULATION (POINTER EVENTS FOR JOCKEY, RHEOSTAT, LOUPE)
+ *****************************************************************************/
+const benchSvg = document.getElementById('benchSvg');
+const wireHit = document.getElementById('wire-hit-area');
+const jockeyGroup = document.getElementById('jockey-group');
+const rhKnob = document.getElementById('svg-rh-knob');
+
+function svgXFromClient(clientX) {
+  const pt = benchSvg.createSVGPoint();
+  pt.x = clientX;
+  pt.y = 0;
+  return pt.matrixTransform(benchSvg.getScreenCTM().inverse()).x;
+}
+
+let draggingJockey = false;
+function moveJockeyToClientX(clientX) {
+  const sx = svgXFromClient(clientX);
+  const cm = Math.round(Math.min(100, Math.max(0, (sx - 90) / 7.4)) * 10) / 10;
+  if (cm !== state.jockeyPos) {
+    state.jockeyPos = cm;
+    updatePhysics();
+  }
+}
+
+[wireHit, jockeyGroup].forEach(el => {
+  el.addEventListener('pointerdown', (e) => {
+    draggingJockey = true;
+    el.setPointerCapture(e.pointerId);
+    if (!state.slideAutoContact) state.tapDown = true;
+    playClick(740, 0.025, 0.05);
+    moveJockeyToClientX(e.clientX);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!draggingJockey) return;
+    moveJockeyToClientX(e.clientX);
+  });
+  el.addEventListener('pointerup', () => {
+    draggingJockey = false;
+    if (!state.slideAutoContact) { state.tapDown = false; updatePhysics(); }
+  });
+  el.addEventListener('pointercancel', () => {
+    draggingJockey = false;
+    if (!state.slideAutoContact) { state.tapDown = false; updatePhysics(); }
+  });
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    nudgeJockey(e.deltaY < 0 ? 0.1 : -0.1);
+  }, { passive: false });
+});
+
+// Rheostat Dragging
+let draggingRh = false;
+rhKnob.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  draggingRh = true;
+  rhKnob.setPointerCapture(e.pointerId);
+  playClick(500, 0.02, 0.04);
+});
+rhKnob.addEventListener('pointermove', (e) => {
+  if (!draggingRh) return;
+  const sx = svgXFromClient(e.clientX);
+  const rel = (sx - 585 - 14) / 122;
+  state.rh = Math.round(Math.min(20, Math.max(0, rel * 20)) * 2) / 2;
+  updatePhysics();
+});
+rhKnob.addEventListener('pointerup', () => { draggingRh = false; });
+rhKnob.addEventListener('pointercancel', () => { draggingRh = false; });
+
+// Loupe Wheel Fine Adjust
+document.getElementById('loupeCanvas').addEventListener('wheel', (e) => {
+  e.preventDefault();
+  nudgeJockey(e.deltaY < 0 ? 0.1 : -0.1);
+}, { passive: false });
+
+// Keyboard Controls
+window.addEventListener('keydown', (e) => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!state.tapDown) setTapDown(true);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    nudgeJockey(e.shiftKey ? -1.0 : -0.1);
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    nudgeJockey(e.shiftKey ? 1.0 : 0.1);
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space') setTapDown(false);
+});
+
+/*****************************************************************************
+ * 6. RESISTANCE BOX PLUGS & CONTROLS
+ *****************************************************************************/
+function renderPlugs() {
+  const grid = document.getElementById('plug-grid');
+  grid.innerHTML = PLUG_VALS.map((val, i) => {
+    const out = state.plugsOut[i];
+    const lbl = val === Infinity ? '∞' : val;
+    return `
+      <div class="plug-slot">
+        <button class="plug-knob ${out ? 'out' : 'in'}" onclick="togglePlug(${i})" title="${out ? 'Pulled OUT (+' + lbl + ' Ω)' : 'Inserted IN (0 Ω)'}">${lbl}</button>
+        <span class="plug-state ${out ? 'out' : 'in'}">${out ? 'OUT' : 'IN'}</span>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('rbox-total').textContent = !isFinite(state.R) ? '∞ Ω' : `${state.R} Ω`;
+}
+
+function togglePlug(i) {
+  state.plugsOut[i] = !state.plugsOut[i];
+  playClick(state.plugsOut[i] ? 520 : 780, 0.04, 0.09);
+  recalcR();
+}
+
+function recalcR() {
+  let sum = 0;
+  for (let i = 0; i < PLUG_VALS.length; i++) {
+    if (state.plugsOut[i]) sum += PLUG_VALS[i];
+  }
+  state.R = sum;
+  renderPlugs();
+  updatePhysics();
+}
+
+function setRPreset(target) {
+  playClick(680, 0.04, 0.07);
+  state.plugsOut = new Array(PLUG_VALS.length).fill(false);
+  let rem = target;
+  for (let i = PLUG_VALS.length - 2; i >= 0; i--) {
+    if (rem >= PLUG_VALS[i]) {
+      state.plugsOut[i] = true;
+      rem -= PLUG_VALS[i];
+    }
+  }
+  recalcR();
+}
+
+/*****************************************************************************
+ * 7. ACTION HANDLERS & MODES
+ *****************************************************************************/
+function toggleKeyK1() {
+  state.keyK1 = !state.keyK1;
+  playClick(state.keyK1 ? 820 : 420, 0.045, 0.09);
+  updatePhysics();
+}
+
+function toggleK2() {
+  state.k2Protected = !state.k2Protected;
+  playClick(state.k2Protected ? 550 : 750, 0.035, 0.07);
+  const btn = document.getElementById('btn-k2');
+  btn.textContent = state.k2Protected ? 'K₂: Protected (500Ω)' : 'K₂: Direct (0Ω, High Sens.)';
+  btn.className = state.k2Protected ? 'btn btn-amber' : 'btn btn-emerald';
+  updatePhysics();
+}
+
+function swapGaps() {
+  state.swapped = !state.swapped;
+  playClick(640, 0.04, 0.08);
+  const b = document.getElementById('gap-badge');
+  if (state.swapped) {
+    b.className = 'badge badge-amber';
+    b.textContent = 'Swapped: X (Left) | R (Right)';
+  } else {
+    b.className = 'badge badge-blue';
+    b.textContent = 'Normal: R (Left) | X (Right)';
+  }
+  showToast(state.swapped ? 'Gaps Swapped: X in Left Gap, R in Right Gap.' : 'Normal Config: R in Left Gap, X in Right Gap.');
+  updatePhysics();
+}
+
+function toggleContactMode() {
+  state.slideAutoContact = !state.slideAutoContact;
+  const btn = document.getElementById('tog-contact');
+  if (state.slideAutoContact) {
+    btn.className = 'pill-toggle on';
+    btn.textContent = '⚡ Slide & Hold';
+  } else {
+    btn.className = 'pill-toggle warn';
+    btn.textContent = '👇 Strict Tap-Only';
+  }
+  updatePhysics();
+}
+
+function toggleCurrentFlow() {
+  state.currentFlowOn = !state.currentFlowOn;
+  const btn = document.getElementById('tog-current');
+  btn.className = state.currentFlowOn ? 'pill-toggle on' : 'pill-toggle';
+  updatePhysics();
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  const btn = document.getElementById('tog-sound');
+  btn.className = state.soundOn ? 'pill-toggle on' : 'pill-toggle';
+  btn.textContent = state.soundOn ? '🔊 Sound' : '🔇 Muted';
+}
+
+function setTapDown(down) {
+  state.tapDown = down;
+  if (down) playClick(720, 0.025, 0.05);
+  updatePhysics();
+}
+
+function nudgeJockey(delta) {
+  state.jockeyPos = Math.round(Math.min(100, Math.max(0, state.jockeyPos + delta)) * 10) / 10;
+  updatePhysics();
+}
+
+function quickTap(pos) {
+  state.jockeyPos = pos;
+  state.tapDown = true;
+  playClick(720, 0.025, 0.05);
+  updatePhysics();
+  setTimeout(() => { state.tapDown = false; updatePhysics(); }, 650);
+}
+
+function setMode(m) {
+  state.mode = m;
+  const titles = {
+    explore: 'Explore & Resistivity (ρ)',
+    mystery: 'Mystery X Practical (Exam Mode)',
+    series: 'Laws of Resistances (Series & Parallel)',
+    enderr: 'End-Correction Calibration (α, β)'
+  };
+  document.getElementById('mode-card-title').textContent = titles[m];
+  ['explore', 'mystery', 'series', 'enderr'].forEach(id => {
+    document.getElementById(`m-${id}`).classList.toggle('active', id === m);
+    document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== m);
+  });
+  if (m === 'enderr') {
+    state.endErrorsOn = true;
+    document.getElementById('chk-enderr').checked = true;
+  }
+  updatePhysics();
+}
+
+function setExploreX(val) {
+  state.exploreX = parseFloat(val);
+  document.getElementById('explore-x-disp').textContent = `${state.exploreX.toFixed(2)} Ω`;
+  updateResistivity();
+  updatePhysics();
+}
+
+function updateResistivity() {
+  const L = parseFloat(document.getElementById('inp-L').value) / 100;
+  const d = parseFloat(document.getElementById('inp-d').value) / 1000;
+  if (L > 0 && d > 0) {
+    const rho = state.exploreX * Math.PI * d * d / (4 * L);
+    document.getElementById('rho-out').textContent = `${rho.toExponential(2)} Ω·m`;
+  }
+}
+
+function selectMysteryCoil(idx) {
+  state.mysteryIdx = parseInt(idx, 10);
+  state.mBal4060 = state.mDirectNull = state.mRecNormal = state.mRecSwapped = false;
+  document.getElementById('mystery-result').classList.add('hidden');
+  document.getElementById('mystery-guess').value = '';
+  updatePhysics();
+}
+
+function gradeMystery() {
+  const g = parseFloat(document.getElementById('mystery-guess').value);
+  const res = document.getElementById('mystery-result');
+  if (isNaN(g) || g <= 0) { showToast('Enter a valid positive resistance.'); return; }
+  const trueX = MYSTERY_COILS[state.mysteryIdx];
+  const err = Math.abs(g - trueX) / trueX * 100;
+  res.classList.remove('hidden');
+  if (err <= 2.5) {
+    res.style.color = '#047857';
+    res.textContent = `✓ A+ Grade! True X = ${trueX.toFixed(2)} Ω (Error: ${err.toFixed(2)}%)`;
+  } else if (err <= 6.0) {
+    res.style.color = '#b45309';
+    res.textContent = `Good! True X = ${trueX.toFixed(2)} Ω (Error: ${err.toFixed(2)}%). Swap gaps to cancel α, β.`;
+  } else {
+    res.style.color = '#b91c1c';
+    res.textContent = `Try again. True X = ${trueX.toFixed(2)} Ω (Error: ${err.toFixed(2)}%).`;
+  }
+}
+
+function setSP(cfg) {
+  state.spConfig = cfg;
+  ['r1', 'r2', 'ser', 'par'].forEach(k => document.getElementById(`sp-b-${k}`).classList.toggle('active', k === cfg));
+  updateSP();
+}
+
+function updateSP() {
+  state.spR1 = Math.max(0.5, parseFloat(document.getElementById('sp-r1').value) || 6);
+  state.spR2 = Math.max(0.5, parseFloat(document.getElementById('sp-r2').value) || 12);
+  document.getElementById('sp-theo').textContent = `${getActiveX().toFixed(2)} Ω`;
+  updatePhysics();
+}
+
+function randomizeEndErrors() {
+  state.alpha = Math.round((0.5 + Math.random() * 2.0) * 10) / 10;
+  state.beta  = Math.round((0.5 + Math.random() * 2.0) * 10) / 10;
+  document.getElementById('enderr-result').classList.add('hidden');
+  showToast('New hidden end corrections α & β generated!');
+  updatePhysics();
+}
+
+function gradeEndErrors() {
+  const ga = parseFloat(document.getElementById('guess-alpha').value);
+  const gb = parseFloat(document.getElementById('guess-beta').value);
+  const res = document.getElementById('enderr-result');
+  if (isNaN(ga) || isNaN(gb)) { showToast('Enter both α and β estimates.'); return; }
+  res.classList.remove('hidden');
+  const ok = Math.abs(ga - state.alpha) <= 0.4 && Math.abs(gb - state.beta) <= 0.4;
+  res.style.color = ok ? '#047857' : '#b45309';
+  res.textContent = `${ok ? '✓ Accurate!' : 'Close:'} True α = ${state.alpha.toFixed(1)} cm, β = ${state.beta.toFixed(1)} cm.`;
+}
+
+function updateCircuitSettings() {
+  state.emf = parseFloat(document.getElementById('sel-emf').value);
+  state.material = document.getElementById('sel-mat').value;
+  state.endErrorsOn = document.getElementById('chk-enderr').checked;
+  state.heatingOn = document.getElementById('chk-heat').checked;
+  if (!state.heatingOn) {
+    state.wireTemp = 25.0;
+    document.getElementById('temp-disp').textContent = '';
+  }
+  updatePhysics();
+}
+
+function setRightTab(t) {
+  state.rightTab = t;
+  ['graphs', 'table'].forEach(k => {
+    document.getElementById(`rtab-${k}`).classList.toggle('active', k === t);
+    document.getElementById(`rpanel-${k}`).classList.toggle('hidden', k !== t);
+  });
+  if (t === 'graphs') setTimeout(drawGraph, 15);
+}
+
+function setGraphTab(g) {
+  state.graphTab = g;
+  ['ig', 'vx', 'err'].forEach(k => document.getElementById(`gtab-${k}`).classList.toggle('active', k === g));
+  const caps = {
+    ig: 'Galvanometer current <b>I<sub>g</sub></b> crosses zero exactly at the balance length <b>l<sub>null</sub></b>.',
+    vx: 'Linear wire potential <b>V(x)</b> intersects the constant top-node potential <b>V<sub>B</sub></b> right at the null point.',
+    err: 'Fractional error <b>|ΔX/X| = 100·Δl / [l(100−l)]</b> is minimized in the shaded 40–60 cm central zone.'
+  };
+  document.getElementById('graph-caption').innerHTML = caps[g];
+  drawGraph();
+}
+
+/*****************************************************************************
+ * 8. OBSERVATION TABLE & CSV EXPORT
+ *****************************************************************************/
+function recordReading() {
+  if (!isFinite(state.R) || state.R <= 0) { showToast('Insert valid R in Resistance Box first.'); return; }
+  const l = state.jockeyPos;
+  if (l <= 0.5 || l >= 99.5) { showToast('Cannot record at extreme 0 cm or 100 cm ends.'); return; }
+  const calcX = state.swapped ? (state.R * l / (100 - l)) : (state.R * (100 - l) / l);
+  state.observations.push({
+    id: Date.now(),
+    gap: state.swapped ? 'Swapped' : 'Normal',
+    R: state.R, l: l, l2: 100 - l, calcX: calcX
+  });
+  if (state.swapped) state.mRecSwapped = true; else state.mRecNormal = true;
+  playClick(880, 0.04, 0.07);
+  renderTable();
+  updateUI();
+  showToast(`Logged: R=${state.R}Ω, l=${l.toFixed(1)}cm → X=${calcX.toFixed(2)}Ω`);
+}
+
+function delRow(id) {
+  state.observations = state.observations.filter(o => o.id !== id);
+  renderTable();
+}
+
+function clearTable() {
+  state.observations = [];
+  renderTable();
+}
+
+function renderTable() {
+  const tb = document.getElementById('obs-body');
+  document.getElementById('obs-count').textContent = state.observations.length;
+  if (state.observations.length === 0) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:18px; font-family:var(--sans);">Click "+ Record Reading" at null point to log trials.</td></tr>';
+    document.getElementById('mean-x').textContent = '—';
+    document.getElementById('mae-x').textContent = '';
+    return;
+  }
+  tb.innerHTML = state.observations.map((o, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><span class="badge ${o.gap === 'Normal' ? 'badge-blue' : 'badge-amber'}">${o.gap}</span></td>
+      <td>${o.R.toFixed(0)}</td>
+      <td>${o.l.toFixed(1)}</td>
+      <td>${o.l2.toFixed(1)}</td>
+      <td><strong>${o.calcX.toFixed(2)}</strong></td>
+      <td><button onclick="delRow(${o.id})" style="border:none;background:none;color:#dc2626;cursor:pointer;font-weight:800;">×</button></td>
+    </tr>
+  `).join('');
+
+  const mean = state.observations.reduce((s, o) => s + o.calcX, 0) / state.observations.length;
+  const mae = state.observations.reduce((s, o) => s + Math.abs(o.calcX - mean), 0) / state.observations.length;
+  document.getElementById('mean-x').textContent = `${mean.toFixed(2)} Ω`;
+  document.getElementById('mae-x').textContent = `(±${mae.toFixed(2)} Ω)`;
+}
+
+function exportCSV() {
+  if (!state.observations.length) { showToast('No readings to export.'); return; }
+  let csv = 'Trial,Gap,R (Ohm),l (cm),100-l (cm),Calculated X (Ohm)\n';
+  state.observations.forEach((o, i) => {
+    csv += `${i + 1},${o.gap},${o.R},${o.l.toFixed(1)},${o.l2.toFixed(1)},${o.calcX.toFixed(3)}\n`;
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'meter_bridge_observations.csv';
+  a.click();
+}
+
+/*****************************************************************************
+ * 9. HIDPI CANVAS RENDERING: GALVANOMETER, LOUPE, SCIENTIFIC GRAPHS
+ *****************************************************************************/
+function setupHiDPI(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const tw = Math.round(rect.width * dpr);
+  const th = Math.round(rect.height * dpr);
+  if (canvas.width !== tw || canvas.height !== th) {
+    canvas.width = tw;
+    canvas.height = th;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawGalvanometer() {
+  const res = setupHiDPI(document.getElementById('galvCanvas'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+
+  // 2nd-order spring-damper physics (300 µA = 30 divisions => 10 µA/div)
+  const fullScaleA = 300e-6;
+  let targetDiv = (state.Ig / fullScaleA) * 30;
+  const isOverload = Math.abs(targetDiv) > 30;
+  targetDiv = Math.max(-32, Math.min(32, targetDiv));
+
+  const k = 0.14, damp = 0.78;
+  state.needleVel = (state.needleVel + (targetDiv - state.needleDiv) * k) * damp;
+  state.needleDiv += state.needleVel;
+
+  // LEDs
+  document.getElementById('led-over').className = isOverload ? 'led-dot red-on' : 'led-dot';
+  document.getElementById('led-null').className = state.inNullZone ? 'led-dot green-on' : 'led-dot';
+
+  // Dark Bezel + Cream Dial
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.roundRect(0, 0, w, h, 10); ctx.fill();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath(); ctx.roundRect(7, 7, w - 14, h - 14, 7); ctx.fill();
+
+  const cx = w / 2, cy = h - 22;
+  const rad = Math.min(w * 0.42, h * 0.76);
+  const maxAng = 52 * Math.PI / 180;
+
+  // Mirror anti-parallax arc
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(cx, cy, rad - 15, -Math.PI/2 - maxAng, -Math.PI/2 + maxAng); ctx.stroke();
+
+  // Main scale arc
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI/2 - maxAng, -Math.PI/2 + maxAng); ctx.stroke();
+
+  // Ticks
+  ctx.font = '700 10px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let d = -30; d <= 30; d += 2) {
+    const ang = -Math.PI / 2 + (d / 30) * maxAng;
+    const maj = d % 10 === 0;
+    const r1 = rad - (maj ? 11 : 5);
+    ctx.strokeStyle = d === 0 ? '#059669' : '#334155';
+    ctx.lineWidth = d === 0 ? 2.2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+    ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+    ctx.stroke();
+    if (maj) {
+      ctx.fillStyle = d === 0 ? '#059669' : '#1e293b';
+      ctx.fillText(Math.abs(d), cx + Math.cos(ang) * (rad - 23), cy + Math.sin(ang) * (rad - 23));
+    }
+  }
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '800 16px system-ui';
+  ctx.fillText('G', cx, cy - rad * 0.42);
+
+  // Needle
+  const nAng = -Math.PI / 2 + (state.needleDiv / 30) * maxAng;
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(nAng) * (rad - 3), cy + Math.sin(nAng) * (rad - 3));
+  ctx.stroke();
+
+  // Pivot Screw
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawLoupe() {
+  const res = setupHiDPI(document.getElementById('loupeCanvas'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+
+  const span = 5.0; // ±2.5 cm zoomed view
+  const minCm = state.jockeyPos - span / 2;
+  const pxPerCm = w / span;
+
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(0, 0, w, h);
+
+  const startMm = Math.floor(minCm * 10);
+  const endMm = Math.ceil((minCm + span) * 10);
+  ctx.strokeStyle = '#451a03';
+  ctx.fillStyle = '#451a03';
+  ctx.font = '700 11px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+
+  for (let mm = startMm; mm <= endMm; mm++) {
+    const cm = mm / 10;
+    if (cm < 0 || cm > 100) continue;
+    const x = (cm - minCm) * pxPerCm;
+    const isCm = mm % 10 === 0;
+    const isHalf = mm % 5 === 0;
+    const th = isCm ? 30 : (isHalf ? 20 : 12);
+    ctx.lineWidth = isCm ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, th); ctx.stroke();
+    if (isCm) ctx.fillText(cm.toFixed(0), x, 46);
+  }
+
+  // Red Crosshair
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+
+  // Digital Pill
+  ctx.fillStyle = 'rgba(15,23,42,0.88)';
+  ctx.beginPath(); ctx.roundRect(w / 2 - 38, h - 25, 76, 20, 5); ctx.fill();
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = '700 11px ui-monospace, monospace';
+  ctx.fillText(`${state.jockeyPos.toFixed(1)} cm`, w / 2, h - 11);
+}
+
+function drawGraph() {
+  const res = setupHiDPI(document.getElementById('graphCanvas'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 44, r: 16, t: 16, b: 26 };
+  const gw = w - pad.l - pad.r;
+  const gh = h - pad.t - pad.b;
+
+  // Axes
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + gh); ctx.lineTo(pad.l + gw, pad.t + gh);
+  ctx.stroke();
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 9.5px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  [0, 25, 50, 75, 100].forEach(v => ctx.fillText(`${v}cm`, pad.l + (v / 100) * gw, h - 8));
+
+  if (state.graphTab === 'ig') {
+    const midY = pad.t + gh / 2;
+    ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, midY); ctx.lineTo(pad.l + gw, midY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const pts = [];
+    let maxIg = 1e-4;
+    for (let l = 1; l <= 99; l += 2) {
+      const ig = solveCircuitAt(l, true).Ig;
+      pts.push({ l, ig });
+      if (Math.abs(ig) > maxIg) maxIg = Math.abs(ig);
+    }
+    ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = pad.l + (p.l / 100) * gw;
+      const y = midY - (p.ig / maxIg) * (gh * 0.44);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Live Marker
+    const curIg = solveCircuitAt(state.jockeyPos, true).Ig;
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(pad.l + (state.jockeyPos / 100) * gw, midY - (curIg / maxIg) * (gh * 0.44), 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#475569';
+    ctx.fillText(`+${(maxIg * 1e3).toFixed(1)}mA`, pad.l - 4, pad.t + 8);
+    ctx.fillText('0', pad.l - 4, midY + 3);
+  }
+  else if (state.graphTab === 'vx') {
+    const maxV = Math.max(0.5, state.VA * 1.15);
+    const yOf = (v) => pad.t + gh - (v / maxV) * gh;
+
+    // Linear Wire Potential V(x)
+    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yOf(state.VA));
+    ctx.lineTo(pad.l + gw, yOf(0));
+    ctx.stroke();
+
+    // Horizontal VB Line
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yOf(state.VB));
+    ctx.lineTo(pad.l + gw, yOf(state.VB));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Live VD Marker
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(pad.l + (state.jockeyPos / 100) * gw, yOf(state.VD), 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#475569';
+    ctx.fillText(`${maxV.toFixed(1)}V`, pad.l - 4, pad.t + 8);
+    ctx.fillText('0V', pad.l - 4, pad.t + gh);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#2563eb';
+    ctx.fillText(`VB=${state.VB.toFixed(2)}V`, pad.l + 6, Math.max(pad.t + 12, yOf(state.VB) - 6));
+  }
+  else {
+    // Error |ΔX/X| vs l
+    ctx.fillStyle = 'rgba(16,185,129,0.14)';
+    ctx.fillRect(pad.l + 0.4 * gw, pad.t, 0.2 * gw, gh);
+
+    const maxE = 3.0;
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    let started = false;
+    for (let l = 4; l <= 96; l++) {
+      const e = (10 / (l * (100 - l))) * 100;
+      if (e > maxE) continue;
+      const x = pad.l + (l / 100) * gw;
+      const y = pad.t + gh - (e / maxE) * gh;
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const cl = Math.min(96, Math.max(4, state.jockeyPos));
+    const ce = Math.min(maxE, (10 / (cl * (100 - cl))) * 100);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(pad.l + (cl / 100) * gw, pad.t + gh - (ce / maxE) * gh, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('3%', pad.l - 4, pad.t + 8);
+    ctx.fillText('0%', pad.l - 4, pad.t + gh);
+  }
+}
+
+/*****************************************************************************
+ * 10. ANIMATION LOOP (GALVANOMETER + CURRENT FLOW + JOULE HEATING)
+ *****************************************************************************/
+let lastTime = 0;
+function animate(ts) {
+  const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+  lastTime = ts;
+
+  // Animated Current Flow Dashes
+  if (state.currentFlowOn && state.keyK1) {
+    state.dashOffsetExt -= state.Itotal * 45 * dt;
+    state.dashOffsetWireL -= state.IwireL * 55 * dt;
+    state.dashOffsetWireR -= state.IwireR * 55 * dt;
+    state.dashOffsetGalv -= Math.sign(state.Ig) * Math.min(80, Math.abs(state.Ig) * 180000) * dt;
+
+    document.getElementById('curr-ext-path').setAttribute('stroke-dashoffset', state.dashOffsetExt.toFixed(1));
+    document.getElementById('curr-wire-left').setAttribute('stroke-dashoffset', state.dashOffsetWireL.toFixed(1));
+    document.getElementById('curr-wire-right').setAttribute('stroke-dashoffset', state.dashOffsetWireR.toFixed(1));
+    document.getElementById('curr-galv-path').setAttribute('stroke-dashoffset', state.dashOffsetGalv.toFixed(1));
+  }
+
+  // Optional Joule Heating Drift
+  if (state.heatingOn && state.keyK1) {
+    const targetTemp = 25.0 + Math.min(35.0, state.IwireL * state.IwireL * 25.0);
+    state.wireTemp += (targetTemp - state.wireTemp) * dt * 0.12;
+    document.getElementById('temp-disp').textContent = `(${state.wireTemp.toFixed(1)}°C)`;
+  }
+
+  drawGalvanometer();
+  drawLoupe();
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', () => {
+  if (state.rightTab === 'graphs') drawGraph();
+});
+
+window.onload = function() {
+  initScaleTicks();
+  renderPlugs();
+  updateResistivity();
+  updatePhysics();
+  requestAnimationFrame(animate);
+};
+</script>
+</body>
+</html>

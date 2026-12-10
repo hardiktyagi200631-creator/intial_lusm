@@ -1,0 +1,147 @@
+---
+import { getSubjects } from '../lib/simulations';
+
+const subjects = getSubjects();
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container-wide footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo-row">
+        <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#0F172A" />
+          <path d="M14 44C14 34.0589 22.0589 26 32 26C41.9411 26 50 34.0589 50 44" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M12 44H52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M32 44L45 23" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round" />
+        </svg>
+        <span class="footer-title">Let Us Simulation</span>
+      </div>
+      <p class="footer-desc">
+        An interactive virtual laboratory for science, mathematics, and engineering. Experiment directly with physical models, precision instruments, and live data.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h3 class="footer-heading">Platform</h3>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/simulations/">Simulation Library</a></li>
+        <li><a href="/about/">About & Mission</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3 class="footer-heading">Subjects</h3>
+      <ul class="footer-links">
+        {subjects.map((subject) => (
+          <li>
+            <a href={`/simulations/?subject=${encodeURIComponent(subject)}`}>{subject}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3 class="footer-heading">Resources</h3>
+      <ul class="footer-links">
+        <li><a href="/sitemap-index.xml">Sitemap</a></li>
+        <li><a href="https://letussimulation.com">letussimulation.com</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container-wide footer-bottom">
+    <p>&copy; {year} Let Us Simulation. Built for interactive STEM exploration.</p>
+    <p class="footer-note">Client-side HTML5 &amp; Web Standards</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    padding-top: 3.25rem;
+    padding-bottom: 2rem;
+    margin-top: 3rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .footer-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-title {
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--text-primary);
+  }
+
+  .footer-desc {
+    font-size: 0.9rem;
+    max-width: 360px;
+    color: var(--text-muted);
+  }
+
+  .footer-heading {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-primary);
+    margin-bottom: 0.85rem;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer-links a {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    transition: color 0.15s ease;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  .footer-bottom {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .footer-note {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+</style>

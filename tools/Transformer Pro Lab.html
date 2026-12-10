@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Transformer Pro Lab | IEEE C57.12 / IEC 60076 Simulator</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0d1424;
+    --card: #121c30;
+    --card-2: #0a101d;
+    --border: #1e2d4a;
+    --border-hi: #334c7a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #c084fc;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13px; line-height: 1.4; }
+  body { display: flex; flex-direction: column; overflow-x: hidden; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #263654; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b5380; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(192,132,252,0.18));
+    border: 1px solid rgba(56,189,248,0.45);
+    display: flex; align-items: center; justify-content: center; color: var(--cyan);
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; }
+  .brand p { font-size: 10px; font-family: var(--font-mono); color: var(--muted); }
+
+  .mode-tabs {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    background: var(--card-2); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .mode-btn {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .mode-btn.active {
+    background: rgba(56,189,248,0.16); color: var(--cyan); border-color: rgba(56,189,248,0.42);
+    box-shadow: 0 0 12px rgba(56,189,248,0.12);
+  }
+
+  .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    font-family: var(--font-mono); cursor: pointer; transition: all 0.15s ease;
+  }
+  .pill-btn:hover { border-color: var(--border-hi); background: #18253f; }
+  .pill-btn.active-cyan { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: var(--cyan); }
+  .pill-btn.active-rose { background: rgba(251,113,133,0.18); border-color: var(--rose); color: var(--rose); }
+  .pill-btn.active-emerald { background: rgba(52,211,153,0.18); border-color: var(--emerald); color: var(--emerald); }
+  .pill-btn.active-amber { background: rgba(251,191,36,0.18); border-color: var(--amber); color: var(--amber); }
+
+  /* Main Layout */
+  main { flex: 1; width: 100%; max-width: 1680px; margin: 0 auto; padding: 12px; }
+  .mode-view { display: none; }
+  .mode-view.active { display: block; }
+
+  .grid-bench {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 12px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1120px) {
+    .grid-bench { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Panels & Cards */
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .panel-hdr {
+    padding: 9px 12px; background: rgba(18, 28, 48, 0.85); border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .panel-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #cbd5e1; display: flex; align-items: center; gap: 7px; }
+  .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .badge {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 2px 7px;
+    border-radius: 5px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+  }
+  .badge-cyan { color: var(--cyan); border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.12); }
+  .badge-emerald { color: var(--emerald); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.12); }
+  .badge-amber { color: var(--amber); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); }
+  .badge-rose { color: var(--rose); border-color: rgba(251,113,133,0.55); background: rgba(251,113,133,0.16); animation: pulse 1.2s infinite; }
+  .badge-violet { color: var(--violet); border-color: rgba(192,132,252,0.45); background: rgba(192,132,252,0.12); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  /* Canvas containers */
+  .canvas-wrap {
+    position: relative; width: 100%; background: var(--card-2);
+    background-image:
+      linear-gradient(to right, rgba(30,45,74,0.32) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30,45,74,0.32) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* Sub-tabs */
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sub-tab {
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sub-tab:hover { color: var(--text); }
+  .sub-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(56,189,248,0.08); border-radius: 6px 6px 0 0; }
+
+  /* Telemetry Grid */
+  .tel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  @media (max-width: 520px) { .tel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tel-card {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px;
+  }
+  .tel-lbl { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tel-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+
+  /* Controls */
+  .ctrl-row { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .ctrl-hdr label { color: #cbd5e1; font-weight: 500; }
+  .ctrl-hdr span { font-family: var(--font-mono); font-weight: 700; color: var(--cyan); }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+    background: #1e2d4a; border-radius: 999px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--cyan); border: 2px solid #070b14; cursor: pointer;
+    box-shadow: 0 0 8px rgba(56,189,248,0.55);
+  }
+  select, input[type="number"] {
+    background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    padding: 5px 8px; border-radius: 7px; font-family: var(--font-mono); font-size: 11px; outline: none;
+  }
+  select:focus, input[type="number"]:focus { border-color: var(--cyan); }
+
+  .btn-primary {
+    background: var(--cyan); color: #070b14; border: none; border-radius: 8px;
+    padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-danger {
+    background: rgba(251,113,133,0.18); color: var(--rose); border: 1px solid rgba(251,113,133,0.5);
+    border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .btn-danger:hover { background: rgba(251,113,133,0.28); }
+  .btn-subtle {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .btn-subtle:hover { border-color: var(--border-hi); background: #18253f; }
+
+  /* Legend */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px; padding: 7px 12px;
+    background: rgba(13, 20, 36, 0.9); border-top: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-line { width: 12px; height: 2.5px; border-radius: 2px; }
+
+  /* Meters & Tables */
+  .meter-box {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px; text-align: center;
+  }
+  .meter-box .m-lbl { font-size: 10px; font-family: var(--font-mono); color: var(--muted); text-transform: uppercase; }
+  .meter-box .m-val { font-size: 19px; font-family: var(--font-mono); font-weight: 700; margin-top: 3px; }
+  .meter-box .m-unit { font-size: 10px; font-family: var(--font-mono); color: var(--dim); }
+
+  table.data-tbl { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px; }
+  table.data-tbl th, table.data-tbl td {
+    padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left;
+  }
+  table.data-tbl th { color: var(--muted); background: var(--card-2); font-weight: 600; position: sticky; top: 0; }
+  table.data-tbl tr:hover td { background: rgba(56,189,248,0.05); }
+
+  /* Mission Cards */
+  .mission-card {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 13px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    transition: border-color 0.2s;
+  }
+  .mission-card.done { border-color: rgba(52,211,153,0.55); background: rgba(52,211,153,0.06); }
+  .mission-check {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--border-hi); display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: transparent;
+  }
+  .mission-card.done .mission-check { border-color: var(--emerald); background: var(--emerald); color: #070b14; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 60;
+    background: #0f1d35; border: 1px solid var(--cyan); color: #e0f2fe;
+    padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; align-items: center; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP HEADER ==================== -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Transformer Pro Lab</h1>
+      <p>IEEE C57.12 / IEC 60076 Engineering Simulator</p>
+    </div>
+  </div>
+
+  <nav class="mode-tabs" id="modeTabs">
+    <button class="mode-btn active" onclick="setMode('bench')">1. Bench &amp; Scope</button>
+    <button class="mode-btn" onclick="setMode('bh')">2. B-H &amp; Harmonics</button>
+    <button class="mode-btn" onclick="setMode('tests')">3. OC / SC / Polarity</button>
+    <button class="mode-btn" onclick="setMode('three')">4. 3-Phase &amp; Vectors</button>
+    <button class="mode-btn" onclick="setMode('challenges')">5. Challenges &amp; Log</button>
+  </nav>
+
+  <div class="header-actions">
+    <button id="btnAudio" class="pill-btn" onclick="toggleAudio()">🔇 Audio Hum: OFF</button>
+    <button id="btnThermal" class="pill-btn" onclick="toggleThermal()">🌡️ Thermal IR: OFF</button>
+    <button id="btnFan" class="pill-btn" onclick="toggleFan()">🌀 Fan: OFF</button>
+    <button class="pill-btn active-emerald" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+</header>
+
+<div id="toast"><span id="toastText">Ready</span></div>
+
+<main>
+  <!-- =================================================================== -->
+  <!-- MODE 1: INTERACTIVE BENCH & SCOPE                                   -->
+  <!-- =================================================================== -->
+  <section id="view-bench" class="mode-view active">
+    <div class="grid-bench">
+      <!-- LEFT: Interactive Cutaway Canvas + Multi-Tab Instrument -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <!-- Cutaway Canvas -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">
+              <span class="dot-live"></span>
+              Interactive 2D Transformer Cutaway
+              <span style="font-size:10px;color:var(--dim);font-weight:500;text-transform:none;">(Click Breakers, Tap Changer, or Drag Probe)</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              <span id="badgeType" class="badge badge-cyan">STEP-DOWN</span>
+              <span id="badgeMat" class="badge badge-violet">CRGO STEEL</span>
+              <span id="badgeSat" class="badge badge-amber" style="display:none;">⚠ CORE SATURATION</span>
+              <span id="badgeOvl" class="badge badge-rose" style="display:none;">⚠ OVERLOAD</span>
+              <span id="badgeTemp" class="badge badge-rose" style="display:none;">🔥 OVER-TEMP</span>
+            </div>
+          </div>
+          <div class="canvas-wrap" style="height: 335px;">
+            <canvas id="cutawayCanvas"></canvas>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-line" style="background:var(--violet)"></span>Main Flux Φ</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--cyan)"></span>Leakage Flux</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--rose)"></span>Eddy Currents</span>
+            <span class="leg-item" style="margin-left:auto;color:var(--amber);" id="tempReadout">T_core: 25.0°C | T_wdg: 25.0°C</span>
+          </div>
+        </div>
+
+        <!-- Multi-Tab Instrument Panel -->
+        <div class="panel">
+          <div class="panel-hdr" style="padding-bottom:0;">
+            <div class="sub-tabs">
+              <button class="sub-tab active" id="st-scope" onclick="setBenchSubTab('scope')">Oscilloscope</button>
+              <button class="sub-tab" id="st-eff" onclick="setBenchSubTab('eff')">Efficiency vs Load</button>
+              <button class="sub-tab" id="st-vr" onclick="setBenchSubTab('vr')">Regulation vs PF</button>
+              <button class="sub-tab" id="st-phasor" onclick="setBenchSubTab('phasor')">Phasor Diagram</button>
+              <button class="sub-tab" id="st-tcircuit" onclick="setBenchSubTab('tcircuit')">Exact T-Circuit</button>
+            </div>
+            <div id="scopeToolbar" style="display:flex; align-items:center; gap:6px; padding-bottom:6px;">
+              <button class="btn-subtle" id="btnScopePlay" onclick="toggleScopePlay()">⏸ Pause</button>
+              <select id="selTimebase" onchange="S.timebase = parseFloat(this.value)">
+                <option value="0.005">5 ms/div</option>
+                <option value="0.01" selected>10 ms/div</option>
+                <option value="0.02">20 ms/div</option>
+              </select>
+            </div>
+          </div>
+          <div class="canvas-wrap" style="height: 275px;">
+            <canvas id="benchVizCanvas"></canvas>
+          </div>
+          <div class="legend" id="benchVizLegend"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Live Telemetry + Controls + Inrush Switching -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <!-- Telemetry -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Live IEEE Telemetry</div>
+            <button class="btn-subtle" onclick="logCurrentPoint()">+ Log Point</button>
+          </div>
+          <div class="panel-body">
+            <div class="tel-grid">
+              <div class="tel-card"><div class="tel-lbl">V1 / V2 (RMS)</div><div class="tel-val" id="t-v12" style="color:var(--cyan)">230 / 114.2 V</div></div>
+              <div class="tel-card"><div class="tel-lbl">I1 / I2 (RMS)</div><div class="tel-val" id="t-i12" style="color:var(--amber)">16.5 / 32.1 A</div></div>
+              <div class="tel-card"><div class="tel-lbl">No-Load I0 (Ic, Im)</div><div class="tel-val" id="t-i0" style="color:var(--violet)">0.82 A</div></div>
+              <div class="tel-card"><div class="tel-lbl">Flux Density B_pk</div><div class="tel-val" id="t-bpk" style="color:var(--violet)">1.32 T</div></div>
+              <div class="tel-card"><div class="tel-lbl">Efficiency (η)</div><div class="tel-val" id="t-eff" style="color:var(--emerald)">95.4%</div></div>
+              <div class="tel-card"><div class="tel-lbl">Voltage Reg (%VR)</div><div class="tel-val" id="t-vr" style="color:var(--cyan)">2.15%</div></div>
+              <div class="tel-card"><div class="tel-lbl">Pcore (Hyst+Eddy)</div><div class="tel-val" id="t-pcore" style="color:var(--rose)">54.2 W</div></div>
+              <div class="tel-card"><div class="tel-lbl">Copper Loss (Pcu)</div><div class="tel-val" id="t-pcu" style="color:var(--amber)">98.4 W</div></div>
+              <div class="tel-card"><div class="tel-lbl">S / P / Q (Out)</div><div class="tel-val" id="t-spq" style="font-size:11px;">3.7kVA / 3.0kW</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Controls -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Transformer &amp; Load Controls</div>
+            <select id="selMaterial" onchange="setCoreMaterial(this.value)">
+              <option value="CRGO" selected>Laminated CRGO Steel</option>
+              <option value="IRON">Solid Cast Iron (High Eddy)</option>
+              <option value="FERRITE">MnZn Ferrite (0.42T Knee)</option>
+              <option value="AIR">Air Core (Linear, Low k)</option>
+            </select>
+          </div>
+          <div class="panel-body">
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>Primary Voltage (V1)</label><span id="v-v1">230 V</span></div>
+              <input type="range" id="r-v1" min="20" max="460" step="5" value="230" oninput="setParam('V1', this.value)">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-hdr">
+                <label>Supply Frequency (f)</label>
+                <div style="display:flex;gap:4px;align-items:center;">
+                  <button class="btn-subtle" style="padding:1px 6px;font-size:10px;" onclick="setParam('f',50)">50Hz</button>
+                  <button class="btn-subtle" style="padding:1px 6px;font-size:10px;" onclick="setParam('f',60)">60Hz</button>
+                  <span id="v-f" style="margin-left:4px;">50 Hz</span>
+                </div>
+              </div>
+              <input type="range" id="r-f" min="25" max="120" step="1" value="50" oninput="setParam('f', this.value)">
+            </div>
+            <div class="grid-2" style="gap:8px;">
+              <div class="ctrl-row">
+                <div class="ctrl-hdr"><label>Primary Turns (N1)</label><span id="v-n1">400</span></div>
+                <input type="range" id="r-n1" min="100" max="800" step="20" value="400" oninput="setParam('N1', this.value)">
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-hdr"><label>Secondary Turns (N2)</label><span id="v-n2">200</span></div>
+                <input type="range" id="r-n2" min="100" max="800" step="20" value="200" oninput="setParam('N2', this.value)">
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>Load Level (% Rated 5 kVA)</label><span id="v-load">75%</span></div>
+              <input type="range" id="r-load" min="0" max="150" step="1" value="75" oninput="setParam('loadPct', this.value)">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>Load Power Factor</label><span id="v-pf" style="color:var(--emerald)">0.80 LAG</span></div>
+              <input type="range" id="r-pf" min="0" max="100" step="1" value="38" oninput="setParam('pfSlider', this.value)">
+              <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);color:var(--dim);">
+                <span>0.2 Lag</span><span>1.0 Unity</span><span>0.2 Lead</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>On-Load Tap Changer (OLTC)</label><span id="v-tap">0.0%</span></div>
+              <div style="display:flex;gap:4px;">
+                <button class="btn-subtle" style="flex:1;" onclick="setTap(-5)">-5%</button>
+                <button class="btn-subtle" style="flex:1;" onclick="setTap(-2.5)">-2.5%</button>
+                <button class="btn-subtle" style="flex:1;" onclick="setTap(0)">0%</button>
+                <button class="btn-subtle" style="flex:1;" onclick="setTap(2.5)">+2.5%</button>
+                <button class="btn-subtle" style="flex:1;" onclick="setTap(5)">+5%</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Point-on-Wave Inrush Switching -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Point-on-Wave Inrush Breaker</div>
+            <span id="inrushPeakBadge" class="badge badge-cyan">Peak: 0.0 A</span>
+          </div>
+          <div class="panel-body">
+            <div class="grid-2" style="gap:8px;">
+              <div class="ctrl-row">
+                <div class="ctrl-hdr"><label>Closing Angle (θ)</label><span id="v-theta">0°</span></div>
+                <input type="range" id="r-theta" min="0" max="360" step="5" value="0" oninput="setParam('closeAngle', this.value)">
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-hdr"><label>Residual Flux (Φ_res)</label><span id="v-phires">+0.40 pu</span></div>
+                <input type="range" id="r-phires" min="-0.8" max="0.8" step="0.05" value="0.4" oninput="setParam('phiRes', this.value)">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-primary" style="flex:1;" onclick="triggerEnergize()">⚡ Energize Breaker (Inrush)</button>
+              <button class="btn-danger" onclick="togglePrimaryBreaker()">Trip CB1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- MODE 2: B-H HYSTERESIS & HARMONICS                                  -->
+  <!-- =================================================================== -->
+  <section id="view-bh" class="mode-view">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Live B-H Hysteresis Loop Plotter</div>
+          <span id="bhMatBadge" class="badge badge-violet">CRGO Steel | Bs=1.85T</span>
+        </div>
+        <div class="canvas-wrap" style="height:360px;">
+          <canvas id="bhCanvas"></canvas>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-line" style="background:var(--violet)"></span>B-H Hysteresis Loop</span>
+          <span class="leg-item"><span class="leg-line" style="background:var(--amber)"></span>Live Operating Point (H, B)</span>
+          <span class="leg-item" style="margin-left:auto;" id="bhReadout">B_pk: 1.32 T | H_pk: 62 A/m</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Magnetizing Current (Im) DFT Harmonic Spectrum</div>
+          <span id="thdBadge" class="badge badge-amber">THD: 8.4%</span>
+        </div>
+        <div class="canvas-wrap" style="height:260px;">
+          <canvas id="fftCanvas"></canvas>
+        </div>
+        <div class="panel-body">
+          <div class="grid-2" style="gap:10px;">
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>Over-Excitation V1 (V/f Drive)</label><span id="v-bh-v1">230 V</span></div>
+              <input type="range" id="r-bh-v1" min="50" max="460" step="5" value="230" oninput="setParam('V1', this.value)">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>Frequency (f)</label><span id="v-bh-f">50 Hz</span></div>
+              <input type="range" id="r-bh-f" min="25" max="100" step="1" value="50" oninput="setParam('f', this.value)">
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);">
+            <strong>Physics Note:</strong> Peak flux density scales with <code>V₁ / f</code>. Pushing <code>V₁</code> high or <code>f</code> low drives the core past its magnetic knee (<code>B_s</code>), causing sharp peaks in <code>I_m(t)</code> rich in <strong>3rd and 5th odd harmonics</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- MODE 3: VIRTUAL LAB TESTS (OC / SC / POLARITY)                      -->
+  <!-- =================================================================== -->
+  <section id="view-tests" class="mode-view">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">IEEE C57.12.90 Standard Lab Test Bench</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-subtle" onclick="resetLabTests()">↻ Reset Variacs</button>
+            <button class="btn-primary" onclick="applyLabTestsToBench()">✓ Apply Measured Parameters to Bench</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Open-Circuit Test -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">1. Open-Circuit (No-Load) Test</div>
+            <span class="badge badge-violet">LV Excited, HV Open</span>
+          </div>
+          <div class="panel-body">
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>Variac Voltage (V₀)</label><span id="oc-v-lbl">230 V</span></div>
+              <input type="range" id="oc-variac" min="0" max="260" step="2" value="230" oninput="updateLabTests()">
+            </div>
+            <div class="grid-3" style="gap:6px;">
+              <div class="meter-box"><div class="m-lbl">Voltmeter</div><div class="m-val" id="oc-v" style="color:var(--cyan)">230.0</div><div class="m-unit">V</div></div>
+              <div class="meter-box"><div class="m-lbl">Ammeter</div><div class="m-val" id="oc-i" style="color:var(--amber)">0.82</div><div class="m-unit">A</div></div>
+              <div class="meter-box"><div class="m-lbl">Wattmeter</div><div class="m-val" id="oc-w" style="color:var(--emerald)">54.2</div><div class="m-unit">W</div></div>
+            </div>
+            <div class="tel-card" style="font-family:var(--font-mono);font-size:11px;line-height:1.7;">
+              <div>cos(φ₀) = W₀/(V₀·I₀) = <strong id="oc-pf" style="color:var(--cyan)">0.287</strong></div>
+              <div>Core Res R_c = <strong id="oc-rc" style="color:var(--violet)">976.0 Ω</strong></div>
+              <div>Mag React X_m = <strong id="oc-xm" style="color:var(--cyan)">292.8 Ω</strong></div>
+              <div>Core Loss P_c = <strong id="oc-pc" style="color:var(--rose)">54.2 W</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Short-Circuit Test -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">2. Short-Circuit Test</div>
+            <span id="scTripBadge" class="badge badge-amber">HV Excited, LV Short</span>
+          </div>
+          <div class="panel-body">
+            <div class="ctrl-row">
+              <div class="ctrl-hdr"><label>Variac Voltage (V_sc)</label><span id="sc-v-lbl">19.5 V</span></div>
+              <input type="range" id="sc-variac" min="0" max="45" step="0.5" value="19.5" oninput="updateLabTests()">
+            </div>
+            <div class="grid-3" style="gap:6px;">
+              <div class="meter-box"><div class="m-lbl">Voltmeter</div><div class="m-val" id="sc-v" style="color:var(--cyan)">19.5</div><div class="m-unit">V</div></div>
+              <div class="meter-box"><div class="m-lbl">Ammeter</div><div class="m-val" id="sc-i" style="color:var(--amber)">21.7</div><div class="m-unit">A</div></div>
+              <div class="meter-box"><div class="m-lbl">Wattmeter</div><div class="m-val" id="sc-w" style="color:var(--emerald)">188.4</div><div class="m-unit">W</div></div>
+            </div>
+            <div class="tel-card" style="font-family:var(--font-mono);font-size:11px;line-height:1.7;">
+              <div>Z_eq = V_sc / I_sc = <strong id="sc-zeq" style="color:var(--cyan)">0.899 Ω</strong></div>
+              <div>R_eq = W_sc / I_sc² = <strong id="sc-req" style="color:var(--amber)">0.400 Ω</strong></div>
+              <div>X_eq = √(Z² - R²) = <strong id="sc-xeq" style="color:var(--emerald)">0.805 Ω</strong></div>
+              <div>Rated I_sc ≈ 21.7 A (Trip &gt; 32 A)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Polarity Test -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">3. Polarity Test (H1-X1 Jumper)</div>
+            <span id="polBadge" class="badge badge-emerald">SUBTRACTIVE</span>
+          </div>
+          <div class="panel-body">
+            <div style="display:flex;gap:6px;">
+              <button class="btn-subtle" style="flex:1;" onclick="setPolarityMode('sub')">Subtractive Winding</button>
+              <button class="btn-subtle" style="flex:1;" onclick="setPolarityMode('add')">Additive Winding</button>
+            </div>
+            <div class="grid-2" style="gap:6px;">
+              <div class="meter-box"><div class="m-lbl">Primary V_p (H1-H2)</div><div class="m-val" id="pol-vp" style="color:var(--cyan)">230.0</div><div class="m-unit">V</div></div>
+              <div class="meter-box"><div class="m-lbl">Test Meter V_t (H2-X2)</div><div class="m-val" id="pol-vt" style="color:var(--emerald)">115.0</div><div class="m-unit">V</div></div>
+            </div>
+            <div class="tel-card" style="font-size:11px;color:var(--muted);line-height:1.5;" id="polExplain">
+              <strong>Subtractive Polarity:</strong> Since <code>V_t = |V_p - V_s| &lt; V_p</code>, terminals H1 and X1 have the same instantaneous polarity (standard for power transformers &gt; 200 kVA).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- MODE 4: 3-PHASE & VECTOR GROUPS                                     -->
+  <!-- =================================================================== -->
+  <section id="view-three" class="mode-view">
+    <div class="grid-bench">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">3-Phase Connection, IEEE Clock-Face &amp; Waveforms</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn-subtle" id="vg-Yy0" onclick="setVectorGroup('Yy0')">Yy0 (0°)</button>
+            <button class="btn-subtle" id="vg-Dd0" onclick="setVectorGroup('Dd0')">Dd0 (0°)</button>
+            <button class="btn-subtle" id="vg-Yd1" onclick="setVectorGroup('Yd1')">Yd1 (-30°)</button>
+            <button class="btn-subtle" id="vg-Dyn11" onclick="setVectorGroup('Dyn11')">Dyn11 (+30°)</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" style="height:410px;">
+          <canvas id="threeCanvas"></canvas>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-line" style="background:var(--rose)"></span>Phase A / V_ab</span>
+          <span class="leg-item"><span class="leg-line" style="background:var(--amber)"></span>Phase B / V_bc</span>
+          <span class="leg-item"><span class="leg-line" style="background:var(--cyan)"></span>Phase C / V_ca</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">3-Phase Line vs. Phase Calculations</div>
+          <span id="vgBadge" class="badge badge-cyan">Dyn11 (+30°)</span>
+        </div>
+        <div class="panel-body">
+          <div class="ctrl-row">
+            <div class="ctrl-hdr"><label>Primary Line Voltage (V_L1)</label><span id="v-3p-vl">11000 V</span></div>
+            <input type="range" id="r-3p-vl" min="400" max="33000" step="200" value="11000" oninput="set3PParam('VL1', this.value)">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-hdr"><label>3-Phase Rated Power (S_3φ)</label><span id="v-3p-s">500 kVA</span></div>
+            <input type="range" id="r-3p-s" min="50" max="2000" step="50" value="500" oninput="set3PParam('S3p', this.value)">
+          </div>
+          <div class="tel-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div class="tel-card"><div class="tel-lbl">Primary Phase V_ph1</div><div class="tel-val" id="tp-vph1">11000 V</div></div>
+            <div class="tel-card"><div class="tel-lbl">Secondary Phase V_ph2</div><div class="tel-val" id="tp-vph2" style="color:var(--emerald)">230.9 V</div></div>
+            <div class="tel-card"><div class="tel-lbl">Secondary Line V_L2</div><div class="tel-val" id="tp-vl2" style="color:var(--cyan)">400.0 V</div></div>
+            <div class="tel-card"><div class="tel-lbl">Phase Shift (LV vs HV)</div><div class="tel-val" id="tp-shift" style="color:var(--violet)">+30° (11 o'clock)</div></div>
+            <div class="tel-card"><div class="tel-lbl">Primary Line Current I_L1</div><div class="tel-val" id="tp-il1" style="color:var(--amber)">26.2 A</div></div>
+            <div class="tel-card"><div class="tel-lbl">Secondary Line Current I_L2</div><div class="tel-val" id="tp-il2" style="color:var(--emerald)">721.7 A</div></div>
+          </div>
+          <div class="tel-card" style="font-size:11px;color:var(--muted);line-height:1.55;" id="vgNotes">
+            <strong>Dyn11:</strong> Delta primary traps 3rd-harmonic magnetizing currents; grounded Star (wye) secondary provides a neutral for unbalanced single-phase distribution loads with +30° lead.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- MODE 5: LAB CHALLENGES & DATA LOGGER                                -->
+  <!-- =================================================================== -->
+  <section id="view-challenges" class="mode-view">
+    <div class="grid-2">
+      <!-- Auto-Graded Engineering Missions -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Auto-Graded Engineering Missions</div>
+          <span id="missionProgress" class="badge badge-emerald">0 / 5 Completed</span>
+        </div>
+        <div class="panel-body" id="missionList" style="gap:8px;"></div>
+      </div>
+
+      <!-- Data Logger -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Experiment Data Logger</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-primary" onclick="logCurrentPoint()">+ Log Current State</button>
+            <button class="btn-subtle" onclick="clearLog()">Clear</button>
+          </div>
+        </div>
+        <div style="max-height:420px; overflow:auto;">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>#</th><th>Mat</th><th>V1(V)</th><th>Load%</th><th>PF</th><th>V2(V)</th><th>η(%)</th><th>VR(%)</th><th>B_pk(T)</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody">
+              <tr><td colspan="9" style="text-align:center;color:var(--dim);padding:20px;">Click "+ Log Current State" to record operating points.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ============================================================================
+// 1. COMPLEX ARITHMETIC HELPER (Numerically Safe)
+// ============================================================================
+const C = {
+  c: (re, im = 0) => ({ re, im }),
+  add: (a, b) => ({ re: a.re + b.re, im: a.im + b.im }),
+  sub: (a, b) => ({ re: a.re - b.re, im: a.im - b.im }),
+  mul: (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }),
+  div: (a, b) => {
+    const d = b.re * b.re + b.im * b.im;
+    if (d < 1e-12) return { re: 0, im: 0 };
+    return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+  },
+  abs: a => Math.hypot(a.re, a.im),
+  arg: a => Math.atan2(a.im, a.re),
+  parallel: (a, b) => C.div(C.mul(a, b), C.add(a, b))
+};
+
+// ============================================================================
+// 2. CORE MATERIALS & GLOBAL STATE
+// ============================================================================
+const MATERIALS = {
+  CRGO:    { name: 'CRGO Steel',      Bs: 1.85, Br: 1.15, Hc: 28,  eddy: 0.15, hyst: 0.85, k: 0.992, muR: 4500 },
+  IRON:    { name: 'Solid Cast Iron', Bs: 1.45, Br: 0.75, Hc: 180, eddy: 4.50, hyst: 1.60, k: 0.960, muR: 800  },
+  FERRITE: { name: 'MnZn Ferrite',    Bs: 0.42, Br: 0.14, Hc: 15,  eddy: 0.03, hyst: 0.45, k: 0.985, muR: 2500 },
+  AIR:     { name: 'Air Core',        Bs: 50.0, Br: 0.00, Hc: 0.1, eddy: 0.00, hyst: 0.00, k: 0.450, muR: 1    }
+};
+
+const S = {
+  mode: 'bench',
+  benchSubTab: 'scope',
+  material: 'CRGO',
+  V1: 230, f: 50, N1: 400, N2: 200,
+  Srated: 5000,
+  loadPct: 75,
+  pfSlider: 38, // 0=0.2 lag, 50=1.0 unity, 100=0.2 lead
+  tapPct: 0,    // -5, -2.5, 0, +2.5, +5
+  R1: 0.21, X1_50: 0.42, R2p: 0.21, X2p_50: 0.42,
+  Rc_base: 950, Xm_base: 280,
+  cbPrimary: true,
+  cbSecondary: true,
+  // Inrush transient
+  closeAngle: 0,
+  phiRes: 0.4,
+  inrushActive: false,
+  inrushElapsed: 10,
+  inrushPeakA: 0,
+  // Thermal ODE
+  thermalIR: false,
+  fanOn: false,
+  Tcore: 32, Twdg: 34,
+  // Audio
+  audioOn: false,
+  // Scope
+  scopePlaying: true,
+  timebase: 0.01,
+  animTime: 0,
+  lastTs: performance.now(),
+  // Polarity & 3-Phase
+  polarityMode: 'sub',
+  vg: 'Dyn11',
+  VL1_3p: 11000,
+  S3p: 500,
+  // Draggable Probe (normalized 0..1 coordinates on cutawayCanvas)
+  probe: { x: 0.50, y: 0.28, dragging: false }
+};
+
+let R = {}; // Computed physics results
+let logRows = [];
+const missionsDone = [false, false, false, false, false];
+
+// ============================================================================
+// 3. NONLINEAR B-H HYSTERESIS & EXACT T-EQUIVALENT CIRCUIT SOLVER
+// ============================================================================
+function getPFInfo(slider) {
+  const s = Number(slider);
+  if (s < 50) {
+    const pf = 0.2 + (s / 50) * 0.8;
+    return { pf, type: 'LAG', phi: Math.acos(pf) };
+  } else if (s === 50) {
+    return { pf: 1.0, type: 'UNITY', phi: 0 };
+  } else {
+    const pf = 1.0 - ((s - 50) / 50) * 0.8;
+    return { pf, type: 'LEAD', phi: -Math.acos(pf) };
+  }
+}
+
+// Smooth tanh-based B(H) branch (dir: +1 ascending, -1 descending)
+function evalBH(H, mat, dir) {
+  if (mat.muR <= 1) return Math.max(-5, Math.min(5, 4e-7 * Math.PI * H * 1500)); // scaled air
+  const Hs = mat.Hc * 2.2 + 25;
+  const shift = dir * mat.Hc;
+  return mat.Bs * Math.tanh((H - shift) / Hs) + 0.00018 * H;
+}
+
+// Inverse H(B) for magnetizing current waveform & inrush saturation
+function evalHB(B, mat) {
+  if (mat.muR <= 1) return B * 600;
+  const ratio = Math.max(-0.996, Math.min(0.996, B / (mat.Bs * 1.04)));
+  const Hs = mat.Hc * 2.2 + 25;
+  return Hs * Math.atanh(ratio);
+}
+
+function solvePhysics() {
+  const mat = MATERIALS[S.material];
+  const a_nom = S.N1 / S.N2;
+  const a = a_nom * (1 + S.tapPct / 100);
+  const { pf, type: pfType, phi } = getPFInfo(S.pfSlider);
+  const fRatio = S.f / 50;
+
+  // Core cross-section Area A_c = 0.0020 m^2 -> nominal B_pk ~ 1.30 T at 230V, 50Hz, 400 turns
+  const Ac = 0.0020;
+  const V1_eff = S.cbPrimary ? S.V1 : 0;
+  const phiM = V1_eff / (4.44 * S.f * S.N1); // Webers
+  const Bpk = phiM / Ac; // Tesla
+  const satRatio = mat.muR > 1 ? Bpk / mat.Bs : 0;
+  const isSaturated = mat.muR > 1 && satRatio > 0.88;
+
+  // Core loss model: Physt ~ f * B^1.6, Peddy ~ f^2 * B^2
+  const bNorm = Bpk / 1.30;
+  const Physt = S.cbPrimary ? (38 * mat.hyst * fRatio * Math.pow(Math.max(0, bNorm), 1.6)) : 0;
+  const Peddy = S.cbPrimary ? (16 * mat.eddy * fRatio * fRatio * bNorm * bNorm) : 0;
+  const Pcore = Physt + Peddy;
+
+  // Dynamic shunt branch Rc || jXm (Xm drops sharply in saturation)
+  const Rc = (S.cbPrimary && Pcore > 0.05) ? (V1_eff * V1_eff) / Pcore : 1e6;
+  const satDrop = isSaturated ? 1 / (1 + 14 * Math.pow(satRatio - 0.85, 2)) : 1;
+  const Xm = (mat.muR <= 1 ? 18 : S.Xm_base * (mat.muR / 4500)) * fRatio * satDrop;
+
+  // Series impedances (leakage scales with 1 - k)
+  const leakScale = (1 - mat.k) / (1 - 0.992);
+  const Z1 = C.c(S.R1, S.X1_50 * fRatio * leakScale);
+  const Z2p = C.c(S.R2p, S.X2p_50 * fRatio * leakScale);
+  const Zm = C.parallel(C.c(Rc, 0), C.c(0, Math.max(2, Xm)));
+
+  // Referred Load Impedance Z_L'
+  const loadOpen = !S.cbSecondary || S.loadPct <= 0.1;
+  let ZLp = C.c(1e9, 0);
+  if (!loadOpen) {
+    const V2_nom = S.V1 / a;
+    const I2_rated = S.Srated / Math.max(1, V2_nom);
+    const I2_target = (S.loadPct / 100) * I2_rated;
+    const ZL_mag = V2_nom / Math.max(0.01, I2_target);
+    const ZLp_mag = ZL_mag * a * a;
+    ZLp = C.c(ZLp_mag * Math.cos(phi), ZLp_mag * Math.sin(phi));
+  }
+
+  // Exact T-Equivalent Circuit Solution
+  const Z_sec_branch = C.add(Z2p, ZLp);
+  const Z_par = C.parallel(Zm, Z_sec_branch);
+  const Z_in = C.add(Z1, Z_par);
+
+  const V1c = C.c(V1_eff, 0);
+  const I1c = S.cbPrimary ? C.div(V1c, Z_in) : C.c(0, 0);
+  const E1c = C.sub(V1c, C.mul(I1c, Z1));
+  const I0c = S.cbPrimary ? C.div(E1c, Zm) : C.c(0, 0);
+  const I2pc = S.cbPrimary ? C.div(E1c, Z_sec_branch) : C.c(0, 0);
+  const V2pc = loadOpen ? E1c : C.mul(I2pc, ZLp);
+
+  const V2 = C.abs(V2pc) / a;
+  const E2 = C.abs(E1c) / a;
+  const I1 = C.abs(I1c);
+  const I2 = C.abs(I2pc) * a;
+  const I0 = C.abs(I0c);
+  const Ic = S.cbPrimary ? C.abs(E1c) / Rc : 0;
+  const Im = S.cbPrimary ? C.abs(E1c) / Math.max(2, Xm) : 0;
+
+  // Powers
+  const S_out = V2 * I2;
+  const Pout = loadOpen ? 0 : S_out * Math.cos(phi);
+  const Qout = loadOpen ? 0 : S_out * Math.sin(phi);
+  const Pcu = I1 * I1 * S.R1 + C.abs(I2pc) * C.abs(I2pc) * S.R2p;
+  const Pin = Pout + Pcore + Pcu;
+  const eff = (Pout > 0.1 && Pin > 0.1) ? (Pout / Pin) * 100 : 0;
+
+  // No-load V2 (for exact %VR)
+  const V2_nl = S.cbPrimary ? (C.abs(C.div(C.mul(V1c, Zm), C.add(Z1, Zm))) / a) : 0;
+  const vr = (!loadOpen && V2 > 0.1) ? ((V2_nl - V2) / V2) * 100 : 0;
+
+  // Compute Magnetizing Current Waveform & DFT Harmonics (1st, 3rd, 5th, 7th)
+  const Nsamp = 64;
+  const imWave = [];
+  for (let i = 0; i < Nsamp; i++) {
+    const th = (2 * Math.PI * i) / Nsamp;
+    const Bt = Bpk * Math.sin(th);
+    imWave.push(evalHB(Bt, mat) / Math.max(1, S.N1) * 0.45);
+  }
+  const harm = [1, 3, 5, 7].map(h => {
+    let re = 0, im = 0;
+    for (let n = 0; n < Nsamp; n++) {
+      const ang = (2 * Math.PI * h * n) / Nsamp;
+      re += imWave[n] * Math.cos(ang);
+      im -= imWave[n] * Math.sin(ang);
+    }
+    return (2 / Nsamp) * Math.hypot(re, im);
+  });
+  const h1 = Math.max(1e-6, harm[0]);
+  const thd = (Math.hypot(harm[1], harm[2], harm[3]) / h1) * 100;
+
+  // Full-load Pcu estimate for Max Efficiency mission check
+  const I1_rated = S.Srated / Math.max(1, S.V1);
+  const Pcu_FL = I1_rated * I1_rated * (S.R1 + S.R2p);
+
+  R = {
+    mat, a, pf, pfType, phi, phiM, Bpk, satRatio, isSaturated,
+    isOverload: S.loadPct > 100 && S.cbSecondary && S.cbPrimary,
+    Physt, Peddy, Pcore, Pcu, Pcu_FL, Pout, Qout, S_out, Pin, eff, vr,
+    V1: V1_eff, V2, E1: C.abs(E1c), E2, I1, I2, I0, Ic, Im,
+    Rc, Xm, Z1, Z2p, harm, thd,
+    I1c, I2pc, E1c, V2pc, I0c
+  };
+
+  updateReadouts();
+  checkMissions();
+}
+
+// ============================================================================
+// 4. UI READOUTS & CONTROLS
+// ============================================================================
+function updateReadouts() {
+  document.getElementById('t-v12').textContent = `${R.V1.toFixed(0)} / ${R.V2.toFixed(1)} V`;
+  document.getElementById('t-i12').textContent = `${R.I1.toFixed(2)} / ${R.I2.toFixed(2)} A`;
+  document.getElementById('t-i0').textContent = `${R.I0.toFixed(2)} A`;
+  document.getElementById('t-bpk').textContent = `${R.Bpk.toFixed(2)} T`;
+  document.getElementById('t-eff').textContent = `${R.eff.toFixed(1)}%`;
+  document.getElementById('t-vr').textContent = `${R.vr.toFixed(2)}%`;
+  document.getElementById('t-pcore').textContent = `${R.Pcore.toFixed(1)} W`;
+  document.getElementById('t-pcu').textContent = `${R.Pcu.toFixed(1)} W`;
+  document.getElementById('t-spq').textContent = `${(R.S_out/1000).toFixed(2)}kVA / ${(R.Pout/1000).toFixed(2)}kW`;
+
+  document.getElementById('v-v1').textContent = `${S.V1} V`;
+  document.getElementById('v-f').textContent = `${S.f} Hz`;
+  document.getElementById('v-n1').textContent = S.N1;
+  document.getElementById('v-n2').textContent = S.N2;
+  document.getElementById('v-load').textContent = `${S.loadPct}%`;
+  document.getElementById('v-pf').textContent = `${R.pf.toFixed(2)} ${R.pfType}`;
+  document.getElementById('v-tap').textContent = `${S.tapPct > 0 ? '+' : ''}${S.tapPct.toFixed(1)}%`;
+  document.getElementById('v-theta').textContent = `${S.closeAngle}°`;
+  document.getElementById('v-phires').textContent = `${S.phiRes >= 0 ? '+' : ''}${S.phiRes.toFixed(2)} pu`;
+
+  // Sync B-H tab sliders
+  document.getElementById('r-bh-v1').value = S.V1;
+  document.getElementById('v-bh-v1').textContent = `${S.V1} V`;
+  document.getElementById('r-bh-f').value = S.f;
+  document.getElementById('v-bh-f').textContent = `${S.f} Hz`;
+  document.getElementById('bhMatBadge').textContent = `${R.mat.name} | Bs=${R.mat.Bs}T`;
+  document.getElementById('thdBadge').textContent = `THD: ${R.thd.toFixed(1)}%`;
+
+  // Badges
+  const tBadge = document.getElementById('badgeType');
+  tBadge.textContent = S.N1 > S.N2 ? 'STEP-DOWN' : (S.N1 < S.N2 ? 'STEP-UP' : 'ISOLATION');
+  document.getElementById('badgeMat').textContent = R.mat.name.toUpperCase();
+  document.getElementById('badgeSat').style.display = R.isSaturated ? 'inline-block' : 'none';
+  document.getElementById('badgeOvl').style.display = R.isOverload ? 'inline-block' : 'none';
+  document.getElementById('badgeTemp').style.display = (S.Twdg > 95 || S.Tcore > 95) ? 'inline-block' : 'none';
+
+  updateBenchVizLegend();
+}
+
+function setParam(k, v) {
+  S[k] = parseFloat(v);
+  if (k === 'V1') document.getElementById('r-v1').value = S.V1;
+  if (k === 'f') document.getElementById('r-f').value = S.f;
+  solvePhysics();
+  updateAudioTone();
+}
+
+function setCoreMaterial(m) {
+  S.material = m;
+  solvePhysics();
+  updateAudioTone();
+  showToast(`Core material set to ${MATERIALS[m].name}`);
+}
+
+function setTap(pct) {
+  S.tapPct = pct;
+  playClickSound(620);
+  solvePhysics();
+  showToast(`OLTC Tap set to ${pct > 0 ? '+' : ''}${pct}%`);
+}
+
+function togglePrimaryBreaker() {
+  S.cbPrimary = !S.cbPrimary;
+  playClickSound(S.cbPrimary ? 340 : 220);
+  if (S.cbPrimary) triggerEnergize(true);
+  else { S.inrushActive = false; solvePhysics(); }
+}
+
+function toggleSecondaryBreaker() {
+  S.cbSecondary = !S.cbSecondary;
+  playClickSound(420);
+  solvePhysics();
+}
+
+function triggerEnergize(alreadyClosed = false) {
+  if (!alreadyClosed) {
+    S.cbPrimary = true;
+    playClickSound(300);
+  }
+  S.inrushActive = true;
+  S.inrushElapsed = 0;
+  // Estimate peak inrush current for display & mission check
+  const thRad = (S.closeAngle * Math.PI) / 180;
+  const maxPhiPU = Math.abs(Math.cos(thRad) + S.phiRes) + 1.0;
+  const peakB = R.Bpk * maxPhiPU;
+  const peakH = evalHB(peakB, R.mat);
+  S.inrushPeakA = Math.abs(peakH / Math.max(1, S.N1) * 0.45) + R.I1 * 1.414;
+  document.getElementById('inrushPeakBadge').textContent = `Peak: ${S.inrushPeakA.toFixed(1)} A`;
+  playInrushThump(Math.min(1, S.inrushPeakA / 120));
+  solvePhysics();
+  showToast(`Breaker closed at ${S.closeAngle}° | Peak Inrush: ${S.inrushPeakA.toFixed(1)} A`);
+}
+
+function setMode(m) {
+  S.mode = m;
+  document.querySelectorAll('.mode-view').forEach(el => el.classList.remove('active'));
+  document.getElementById(`view-${m}`).classList.add('active');
+  document.querySelectorAll('.mode-btn').forEach((b, idx) => {
+    const modes = ['bench', 'bh', 'tests', 'three', 'challenges'];
+    b.classList.toggle('active', modes[idx] === m);
+  });
+  if (m === 'tests') updateLabTests();
+  if (m === 'three') update3PReadouts();
+  setTimeout(resizeAllCanvases, 20);
+}
+
+function setBenchSubTab(tab) {
+  S.benchSubTab = tab;
+  ['scope', 'eff', 'vr', 'phasor', 'tcircuit'].forEach(t => {
+    document.getElementById(`st-${t}`).classList.toggle('active', t === tab);
+  });
+  document.getElementById('scopeToolbar').style.display = tab === 'scope' ? 'flex' : 'none';
+  updateBenchVizLegend();
+}
+
+function toggleScopePlay() {
+  S.scopePlaying = !S.scopePlaying;
+  document.getElementById('btnScopePlay').textContent = S.scopePlaying ? '⏸ Pause' : '▶ Play';
+}
+
+function toggleThermal() {
+  S.thermalIR = !S.thermalIR;
+  const b = document.getElementById('btnThermal');
+  b.textContent = `🌡️ Thermal IR: ${S.thermalIR ? 'ON' : 'OFF'}`;
+  b.classList.toggle('active-rose', S.thermalIR);
+}
+
+function toggleFan() {
+  S.fanOn = !S.fanOn;
+  const b = document.getElementById('btnFan');
+  b.textContent = `🌀 Fan: ${S.fanOn ? 'ON' : 'OFF'}`;
+  b.classList.toggle('active-cyan', S.fanOn);
+}
+
+function updateBenchVizLegend() {
+  const el = document.getElementById('benchVizLegend');
+  if (S.benchSubTab === 'scope') {
+    el.innerHTML = `
+      <span class="leg-item"><span class="leg-line" style="background:var(--cyan)"></span>V1(t)</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--emerald)"></span>V2(t)</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--amber)"></span>I1(t) / Inrush</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--violet)"></span>Φ(t) Flux</span>`;
+  } else if (S.benchSubTab === 'eff') {
+    el.innerHTML = `
+      <span class="leg-item"><span class="leg-line" style="background:var(--emerald)"></span>Efficiency η (%)</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--rose)"></span>Pcore (Const)</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--amber)"></span>Pcu (∝ I²)</span>`;
+  } else if (S.benchSubTab === 'vr') {
+    el.innerHTML = `
+      <span class="leg-item"><span class="leg-line" style="background:var(--cyan)"></span>% Voltage Regulation vs. PF</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--amber)"></span>Operating Point (${R.vr.toFixed(2)}%)</span>`;
+  } else if (S.benchSubTab === 'phasor') {
+    el.innerHTML = `
+      <span class="leg-item"><span class="leg-line" style="background:var(--violet)"></span>Φm (Ref)</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--cyan)"></span>E1 / V1</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--emerald)"></span>V2</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--amber)"></span>I2 (φ=${(R.phi*180/Math.PI).toFixed(1)}°)</span>`;
+  } else {
+    el.innerHTML = `<span class="leg-item">Exact T-Equivalent Circuit Referred to Primary (a = ${R.a.toFixed(3)})</span>`;
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.style.display = 'flex';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+// ============================================================================
+// 5. WEB AUDIO API SYNTHESIS (2*f Hum + Saturation Buzz + Mechanical Clicks)
+// ============================================================================
+let audioCtx = null, humOsc1, humOsc2, humOsc3, humGain, buzzGain;
+
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC();
+  humGain = audioCtx.createGain();
+  buzzGain = audioCtx.createGain();
+  humGain.gain.value = 0;
+  buzzGain.gain.value = 0;
+
+  humOsc1 = audioCtx.createOscillator(); humOsc1.type = 'sine';
+  humOsc2 = audioCtx.createOscillator(); humOsc2.type = 'triangle';
+  humOsc3 = audioCtx.createOscillator(); humOsc3.type = 'sawtooth';
+
+  const lpf = audioCtx.createBiquadFilter();
+  lpf.type = 'lowpass'; lpf.frequency.value = 420;
+
+  humOsc1.connect(humGain);
+  humOsc2.connect(buzzGain);
+  humOsc3.connect(buzzGain);
+  buzzGain.connect(lpf);
+  lpf.connect(humGain);
+  humGain.connect(audioCtx.destination);
+
+  humOsc1.start(); humOsc2.start(); humOsc3.start();
+}
+
+function toggleAudio() {
+  S.audioOn = !S.audioOn;
+  const btn = document.getElementById('btnAudio');
+  btn.textContent = S.audioOn ? '🔊 Audio Hum: ON' : '🔇 Audio Hum: OFF';
+  btn.classList.toggle('active-amber', S.audioOn);
+  if (S.audioOn) {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  updateAudioTone();
+}
+
+function updateAudioTone() {
+  if (!audioCtx || !humGain) return;
+  const now = audioCtx.currentTime;
+  if (!S.audioOn || !S.cbPrimary) {
+    humGain.gain.setTargetAtTime(0, now, 0.05);
+    return;
+  }
+  const f2 = S.f * 2; // 100Hz for 50Hz, 120Hz for 60Hz
+  humOsc1.frequency.setTargetAtTime(f2, now, 0.04);
+  humOsc2.frequency.setTargetAtTime(f2 * 2, now, 0.04);
+  humOsc3.frequency.setTargetAtTime(f2 * 3, now, 0.04);
+  const baseVol = Math.min(0.14, 0.03 + 0.06 * (R.Bpk / 1.5));
+  const buzzVol = R.isSaturated ? Math.min(0.16, 0.04 + 0.18 * (R.satRatio - 0.85)) : 0.015;
+  humGain.gain.setTargetAtTime(baseVol, now, 0.05);
+  buzzGain.gain.setTargetAtTime(buzzVol, now, 0.05);
+}
+
+function playClickSound(freq = 400) {
+  if (!S.audioOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.exponentialRampToValueAtTime(80, now + 0.035);
+  g.gain.setValueAtTime(0.12, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.045);
+}
+
+function playInrushThump(intensity = 0.7) {
+  if (!S.audioOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(95, now);
+  osc.frequency.exponentialRampToValueAtTime(38, now + 0.25);
+  g.gain.setValueAtTime(0.25 * intensity, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.3);
+}
+
+// ============================================================================
+// 6. MODE 3: VIRTUAL LAB TESTS (OC / SC / POLARITY)
+// ============================================================================
+let measuredLab = { Rc: 950, Xm: 280, Req: 0.42, Xeq: 0.84 };
+
+function updateLabTests() {
+  // OC Test
+  const V0 = parseFloat(document.getElementById('oc-variac').value);
+  document.getElementById('oc-v-lbl').textContent = `${V0.toFixed(0)} V`;
+  const Rc_true = R.Rc || 950;
+  const Xm_true = R.Xm || 280;
+  const Ic = V0 / Rc_true;
+  const Im = V0 / Xm_true;
+  const I0 = Math.hypot(Ic, Im);
+  const W0 = V0 * Ic;
+  const pf0 = (V0 * I0 > 1e-4) ? W0 / (V0 * I0) : 0;
+
+  document.getElementById('oc-v').textContent = V0.toFixed(1);
+  document.getElementById('oc-i').textContent = I0.toFixed(2);
+  document.getElementById('oc-w').textContent = W0.toFixed(1);
+  document.getElementById('oc-pf').textContent = pf0.toFixed(3);
+  document.getElementById('oc-rc').textContent = `${Rc_true.toFixed(1)} Ω`;
+  document.getElementById('oc-xm').textContent = `${Xm_true.toFixed(1)} Ω`;
+  document.getElementById('oc-pc').textContent = `${W0.toFixed(1)} W`;
+
+  // SC Test
+  const Vsc = parseFloat(document.getElementById('sc-variac').value);
+  document.getElementById('sc-v-lbl').textContent = `${Vsc.toFixed(1)} V`;
+  const Req_true = S.R1 + S.R2p;
+  const Xeq_true = (S.X1_50 + S.X2p_50) * (S.f / 50);
+  const Zeq_true = Math.hypot(Req_true, Xeq_true);
+  let Isc = Vsc / Math.max(0.05, Zeq_true);
+  const tripped = Isc > 32;
+  const tripBadge = document.getElementById('scTripBadge');
+  if (tripped) {
+    Isc = 0;
+    tripBadge.textContent = '⚠ OVERCURRENT TRIP!';
+    tripBadge.className = 'badge badge-rose';
+  } else {
+    tripBadge.textContent = 'HV Excited, LV Short';
+    tripBadge.className = 'badge badge-amber';
+  }
+  const Wsc = Isc * Isc * Req_true;
+  document.getElementById('sc-v').textContent = Vsc.toFixed(1);
+  document.getElementById('sc-i').textContent = Isc.toFixed(2);
+  document.getElementById('sc-w').textContent = Wsc.toFixed(1);
+  document.getElementById('sc-zeq').textContent = `${Zeq_true.toFixed(3)} Ω`;
+  document.getElementById('sc-req').textContent = `${Req_true.toFixed(3)} Ω`;
+  document.getElementById('sc-xeq').textContent = `${Xeq_true.toFixed(3)} Ω`;
+
+  measuredLab = { Rc: Rc_true, Xm: Xm_true, Req: Req_true, Xeq: Xeq_true };
+  updatePolarityUI();
+}
+
+function resetLabTests() {
+  document.getElementById('oc-variac').value = 230;
+  document.getElementById('sc-variac').value = 19.5;
+  updateLabTests();
+}
+
+function applyLabTestsToBench() {
+  S.Rc_base = measuredLab.Rc;
+  S.Xm_base = measuredLab.Xm;
+  S.R1 = measuredLab.Req / 2;
+  S.R2p = measuredLab.Req / 2;
+  S.X1_50 = measuredLab.Xeq / 2;
+  S.X2p_50 = measuredLab.Xeq / 2;
+  solvePhysics();
+  setMode('bench');
+  showToast('Measured OC & SC parameters applied to Main Bench!');
+}
+
+function setPolarityMode(m) {
+  S.polarityMode = m;
+  updatePolarityUI();
+}
+
+function updatePolarityUI() {
+  const Vp = S.V1;
+  const Vs = S.V1 / (S.N1 / S.N2);
+  const Vt = S.polarityMode === 'sub' ? Math.abs(Vp - Vs) : (Vp + Vs);
+  document.getElementById('pol-vp').textContent = Vp.toFixed(1);
+  document.getElementById('pol-vt').textContent = Vt.toFixed(1);
+  const b = document.getElementById('polBadge');
+  b.textContent = S.polarityMode === 'sub' ? 'SUBTRACTIVE' : 'ADDITIVE';
+  b.className = S.polarityMode === 'sub' ? 'badge badge-emerald' : 'badge badge-amber';
+  document.getElementById('polExplain').innerHTML = S.polarityMode === 'sub'
+    ? `<strong>Subtractive Polarity:</strong> <code>V_t = |V_p - V_s| = ${Vt.toFixed(1)} V &lt; V_p</code>. H1 and X1 are adjacent with identical instantaneous polarity.`
+    : `<strong>Additive Polarity:</strong> <code>V_t = V_p + V_s = ${Vt.toFixed(1)} V &gt; V_p</code>. H1 and X1 are diagonally opposite (common in small distribution transformers).`;
+}
+
+// ============================================================================
+// 7. MODE 4: 3-PHASE & VECTOR GROUPS
+// ============================================================================
+const VG_INFO = {
+  Yy0:   { shift: 0,   clock: 0,  pConn: 'Y', sConn: 'Y', note: 'Yy0: 0° phase shift. Both windings Star-connected. Sensitive to 3rd harmonics without tertiary delta.' },
+  Dd0:   { shift: 0,   clock: 0,  pConn: 'D', sConn: 'D', note: 'Dd0: 0° phase shift. Both Delta-connected. Circulates 3rd harmonics internally; no neutral available.' },
+  Yd1:   { shift: -30, clock: 1,  pConn: 'Y', sConn: 'D', note: 'Yd1: Secondary lags primary by 30° (1 o\'clock). Common for step-down substation transformers.' },
+  Dyn11: { shift: 30,  clock: 11, pConn: 'D', sConn: 'Y', note: 'Dyn11: Secondary leads primary by 30° (11 o\'clock). Standard distribution transformer with grounded neutral.' }
+};
+
+function setVectorGroup(vg) {
+  S.vg = vg;
+  update3PReadouts();
+}
+
+function set3PParam(k, v) {
+  if (k === 'VL1') S.VL1_3p = parseFloat(v);
+  if (k === 'S3p') S.S3p = parseFloat(v);
+  update3PReadouts();
+}
+
+function update3PReadouts() {
+  const info = VG_INFO[S.vg];
+  const RT3 = Math.sqrt(3);
+  const VL1 = S.VL1_3p;
+  const Vph1 = info.pConn === 'Y' ? VL1 / RT3 : VL1;
+  // Assume turns ratio yields 400V secondary line voltage at 11kV primary
+  const turnsRatio = (info.pConn === 'Y' ? 11000 / RT3 : 11000) / (info.sConn === 'Y' ? 400 / RT3 : 400);
+  const Vph2 = Vph1 / turnsRatio;
+  const VL2 = info.sConn === 'Y' ? Vph2 * RT3 : Vph2;
+  const IL1 = (S.S3p * 1000) / (RT3 * VL1);
+  const IL2 = (S.S3p * 1000) / (RT3 * VL2);
+
+  document.getElementById('v-3p-vl').textContent = `${VL1} V`;
+  document.getElementById('v-3p-s').textContent = `${S.S3p} kVA`;
+  document.getElementById('vgBadge').textContent = `${S.vg} (${info.shift >= 0 ? '+' : ''}${info.shift}°)`;
+  document.getElementById('tp-vph1').textContent = `${Vph1.toFixed(1)} V`;
+  document.getElementById('tp-vph2').textContent = `${Vph2.toFixed(1)} V`;
+  document.getElementById('tp-vl2').textContent = `${VL2.toFixed(1)} V`;
+  document.getElementById('tp-shift').textContent = `${info.shift >= 0 ? '+' : ''}${info.shift}° (${info.clock} o'clock)`;
+  document.getElementById('tp-il1').textContent = `${IL1.toFixed(1)} A`;
+  document.getElementById('tp-il2').textContent = `${IL2.toFixed(1)} A`;
+  document.getElementById('vgNotes').innerHTML = `<strong>${S.vg}:</strong> ${info.note}`;
+}
+
+// ============================================================================
+// 8. MODE 5: AUTO-GRADED CHALLENGES & DATA LOGGER
+// ============================================================================
+const MISSIONS = [
+  { id: 0, title: '1. Maximum Efficiency Point', desc: 'Adjust Load % until Copper Loss matches Core Loss (|Pcu - Pcore| < 8 W) with η > 93%.' },
+  { id: 1, title: '2. Zero Voltage Regulation', desc: 'Use a Leading Power Factor under Load ≥ 50% to achieve |%VR| ≤ 0.5%.' },
+  { id: 2, title: '3. Zero-Inrush Point-on-Wave Switching', desc: 'Energize the breaker near peak voltage (θ = 90° ± 10°, Φ_res = 0) so Inrush Peak < 45 A.' },
+  { id: 3, title: '4. Tap Changer Voltage Recovery', desc: 'Under heavy lagging load (≥ 100%, PF ≤ 0.8 LAG), use the OLTC Tap Changer to recover V2 within ±1.5% of nominal V1/(N1/N2).' },
+  { id: 4, title: '5. Low-Loss Core Optimization', desc: 'Select Laminated CRGO Steel and operate below saturation (B_pk < 1.35 T) with Pcore < 58 W.' }
+];
+
+function checkMissions() {
+  if (S.cbPrimary && S.cbSecondary && S.loadPct > 10 && Math.abs(R.Pcu - R.Pcore) < 8 && R.eff > 93) missionsDone[0] = true;
+  if (S.cbPrimary && S.cbSecondary && S.loadPct >= 50 && R.pfType === 'LEAD' && Math.abs(R.vr) <= 0.5) missionsDone[1] = true;
+  if (S.inrushPeakA > 0 && S.inrushPeakA < 45 && Math.abs(S.closeAngle - 90) <= 10) missionsDone[2] = true;
+  const v2Nom = S.V1 / (S.N1 / S.N2);
+  if (S.cbPrimary && S.cbSecondary && S.loadPct >= 100 && R.pfType === 'LAG' && R.pf <= 0.82 && S.tapPct !== 0 && Math.abs(R.V2 - v2Nom) / v2Nom <= 0.015) missionsDone[3] = true;
+  if (S.cbPrimary && S.material === 'CRGO' && R.Bpk < 1.35 && R.Pcore < 58) missionsDone[4] = true;
+
+  renderMissions();
+}
+
+function renderMissions() {
+  const doneCount = missionsDone.filter(Boolean).length;
+  document.getElementById('missionProgress').textContent = `${doneCount} / 5 Completed`;
+  const list = document.getElementById('missionList');
+  list.innerHTML = MISSIONS.map((m, i) => `
+    <div class="mission-card ${missionsDone[i] ? 'done' : ''}">
+      <div>
+        <div style="font-weight:700;font-size:12px;color:#f8fafc;">${m.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${m.desc}</div>
+      </div>
+      <div class="mission-check">✓</div>
+    </div>
+  `).join('');
+}
+
+function logCurrentPoint() {
+  logRows.push({
+    idx: logRows.length + 1,
+    mat: S.material,
+    V1: R.V1.toFixed(1),
+    load: S.loadPct,
+    pf: `${R.pf.toFixed(2)} ${R.pfType}`,
+    V2: R.V2.toFixed(2),
+    eff: R.eff.toFixed(2),
+    vr: R.vr.toFixed(2),
+    bpk: R.Bpk.toFixed(3),
+    pcore: R.Pcore.toFixed(1),
+    pcu: R.Pcu.toFixed(1)
+  });
+  renderLogTable();
+  showToast(`Logged operating point #${logRows.length}`);
+}
+
+function clearLog() {
+  logRows = [];
+  renderLogTable();
+}
+
+function renderLogTable() {
+  const tb = document.getElementById('logTableBody');
+  if (!logRows.length) {
+    tb.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--dim);padding:20px;">Click "+ Log Current State" to record operating points.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = logRows.map(r => `
+    <tr>
+      <td>${r.idx}</td><td>${r.mat}</td><td>${r.V1}</td><td>${r.load}%</td>
+      <td>${r.pf}</td><td style="color:var(--cyan)">${r.V2}</td>
+      <td style="color:var(--emerald)">${r.eff}%</td><td>${r.vr}%</td><td>${r.bpk}</td>
+    </tr>
+  `).join('');
+}
+
+function exportCSV() {
+  if (!logRows.length) logCurrentPoint();
+  const hdr = 'Index,Material,V1_V,Load_Pct,PF,V2_V,Efficiency_Pct,VR_Pct,Bpk_T,Pcore_W,Pcu_W\n';
+  const body = logRows.map(r => `${r.idx},${r.mat},${r.V1},${r.load},${r.pf},${r.V2},${r.eff},${r.vr},${r.bpk},${r.pcore},${r.pcu}`).join('\n');
+  const blob = new Blob([hdr + body], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'transformer_pro_lab_data.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported CSV data log!');
+}
+
+// ============================================================================
+// 9. CANVAS SETUP & POINTER INTERACTIVITY (Breakers, OLTC, Draggable Probe)
+// ============================================================================
+const canvases = ['cutawayCanvas', 'benchVizCanvas', 'bhCanvas', 'fftCanvas', 'threeCanvas'];
+
+function resizeAllCanvases() {
+  const dpr = window.devicePixelRatio || 1;
+  canvases.forEach(id => {
+    const c = document.getElementById(id);
+    if (!c || !c.parentElement) return;
+    const rect = c.parentElement.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    c.width = Math.round(rect.width * dpr);
+    c.height = Math.round(rect.height * dpr);
+    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  });
+}
+
+// Hitboxes updated during cutaway draw
+let hitboxes = { cb1: null, cb2: null, tap: null };
+
+function setupCutawayPointerEvents() {
+  const c = document.getElementById('cutawayCanvas');
+  const getPos = e => {
+    const r = c.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+  };
+  const inBox = (p, b) => b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+
+  c.addEventListener('pointerdown', e => {
+    const p = getPos(e);
+    const px = S.probe.x * p.w, py = S.probe.y * p.h;
+    if (Math.hypot(p.x - px, p.y - py) < 22) {
+      S.probe.dragging = true;
+      c.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (inBox(p, hitboxes.cb1)) { togglePrimaryBreaker(); return; }
+    if (inBox(p, hitboxes.cb2)) { toggleSecondaryBreaker(); return; }
+    if (inBox(p, hitboxes.tap)) {
+      const steps = [-5, -2.5, 0, 2.5, 5];
+      const next = steps[(steps.indexOf(S.tapPct) + 1) % steps.length];
+      setTap(next);
+      return;
+    }
+  });
+
+  c.addEventListener('pointermove', e => {
+    const p = getPos(e);
+    if (S.probe.dragging) {
+      S.probe.x = Math.max(0.06, Math.min(0.94, p.x / p.w));
+      S.probe.y = Math.max(0.10, Math.min(0.90, p.y / p.h));
+      c.style.cursor = 'grabbing';
+      return;
+    }
+    const px = S.probe.x * p.w, py = S.probe.y * p.h;
+    if (Math.hypot(p.x - px, p.y - py) < 22) c.style.cursor = 'grab';
+    else if (inBox(p, hitboxes.cb1) || inBox(p, hitboxes.cb2) || inBox(p, hitboxes.tap)) c.style.cursor = 'pointer';
+    else c.style.cursor = 'default';
+  });
+
+  c.addEventListener('pointerup', () => { S.probe.dragging = false; });
+}
+
+// Ironbow thermal color helper (0..1 -> rgb)
+function ironbowColor(norm, alpha = 0.72) {
+  const t = Math.max(0, Math.min(1, norm));
+  const r = Math.round(255 * Math.min(1, t * 2.2));
+  const g = Math.round(255 * Math.max(0, Math.min(1, (t - 0.38) * 1.8)));
+  const b = Math.round(255 * Math.max(0, Math.sin(t * Math.PI * 1.2) * (1 - t * 0.7)));
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ============================================================================
+// 10. CANVAS RENDERERS
+// ============================================================================
+function drawCutaway(t) {
+  const c = document.getElementById('cutawayCanvas');
+  const w = c.clientWidth, h = c.clientHeight;
+  if (w < 10) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w * 0.5, cy = h * 0.52;
+  const coreW = Math.min(250, w * 0.36);
+  const coreH = Math.min(185, h * 0.58);
+  const limb = Math.max(24, coreW * 0.15);
+  const lx = cx - coreW / 2, ty = cy - coreH / 2;
+
+  const omega = 2 * Math.PI * (S.f / 50) * 1.1;
+  const fluxSin = S.cbPrimary ? Math.sin(omega * t) : 0;
+
+  // 1. Core Body
+  ctx.save();
+  if (S.material === 'AIR') {
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = 'rgba(148,163,184,0.4)';
+    ctx.strokeRect(lx, ty, coreW, coreH);
+    ctx.setLineDash([]);
+  } else {
+    ctx.fillStyle = S.material === 'FERRITE' ? '#18181b' : (S.material === 'IRON' ? '#27272a' : '#1e293b');
+    ctx.strokeStyle = R.isSaturated ? '#fbbf24' : '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(lx, ty, coreW, coreH, 7); ctx.fill(); ctx.stroke();
+    // Window
+    ctx.fillStyle = '#0a101d';
+    ctx.beginPath(); ctx.roundRect(lx + limb, ty + limb, coreW - 2 * limb, coreH - 2 * limb, 4); ctx.fill(); ctx.stroke();
+    // Lamination lines (CRGO)
+    if (S.material === 'CRGO') {
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+      for (let d = 5; d < limb; d += 5) ctx.strokeRect(lx + d, ty + d, coreW - 2 * d, coreH - 2 * d);
+    }
+  }
+  ctx.restore();
+
+  // Thermal IR overlay on Core
+  if (S.thermalIR) {
+    const normCore = (S.Tcore - 25) / 95;
+    ctx.save();
+    ctx.fillStyle = ironbowColor(normCore, 0.55);
+    ctx.fillRect(lx, ty, coreW, limb);
+    ctx.fillRect(lx, ty + coreH - limb, coreW, limb);
+    ctx.fillRect(lx, ty + limb, limb, coreH - 2 * limb);
+    ctx.fillRect(lx + coreW - limb, ty + limb, limb, coreH - 2 * limb);
+    ctx.restore();
+  }
+
+  // 2. Animated Main Magnetic Flux Loops
+  if (S.cbPrimary && R.Bpk > 0.02) {
+    const fluxAlpha = Math.min(1, 0.25 + 0.75 * Math.abs(fluxSin) * Math.min(1.2, R.Bpk / 1.3));
+    ctx.save();
+    ctx.strokeStyle = R.isSaturated ? `rgba(251,191,36,${fluxAlpha})` : `rgba(192,132,252,${fluxAlpha})`;
+    ctx.lineWidth = 2 + Math.min(3, R.Bpk * 1.4);
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -t * 65 * (fluxSin >= 0 ? 1 : -1) * (S.f / 50);
+    ctx.beginPath();
+    ctx.roundRect(lx + limb / 2, ty + limb / 2, coreW - limb, coreH - limb, 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3. Animated Eddy Current Loops inside Core
+  if (S.cbPrimary && R.mat.eddy > 0.02) {
+    const eddyR = Math.min(limb * 0.38, 4 + R.mat.eddy * 2.2);
+    const eddyAlpha = Math.min(0.9, 0.2 + R.mat.eddy * 0.25) * Math.abs(Math.cos(omega * t));
+    ctx.save();
+    ctx.strokeStyle = `rgba(251,113,133,${eddyAlpha})`;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]);
+    ctx.lineDashOffset = t * 40;
+    const spots = [[cx - coreW * 0.22, ty + limb / 2], [cx + coreW * 0.22, ty + limb / 2], [cx, ty + coreH - limb / 2]];
+    spots.forEach(([ex, ey]) => {
+      ctx.beginPath(); ctx.arc(ex, ey, eddyR, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // 4. Leakage Flux Loops (scale with 1 - k)
+  if (S.cbPrimary && R.I1 > 0.2) {
+    const leakStrength = Math.min(1, (1 - R.mat.k) * 18);
+    ctx.save();
+    ctx.strokeStyle = `rgba(56,189,248,${0.18 + 0.55 * leakStrength * Math.abs(fluxSin)})`;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 5]);
+    ctx.lineDashOffset = -t * 45;
+    ctx.beginPath(); ctx.ellipse(lx + limb / 2, cy, limb * 1.15, coreH * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(lx + coreW - limb / 2, cy, limb * 1.15, coreH * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 5. Primary & Secondary Windings
+  const drawCoil = (limbX, turns, color, isPri) => {
+    const nVis = Math.max(5, Math.min(14, Math.round(turns / 65) + 3));
+    const cTop = ty + limb + 8, cBot = ty + coreH - limb - 8;
+    const step = (cBot - cTop) / nVis;
+    const hw = limb * 0.72;
+    if (S.thermalIR) {
+      ctx.fillStyle = ironbowColor((S.Twdg - 25) / 95, 0.55);
+      ctx.fillRect(limbX - hw - 3, cTop - 3, hw * 2 + 6, cBot - cTop + 6);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = 2.8;
+    for (let i = 0; i < nVis; i++) {
+      const y = cTop + i * step;
+      ctx.beginPath();
+      ctx.moveTo(limbX - hw, y);
+      ctx.bezierCurveTo(limbX - hw, y + step * 0.65, limbX + hw, y + step * 0.35, limbX + hw, y + step * 0.85);
+      ctx.stroke();
+    }
+    // Polarity dot
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(limbX + (isPri ? -hw - 7 : hw + 7), cTop + 2, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = color; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(isPri ? `N1=${turns}` : `N2=${turns}`, limbX, ty + coreH + 17);
+    return { cTop, cBot, hw };
+  };
+  const pC = drawCoil(lx + limb / 2, S.N1, '#fbbf24', true);
+  const sC = drawCoil(lx + coreW - limb / 2, S.N2, '#34d399', false);
+
+  // 6. Primary Source + Clickable Main Breaker (CB1)
+  const srcX = Math.max(48, lx - Math.min(135, w * 0.19));
+  const cb1X = (srcX + lx) * 0.5;
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(srcX, cy - 22); ctx.lineTo(srcX, pC.cTop); ctx.lineTo(cb1X - 16, pC.cTop);
+  ctx.moveTo(cb1X + 16, pC.cTop); ctx.lineTo(lx + limb / 2 - pC.hw, pC.cTop);
+  ctx.moveTo(srcX, cy + 22); ctx.lineTo(srcX, pC.cBot); ctx.lineTo(lx + limb / 2 - pC.hw, pC.cBot);
+  ctx.stroke();
+
+  // CB1 Switch visual & hitbox
+  hitboxes.cb1 = { x: cb1X - 24, y: pC.cTop - 22, w: 48, h: 36 };
+  ctx.strokeStyle = S.cbPrimary ? '#34d399' : '#fb7185'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cb1X - 16, pC.cTop);
+  ctx.lineTo(cb1X + 14, S.cbPrimary ? pC.cTop : pC.cTop - 16);
+  ctx.stroke();
+  ctx.fillStyle = S.cbPrimary ? '#34d399' : '#fb7185';
+  ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(S.cbPrimary ? 'CB1:ON' : 'CB1:OFF', cb1X, pC.cTop - 20);
+
+  // AC Source Circle
+  ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(srcX, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(srcX - 10, cy); ctx.bezierCurveTo(srcX - 5, cy - 11, srcX, cy - 11, srcX, cy);
+  ctx.bezierCurveTo(srcX, cy + 11, srcX + 5, cy + 11, srcX + 10, cy); ctx.stroke();
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`${S.V1}V`, srcX, cy + 37);
+
+  // 7. Secondary Load + Clickable Load Breaker (CB2) + Clickable OLTC Tap
+  const loadX = Math.min(w - 52, lx + coreW + Math.min(135, w * 0.19));
+  const cb2X = (lx + coreW + loadX) * 0.5;
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(lx + coreW - limb / 2 + sC.hw, sC.cTop); ctx.lineTo(cb2X - 16, sC.cTop);
+  ctx.moveTo(cb2X + 16, sC.cTop); ctx.lineTo(loadX, sC.cTop); ctx.lineTo(loadX, cy - 26);
+  ctx.moveTo(lx + coreW - limb / 2 + sC.hw, sC.cBot); ctx.lineTo(loadX, sC.cBot); ctx.lineTo(loadX, cy + 26);
+  ctx.stroke();
+
+  // CB2 Switch visual & hitbox
+  hitboxes.cb2 = { x: cb2X - 24, y: sC.cTop - 22, w: 48, h: 36 };
+  ctx.strokeStyle = S.cbSecondary ? '#34d399' : '#fb7185'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cb2X - 16, sC.cTop);
+  ctx.lineTo(cb2X + 14, S.cbSecondary ? sC.cTop : sC.cTop - 16);
+  ctx.stroke();
+  ctx.fillStyle = S.cbSecondary ? '#34d399' : '#fb7185';
+  ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(S.cbSecondary ? 'CB2:ON' : 'CB2:OFF', cb2X, sC.cTop - 20);
+
+  // Clickable OLTC Tap Changer Badge on top of Core
+  hitboxes.tap = { x: cx - 44, y: ty - 28, w: 88, h: 22 };
+  ctx.fillStyle = '#121c30'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(hitboxes.tap.x, hitboxes.tap.y, hitboxes.tap.w, hitboxes.tap.h, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`OLTC: ${S.tapPct > 0 ? '+' : ''}${S.tapPct}%`, cx, ty - 14);
+
+  // Load Box
+  ctx.fillStyle = '#0f172a'; ctx.strokeStyle = R.isOverload ? '#fb7185' : '#34d399'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(loadX - 27, cy - 26, 54, 52, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(R.pfType === 'UNITY' ? 'R' : (R.pfType === 'LAG' ? 'R-L' : 'R-C'), loadX, cy - 3);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+  ctx.fillText(`${S.loadPct}%`, loadX, cy + 14);
+  ctx.fillStyle = '#34d399'; ctx.font = 'bold 11px monospace';
+  ctx.fillText(`${R.V2.toFixed(1)}V`, loadX, cy + 40);
+
+  // 8. Draggable Hall / DMM Measurement Probe & Floating HUD
+  const px = S.probe.x * w, py = S.probe.y * h;
+  let zone = 'Ambient Air', hud1 = `B: 0.00 T`, hud2 = `T: 25.0 °C`;
+  if (Math.abs(px - (lx + limb / 2)) < limb * 1.1 && py > ty && py < ty + coreH) {
+    zone = 'Primary Winding'; hud1 = `V1:${R.V1.toFixed(0)}V I1:${R.I1.toFixed(1)}A`; hud2 = `T:${S.Twdg.toFixed(1)}°C`;
+  } else if (Math.abs(px - (lx + coreW - limb / 2)) < limb * 1.1 && py > ty && py < ty + coreH) {
+    zone = 'Secondary Winding'; hud1 = `V2:${R.V2.toFixed(1)}V I2:${R.I2.toFixed(1)}A`; hud2 = `T:${S.Twdg.toFixed(1)}°C`;
+  } else if (px > lx && px < lx + coreW && py > ty && py < ty + coreH && !(px > lx + limb && px < lx + coreW - limb && py > ty + limb && py < ty + coreH - limb)) {
+    zone = 'Magnetic Core'; hud1 = `B:${R.Bpk.toFixed(2)}T Φ:${(R.phiM*1000).toFixed(2)}mWb`; hud2 = `T:${S.Tcore.toFixed(1)}°C`;
+  } else if (px > lx + limb && px < lx + coreW - limb && py > ty + limb && py < ty + coreH - limb) {
+    zone = 'Leakage Zone'; hud1 = `B_lk:${(R.Bpk*(1-R.mat.k)*4).toFixed(3)}T`; hud2 = `k=${R.mat.k.toFixed(3)}`;
+  }
+
+  ctx.save();
+  ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#070b14'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(251,191,36,0.45)'; ctx.stroke();
+
+  const bx = Math.min(w - 148, Math.max(8, px + 14));
+  const by = Math.max(8, py - 44);
+  ctx.fillStyle = 'rgba(7,11,20,0.92)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(bx, by, 140, 42, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
+  ctx.fillText(`⌖ ${zone}`, bx + 7, by + 13);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '10px monospace';
+  ctx.fillText(hud1, bx + 7, by + 25);
+  ctx.fillText(hud2, bx + 7, by + 36);
+  ctx.restore();
+}
+
+function drawBenchViz(t) {
+  const c = document.getElementById('benchVizCanvas');
+  const w = c.clientWidth, h = c.clientHeight;
+  if (w < 10) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  if (S.benchSubTab === 'scope') {
+    // Grid
+    ctx.strokeStyle = 'rgba(51,65,85,0.4)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 10; i++) { const x = (w / 10) * i; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let j = 1; j < 6; j++) { const y = (h / 6) * j; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+    if (!S.cbPrimary) {
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('PRIMARY BREAKER OPEN (NO SIGNAL)', w / 2, h / 2 - 8);
+      return;
+    }
+
+    const totalT = S.timebase * 10;
+    const omega = 2 * Math.PI * S.f;
+    const shift = S.scopePlaying ? t * 2.2 : 0;
+    const maxV = Math.max(S.V1, R.V2, 120);
+    const thRad = (S.closeAngle * Math.PI) / 180;
+
+    const plot = (fn, color, dash = []) => {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const tx = (px / w) * totalT;
+        const y = h / 2 - fn(tx);
+        if (px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+      }
+      ctx.stroke(); ctx.restore();
+    };
+
+    // Flux wave
+    plot(tx => {
+      let fPU = -Math.cos(omega * tx - shift + thRad);
+      if (S.inrushActive && S.inrushElapsed < 2.5) {
+        const tau = 0.08;
+        fPU += (Math.cos(thRad) + S.phiRes) * Math.exp(-tx / tau);
+      }
+      return Math.max(-h * 0.42, Math.min(h * 0.42, fPU * (h * 0.22)));
+    }, '#c084fc', [4, 4]);
+
+    // V1 & V2
+    plot(tx => (R.V1 / maxV) * h * 0.36 * Math.sin(omega * tx - shift + thRad), '#38bdf8');
+    plot(tx => (R.V2 / maxV) * h * 0.36 * Math.sin(omega * tx - shift + thRad), '#34d399');
+
+    // I1 (including nonlinear saturation / inrush spike!)
+    plot(tx => {
+      let fPU = -Math.cos(omega * tx - shift + thRad);
+      if (S.inrushActive && S.inrushElapsed < 2.5) {
+        fPU += (Math.cos(thRad) + S.phiRes) * Math.exp(-tx / 0.08);
+      }
+      const Bt = R.Bpk * fPU;
+      const im = evalHB(Bt, R.mat) / Math.max(1, S.N1) * 0.45;
+      const iLoad = (R.I1 * 1.414) * Math.sin(omega * tx - shift + thRad - R.phi);
+      const scale = S.inrushActive && S.inrushElapsed < 2.5 ? (h * 0.38) / Math.max(25, S.inrushPeakA) : (h * 0.28) / Math.max(5, R.I1 * 1.6);
+      return Math.max(-h * 0.44, Math.min(h * 0.44, (im + iLoad) * scale));
+    }, '#fbbf24');
+
+  } else if (S.benchSubTab === 'eff') {
+    const padL = 48, padR = 20, padT = 20, padB = 32, gw = w - padL - padR, gh = h - padT - padB;
+    ctx.strokeStyle = 'rgba(51,65,85,0.45)';
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (gh / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + gw, y); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${100 - i * 25}%`, padL - 6, y + 3);
+    }
+    const mx = p => padL + (p / 150) * gw;
+    const my = e => padT + gh - (e / 100) * gh;
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let p = 0; p <= 150; p += 2) {
+      const x = p / 100, pout = x * S.Srated * R.pf, pcu = x * x * R.Pcu_FL;
+      const eff = pout > 0 ? (pout / (pout + R.Pcore + pcu)) * 100 : 0;
+      if (p === 0) ctx.moveTo(mx(p), my(eff)); else ctx.lineTo(mx(p), my(eff));
+    }
+    ctx.stroke();
+    // Operating dot
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(mx(S.loadPct), my(R.eff), 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+    ctx.fillText('Load (% Rated 0% → 150%)', padL + gw / 2, h - 8);
+
+  } else if (S.benchSubTab === 'vr') {
+    const padL = 48, padR = 20, padT = 20, padB = 32, gw = w - padL - padR, gh = h - padT - padB;
+    const my = vr => padT + gh / 2 - (vr / 10) * (gh / 2);
+    ctx.strokeStyle = 'rgba(148,163,184,0.4)';
+    ctx.beginPath(); ctx.moveTo(padL, my(0)); ctx.lineTo(padL + gw, my(0)); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+    ctx.fillText('+10%', padL - 6, padT + 6); ctx.fillText('0%', padL - 6, my(0) + 3); ctx.fillText('-10%', padL - 6, padT + gh);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let s = 0; s <= 100; s += 2) {
+      const { phi } = getPFInfo(s);
+      const vr = (S.loadPct / 100) * ((S.R1 + S.R2p) * Math.cos(phi) + (S.X1_50 + S.X2p_50) * Math.sin(phi)) * (S.Srated / (S.V1 * S.V1)) * 100;
+      const x = padL + (s / 100) * gw, y = my(Math.max(-10, Math.min(10, vr)));
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(padL + (S.pfSlider / 100) * gw, my(Math.max(-10, Math.min(10, R.vr))), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+    ctx.fillText('0.2 Lag                     1.0 Unity                     0.2 Lead', padL + gw / 2, h - 8);
+
+  } else if (S.benchSubTab === 'phasor') {
+    const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.36;
+    ctx.strokeStyle = 'rgba(51,65,85,0.5)';
+    ctx.beginPath(); ctx.moveTo(cx - rad * 1.2, cy); ctx.lineTo(cx + rad * 1.2, cy);
+    ctx.moveTo(cx, cy - rad * 1.2); ctx.lineTo(cx, cy + rad * 1.2); ctx.stroke();
+    const vec = (len, ang, col, lbl) => {
+      const x2 = cx + len * Math.cos(ang), y2 = cy - len * Math.sin(ang);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = x2 >= cx ? 'left' : 'right';
+      ctx.fillText(lbl, x2 + (x2 >= cx ? 5 : -5), y2 + (y2 <= cy ? -4 : 12));
+    };
+    vec(rad * 0.72, 0, '#c084fc', `Φm (${R.Bpk.toFixed(2)}T)`);
+    vec(rad * 0.95, Math.PI / 2, '#38bdf8', `V1 (${R.V1.toFixed(0)}V)`);
+    vec(rad * 0.85, -Math.PI / 2, '#34d399', `V2 (${R.V2.toFixed(1)}V)`);
+    if (R.I2 > 0.1) vec(rad * 0.75, -Math.PI / 2 - R.phi, '#fbbf24', `I2 (${R.I2.toFixed(1)}A)`);
+
+  } else if (S.benchSubTab === 'tcircuit') {
+    // Clean Exact T-Equivalent Circuit rendered on canvas
+    const midY = h * 0.28, botY = h * 0.82;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(50, midY); ctx.lineTo(w - 60, midY);
+    ctx.moveTo(50, botY); ctx.lineTo(w - 60, botY);
+    ctx.moveTo(w * 0.48, midY); ctx.lineTo(w * 0.48, botY);
+    ctx.moveTo(w - 60, midY); ctx.lineTo(w - 60, botY);
+    ctx.stroke();
+
+    const box = (x, y, bw, bh, col, lbl, val) => {
+      ctx.fillStyle = '#0d1424'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, x, y - 2);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '10px monospace';
+      ctx.fillText(val, x, y + 11);
+    };
+    box(w * 0.24, midY, 108, 34, '#fbbf24', 'Z1 = R1+jX1', `${R.Z1.re.toFixed(2)}+j${R.Z1.im.toFixed(2)}Ω`);
+    box(w * 0.48, (midY + botY) / 2, 110, 42, '#c084fc', 'Rc || jXm', `${R.Rc.toFixed(0)}Ω || j${R.Xm.toFixed(0)}Ω`);
+    box(w * 0.72, midY, 112, 34, '#34d399', "Z2' = R2'+jX2'", `${R.Z2p.re.toFixed(2)}+j${R.Z2p.im.toFixed(2)}Ω`);
+    box(w - 60, (midY + botY) / 2, 74, 48, '#38bdf8', 'LOAD', `${S.loadPct}% ${R.pf.toFixed(2)}`);
+
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`V1 = ${R.V1.toFixed(0)}V`, 12, (midY + botY) / 2);
+    ctx.fillStyle = '#fbbf24'; ctx.fillText(`I1 = ${R.I1.toFixed(2)}A →`, 65, midY - 26);
+    ctx.fillStyle = '#34d399'; ctx.fillText(`I2' = ${(R.I2 / R.a).toFixed(2)}A →`, w * 0.56, midY - 26);
+  }
+}
+
+function drawBHAndFFT(t) {
+  // B-H Loop Canvas
+  const c = document.getElementById('bhCanvas');
+  const w = c.clientWidth, h = c.clientHeight;
+  if (w > 10) {
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(w - 20, cy); ctx.moveTo(cx, 20); ctx.lineTo(cx, h - 20); ctx.stroke();
+
+    const mat = R.mat;
+    const Hmax = Math.max(80, Math.abs(evalHB(R.Bpk, mat)) * 1.15);
+    const Bmax = Math.max(2.2, R.Bpk * 1.15);
+    const mx = H => cx + (H / Hmax) * (w * 0.42);
+    const my = B => cy - (B / Bmax) * (h * 0.42);
+
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const ang = (2 * Math.PI * i) / 120;
+      const H = Hmax * 0.88 * Math.sin(ang);
+      const dir = Math.cos(ang) >= 0 ? 1 : -1;
+      const B = evalBH(H, mat, dir);
+      if (i === 0) ctx.moveTo(mx(H), my(B)); else ctx.lineTo(mx(H), my(B));
+    }
+    ctx.closePath(); ctx.stroke();
+
+    // Live Operating Point
+    const angNow = t * 3.5;
+    const Hnow = Hmax * 0.88 * Math.sin(angNow);
+    const Bnow = evalBH(Hnow, mat, Math.cos(angNow) >= 0 ? 1 : -1);
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(mx(Hnow), my(Bnow), 6, 0, Math.PI * 2); ctx.fill();
+    document.getElementById('bhReadout').textContent = `B_pk: ${R.Bpk.toFixed(2)} T | H_pk: ${(Hmax * 0.88).toFixed(0)} A/m`;
+  }
+
+  // FFT Bar Chart Canvas
+  const fc = document.getElementById('fftCanvas');
+  const fw = fc.clientWidth, fh = fc.clientHeight;
+  if (fw > 10) {
+    const fctx = fc.getContext('2d');
+    fctx.clearRect(0, 0, fw, fh);
+    const labels = ['1st (Fund)', '3rd Harm', '5th Harm', '7th Harm'];
+    const colors = ['#38bdf8', '#fbbf24', '#fb7185', '#c084fc'];
+    const maxH = Math.max(0.05, ...R.harm);
+    const bw = Math.min(72, fw / 7);
+    R.harm.forEach((val, idx) => {
+      const x = (fw / 5) * (idx + 1) - bw / 2;
+      const bh = (val / maxH) * (fh - 65);
+      const y = fh - 34 - bh;
+      fctx.fillStyle = colors[idx];
+      fctx.beginPath(); fctx.roundRect(x, y, bw, bh, [5, 5, 0, 0]); fctx.fill();
+      fctx.fillStyle = '#e2e8f0'; fctx.font = 'bold 11px monospace'; fctx.textAlign = 'center';
+      fctx.fillText(`${((val / Math.max(1e-6, R.harm[0])) * 100).toFixed(1)}%`, x + bw / 2, y - 6);
+      fctx.fillStyle = '#94a3b8'; fctx.font = '10px monospace';
+      fctx.fillText(labels[idx], x + bw / 2, fh - 14);
+    });
+  }
+}
+
+function drawThreePhase(t) {
+  const c = document.getElementById('threeCanvas');
+  const w = c.clientWidth, h = c.clientHeight;
+  if (w < 10) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const info = VG_INFO[S.vg];
+  // Top Half: IEEE Clock-Face Vector Diagram
+  const cx = w * 0.26, cy = h * 0.30, rad = Math.min(w * 0.18, h * 0.22);
+  ctx.strokeStyle = '#334c7a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6 - Math.PI / 2;
+    ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(i === 0 ? '12' : `${i}`, cx + (rad + 14) * Math.cos(a), cy + (rad + 14) * Math.sin(a) + 3);
+  }
+  // HV hand at 12 o'clock, LV hand at clock hour
+  const drawHand = (angDeg, len, col, lbl) => {
+    const a = ((angDeg - 90) * Math.PI) / 180;
+    ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len * Math.cos(a), cy + len * Math.sin(a)); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 11px monospace';
+    ctx.fillText(lbl, cx + (len - 18) * Math.cos(a) + 12, cy + (len - 18) * Math.sin(a));
+  };
+  drawHand(0, rad * 0.88, '#38bdf8', 'HV');
+  drawHand(info.clock * 30, rad * 0.65, '#34d399', 'LV');
+
+  // Top Right: Connection Schematic Label
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`Vector Group: ${S.vg}  (${info.pConn} → ${info.sConn})`, w * 0.70, h * 0.22);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+  ctx.fillText(`Phase Shift: ${info.shift >= 0 ? '+' : ''}${info.shift}° | Clock: ${info.clock} o'clock`, w * 0.70, h * 0.34);
+
+  // Bottom Half: Animated 3-Phase Waveforms
+  const wy = h * 0.76, amp = h * 0.16;
+  ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+  ctx.beginPath(); ctx.moveTo(20, wy); ctx.lineTo(w - 20, wy); ctx.stroke();
+  const cols = ['#fb7185', '#fbbf24', '#38bdf8'];
+  [0, -120, -240].forEach((ph, idx) => {
+    ctx.strokeStyle = cols[idx]; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let px = 20; px <= w - 20; px += 3) {
+      const ang = ((px - 20) / (w - 40)) * Math.PI * 4 - t * 3 + ((ph + info.shift) * Math.PI) / 180;
+      const y = wy - amp * Math.sin(ang);
+      if (px === 20) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+  });
+}
+
+// ============================================================================
+// 11. MAIN ANIMATION LOOP & THERMAL ODE
+// ============================================================================
+function loop(now) {
+  const dt = Math.min(0.05, (now - S.lastTs) / 1000);
+  S.lastTs = now;
+  S.animTime += dt;
+  if (S.inrushActive) S.inrushElapsed += dt;
+
+  // Real-Time Thermal ODE
+  const coolFactor = S.fanOn ? 2.4 : 1.0;
+  const TcoreTarget = 25 + (R.Pcore / 4.2) / coolFactor;
+  const TwdgTarget = 25 + (R.Pcu / 3.8) / coolFactor;
+  S.Tcore += (TcoreTarget - S.Tcore) * dt * 0.65;
+  S.Twdg += (TwdgTarget - S.Twdg) * dt * 0.65;
+  document.getElementById('tempReadout').textContent = `T_core: ${S.Tcore.toFixed(1)}°C | T_wdg: ${S.Twdg.toFixed(1)}°C`;
+
+  if (S.mode === 'bench') {
+    drawCutaway(S.animTime);
+    drawBenchViz(S.animTime);
+  } else if (S.mode === 'bh') {
+    drawBHAndFFT(S.animTime);
+  } else if (S.mode === 'three') {
+    drawThreePhase(S.animTime);
+  }
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resizeAllCanvases);
+window.onload = () => {
+  setupCutawayPointerEvents();
+  resizeAllCanvases();
+  solvePhysics();
+  updateLabTests();
+  update3PReadouts();
+  requestAnimationFrame(loop);
+};
+</script>
+</body>
+</html>
