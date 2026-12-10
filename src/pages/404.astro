@@ -3,45 +3,76 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Page Not Found"
+  title="404 — Page Not Found"
   description="The requested page could not be found on Let Us Simulation."
   canonicalPath="/404/"
+  noindex={true}
 >
   <section class="section">
-    <div class="container not-found">
+    <div class="container error-box">
       <span class="eyebrow">Error 404</span>
       <h1>Page not found</h1>
       <p>
-        The page or simulation URL you requested does not exist. You can browse all available virtual labs in the Simulation Library.
+        The page or simulation URL you requested does not exist or may have moved. You can search all virtual labs or jump straight to a discipline below.
       </p>
-      <div class="nf-actions">
+      <div class="error-actions">
         <a href="/simulations/" class="btn btn-primary">Explore Simulations</a>
         <a href="/" class="btn btn-secondary">Back to Home</a>
+        <a href="/contact/" class="btn btn-ghost">Report Broken Link</a>
+      </div>
+      <div class="error-links">
+        <a href="/simulations/physics/">Physics</a>
+        <span>·</span>
+        <a href="/simulations/computer-science/">Computer Science</a>
+        <span>·</span>
+        <a href="/simulations/mathematics/">Mathematics</a>
+        <span>·</span>
+        <a href="/faq/">FAQ</a>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .not-found {
-    max-width: 560px;
+  .error-box {
+    max-width: 580px;
     text-align: center;
-    padding-block: 3rem;
+    padding-block: 3.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1rem;
   }
 
-  .not-found h1 {
+  .error-box h1 {
     font-size: clamp(1.8rem, 3vw, 2.4rem);
     font-weight: 800;
   }
 
-  .nf-actions {
+  .error-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.75rem;
     margin-top: 0.5rem;
+  }
+
+  .error-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .error-links a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .error-links a:hover {
+    text-decoration: underline;
   }
 </style>

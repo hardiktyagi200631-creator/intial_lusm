@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SimulationCard from './SimulationCard.astro';
+import FaqAccordion from './FaqAccordion.astro';
+import {
+  getSimulationsBySubject,
+  getCategoryBySlug,
+  type CategoryEntry,
+} from '../lib/simulations';
+
+interface Props {
+  category: CategoryEntry & { count: number; subcategoriesActive: string[] };
+}
+
+const { category } = Astro.props;
+const sims = getSimulationsBySubject(category.subject);
+const relatedCats = category.relatedSubjects
+  .map((slug) => getCategoryBySlug(slug))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+const canonicalPath = `/simulations/${category.slug}/`;
+const siteUrl = 'https://letussimulation.com';
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: category.seoTitle,
+  description: category.metaDescription,
+  url: `${siteUrl}${canonicalPath}`,
+  numberOfItems: sims.length,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Simulations', item: `${siteUrl}/simulations/` },
+    { '@type': 'ListItem', position: 3, name: category.subject, item: `${siteUrl}${canonicalPath}` },
+  ],
+};
+
+const faqSchema =
+  category.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: category.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      }
+    : null;
+
+const structuredData = faqSchema
+  ? [collectionSchema, breadcrumbSchema, faqSchema]
+  : [collectionSchema, breadcrumbSchema];
+---
+
+<BaseLayout
+  title={category.seoTitle}
+  description={category.metaDescription}
+  canonicalPath={canonicalPath}
+  ogImage={sims[0]?.thumbnail}
+  structuredData={structuredData}
+>
+  <section class="cat-header">
+    <div class="container-wide">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="/simulations/">Simulations</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">{category.subject}</span>
+      </nav>
+
+      <div class="cat-hero-grid">
+        <div>
+          <span class="eyebrow">{category.creativeName} · {sims.length} {sims.length === 1 ? 'Lab' : 'Labs'}</span>
+          <h1 class="cat-title">{category.h1}</h1>
+          <p class="cat-intro">{category.intro}</p>
+        </div>
+
+        <aside class="card cat-sub-box">
+          <h2>Active Subcategories</h2>
+          <div class="sub-tags">
+            {category.subcategoriesActive.map((sub) => (
+              <a
+                href={`/simulations/?subject=${encodeURIComponent(category.subject)}&category=${encodeURIComponent(sub)}`}
+                class="badge badge-neutral sub-link"
+              >
+                {sub}
+              </a>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-wide">
+      <div class="section-row">
+        <h2>Available {category.subject} Laboratories</h2>
+        <a href="/simulations/" class="btn btn-ghost btn-sm">View All Disciplines</a>
+      </div>
+
+      <div class="sim-grid">
+        {sims.map((sim) => (
+          <SimulationCard simulation={sim} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tinted">
+    <div class="container-wide edu-grid">
+      <div class="card edu-card">
+        <h2>How Interactive Simulations Build Intuition in {category.subject}</h2>
+        <p>{category.howItHelps}</p>
+
+        <h3>Topics Covered</h3>
+        <div class="sub-tags">
+          {category.subcategories.map((topic) => (
+            <span class="badge badge-neutral">{topic}</span>
+          ))}
+        </div>
+      </div>
+
+      {category.faqs.length > 0 && (
+        <div class="edu-faq-wrap">
+          <h2>Frequently Asked Questions</h2>
+          <FaqAccordion items={category.faqs} idPrefix={`cat-${category.slug}`} openFirst={true} />
+        </div>
+      )}
+    </div>
+  </section>
+
+  {relatedCats.length > 0 && (
+    <section class="section">
+      <div class="container-wide">
+        <h2 class="related-heading">Related Disciplines</h2>
+        <div class="related-cats">
+          {relatedCats.map((rel) => (
+            <a href={`/simulations/${rel.slug}/`} class="card rel-cat-card">
+              <span class="eyebrow">{rel.creativeName}</span>
+              <h3>{rel.subject} Simulations ({rel.count})</h3>
+              <p>{rel.subcategoriesActive.join(' · ')}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .cat-header {
+    padding-block: 2.25rem 2.5rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .cat-hero-grid {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .cat-hero-grid {
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .cat-title {
+    margin-top: 0.45rem;
+    font-size: clamp(1.75rem, 3vw, 2.45rem);
+    font-weight: 800;
+  }
+
+  .cat-intro {
+    margin-top: 0.65rem;
+    font-size: 1.01rem;
+    max-width: 65ch;
+  }
+
+  .cat-sub-box {
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .cat-sub-box h2 {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .sub-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .sub-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .section-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-row h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  @media (min-width: 768px) {
+    .sim-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .sim-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .section-tinted {
+    background-color: var(--bg-subtle);
+    border-block: 1px solid var(--border-subtle);
+  }
+
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .edu-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .edu-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .edu-card h2 {
+    font-size: 1.2rem;
+  }
+
+  .edu-card h3 {
+    font-size: 0.96rem;
+    margin-top: 0.35rem;
+  }
+
+  .edu-faq-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .edu-faq-wrap h2 {
+    font-size: 1.2rem;
+  }
+
+  .related-heading {
+    font-size: 1.3rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .related-cats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .related-cats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .rel-cat-card {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: border-color 0.15s ease;
+  }
+
+  .rel-cat-card:hover {
+    border-color: var(--accent);
+  }
+
+  .rel-cat-card h3 {
+    font-size: 1.05rem;
+  }
+
+  .rel-cat-card p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+</style>

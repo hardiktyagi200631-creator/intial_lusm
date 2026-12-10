@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lastUpdated = 'December 10, 2026';
+---
+
+<BaseLayout
+  title="Terms and Conditions"
+  description="Terms and Conditions for using LetUsSimulation.com, covering educational use, simulation model limitations, intellectual property, and liability."
+  canonicalPath="/terms-and-conditions/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">Terms and Conditions</span>
+      </nav>
+      <h1 class="page-title">Terms and Conditions</h1>
+      <p class="page-meta">Last updated: {lastUpdated} · Domain: https://letussimulation.com</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container legal-prose">
+      <section class="legal-block">
+        <h2>1. Acceptance of Terms</h2>
+        <p>
+          By accessing or using Let Us Simulation (<strong>https://letussimulation.com</strong>), you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, please discontinue use of the website.
+        </p>
+      </section>
+
+      <section class="legal-block">
+        <h2>2. Educational Purpose and Model Limitations</h2>
+        <p>
+          All simulations, visualizations, formulas, and explanations provided on Let Us Simulation are designed strictly for educational, instructional, and exploratory purposes.
+        </p>
+        <ul>
+          <li>
+            <strong>Simplified Models:</strong> Interactive simulations use mathematical and computational models that may idealize real-world conditions (such as frictionless mechanics, ideal circuit components, or simplified geometries).
+          </li>
+          <li>
+            <strong>No Engineering or Safety Certification:</strong> Results from engineering, electrical, electronics, or metrology simulations must not be used as a substitute for certified engineering calculations, safety testing, or physical instrumentation.
+          </li>
+          <li>
+            <strong>No Medical Advice:</strong> Biology, cardiovascular, and respiratory physiology simulations are educational models only and are not a substitute for clinical training, medical advice, diagnosis, or treatment.
+          </li>
+        </ul>
+      </section>
+
+      <section class="legal-block">
+        <h2>3. Acceptable Use</h2>
+        <p>
+          You may use Let Us Simulation for personal study, classroom teaching, and non-commercial educational demonstrations. You agree not to:
+        </p>
+        <ul>
+          <li>Attempt to disrupt, overload, or bypass security controls of the website or hosting infrastructure.</li>
+          <li>Scrape, mirror, or republish the site's simulation pages as your own competing service without permission.</li>
+          <li>Use automated tools to generate artificial ad impressions or clicks.</li>
+        </ul>
+      </section>
+
+      <section class="legal-block">
+        <h2>4. Intellectual Property</h2>
+        <p>
+          The Let Us Simulation brand, website layout, educational copy, registry structure, and custom illustrations are protected by applicable intellectual property laws. All third-party trademarks or standards referenced (such as IEEE or CODATA constants) belong to their respective owners.
+        </p>
+      </section>
+
+      <section class="legal-block">
+        <h2>5. Third-Party Links and Advertising</h2>
+        <p>
+          The website may display third-party advertisements (such as Google AdSense) and include links to external educational resources. We do not control or endorse the content or practices of third-party websites.
+        </p>
+      </section>
+
+      <section class="legal-block">
+        <h2>6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+        <p>
+          Let Us Simulation is provided on an "as is" and "as available" basis without warranties of any kind, express or implied. While we strive for scientific and mathematical accuracy, we do not guarantee uninterrupted availability or error-free calculations, and we are not liable for any damages arising from use of the platform.
+        </p>
+      </section>
+
+      <section class="legal-block">
+        <h2>7. Changes and Contact</h2>
+        <p>
+          We may revise these Terms and Conditions at any time by updating this page. For questions or feedback, please visit our <a href="/contact/">Contact page</a> or email <a href="mailto:contact@letussimulation.com">contact@letussimulation.com</a>.
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-block: 2.75rem 2.25rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .page-title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+  }
+
+  .page-meta {
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .legal-prose {
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .legal-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .legal-block:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .legal-block h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .legal-block ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+  }
+
+  .legal-block a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .legal-block a:hover {
+    text-decoration: underline;
+  }
+</style>

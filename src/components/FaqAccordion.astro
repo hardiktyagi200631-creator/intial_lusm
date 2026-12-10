@@ -1,0 +1,170 @@
+---
+export interface FaqItem {
+  question: string;
+  answer: string;
+  link?: {
+    href: string;
+    label: string;
+  };
+}
+
+interface Props {
+  items: FaqItem[];
+  idPrefix?: string;
+  openFirst?: boolean;
+}
+
+const { items, idPrefix = 'faq', openFirst = false } = Astro.props;
+---
+
+<div class="faq-accordion" data-faq-group>
+  {items.map((item, idx) => {
+    const isOpen = openFirst && idx === 0;
+    const btnId = `${idPrefix}-q-${idx}`;
+    const panelId = `${idPrefix}-a-${idx}`;
+    return (
+      <div class="faq-entry">
+        <h3 class="faq-heading">
+          <button
+            type="button"
+            id={btnId}
+            class="faq-trigger"
+            aria-expanded={isOpen ? 'true' : 'false'}
+            aria-controls={panelId}
+          >
+            <span>{item.question}</span>
+            <svg
+              class="faq-chevron"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </h3>
+        <div
+          id={panelId}
+          role="region"
+          aria-labelledby={btnId}
+          class="faq-panel"
+          hidden={!isOpen}
+        >
+          <p class="faq-answer">
+            {item.answer}
+            {item.link && (
+              <>
+                {' '}
+                <a href={item.link.href} class="faq-inline-link">
+                  {item.link.label} →
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .faq-accordion {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .faq-entry {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .faq-entry:last-child {
+    border-bottom: none;
+  }
+
+  .faq-heading {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .faq-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    text-align: left;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-weight: 600;
+    transition: background-color 0.14s ease;
+  }
+
+  .faq-trigger:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .faq-chevron {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform 0.16s ease;
+  }
+
+  .faq-trigger[aria-expanded='true'] .faq-chevron {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
+  .faq-panel {
+    padding: 0 1.2rem 1.1rem;
+  }
+
+  .faq-answer {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .faq-inline-link {
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .faq-inline-link:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-faq-group]').forEach((group) => {
+    if (group.dataset.faqBound === 'true') return;
+    group.dataset.faqBound = 'true';
+
+    group.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      const btn = target?.closest<HTMLButtonElement>('.faq-trigger');
+      if (!btn) return;
+
+      const panelId = btn.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      panel.hidden = expanded;
+    });
+  });
+</script>

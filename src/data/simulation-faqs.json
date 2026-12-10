@@ -1,0 +1,474 @@
+{
+  "precision-protractor": [
+    {
+      "question": "How do I avoid reading the wrong scale on a 180° protractor?",
+      "answer": "Always check which 0° baseline aligns with your first ray. If the baseline points right (0° on the outer scale), read the outer counter-clockwise scale; if it points left, read the inner clockwise scale. The two readings at any ray always sum to 180°."
+    },
+    {
+      "question": "What is the least count of the Vernier Bevel Protractor mode?",
+      "answer": "In Vernier mode, 12 Vernier divisions span 23° on the main dial (each Vernier division equals 1°55'), giving a least count of 5 arc-minutes (5' or 1/12°). Use the 4× optical loupe to spot the exact coinciding mark."
+    },
+    {
+      "question": "Can I measure angles on my own diagrams or photos?",
+      "answer": "Yes. Open the Image/Test tab in the right-hand sidebar to upload a local photo or blueprint, adjust its opacity, scale, and rotation, and align the protractor directly over it."
+    }
+  ],
+  "wavelab-shm-pro": [
+    {
+      "question": "What does critical damping (ζ = 1) mean in Simple Harmonic Motion?",
+      "answer": "When the damping ratio ζ = b / (2√(mk)) equals 1.00, the oscillator returns to equilibrium in the shortest possible time without overshooting or oscillating—the principle behind automotive suspension struts."
+    },
+    {
+      "question": "When does driven resonance reach maximum amplitude?",
+      "answer": "Resonance occurs when the periodic driving frequency ω_d approaches the system's natural angular frequency ω₀ = √(k/m), causing amplitude to peak sharply when damping is low."
+    },
+    {
+      "question": "How can I measure the oscillation period T experimentally in WaveLab?",
+      "answer": "Use the Stopwatch HUD in the utility strip to time oscillations manually or click Auto-T to measure one complete cycle automatically, and export telemetry with Export CSV."
+    }
+  ],
+  "vernier-caliper": [
+    {
+      "question": "How do I calculate the least count of a Vernier caliper?",
+      "answer": "Least count (LC) equals 1 Main Scale Division minus 1 Vernier Scale Division, or 1 mm / N where N is the number of Vernier divisions. Switching between 10, 20, and 50 divisions changes LC to 0.1 mm, 0.05 mm, and 0.02 mm."
+    },
+    {
+      "question": "How is the total and true Vernier caliper reading calculated?",
+      "answer": "First compute Observed = MSR + (VSD × LC), where MSR is the main scale mark just left of the Vernier zero and VSD is the coinciding Vernier division. Then subtract any signed zero error: True = Observed − Zero Error."
+    },
+    {
+      "question": "What is the difference between positive and negative zero error?",
+      "answer": "When the jaws are closed, if the Vernier zero lies to the right of the main scale zero, the error is positive (over-reading) and must be subtracted. If it lies to the left, the error is negative (under-reading) and subtracting a negative adds it back.",
+      "link": { "href": "/simulations/precision-micrometer/", "label": "Compare with Precision Micrometer" }
+    }
+  ],
+  "precision-micrometer": [
+    {
+      "question": "What is pitch and least count in a micrometer screw gauge?",
+      "answer": "Pitch is the axial distance the spindle moves in one full thimble rotation (typically 0.5 mm). Dividing pitch by the number of circular scale divisions (50) gives a least count of 0.01 mm."
+    },
+    {
+      "question": "How do I read the 0.5 mm sleeve marks and circular thimble scale?",
+      "answer": "Read the last visible millimeter or half-millimeter mark on the sleeve (MSR), then add the circular scale division (CSR) aligned with the datum line multiplied by the least count: Observed = MSR + (CSR × LC)."
+    },
+    {
+      "question": "Why does the simulator include a Ratchet Stop button?",
+      "answer": "On a real micrometer, the ratchet stop slips once a consistent contact torque is reached, preventing excessive clamping pressure from deforming the specimen or straining the screw threads."
+    }
+  ],
+  "coulombs-law": [
+    {
+      "question": "How does distance between two charges affect electrostatic force?",
+      "answer": "By Coulomb's Law, F = kₑ |q₁q₂| / (εᵣ r²), electrostatic force is inversely proportional to the square of separation r. Doubling the distance reduces the force to one quarter."
+    },
+    {
+      "question": "How does changing the dielectric medium (εᵣ) affect the force?",
+      "answer": "Inserting a dielectric with relative permittivity εᵣ > 1 (such as oil, glass, or distilled water) scales the effective Coulomb constant down by 1 / εᵣ, reducing both force and electric field strength."
+    },
+    {
+      "question": "What is the Null Point indicator in this simulation?",
+      "answer": "A null point is a location where the vector sum of electric fields from all charges equals zero (E_net = 0), so a test probe q₀ placed there experiences no net electrostatic force.",
+      "link": { "href": "/simulations/electrolab-electric-potential/", "label": "Explore Electric Potential in ElectroLab" }
+    }
+  ],
+  "electrolab-electric-potential": [
+    {
+      "question": "Why are electric field lines always perpendicular to equipotential surfaces?",
+      "answer": "Because E = −∇V, moving along an equipotential surface produces zero change in potential (ΔV = 0), meaning the electric field component tangent to the surface is zero."
+    },
+    {
+      "question": "What is the difference between the 2D Contours view and 3D Potential Surface?",
+      "answer": "The 2D view maps field lines and constant-potential contour rings on a plane, while the 3D Potential Surface extrudes scalar potential V(x,y) vertically so positive charges appear as peaks and negative charges as wells."
+    },
+    {
+      "question": "How does an electric dipole behave in a uniform external electric field?",
+      "answer": "In Mode 3, a uniform field exerts equal and opposite forces on +q and −q, creating zero net force but a restoring torque τ = p × E that rotates the dipole toward alignment with E."
+    }
+  ],
+  "wheatstone-meter-bridge": [
+    {
+      "question": "What is the Wheatstone bridge null-balance condition?",
+      "answer": "When nodes B and D are at equal potential (V_BD = 0), no current flows through the galvanometer (I_g = 0), and the resistance ratios satisfy R₁ / R₂ = R₃ / Rₓ."
+    },
+    {
+      "question": "Why should battery key S1 be closed before tapping galvanometer key S2?",
+      "answer": "Closing S1 first establishes steady-state circuit currents before connecting the sensitive galvanometer with tap key S2, avoiding transient inductive kicks."
+    },
+    {
+      "question": "Why does the galvanometer include 0.01×, 0.1×, and 1× shunt settings?",
+      "answer": "Shunt protection diverts most current around the coil when the bridge is far from balance. You start on 0.01× Coarse and switch to 1× Fine as I_g approaches zero.",
+      "link": { "href": "/simulations/meter-bridge/", "label": "Open Dedicated Meter Bridge Lab" }
+    }
+  ],
+  "meter-bridge": [
+    {
+      "question": "What is the working principle of a slide-wire meter bridge?",
+      "answer": "A meter bridge is a practical Wheatstone bridge using a 100 cm uniform resistance wire. At null deflection at length l cm, unknown resistance X = R · (100 − l) / l."
+    },
+    {
+      "question": "How is wire resistivity (ρ) calculated in Mode 1?",
+      "answer": "Once unknown resistance X is measured at the balance point, resistivity is computed from wire length L and diameter d as ρ = (X · π d²) / (4 L)."
+    },
+    {
+      "question": "What is End-Error (α, β) calibration in Mode 4?",
+      "answer": "Contact resistances at the copper terminal strips effectively shift the zero and 100 cm ends by equivalent wire lengths α and β. Swapping R and X between the left and right gaps lets you solve for both corrections."
+    }
+  ],
+  "electric-motor-lab": [
+    {
+      "question": "What is the role of back-EMF (E_b) in a DC motor?",
+      "answer": "As the rotor spins inside the stator magnetic field, it induces a counter-voltage E_b = k_e Φ ω opposing supply voltage, which limits armature current I_a = (V − E_b) / R_a under light load."
+    },
+    {
+      "question": "What is slip in a 3-phase AC induction motor?",
+      "answer": "Slip s = (n_s − n_r) / n_s is the fractional lag between rotor speed n_r and synchronous stator field speed n_s = 120f / P. Non-zero slip is required to induce rotor current and generate torque."
+    },
+    {
+      "question": "How does Generator mode differ from Motor mode?",
+      "answer": "In Motor mode electrical input drives shaft torque; in Generator mode external mechanical torque drives the rotor to deliver electrical power."
+    }
+  ],
+  "magnetic-field-conductors": [
+    {
+      "question": "How do I determine magnetic field direction around a straight wire?",
+      "answer": "Point your right thumb in the direction of conventional current I; your curled fingers show the circular direction of magnetic field lines B around the conductor."
+    },
+    {
+      "question": "Why are Helmholtz coils used in physics laboratories?",
+      "answer": "Two identical circular coils separated by a distance equal to their radius R produce a highly uniform magnetic field across the central region between them."
+    },
+    {
+      "question": "Why do parallel wires with same-direction currents attract each other?",
+      "answer": "Each wire sits in the magnetic field created by the other; applying the Lorentz force F = I L × B shows the resulting forces point inward toward each other."
+    }
+  ],
+  "photoelectric-effect": [
+    {
+      "question": "What is threshold frequency (ν₀) in the photoelectric effect?",
+      "answer": "Threshold frequency ν₀ = Φ / h is the minimum photon frequency needed to overcome a metal's work function Φ and eject electrons. Below ν₀, no electrons are emitted regardless of intensity."
+    },
+    {
+      "question": "How does light intensity affect stopping potential and photocurrent?",
+      "answer": "Increasing intensity raises the number of photons per second, increasing photocurrent when V > −V₀, but it does not change the maximum kinetic energy K_max or stopping potential V₀."
+    },
+    {
+      "question": "How can Planck's constant h be determined from the K_max vs. ν graph?",
+      "answer": "Since K_max = hν − Φ, plotting maximum kinetic energy against frequency yields a straight line whose slope equals Planck's constant h."
+    }
+  ],
+  "transformer-pro-lab": [
+    {
+      "question": "What do the Open-Circuit and Short-Circuit transformer tests measure?",
+      "answer": "The Open-Circuit (no-load) test measures core/iron losses and magnetizing branch parameters, while the Short-Circuit test measures winding copper losses and equivalent series impedance.",
+      "link": { "href": "/simulations/electric-motor-lab/", "label": "Explore Electric Motor Lab" }
+    },
+    {
+      "question": "When does a power transformer reach maximum efficiency?",
+      "answer": "Efficiency η = P_out / (P_out + P_core + P_cu) peaks at the load fraction where variable copper loss P_cu equals constant core loss P_core."
+    },
+    {
+      "question": "What is voltage regulation in a transformer?",
+      "answer": "Voltage regulation measures the percentage change in secondary terminal voltage from no-load to full-load at a given power factor due to winding resistance and leakage reactance."
+    }
+  ],
+  "ydse-optics-lab": [
+    {
+      "question": "How do wavelength λ, slit separation d, and screen distance D affect fringe width?",
+      "answer": "Fringe width is β = λD / d. Increasing wavelength λ or screen distance D widens the fringes, whereas increasing slit separation d brings fringes closer together."
+    },
+    {
+      "question": "Why does reduced coherence or orthogonal polarization reduce fringe visibility?",
+      "answer": "Interference requires a stable phase relationship and overlapping polarization states. Adding which-way polarization markers or reducing coherence washes out the contrast between bright and dark fringes."
+    },
+    {
+      "question": "How does single-slit width a affect the double-slit pattern?",
+      "answer": "Finite slit width a superimposes a single-slit diffraction envelope over the double-slit cos² interference fringes, modulating the intensity of outer maxima."
+    }
+  ],
+  "optilab-lens-combinations": [
+    {
+      "question": "How is the equivalent focal length of two separated thin lenses calculated?",
+      "answer": "For two lenses of focal lengths f₁ and f₂ separated by distance d, 1/f_eq = 1/f₁ + 1/f₂ − d/(f₁f₂). When d = 0 (thin lenses in contact), it simplifies to 1/f₁ + 1/f₂."
+    },
+    {
+      "question": "How are real and virtual images distinguished in ray tracing?",
+      "answer": "A real image forms where refracted rays physically converge and can be projected onto a screen; a virtual image forms where backward extensions of diverging rays appear to meet."
+    },
+    {
+      "question": "What is the difference between the Telescope and Microscope presets?",
+      "answer": "An astronomical telescope uses a long-focal-length objective and short-focal-length eyepiece separated by f₁ + f₂ for distant objects, while a compound microscope uses a short-focal-length objective to magnify nearby specimens."
+    }
+  ],
+  "prism-optical-dispersion": [
+    {
+      "question": "When does minimum deviation (δ_m) occur in a prism?",
+      "answer": "Deviation δ = i + e − A reaches its minimum δ_m when the light ray travels symmetrically through the prism so angle of incidence i equals angle of emergence e and r₁ = r₂ = A/2."
+    },
+    {
+      "question": "How do you calculate refractive index from minimum deviation?",
+      "answer": "Using Snell's Law at symmetric incidence gives n = sin((A + δ_m) / 2) / sin(A / 2), where A is the prism apex angle."
+    },
+    {
+      "question": "Why does a prism disperse white light into a spectrum?",
+      "answer": "Glass refractive index varies with wavelength (Cauchy dispersion): shorter violet wavelengths experience a higher refractive index and bend more than longer red wavelengths."
+    }
+  ],
+  "terracore-earth-interior": [
+    {
+      "question": "Why do S-waves disappear in Earth's outer core?",
+      "answer": "Shear (S) wave velocity is v_S = √(μ / ρ). Because liquids have zero shear modulus (μ = 0), S-waves cannot propagate through the molten outer core, creating an S-wave shadow zone beyond ~103°."
+    },
+    {
+      "question": "What is the Preliminary Reference Earth Model (PREM)?",
+      "answer": "PREM is a standard 1D geophysical model describing how seismic velocities, density, pressure, and gravitational acceleration vary with depth from Earth's surface to its center."
+    },
+    {
+      "question": "How does gravitational acceleration g(r) behave inside Earth?",
+      "answer": "Gravity does not decrease monotonically with depth; it rises slightly near the core-mantle boundary because of the high-density iron-nickel core before dropping linearly to zero at the center."
+    }
+  ],
+  "zener-diode-pro-lab": [
+    {
+      "question": "How does a Zener diode regulate voltage in reverse breakdown?",
+      "answer": "Beyond the Zener breakdown voltage V_Z, reverse current can vary widely while the voltage across the diode remains nearly constant at V_Z, stabilizing the parallel load voltage."
+    },
+    {
+      "question": "What is the difference between line regulation and load regulation?",
+      "answer": "Line regulation measures how well V_L stays constant when input supply voltage V_in fluctuates; load regulation measures stability when load resistance R_L (and load current I_L) changes."
+    },
+    {
+      "question": "What limits safe operation in a Zener shunt regulator?",
+      "answer": "Zener current I_Z = (V_in − V_Z)/R_s − I_L must stay above the knee current I_Z(min) to maintain regulation and below V_Z · I_Z ≤ P_Z(max) to avoid thermal damage."
+    }
+  ],
+  "bellman-ford-algorithm": [
+    {
+      "question": "Why does Bellman-Ford run V − 1 relaxation passes?",
+      "answer": "Any shortest simple path in a graph with V vertices contains at most V − 1 edges. Relaxing every edge V − 1 times guarantees shortest paths propagate even with negative-weight edges."
+    },
+    {
+      "question": "How does Bellman-Ford detect a negative-weight cycle?",
+      "answer": "After V − 1 passes, the algorithm performs one extra V-th pass over all edges. If any edge still reduces a vertex's distance, a reachable negative-weight cycle exists."
+    },
+    {
+      "question": "When should I use Bellman-Ford instead of Dijkstra's algorithm?",
+      "answer": "Use Bellman-Ford when a graph contains negative edge weights or when you need to detect negative cycles. For non-negative weights, Dijkstra is faster at O((V + E) log V).",
+      "link": { "href": "/simulations/dijkstra-algorithm/", "label": "Compare with Dijkstra's Algorithm" }
+    }
+  ],
+  "bfs-studio-ultra": [
+    {
+      "question": "Why does Breadth-First Search use a FIFO queue?",
+      "answer": "A First-In, First-Out (FIFO) queue ensures all vertices at distance k from the source are processed before any vertex at distance k + 1, creating level-order traversal."
+    },
+    {
+      "question": "Does BFS always find the shortest path?",
+      "answer": "Yes for unweighted graphs (or graphs where all edges have equal cost), because the first time BFS reaches a target node it does so in the minimum number of edges."
+    },
+    {
+      "question": "What is the time and space complexity of BFS?",
+      "answer": "BFS runs in O(V + E) time for an adjacency-list graph and requires O(V) auxiliary space for the queue and visited/parent tracking."
+    }
+  ],
+  "dfs-lab-pro": [
+    {
+      "question": "What do discovery and finish timestamps (d[u] and f[u]) represent in DFS?",
+      "answer": "d[u] records when vertex u is first entered, and f[u] records when all of u's outgoing edges have been explored and DFS backtracks from u."
+    },
+    {
+      "question": "How does DFS classify edges and detect cycles?",
+      "answer": "DFS classifies edges into Tree, Back, Forward, and Cross edges. Finding a Back edge pointing to a currently active ancestor on the recursion stack proves the graph contains a cycle."
+    },
+    {
+      "question": "What is the difference between BFS and DFS?",
+      "answer": "DFS explores as deep as possible along each branch using a LIFO stack/recursion, whereas BFS explores level by level using a FIFO queue.",
+      "link": { "href": "/simulations/bfs-studio-ultra/", "label": "Compare with BFS Studio Ultra" }
+    }
+  ],
+  "dijkstra-algorithm": [
+    {
+      "question": "Why does Dijkstra's algorithm require non-negative edge weights?",
+      "answer": "Dijkstra greedily finalizes the unsettled vertex with minimum tentative distance assuming future paths through other vertices cannot become shorter—an assumption violated by negative edges."
+    },
+    {
+      "question": "What role does the min-priority queue play in Dijkstra?",
+      "answer": "The priority queue extracts the closest unsettled vertex in O(log V) time and updates neighbor distances on edge relaxation, yielding O((V + E) log V) total time."
+    },
+    {
+      "question": "How is the final shortest path reconstructed?",
+      "answer": "Each successful relaxation stores a predecessor pointer parent[v] = u; following these pointers backward from target to source reconstructs the optimal path."
+    }
+  ],
+  "heap-sort-lab": [
+    {
+      "question": "What is the difference between a Max-Heap and a Min-Heap?",
+      "answer": "In a Max-Heap every parent is greater than or equal to its children (root is maximum); in a Min-Heap every parent is less than or equal to its children (root is minimum)."
+    },
+    {
+      "question": "How does Heap Sort sort an array in place?",
+      "answer": "First Build-Max-Heap converts the array into a Max-Heap in O(n) time. Then it repeatedly swaps the maximum root with the last unsorted element, shrinks the heap size, and runs sift-down."
+    },
+    {
+      "question": "What is the time and space complexity of Heap Sort?",
+      "answer": "Heap Sort guarantees O(n log n) worst-case time complexity and O(1) auxiliary space because all swaps occur within the original array."
+    }
+  ],
+  "merge-sort-simulator": [
+    {
+      "question": "How does Merge Sort's divide-and-conquer strategy work?",
+      "answer": "It recursively splits the array in half until single-element subarrays remain, then merges pairs of sorted subarrays using two pointers in linear time."
+    },
+    {
+      "question": "Why is Merge Sort's worst-case time complexity always Θ(n log n)?",
+      "answer": "Halving produces log₂(n) recursion levels regardless of input order, and each level performs Θ(n) total comparisons during merging."
+    },
+    {
+      "question": "Is Merge Sort stable and in-place?",
+      "answer": "Standard Merge Sort is stable (preserving equal elements' relative order) but requires O(n) auxiliary space for the temporary merge buffer."
+    }
+  ],
+  "cardiolab-ultra-heart": [
+    {
+      "question": "How do ECG waves correspond to mechanical heart events?",
+      "answer": "The P wave reflects atrial depolarization before atrial contraction, the QRS complex reflects ventricular depolarization initiating systole, and the T wave reflects ventricular repolarization before diastole."
+    },
+    {
+      "question": "What does a ventricular Pressure-Volume (PV) loop show?",
+      "answer": "The width of the PV loop equals stroke volume (EDV − ESV), and its enclosed area represents external mechanical stroke work per heartbeat."
+    },
+    {
+      "question": "Is CardioLab Ultra a medical diagnostic tool?",
+      "answer": "No. It is an educational physiology and hemodynamics simulation for learning cardiac mechanics and is not intended for clinical diagnosis or patient care."
+    }
+  ],
+  "cardiosim-circulatory-system": [
+    {
+      "question": "What is the difference between pulmonary and systemic circulation?",
+      "answer": "Pulmonary circulation carries deoxygenated blood from the right ventricle to the lungs for gas exchange and back to the left atrium; systemic circulation pumps oxygenated blood from the left ventricle to body tissues."
+    },
+    {
+      "question": "How do heart rate and systemic vascular resistance affect blood pressure?",
+      "answer": "Mean arterial pressure rises when cardiac output (HR × SV) or systemic vascular resistance (SVR) increases, following MAP ≈ CO × SVR + CVP."
+    },
+    {
+      "question": "How does CardioSim complement CardioLab Ultra?",
+      "answer": "CardioSim models full-body dual-loop circulation and tissue gas exchange, whereas CardioLab Ultra focuses closely on 4-chamber heart valves, ECG, and ICU PV loops.",
+      "link": { "href": "/simulations/cardiolab-ultra-heart/", "label": "Open CardioLab Ultra" }
+    }
+  ],
+  "respisim-pulmonary-lab": [
+    {
+      "question": "How does Boyle's Law drive inhalation and exhalation?",
+      "answer": "During inhalation, diaphragm and intercostal contraction expands thoracic volume, lowering alveolar pressure below atmospheric pressure so air flows inward; relaxation reverses the gradient."
+    },
+    {
+      "question": "What lung volumes can I observe on the spirometry trace?",
+      "answer": "You can track Tidal Volume (TV), Inspiratory and Expiratory Reserve Volumes (IRV, ERV), Vital Capacity (VC), and minute ventilation V̇_E = V_T × f."
+    },
+    {
+      "question": "What drives oxygen and carbon dioxide exchange in the alveoli?",
+      "answer": "O₂ and CO₂ diffuse passively across the alveolar-capillary membrane down their respective partial-pressure gradients."
+    }
+  ],
+  "ellipselab-master": [
+    {
+      "question": "What do semi-major axis a, semi-minor axis b, and eccentricity e represent?",
+      "answer": "In x²/a² + y²/b² = 1 (with a ≥ b), a and b are the half-lengths of the major and minor axes, focal distance is c = √(a² − b²), and eccentricity e = c / a ∈ [0, 1) measures elongation."
+    },
+    {
+      "question": "Why is the sum of distances from any point on an ellipse to both foci constant?",
+      "answer": "By definition, an ellipse is the locus of all points P satisfying PF₁ + PF₂ = 2a, which is why whispering galleries and elliptical reflectors focus waves from one focus onto the other."
+    },
+    {
+      "question": "What happens when eccentricity e approaches 0?",
+      "answer": "As e → 0, focal distance c approaches 0, the two foci merge at the center, and the ellipse becomes a circle of radius a."
+    }
+  ],
+  "four-stroke-engine": [
+    {
+      "question": "What happens during each of the four strokes in an Otto cycle engine?",
+      "answer": "1) Intake: intake valve opens and the piston moves down drawing air-fuel mixture; 2) Compression: both valves close and the piston compresses the mixture; 3) Power: spark ignition drives the piston down doing work; 4) Exhaust: exhaust valve opens to expel combustion gases."
+    },
+    {
+      "question": "How does compression ratio r affect ideal Otto thermal efficiency?",
+      "answer": "Ideal Otto efficiency is η = 1 − 1 / r^(γ − 1), so increasing compression ratio r raises thermal efficiency by extracting more work from the expansion stroke."
+    },
+    {
+      "question": "What does the enclosed area on the P-V diagram represent?",
+      "answer": "The area enclosed by the Pressure-Volume cycle represents net mechanical work produced by the gas per thermodynamic cycle."
+    }
+  ],
+  "circular-linked-list": [
+    {
+      "question": "How does a circular linked list differ from a standard singly linked list?",
+      "answer": "In a standard singly linked list, the last node's next pointer is null; in a circular linked list, tail.next points back to head, forming a closed loop."
+    },
+    {
+      "question": "How do you traverse a circular linked list without an infinite loop?",
+      "answer": "Start at head and use a do-while loop that advances current = current.next until current returns to head."
+    },
+    {
+      "question": "Why is a tail pointer useful in a circular linked list?",
+      "answer": "With a tail pointer, tail.next gives immediate O(1) access to head, allowing O(1) insertion at both the front and back."
+    }
+  ],
+  "circular-queue-studio": [
+    {
+      "question": "How does a circular queue solve the wasted-space problem of a linear array queue?",
+      "answer": "Instead of shifting elements on dequeue, a circular queue wraps front and rear indices around the fixed array using modulo arithmetic: (index + 1) % capacity."
+    },
+    {
+      "question": "How do you distinguish a full circular queue from an empty one?",
+      "answer": "Implementations either maintain an explicit element count variable (count === 0 vs. count === N) or reserve one sentinel slot so full is (rear + 1) % N === front."
+    },
+    {
+      "question": "Where are circular queues used in real systems?",
+      "answer": "Ring buffers are widely used in OS kernel I/O buffers, audio/video streaming, network packet queues, and producer-consumer concurrency pipelines."
+    }
+  ],
+  "dc-circuit-lab": [
+    {
+      "question": "How do series and parallel resistors combine in a DC circuit?",
+      "answer": "Series resistors share the same current and add directly (R_eq = R₁ + R₂); parallel resistors share the same voltage and add reciprocally (1/R_eq = 1/R₁ + 1/R₂)."
+    },
+    {
+      "question": "How can I verify Kirchhoff's Current Law (KCL) and Voltage Law (KVL) in the lab?",
+      "answer": "Measure branch currents entering and leaving any junction to confirm Σ I = 0, and sum voltage drops around any closed loop to confirm Σ V = 0."
+    },
+    {
+      "question": "How does DC Circuit Lab differ from Wheatstone Bridge Lab?",
+      "answer": "DC Circuit Lab lets you analyze general series, parallel, and multi-loop DC networks, whereas the Wheatstone Bridge lab focuses on null-balance resistance measurement with a galvanometer.",
+      "link": { "href": "/simulations/wheatstone-meter-bridge/", "label": "Open Wheatstone Bridge Lab" }
+    }
+  ],
+  "dequelab-ultimate": [
+    {
+      "question": "What makes a Deque different from a standard Stack or Queue?",
+      "answer": "A Double-Ended Queue (Deque) supports O(1) insertion and removal at both the front and rear, generalizing both LIFO stacks and FIFO queues."
+    },
+    {
+      "question": "How is a monotonic deque used for sliding-window maximum problems?",
+      "answer": "By popping smaller elements from the rear before pushing and popping out-of-window indices from the front, the front always holds the window's maximum in O(n) total time."
+    }
+  ],
+  "doubly-linked-list": [
+    {
+      "question": "Why does a doubly linked list allow O(1) deletion of a known node?",
+      "answer": "Because each node stores both prev and next pointers, you can rewire node.prev.next = node.next and node.next.prev = node.prev directly without scanning from head."
+    },
+    {
+      "question": "What is the memory trade-off compared to a singly linked list?",
+      "answer": "Each node requires one extra pointer (prev), trading a small constant memory overhead per node for bidirectional traversal and O(1) arbitrary node removal."
+    }
+  ],
+  "priority-queue-heap": [
+    {
+      "question": "How do insert (sift-up) and extract (sift-down) maintain the heap invariant?",
+      "answer": "Insertion appends the new key at the end and sifts it up while it beats its parent; extraction replaces the root with the last element and sifts it down along the higher-priority child."
+    },
+    {
+      "question": "Why are binary heaps usually stored in arrays instead of pointer nodes?",
+      "answer": "A complete binary tree maps cleanly to contiguous indices (left = 2i + 1, right = 2i + 2, parent = ⌊(i − 1)/2⌋), giving better cache locality and zero pointer overhead."
+    }
+  ]
+}

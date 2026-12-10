@@ -5,38 +5,83 @@ import {
   getFeaturedSimulations,
   getSubjectSummaries,
   getAvailableSimulations,
+  getRecentlyAddedSimulations,
 } from '../lib/simulations';
 
 const featuredSimulations = getFeaturedSimulations().slice(0, 6);
+const recentSimulations = getRecentlyAddedSimulations(3);
 const subjectSummaries = getSubjectSummaries();
 const totalSimulations = getAvailableSimulations().length;
 
-const structuredData = {
+const siteUrl = 'https://letussimulation.com';
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Let Us Simulation',
+  url: siteUrl,
+  logo: `${siteUrl}/favicon.svg`,
+};
+
+const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'Let Us Simulation',
-  url: 'https://letussimulation.com',
+  url: siteUrl,
   description:
-    'Interactive virtual laboratory for exploring physics, computer science, engineering, biology, mathematics, and earth science through hands-on simulations.',
+    'Explore interactive physics, mathematics, biology, electronics, electrical, computer science, and mechanical engineering simulations.',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${siteUrl}/simulations/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const homeFaqs = [
+  {
+    question: 'What is Let Us Simulation?',
+    answer:
+      'Let Us Simulation is a multidisciplinary educational platform offering interactive virtual laboratories across physics, computer science, electrical and electronics engineering, mechanical metrology, biology, mathematics, and earth science.',
+  },
+  {
+    question: 'Are the simulations free to use in classrooms and self-study?',
+    answer:
+      'Yes. All simulations run directly in your browser without accounts, downloads, or plugins.',
+  },
+  {
+    question: 'How do I find a specific simulation or topic?',
+    answer:
+      'You can browse by academic discipline or use the Simulation Library search bar (press / anywhere on the site) to filter by keyword, subcategory, or difficulty level.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+  })),
 };
 ---
 
 <BaseLayout
-  title="Let Us Simulation — Interactive STEM Virtual Laboratory"
-  description="Explore physics, computer science, engineering, biology, and mathematics through 34 interactive browser-based laboratories with live telemetry and quantitative instruments."
+  title="LetUsSimulation – Interactive Science, Mathematics & Engineering Simulations"
+  description="Explore interactive physics, mathematics, biology, electronics, electrical, computer science, and engineering simulations. Visualize complex concepts and learn through virtual laboratories."
   canonicalPath="/"
-  structuredData={structuredData}
+  structuredData={[organizationSchema, websiteSchema, faqSchema]}
 >
   <!-- HERO -->
   <section class="hero tech-grid-bg">
     <div class="container-wide hero-grid">
       <div class="hero-content">
-        <span class="eyebrow">Virtual Laboratory · {totalSimulations} Interactive Modules</span>
+        <span class="eyebrow">Understand More · Visualize Better · Learn Interactively</span>
         <h1 class="hero-title">
-          Real-time simulations built for quantitative STEM exploration.
+          Explore the World of Interactive Simulations
         </h1>
         <p class="hero-lead">
-          Let Us Simulation brings together physics benches, metrology instruments, circuit analyzers, algorithm visualizers, and physiological models—running natively in your browser with zero installation.
+          Let Us Simulation is a multidisciplinary educational platform designed to make complex concepts easier to understand through visualizations, simulations, and virtual laboratories across science, mathematics, computer science, and engineering.
         </p>
 
         <div class="hero-actions">
@@ -148,9 +193,9 @@ const structuredData = {
 
       <div class="subject-grid">
         {subjectSummaries.map((item) => (
-          <a href={`/simulations/?subject=${encodeURIComponent(item.subject)}`} class="subject-card card">
+          <a href={`/simulations/${item.slug}/`} class="subject-card card">
             <div class="subject-top">
-              <span class="subject-count">{item.count} {item.count === 1 ? 'lab' : 'labs'}</span>
+              <span class="subject-count">{item.creativeName} · {item.count} {item.count === 1 ? 'lab' : 'labs'}</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
@@ -185,7 +230,29 @@ const structuredData = {
     </div>
   </section>
 
-  <!-- TECHNICAL ARCHITECTURE -->
+  <!-- RECENTLY ADDED -->
+  <section class="section section-bordered">
+    <div class="container-wide">
+      <div class="section-row-header">
+        <div class="section-header" style="margin-bottom: 0;">
+          <span class="eyebrow">Recently Added</span>
+          <h2 class="section-title">Newest virtual laboratories</h2>
+          <p class="section-subtitle">
+            Freshly integrated interactive tools added to the platform registry.
+          </p>
+        </div>
+        <a href="/simulations/" class="btn btn-secondary btn-sm">Browse Directory</a>
+      </div>
+
+      <div class="sim-grid">
+        {recentSimulations.map((sim) => (
+          <SimulationCard simulation={sim} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNICAL ARCHITECTURE & FAQ -->
   <section class="section section-tinted">
     <div class="container-wide">
       <div class="spec-grid">
@@ -219,6 +286,18 @@ const structuredData = {
               <p>All {totalSimulations} laboratories, categories, formulas, and learning objectives are generated from a single centralized registry for clean expansion.</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="home-faq">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-grid">
+          {homeFaqs.map((faq) => (
+            <div class="card faq-card">
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -560,6 +639,46 @@ const structuredData = {
 
   .spec-row p {
     font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .home-faq {
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .home-faq h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .faq-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .faq-card {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .faq-card h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
+  .faq-card p {
+    font-size: 0.87rem;
     color: var(--text-muted);
   }
 </style>

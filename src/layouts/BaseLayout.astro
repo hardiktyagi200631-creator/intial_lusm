@@ -8,7 +8,8 @@ interface Props {
   description: string;
   canonicalPath?: string;
   ogImage?: string;
-  structuredData?: Record<string, unknown>;
+  noindex?: boolean;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -16,8 +17,15 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   ogImage = '/thumbnails/wavelab-shm-pro.svg',
+  noindex = false,
   structuredData,
 } = Astro.props;
+
+const schemas = Array.isArray(structuredData)
+  ? structuredData
+  : structuredData
+    ? [structuredData]
+    : [];
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://letussimulation.com';
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
@@ -32,6 +40,7 @@ const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,9 +64,9 @@ const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let 
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
 
-    {structuredData && (
-      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    )}
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
 
     <!-- Zero-flicker theme initialization -->
     <script is:inline>

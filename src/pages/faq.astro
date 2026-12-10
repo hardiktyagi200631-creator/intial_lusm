@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../components/FaqAccordion.astro';
+import rawSiteFaqs from '../data/site-faqs.json';
+
+interface FaqSection {
+  id: string;
+  title: string;
+  items: FaqItem[];
+}
+
+const sections = rawSiteFaqs as FaqSection[];
+const siteUrl = 'https://letussimulation.com';
+
+const allItems = sections.flatMap((s) => s.items);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: allItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'FAQ', item: `${siteUrl}/faq/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Frequently Asked Questions About LetUsSimulation | Interactive Learning"
+  description="Find answers about LetUsSimulation, interactive educational simulations, virtual laboratories, supported subjects, and how to use our learning tools."
+  canonicalPath="/faq/"
+  structuredData={[faqSchema, breadcrumbSchema]}
+>
+  <section class="faq-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">FAQ</span>
+      </nav>
+      <h1 class="faq-title">Frequently Asked Questions</h1>
+      <p class="faq-lead">
+        Answers about the LetUsSimulation platform, using our interactive virtual laboratories, supported academic disciplines, and troubleshooting.
+      </p>
+
+      <nav class="faq-jump-nav" aria-label="FAQ sections">
+        {sections.map((sec) => (
+          <a href={`#${sec.id}`} class="badge badge-neutral jump-pill">{sec.title}</a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container faq-sections">
+      {sections.map((sec, idx) => (
+        <section id={sec.id} class="faq-section">
+          <h2>{sec.title}</h2>
+          <FaqAccordion items={sec.items} idPrefix={`site-${sec.id}`} openFirst={idx === 0} />
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .faq-hero {
+    padding-block: 2.75rem 2.25rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .faq-title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+  }
+
+  .faq-lead {
+    margin-top: 0.6rem;
+    max-width: 62ch;
+    font-size: 1.02rem;
+  }
+
+  .faq-jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+  }
+
+  .jump-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .faq-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    max-width: 860px;
+  }
+
+  .faq-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    scroll-margin-top: calc(var(--nav-height) + 1.25rem);
+  }
+
+  .faq-section h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+</style>

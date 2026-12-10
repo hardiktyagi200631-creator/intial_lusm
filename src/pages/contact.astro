@@ -3,8 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Contact"
-  description="Get in touch with Let Us Simulation for educational inquiries, simulation requests, or technical feedback."
+  title="Contact Us"
+  description="Contact the Let Us Simulation team for educational inquiries, simulation requests, bug reports, or privacy and legal questions."
   canonicalPath="/contact/"
 >
   <section class="page-hero">
@@ -12,11 +12,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span class="sep" aria-hidden="true">/</span>
-        <span aria-current="page">Contact</span>
+        <span aria-current="page">Contact Us</span>
       </nav>
       <h1 class="page-title">Contact Let Us Simulation</h1>
       <p class="page-lead">
-        Have a question, classroom suggestion, or bug report for a simulation? Reach out directly via email.
+        Have a question, classroom suggestion, scientific correction, or technical issue? Reach our team directly by email.
       </p>
     </div>
   </section>
@@ -27,7 +27,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <span class="eyebrow">Direct Communication</span>
         <h2>Email the Platform Team</h2>
         <p>
-          Because Let Us Simulation runs as a static, privacy-first platform without a backend server, we handle inquiries directly over email rather than collecting form submissions.
+          To protect your privacy, Let Us Simulation does not store form submissions in a third-party database. You can reach us directly at our official address below, and we aim to respond within 2–3 business days.
         </p>
 
         <div class="email-box">
@@ -42,6 +42,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </div>
         </div>
         <p id="copy-feedback" class="copy-feedback" aria-live="polite"></p>
+
+        <div class="quick-links-row">
+          <span>Helpful resources:</span>
+          <a href="/faq/">FAQ</a>
+          <span>·</span>
+          <a href="/privacy-policy/">Privacy Policy</a>
+          <span>·</span>
+          <a href="/terms-and-conditions/">Terms &amp; Conditions</a>
+        </div>
       </div>
 
       <div class="card contact-card">
@@ -49,13 +58,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <h2>Common Inquiries</h2>
         <ul class="inquiry-list">
           <li>
-            <strong>Simulation Suggestions:</strong> Request new physics, mathematics, or engineering modules for future releases.
+            <strong>Simulation Requests:</strong> Suggest new physics, mathematics, biology, computer science, or engineering laboratories.
           </li>
           <li>
-            <strong>Educator Feedback:</strong> Share how you use Let Us Simulation in lectures, labs, or self-study.
+            <strong>Educator &amp; Classroom Feedback:</strong> Share how you use Let Us Simulation in lectures, assignments, or virtual labs.
           </li>
           <li>
-            <strong>Technical Issues:</strong> Report browser compatibility issues, calculation edge cases, or layout bugs—include your browser and simulation name.
+            <strong>Bug &amp; Accuracy Reports:</strong> Let us know if you spot a layout issue or calculation edge case—please include the simulation URL and browser name.
+          </li>
+          <li>
+            <strong>Privacy, Legal &amp; Advertising:</strong> Questions regarding our <a href="/privacy-policy/" class="inline-link">Privacy Policy</a> or <a href="/terms-and-conditions/" class="inline-link">Terms and Conditions</a>.
           </li>
         </ul>
       </div>
@@ -134,6 +146,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-size: 0.85rem;
     color: var(--success);
     min-height: 1.2em;
+  }
+
+  .quick-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .quick-links-row a,
+  .inline-link {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .quick-links-row a:hover,
+  .inline-link:hover {
+    text-decoration: underline;
   }
 
   .inquiry-list {

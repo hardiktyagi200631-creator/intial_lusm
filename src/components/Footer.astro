@@ -1,7 +1,7 @@
 ---
-import { getSubjects } from '../lib/simulations';
+import { getActiveCategories } from '../lib/simulations';
 
-const subjects = getSubjects();
+const categories = getActiveCategories();
 const year = new Date().getFullYear();
 ---
 
@@ -27,7 +27,8 @@ const year = new Date().getFullYear();
       <ul class="footer-links">
         <li><a href="/">Home</a></li>
         <li><a href="/simulations/">Simulation Library</a></li>
-        <li><a href="/about/">About & Mission</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/about/">About &amp; Mission</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
     </div>
@@ -35,17 +36,19 @@ const year = new Date().getFullYear();
     <div class="footer-col">
       <h3 class="footer-heading">Subjects</h3>
       <ul class="footer-links">
-        {subjects.map((subject) => (
+        {categories.map((cat) => (
           <li>
-            <a href={`/simulations/?subject=${encodeURIComponent(subject)}`}>{subject}</a>
+            <a href={`/simulations/${cat.slug}/`}>{cat.subject} ({cat.count})</a>
           </li>
         ))}
       </ul>
     </div>
 
     <div class="footer-col">
-      <h3 class="footer-heading">Resources</h3>
+      <h3 class="footer-heading">Legal &amp; Resources</h3>
       <ul class="footer-links">
+        <li><a href="/privacy-policy/">Privacy Policy</a></li>
+        <li><a href="/terms-and-conditions/">Terms &amp; Conditions</a></li>
         <li><a href="/sitemap-index.xml">Sitemap</a></li>
         <li><a href="https://letussimulation.com">letussimulation.com</a></li>
       </ul>
