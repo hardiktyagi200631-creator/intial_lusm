@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stirling Engine Thermodynamic &amp; Engineering Lab</title>
+  <style>
+    :root {
+      --bg-0: #020617;
+      --bg-1: #0f172a;
+      --bg-2: #1e293b;
+      --bg-3: #334155;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --text-0: #f8fafc;
+      --text-1: #cbd5e1;
+      --text-2: #94a3b8;
+      --sky: #38bdf8;
+      --sky-dim: rgba(56, 189, 248, 0.14);
+      --orange: #f97316;
+      --orange-dim: rgba(249, 115, 22, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+      --canvas-bg: #020617;
+      --header-bg: rgba(2, 6, 23, 0.92);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light-theme {
+      --bg-0: #f1f5f9;
+      --bg-1: #ffffff;
+      --bg-2: #e2e8f0;
+      --bg-3: #cbd5e1;
+      --border: #cbd5e1;
+      --border-hi: #94a3b8;
+      --text-0: #0f172a;
+      --text-1: #334155;
+      --text-2: #475569;
+      --canvas-bg: #0f172a;
+      --header-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-0);
+      color: var(--text-1);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-1); }
+    ::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 4px; }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--orange), var(--amber), var(--sky));
+      padding: 1.5px; flex-shrink: 0;
+    }
+    .brand-icon-inner {
+      width: 100%; height: 100%; border-radius: 8.5px;
+      background: #020617; display: flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; color: var(--text-0); letter-spacing: -0.01em; }
+    .brand p { font-size: 11px; color: var(--text-2); }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      background: var(--bg-0); border: 1px solid var(--border);
+      padding: 4px; border-radius: 11px;
+    }
+    .nav-tab {
+      background: transparent; border: none; color: var(--text-2);
+      font-size: 12px; font-weight: 600; padding: 6px 12px;
+      border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text-0); }
+    .nav-tab.active {
+      background: var(--sky); color: #020617;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
+    }
+
+    main { max-width: 1680px; margin: 0 auto; padding: 14px 16px 36px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .card-header {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .card-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-0);
+    }
+    .card-body { padding: 14px; }
+
+    .mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: var(--bg-1);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+    .seg-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .seg-label {
+      font-size: 10.5px; font-weight: 700; color: var(--text-2);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .seg-control {
+      display: inline-flex; background: var(--bg-0);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 3px; gap: 2px; flex-wrap: wrap;
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--text-2);
+      font-size: 11.5px; font-weight: 600; padding: 5px 9px;
+      border-radius: 6px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .seg-btn:hover { color: var(--text-0); }
+    .seg-btn.active { background: var(--sky); color: #020617; }
+    .seg-btn.active-orange { background: var(--orange); color: #020617; }
+    .seg-btn.active-cyan { background: var(--cyan); color: #020617; }
+    .seg-btn.active-emerald { background: var(--emerald); color: #020617; }
+    .seg-btn.active-purple { background: var(--purple); color: #ffffff; }
+
+    /* Simulator Main Grid */
+    .sim-grid {
+      display: grid; grid-template-columns: 1.42fr 1fr;
+      gap: 14px; margin-bottom: 14px;
+    }
+    @media (max-width: 1120px) { .sim-grid { grid-template-columns: 1fr; } }
+
+    .canvas-wrap {
+      position: relative; width: 100%; height: 425px;
+      background: var(--canvas-bg);
+    }
+    @media (max-width: 640px) { .canvas-wrap { height: 340px; } }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .tooltip-box {
+      position: absolute; z-index: 20; pointer-events: none; max-width: 260px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid #475569;
+      border-radius: 10px; padding: 8px 10px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55); display: none;
+    }
+    .tooltip-title { font-size: 12px; font-weight: 700; color: #38bdf8; margin-bottom: 2px; }
+    .tooltip-desc { font-size: 11px; color: #e2e8f0; line-height: 1.4; }
+    .canvas-hint {
+      position: absolute; bottom: 8px; left: 10px; font-size: 10px; color: #94a3b8;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+      padding: 3px 8px; border-radius: 6px; pointer-events: none;
+    }
+
+    .playback-bar {
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--border-hi); background: var(--bg-2); color: var(--text-0);
+      font-size: 12px; font-weight: 600; padding: 6px 11px;
+      border-radius: 8px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--bg-3); }
+    .btn-primary { background: var(--sky); color: #020617; border-color: var(--sky); }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-emerald { background: var(--emerald); color: #020617; border-color: var(--emerald); }
+    .btn-emerald:hover { background: #34d399; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* 4-Stage Process Strip */
+    .stages-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 8px; margin-top: 12px;
+    }
+    @media (max-width: 720px) { .stages-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stage-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; opacity: 0.72; transition: all 0.15s ease;
+    }
+    .stage-card.active {
+      opacity: 1; border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.09);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .stage-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; font-weight: 700; margin-bottom: 3px; }
+    .stage-name { font-size: 11.5px; font-weight: 700; color: var(--text-0); }
+    .stage-eq { font-size: 10px; color: var(--text-2); margin-top: 2px; font-family: var(--font-mono); }
+
+    /* Sliders & Controls */
+    .ctrl-stack { display: flex; flex-direction: column; gap: 9px; }
+    .two-col-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .two-col-sliders { grid-template-columns: 1fr; } }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
+    .slider-val { font-family: var(--font-mono); font-weight: 600; font-size: 11.5px; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 99px; background: var(--bg-2); outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--sky); border: 2px solid var(--bg-1); cursor: pointer;
+    }
+    input[type="range"].s-hot::-webkit-slider-thumb { background: var(--orange); }
+    input[type="range"].s-amber::-webkit-slider-thumb { background: var(--amber); }
+    input[type="range"].s-emerald::-webkit-slider-thumb { background: var(--emerald); }
+    input[type="range"].s-purple::-webkit-slider-thumb { background: var(--purple); }
+
+    .toggles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding-top: 2px; }
+    .toggle-pill {
+      display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-1);
+      background: var(--bg-0); border: 1px solid var(--border);
+      padding: 6px 8px; border-radius: 8px; cursor: pointer; user-select: none;
+    }
+    .toggle-pill input { accent-color: var(--sky); cursor: pointer; }
+
+    /* Telemetry Strip */
+    .telemetry-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px;
+    }
+    .stat-label { font-size: 10.5px; color: var(--text-2); }
+    .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--text-0); margin-top: 2px; }
+    .stat-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-2); margin-top: 2px; }
+
+    /* Charts & Process Table */
+    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-canvas-wrap {
+      width: 100%; height: 235px; background: var(--canvas-bg);
+      border-radius: 8px; border: 1px solid var(--border); overflow: hidden;
+    }
+
+    /* Badges & Colors */
+    .badge {
+      display: inline-block; font-family: var(--font-mono); font-size: 10px;
+      font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    }
+    .b-sky { background: var(--sky-dim); color: var(--sky); border: 1px solid rgba(56,189,248,0.3); }
+    .b-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+    .b-emerald { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+    .b-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+    .b-rose { background: var(--rose-dim); color: var(--rose); border: 1px solid rgba(244,63,94,0.3); }
+    .b-purple { background: rgba(168,85,247,0.16); color: #c084fc; border: 1px solid rgba(168,85,247,0.35); }
+
+    .c-sky { color: var(--sky); }
+    .c-orange { color: var(--orange); }
+    .c-emerald { color: var(--emerald); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+    .c-purple { color: #c084fc; }
+    .mono { font-family: var(--font-mono); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      background: rgba(15, 23, 42, 0.35); color: var(--text-2); font-weight: 700;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    /* Tab 2: Experiments & Loss Bars */
+    .exp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .exp-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .exp-card h3 { font-size: 13.5px; font-weight: 700; color: var(--text-0); }
+    .exp-card p { font-size: 12px; color: var(--text-2); }
+    .exp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .loss-bar-row { margin-bottom: 10px; }
+    .loss-bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .loss-track { width: 100%; height: 9px; background: var(--bg-0); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .loss-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    /* Tab 3: Theory */
+    .theory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
+    .formula-box {
+      background: var(--bg-0); border: 1px solid var(--border-hi);
+      border-left: 3px solid var(--sky); border-radius: 8px;
+      padding: 9px 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-0);
+    }
+
+    /* Tab 4: Practice Lab */
+    .exam-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+    }
+    .q-list { display: flex; flex-direction: column; gap: 12px; }
+    .q-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+    }
+    .q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .q-text { font-size: 13.5px; font-weight: 600; color: var(--text-0); margin-bottom: 10px; }
+    .q-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+    .q-opt {
+      text-align: left; background: var(--bg-0); border: 1px solid var(--border-hi);
+      color: var(--text-1); padding: 9px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 12.5px; transition: all 0.14s ease;
+    }
+    .q-opt:hover { border-color: var(--sky); color: var(--text-0); }
+    .q-opt.correct { background: var(--emerald-dim); border-color: var(--emerald); color: #10b981; font-weight: 600; }
+    .q-opt.wrong { background: var(--rose-dim); border-color: var(--rose); color: #f43f5e; }
+    .q-solution {
+      display: none; margin-top: 10px; padding: 10px 12px;
+      background: var(--bg-0); border: 1px solid var(--border-hi);
+      border-left: 3px solid var(--emerald); border-radius: 8px;
+      font-size: 12px; color: var(--text-1);
+    }
+    .q-solution.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <div class="brand-icon-inner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" stroke="#334155"/>
+              <path d="M12 3a9 9 0 0 1 9 9" stroke="#f97316" stroke-linecap="round"/>
+              <path d="M12 21a9 9 0 0 1-9-9" stroke="#38bdf8" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2.5" fill="#38bdf8"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1>Stirling Engine Thermodynamic &amp; Engineering Lab</h1>
+          <p>Interactive Regenerative Cycle Simulator • Architectures, Losses &amp; Quantitative Analysis</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <nav class="nav-tabs" role="tablist">
+          <button class="nav-tab active" onclick="switchView('sim', this)">1. Engine Simulator</button>
+          <button class="nav-tab" onclick="switchView('exp', this)">2. Experiments &amp; Loss Lab</button>
+          <button class="nav-tab" onclick="switchView('theory', this)">3. Architectures &amp; Theory</button>
+          <button class="nav-tab" onclick="switchView('exam', this)">4. Quantitative &amp; Interview Lab</button>
+        </nav>
+        <button id="btn-theme" class="btn btn-sm" onclick="toggleTheme()" title="Toggle Dark/Light Theme">☀ Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- TAB 1: LIVE ENGINE SIMULATOR & DIAGRAMS                             -->
+    <!-- =================================================================== -->
+    <section id="view-sim" class="view-section active">
+
+      <!-- Mode & Architecture Ribbon -->
+      <div class="mode-bar">
+        <div class="seg-group">
+          <span class="seg-label">Config:</span>
+          <div class="seg-control">
+            <button id="cfg-alpha" class="seg-btn" onclick="setConfig('alpha')">Alpha</button>
+            <button id="cfg-beta" class="seg-btn active" onclick="setConfig('beta')">Beta</button>
+            <button id="cfg-gamma" class="seg-btn" onclick="setConfig('gamma')">Gamma</button>
+          </div>
+        </div>
+
+        <div class="seg-group" id="beta-drive-group">
+          <span class="seg-label">Beta Drive:</span>
+          <div class="seg-control">
+            <button id="drv-crank" class="seg-btn active-purple" onclick="setBetaDrive('crank')">Standard Crank</button>
+            <button id="drv-rhombic" class="seg-btn" onclick="setBetaDrive('rhombic')">Rhombic Drive</button>
+            <button id="drv-fpse" class="seg-btn" onclick="setBetaDrive('fpse')">Free-Piston (FPSE)</button>
+          </div>
+        </div>
+
+        <div class="seg-group">
+          <span class="seg-label">Mode:</span>
+          <div class="seg-control">
+            <button id="op-engine" class="seg-btn active-orange" onclick="setOpMode('engine')">Heat Engine (CW)</button>
+            <button id="op-cryo" class="seg-btn" onclick="setOpMode('cryo')">Cryocooler (CCW)</button>
+          </div>
+        </div>
+
+        <div class="seg-group">
+          <span class="seg-label">Cylinders:</span>
+          <div class="seg-control">
+            <button id="thm-iso" class="seg-btn active" onclick="setThermalModel('isothermal')">Isothermal (Schmidt)</button>
+            <button id="thm-adi" class="seg-btn" onclick="setThermalModel('adiabatic')">Adiabatic (Real-Speed)</button>
+          </div>
+        </div>
+
+        <div class="seg-group">
+          <span class="seg-label">Fluid:</span>
+          <div class="seg-control">
+            <button id="fl-air" class="seg-btn" onclick="setFluid('air')">Air (γ=1.40)</button>
+            <button id="fl-he" class="seg-btn active-emerald" onclick="setFluid('he')">Helium (γ=1.67)</button>
+            <button id="fl-h2" class="seg-btn" onclick="setFluid('h2')">H₂ (γ=1.41)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cutaway Canvas + Parameter Controls -->
+      <div class="sim-grid">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span id="badge-cfg" class="badge b-sky">BETA • CRANK</span>
+                <span id="badge-op" class="badge b-orange">ENGINE (CW)</span>
+                <span id="subtitle-cfg" style="font-size:12px;color:var(--text-1);font-weight:600;">Coaxial Displacer &amp; Sealed Power Piston</span>
+              </div>
+              <div class="mono" style="font-size:11.5px;display:flex;gap:10px;">
+                <span>θ=<strong id="rd-angle" style="color:var(--text-0);">0°</strong></span>
+                <span>P=<strong id="rd-p" class="c-emerald">0.0 bar</strong></span>
+                <span>V=<strong id="rd-v" class="c-sky">0 cm³</strong></span>
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="engine-canvas"></canvas>
+              <div id="tooltip-box" class="tooltip-box">
+                <div id="tooltip-title" class="tooltip-title"></div>
+                <div id="tooltip-desc" class="tooltip-desc"></div>
+              </div>
+              <div class="canvas-hint">Hover or tap any component for engineering details</div>
+            </div>
+
+            <div class="playback-bar">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btn-play" class="btn btn-primary" onclick="togglePlay()">⏸ Pause</button>
+                <button class="btn mono" onclick="stepAngle(-15)">−15°</button>
+                <button class="btn mono" onclick="stepAngle(15)">+15°</button>
+                <button class="btn" onclick="resetSim()">Reset</button>
+              </div>
+              <div class="seg-control">
+                <button id="ctrl-crank" class="seg-btn active" onclick="setCtrlMode('crank')">Cycle-Driven</button>
+                <button id="ctrl-manual" class="seg-btn" onclick="setCtrlMode('manual')">Manual Pistons</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Stage Active Process Strip -->
+          <div class="stages-grid">
+            <div id="st-0" class="stage-card">
+              <div class="stage-top"><span class="c-sky">1 → 2</span><span class="c-sky">T = T_C</span></div>
+              <div class="stage-name">Isothermal Compression</div>
+              <div class="stage-eq">Q_12 = −m·R·T_C·ln(r)</div>
+            </div>
+            <div id="st-1" class="stage-card">
+              <div class="stage-top"><span class="c-amber">2 → 3</span><span class="c-amber">V = V_min</span></div>
+              <div class="stage-name">Isochoric Reg. Heating</div>
+              <div class="stage-eq">ΔS_23 = +m·c_v·ln(T_H/T_C)</div>
+            </div>
+            <div id="st-2" class="stage-card">
+              <div class="stage-top"><span class="c-orange">3 → 4</span><span class="c-orange">T = T_H</span></div>
+              <div class="stage-name">Isothermal Expansion</div>
+              <div class="stage-eq">Q_34 = +m·R·T_H·ln(r)</div>
+            </div>
+            <div id="st-3" class="stage-card">
+              <div class="stage-top"><span class="c-purple">4 → 1</span><span class="c-purple">V = V_max</span></div>
+              <div class="stage-name">Isochoric Reg. Cooling</div>
+              <div class="stage-eq">ΔS_41 = −m·c_v·ln(T_H/T_C)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Thermodynamic & Geometric Sliders -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Thermodynamic &amp; Geometric Controls</span>
+            <button class="btn btn-emerald btn-sm" onclick="logCurrentRun()">+ Log Run</button>
+          </div>
+          <div class="card-body ctrl-stack">
+            <div class="two-col-sliders">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Hot Temp (T<sub>H</sub>)</span>
+                  <span id="val-th" class="slider-val c-orange">850 K</span>
+                </div>
+                <input id="sl-th" type="range" min="300" max="1200" step="10" value="850" class="s-hot" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Cold Temp (T<sub>C</sub>)</span>
+                  <span id="val-tc" class="slider-val c-sky">300 K</span>
+                </div>
+                <input id="sl-tc" type="range" min="77" max="450" step="5" value="300" />
+              </div>
+            </div>
+
+            <div class="two-col-sliders">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Speed (N)</span>
+                  <span id="val-rpm" class="slider-val c-sky">300 RPM</span>
+                </div>
+                <input id="sl-rpm" type="range" min="0" max="1500" step="25" value="300" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Charge Pressure</span>
+                  <span id="val-pmean" class="slider-val c-purple">15 bar</span>
+                </div>
+                <input id="sl-pmean" type="range" min="1" max="100" step="1" value="15" class="s-purple" />
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Phase Angle (α) • <span id="opt-phase-lbl" class="c-emerald mono">Optimal α_opt = 90°</span></span>
+                <span id="val-phase" class="slider-val c-emerald">90°</span>
+              </div>
+              <input id="sl-phase" type="range" min="30" max="150" step="1" value="90" class="s-emerald" />
+            </div>
+
+            <div class="two-col-sliders">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Dead Vol. Ratio (X=V<sub>D</sub>/V<sub>s</sub>)</span>
+                  <span id="val-dead" class="slider-val c-amber">0.22</span>
+                </div>
+                <input id="sl-dead" type="range" min="0.05" max="1.50" step="0.01" value="0.22" class="s-amber" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Swept Ratio (κ=V<sub>c</sub>/V<sub>e</sub>)</span>
+                  <span id="val-kappa" class="slider-val c-sky">0.86</span>
+                </div>
+                <input id="sl-kappa" type="range" min="0.50" max="1.50" step="0.02" value="0.86" />
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Regenerator Effectiveness (ε)</span>
+                <span id="val-regen" class="slider-val c-amber">85%</span>
+              </div>
+              <input id="sl-regen" type="range" min="0" max="100" step="1" value="85" class="s-amber" />
+            </div>
+
+            <!-- Direct Piston Position Box -->
+            <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--text-2);">Manual Piston Override</span>
+                <span id="manual-status" style="font-size:10px;color:var(--text-2);">Drag sliders to override</span>
+              </div>
+              <div class="two-col-sliders">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span id="lbl-p1">Displacer</span>
+                    <span id="val-p1" class="slider-val c-orange">50%</span>
+                  </div>
+                  <input id="sl-p1" type="range" min="0" max="100" step="1" value="50" class="s-hot" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span id="lbl-p2">Power Piston</span>
+                    <span id="val-p2" class="slider-val c-sky">50%</span>
+                  </div>
+                  <input id="sl-p2" type="range" min="0" max="100" step="1" value="50" />
+                </div>
+              </div>
+            </div>
+
+            <div class="toggles-grid">
+              <label class="toggle-pill"><input id="tg-labels" type="checkbox" checked /> Component Labels</label>
+              <label class="toggle-pill"><input id="tg-regen" type="checkbox" checked /> Regenerator Cutaway</label>
+              <label class="toggle-pill"><input id="tg-ideal" type="checkbox" checked /> Ideal Stirling Overlay</label>
+              <label class="toggle-pill"><input id="tg-carnot" type="checkbox" /> Carnot Gas Overlay</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comprehensive Telemetry Strip -->
+      <div class="telemetry-grid">
+        <div class="stat-box">
+          <div id="t-lbl-1" class="stat-label">Carnot Ceiling (η<sub>Carnot</sub>)</div>
+          <div id="t-val-1" class="stat-val">64.7%</div>
+          <div id="t-sub-1" class="stat-sub">1 − T_C / T_H</div>
+        </div>
+        <div class="stat-box">
+          <div id="t-lbl-2" class="stat-label">Regen. Cycle Eff. (η<sub>Stirl,ε</sub>)</div>
+          <div id="t-val-2" class="stat-val c-amber">51.2%</div>
+          <div id="t-sub-2" class="stat-sub">Imperfect Regen Formula</div>
+        </div>
+        <div class="stat-box">
+          <div id="t-lbl-3" class="stat-label">Brake Net Eff. (η<sub>brake</sub>)</div>
+          <div id="t-val-3" class="stat-val c-emerald">34.8%</div>
+          <div id="t-sub-3" class="stat-sub">Isothermal Model</div>
+        </div>
+        <div class="stat-box">
+          <div id="t-lbl-4" class="stat-label">Brake &amp; Indicated Power</div>
+          <div id="t-val-4" class="stat-val c-sky">0.0 W</div>
+          <div id="t-sub-4" class="stat-sub">P_ind = 0.0 W | W_net = 0.0 J</div>
+        </div>
+        <div class="stat-box">
+          <div id="t-lbl-5" class="stat-label">Pressure Ratio &amp; r<sub>V</sub></div>
+          <div id="t-val-5" class="stat-val c-purple">1.65</div>
+          <div id="t-sub-5" class="stat-sub">p_max/p_min | r_V = 1.85</div>
+        </div>
+        <div class="stat-box">
+          <div id="t-lbl-6" class="stat-label">Work Ratio (r<sub>w</sub>)</div>
+          <div id="t-val-6" class="stat-val">0.42</div>
+          <div id="t-sub-6" class="stat-sub">vs Carnot Gas: 0.08</div>
+        </div>
+        <div class="stat-box">
+          <div id="t-lbl-7" class="stat-label">IMEP &amp; BMEP</div>
+          <div id="t-val-7" class="stat-val c-orange">0.0 bar</div>
+          <div id="t-sub-7" class="stat-sub">BMEP = 0.0 bar</div>
+        </div>
+        <div class="stat-box">
+          <div id="t-lbl-8" class="stat-label">Beale (N<sub>B</sub>) &amp; West (N<sub>W</sub>)</div>
+          <div id="t-val-8" class="stat-val c-emerald">0.15 / 0.31</div>
+          <div id="t-sub-8" class="stat-sub">Ref P_West (0.25): 0 W</div>
+        </div>
+      </div>
+
+      <!-- 2x2 Synchronized Live Charts -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">1. Animated P-V Diagram (Pressure vs. Volume)</span>
+            <span id="pv-dir-badge" class="badge b-emerald">CW • WORK OUT</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap"><canvas id="chart-pv"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">2. Animated T-s Diagram (Entropy &amp; Regeneration)</span>
+            <span id="ts-regen-badge" class="badge b-amber">ε = 85% | ΔS_reg = 0</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap"><canvas id="chart-ts"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">3. Axial Temperature Profile &amp; Gas Flow</span>
+            <span id="temp-flow-badge" class="badge b-sky">Balanced</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap"><canvas id="chart-temp"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">4. Piston Kinematics &amp; Total Volume (0°–360°)</span>
+            <span class="mono" style="font-size:10.5px;">
+              <span class="c-orange">■ P1</span> &nbsp;<span class="c-sky">■ P2</span> &nbsp;<span class="c-emerald">■ V_tot</span>
+            </span>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap"><canvas id="chart-pos"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Process-by-Process Numerical State Table -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Live Ideal Reference Cycle: Process-by-Process Property Table (1 → 2 → 3 → 4 → 1)</span>
+          <span id="proc-mass-badge" class="badge b-sky">m = 0.00 g | ΔS_iso = 0.00 J/K</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Process</th>
+                <th>Thermodynamic Path</th>
+                <th>ΔV (cm³)</th>
+                <th>ΔT (K)</th>
+                <th>Work W (J)</th>
+                <th>Heat Q (J)</th>
+                <th>Internal Energy ΔU (J)</th>
+                <th>Entropy Change ΔS (J/K)</th>
+              </tr>
+            </thead>
+            <tbody id="proc-table-body" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: EXPERIMENTS, PARASITIC LOSSES & SCALING LAB                  -->
+    <!-- =================================================================== -->
+    <section id="view-exp" class="view-section">
+      <div class="exp-grid">
+        <div class="exp-card">
+          <div>
+            <span class="badge b-orange" style="margin-bottom:6px;">EXPERIMENT 1</span>
+            <h3>Temperature Ratio (T<sub>C</sub>/T<sub>H</sub>) &amp; Carnot Ceiling</h3>
+            <p style="margin-top:6px;">Compare a low-ΔT waste-heat engine (360 K / 300 K) against a high-ΔT solar/burner engine (1050 K / 300 K). Observe η<sub>Carnot</sub> and enclosed P-V work expand dramatically.</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',th:360,tc:300,phase:90,regen:90,thm:'isothermal'}, true)">Low ΔT (360/300 K)</button>
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'engine',th:1050,tc:300,phase:90,regen:90,thm:'isothermal'}, true)">High ΔT (1050/300 K)</button>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <span class="badge b-emerald" style="margin-bottom:6px;">EXPERIMENT 2</span>
+            <h3>Phase Angle (α) &amp; Dead-Volume Shift</h3>
+            <p style="margin-top:6px;">Increase Dead Volume Ratio X from 0.15 to 1.20 and notice how pressure ratio p<sub>max</sub>/p<sub>min</sub> drops and optimal phase angle α<sub>opt</sub> shifts above 90°.</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',dead:0.15,phase:90}, true)">Low Dead Vol (X=0.15)</button>
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'engine',dead:1.20,phase:106}, true)">High Dead Vol (X=1.20)</button>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <span class="badge b-amber" style="margin-bottom:6px;">EXPERIMENT 3</span>
+            <h3>Imperfect Regeneration (ε &lt; 1) &amp; Fluid γ</h3>
+            <p style="margin-top:6px;">At ε = 100%, η equals Carnot regardless of working gas. Drop ε to 40% and watch the rose heat-penalty on the T-s diagram grow—and see monatomic Helium (γ=1.67) outperform Air (γ=1.40).</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',regen:40,fluid:'air'}, true)">ε=40% (Air)</button>
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',regen:40,fluid:'he'}, true)">ε=40% (Helium)</button>
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'engine',regen:100,fluid:'he'}, true)">ε=100% (Ideal)</button>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <span class="badge b-purple" style="margin-bottom:6px;">EXPERIMENT 4</span>
+            <h3>Isothermal (Schmidt) vs. Adiabatic Cylinders</h3>
+            <p style="margin-top:6px;">At 900 RPM, gas in the cylinders lacks time for isothermal wall heat transfer, approaching adiabatic behavior (PV<sup>γ</sup>=C) and introducing cyclic hysteresis losses.</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',rpm:900,thm:'isothermal'}, true)">Isothermal Model</button>
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'engine',rpm:900,thm:'adiabatic'}, true)">Adiabatic Model (Real)</button>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <span class="badge b-sky" style="margin-bottom:6px;">EXPERIMENT 5</span>
+            <h3>Beale (N<sub>B</sub>) &amp; West (N<sub>W</sub>) Pressurization Scaling</h3>
+            <p style="margin-top:6px;">Boost mean charge pressure from 1 bar to 60 bar. Brake power scales nearly linearly without exceeding metallurgical temperature limits.</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',pmean:1,rpm:400,fluid:'he'}, true)">1 bar (Atm)</button>
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'engine',pmean:60,rpm:400,fluid:'he'}, true)">60 bar (High-P)</button>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <span class="badge b-rose" style="margin-bottom:6px;">EXPERIMENT 6</span>
+            <h3>1200 RPM Working Fluid Shootout</h3>
+            <p style="margin-top:6px;">High molecular weight Air suffers heavy aerodynamic pumping losses at 1200 RPM, crushing net brake power. Switch to Helium or Hydrogen to recover output.</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',rpm:1200,pmean:30,fluid:'air'}, true)">Air @ 1200 RPM</button>
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',rpm:1200,pmean:30,fluid:'he'}, true)">He @ 1200 RPM</button>
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'engine',rpm:1200,pmean:30,fluid:'h2'}, true)">H₂ @ 1200 RPM</button>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <span class="badge b-purple" style="margin-bottom:6px;">EXPERIMENT 7</span>
+            <h3>Beta Rhombic Drive &amp; Free-Piston (FPSE)</h3>
+            <p style="margin-top:6px;">Compare Standard Crank against the twin-gear Rhombic Drive (zero piston side-thrust, dynamic balance) and hermetically sealed Free-Piston Stirling (zero oil lubrication).</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm" onclick="applyPreset({op:'engine',cfg:'beta',drv:'rhombic'}, true)">Rhombic Drive</button>
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'engine',cfg:'beta',drv:'fpse'}, true)">Free-Piston (FPSE)</button>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <span class="badge b-sky" style="margin-bottom:6px;">EXPERIMENT 8</span>
+            <h3>77 K Reverse Stirling Cryocooler</h3>
+            <p style="margin-top:6px;">Supply shaft work to drive the cycle counter-clockwise (CCW), pumping heat out of a 77 K cryogenic cold head into a 300 K ambient sink.</p>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-sm btn-primary" onclick="applyPreset({op:'cryo',cfg:'beta',drv:'fpse',th:300,tc:77,fluid:'he',pmean:25,rpm:600}, true)">Launch 77 K Cryocooler</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stirling-Specific Parasitic Loss Breakdown -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <span class="card-title">Live Stirling-Specific Parasitic Thermal &amp; Mechanical Loss Breakdown</span>
+          <span id="loss-drive-badge" class="badge b-purple">BETA • STANDARD CRANK</span>
+        </div>
+        <div class="card-body" id="loss-breakdown-body"></div>
+      </div>
+
+      <!-- Experiment Data Logger -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Experiment Data Logger</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-emerald btn-sm" onclick="logCurrentRun()">+ Log Current Run</button>
+            <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
+            <button class="btn btn-sm" onclick="clearLogs()">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Config / Drive</th>
+                <th>Fluid</th>
+                <th>Cyl. Model</th>
+                <th>T<sub>H</sub>/T<sub>C</sub> (K)</th>
+                <th>p<sub>mean</sub></th>
+                <th>X / α</th>
+                <th>ε</th>
+                <th>RPM</th>
+                <th>η<sub>Carnot</sub> / COP</th>
+                <th>η<sub>brake</sub> / COP<sub>real</sub></th>
+                <th>W<sub>net</sub> (J)</th>
+                <th>Power (W)</th>
+                <th>p<sub>max</sub>/p<sub>min</sub></th>
+                <th>N<sub>B</sub> / N<sub>W</sub></th>
+              </tr>
+            </thead>
+            <tbody id="log-body">
+              <tr><td colspan="14" style="text-align:center;color:var(--text-2);padding:20px;">No runs logged yet. Click "+ Log Current Run" to capture current operating telemetry.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: ARCHITECTURES, LOSSES & CYCLE THEORY                         -->
+    <!-- =================================================================== -->
+    <section id="view-theory" class="view-section">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-header">
+          <span class="card-title">Thermodynamic Cycle Comparison Matrix</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cycle</th>
+                <th>Heat Addition / Rejection</th>
+                <th>Regeneration Process</th>
+                <th>Ideal Efficiency</th>
+                <th>Work Ratio (r<sub>w</sub>)</th>
+                <th>IMEP &amp; Practical Engineering Characteristics</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="c-emerald">Stirling</strong></td>
+                <td>Isothermal (T<sub>H</sub> / T<sub>C</sub>)</td>
+                <td><strong>Isochoric (Const. Volume)</strong></td>
+                <td class="mono">1 − T<sub>C</sub>/T<sub>H</sub> (at ε=1)</td>
+                <td>Moderate–High (0.30–0.50)</td>
+                <td>High IMEP when pressurized; quiet external combustion; multi-fuel capable.</td>
+              </tr>
+              <tr>
+                <td><strong class="c-sky">Carnot (Gas)</strong></td>
+                <td>Isothermal (T<sub>H</sub> / T<sub>C</sub>)</td>
+                <td>None (Isentropic comp/exp)</td>
+                <td class="mono">1 − T<sub>C</sub>/T<sub>H</sub></td>
+                <td><strong class="c-rose">Extremely Low (&lt;0.10)</strong></td>
+                <td>Razor-thin P-V loop; tiny IMEP; compression consumes almost all expansion work.</td>
+              </tr>
+              <tr>
+                <td><strong class="c-amber">Ericsson</strong></td>
+                <td>Isothermal (T<sub>H</sub> / T<sub>C</sub>)</td>
+                <td><strong>Isobaric (Const. Pressure)</strong></td>
+                <td class="mono">1 − T<sub>C</sub>/T<sub>H</sub> (at ε=1)</td>
+                <td>Moderate–High</td>
+                <td>Suited to steady-flow turbomachinery with multi-stage intercooling and reheat.</td>
+              </tr>
+              <tr>
+                <td><strong>Otto (SI)</strong></td>
+                <td>Isochoric (Const. Volume)</td>
+                <td>None</td>
+                <td class="mono">1 − 1/r<sup>γ−1</sup></td>
+                <td>High (~0.60–0.70)</td>
+                <td>High power-to-weight ratio; rapid throttle response; internal combustion.</td>
+              </tr>
+              <tr>
+                <td><strong>Diesel (CI)</strong></td>
+                <td>Isobaric Add / Isochoric Rej</td>
+                <td>None</td>
+                <td class="mono">1 − (1/r<sup>γ−1</sup>)[(r<sub>c</sub><sup>γ</sup>−1)/(γ(r<sub>c</sub>−1))]</td>
+                <td>High (~0.55–0.65)</td>
+                <td>High torque and compression ratio; internal combustion.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="theory-grid">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Drive Architectures &amp; Dry-Seal Lubrication</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+            <div><strong class="c-purple">1. Rhombic Drive (Beta):</strong> Uses twin counter-rotating spur gears with symmetric upper and lower yokes. Lateral crank forces cancel completely—eliminating piston side-thrust, achieving perfect dynamic balance, and requiring only a single cylindrical rod seal.</div>
+            <div><strong class="c-sky">2. Free-Piston Stirling (FPSE):</strong> Eliminates crankshafts and connecting rods entirely. Displacer and power piston oscillate on planar flexure springs inside a hermetically welded pressure vessel, driving a linear alternator with zero gas leakage and 100,000+ hour life.</div>
+            <div><strong class="c-amber">3. Oil-Free Dry Lubrication Constraint:</strong> Liquid crankcase oil cannot contact the working gas; if oil migrates into the hot cylinder, it cracks/carbonizes and clogs the fine-wire regenerator matrix. Engines use PTFE/graphite dry rings, gas bearings, or flexure springs.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Stirling-Specific Parasitic Thermal &amp; Flow Losses</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+            <div><strong class="c-orange">• Shuttle Heat Loss:</strong> As the displacer reciprocates between hot and cold ends, its wall absorbs heat near T<sub>H</sub> and releases it near T<sub>C</sub>, acting as an unwanted thermal bucket brigade.</div>
+            <div><strong class="c-sky">• Appendix Gap Pumping Loss:</strong> Gas periodically enters and exits the narrow annular clearance ("appendix gap") between the displacer and cylinder wall as pressure oscillates, causing enthalpy transport loss.</div>
+            <div><strong class="c-rose">• Adiabatic Cylinder Hysteresis:</strong> At high RPM, cylinder walls cannot transfer heat fast enough to keep gas isothermal; irreversible mixing between adiabatic cylinders and isothermal heat exchangers creates transient entropy generation.</div>
+            <div><strong class="c-amber">• Automotive Adoption Barriers:</strong> High thermal inertia (slow throttle response), bulky external radiators (must reject all waste heat without exhaust gas), and high-pressure H₂/He sealing costs.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Quantitative Engineering Formula Reference</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="formula-box">η<sub>Carnot</sub> = 1 − T<sub>C</sub> / T<sub>H</sub></div>
+            <div class="formula-box">η<sub>Stirling,ε</sub> = [R(T<sub>H</sub>−T<sub>C</sub>)ln(r)] / [R·T<sub>H</sub>·ln(r) + (1−ε)c<sub>v</sub>(T<sub>H</sub>−T<sub>C</sub>)]</div>
+            <div class="formula-box">Isochoric Entropy: ΔS<sub>2→3</sub> = +m·c<sub>v</sub>·ln(T<sub>H</sub>/T<sub>C</sub>) = −ΔS<sub>4→1</sub></div>
+            <div class="formula-box">Beale: P = N<sub>B</sub>·p<sub>mean</sub>·f·V<sub>p</sub> &nbsp;|&nbsp; West: P = N<sub>W</sub>·p<sub>mean</sub>·f·V<sub>p</sub>·(T<sub>H</sub>−T<sub>C</sub>)/(T<sub>H</sub>+T<sub>C</sub>)</div>
+            <div class="formula-box">Cryocooler: COP<sub>R</sub> = T<sub>C</sub> / (T<sub>H</sub> − T<sub>C</sub>) &nbsp;|&nbsp; Heat Pump: COP<sub>HP</sub> = T<sub>H</sub> / (T<sub>H</sub> − T<sub>C</sub>)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: QUANTITATIVE & INTERVIEW PRACTICE LAB                        -->
+    <!-- =================================================================== -->
+    <section id="view-exam" class="view-section">
+      <div class="exam-header">
+        <div>
+          <h2 style="font-size:16px;font-weight:700;color:var(--text-0);">Quantitative &amp; Technical Interview Practice Lab</h2>
+          <p style="font-size:12px;color:var(--text-2);">16 comprehensive thermodynamic, numerical, and mechanical design problems with step-by-step solutions and live simulator scenarios.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="seg-control">
+            <button class="seg-btn active" onclick="filterQuestions('all', this)">All (16)</button>
+            <button class="seg-btn" onclick="filterQuestions('thermo', this)">Thermodynamics &amp; T-s</button>
+            <button class="seg-btn" onclick="filterQuestions('geom', this)">Scaling &amp; Geometry</button>
+            <button class="seg-btn" onclick="filterQuestions('arch', this)">Losses &amp; Architecture</button>
+            <button class="seg-btn" onclick="filterQuestions('cryo', this)">Cryocooler &amp; Cycles</button>
+          </div>
+          <div class="mono" style="font-size:13.5px;font-weight:700;color:var(--emerald);padding:0 6px;">Score: <span id="exam-score">0</span> / 16</div>
+          <button class="btn btn-sm" onclick="resetExam()">Reset</button>
+        </div>
+      </div>
+      <div id="q-list" class="q-list"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, WORKING FLUIDS & ARCHITECTURES
+    // =========================================================================
+    const FLUIDS = {
+      air: { name: 'Air', M: 28.97, gamma: 1.40, R: 287, cv: 718, cp: 1005, k: 0.026, pumpFactor: 1.00 },
+      he:  { name: 'Helium (He)', M: 4.00, gamma: 1.667, R: 2077, cv: 3116, cp: 5193, k: 0.151, pumpFactor: 0.14 },
+      h2:  { name: 'Hydrogen (H₂)', M: 2.02, gamma: 1.41, R: 4124, cv: 10183, cp: 14307, k: 0.180, pumpFactor: 0.08 }
+    };
+
+    const CONFIGS = {
+      alpha: {
+        name: 'ALPHA', subtitle: '90° V-Twin Dual Power Pistons (Hot & Cold)',
+        p1Lbl: 'Hot Piston', p2Lbl: 'Cold Piston',
+        Vsh: 100e-6, defaultDead: 0.34, defaultKappa: 1.00,
+        fMech: 0.060, kCond: 0.012
+      },
+      beta: {
+        name: 'BETA', subtitle: 'Coaxial Single Cylinder (Displacer & Sealed Power Piston)',
+        p1Lbl: 'Displacer', p2Lbl: 'Power Piston',
+        Vsh: 110e-6, defaultDead: 0.22, defaultKappa: 0.86,
+        fMech: 0.055, kCond: 0.010
+      },
+      gamma: {
+        name: 'GAMMA', subtitle: 'Separate Displacer & Power Cylinders (Higher Dead Volume)',
+        p1Lbl: 'Displacer', p2Lbl: 'Power Piston',
+        Vsh: 110e-6, defaultDead: 0.55, defaultKappa: 0.86,
+        fMech: 0.060, kCond: 0.011
+      }
+    };
+
+    const BETA_DRIVES = {
+      crank:   { label: 'CRANK',   mechMult: 1.00, shuttleMult: 1.00, desc: 'Standard Crankshaft & Connecting Rods' },
+      rhombic: { label: 'RHOMBIC', mechMult: 0.62, shuttleMult: 0.88, desc: 'Twin-Gear Rhombic Drive (Zero Side-Thrust & Balanced)' },
+      fpse:    { label: 'FPSE',    mechMult: 0.24, shuttleMult: 0.80, desc: 'Free-Piston Hermetic Flexure Drive (Oil-Free Linear Alternator)' }
+    };
+
+    const state = {
+      cfg: 'beta',
+      betaDrive: 'crank',     // 'crank' | 'rhombic' | 'fpse'
+      op: 'engine',           // 'engine' | 'cryo'
+      thermalModel: 'isothermal', // 'isothermal' | 'adiabatic'
+      fluid: 'he',            // 'air' | 'he' | 'h2'
+      th: 850,
+      tc: 300,
+      rpm: 300,
+      phaseDeg: 90,
+      pmeanBar: 15,
+      deadRatio: 0.22,
+      kappaRatio: 0.86,
+      regenEff: 0.85,
+      angle: 0,
+      playing: true,
+      ctrlMode: 'crank',
+      manP1: 0.5,
+      manP2: 0.5,
+      showLabels: true,
+      showRegen: true,
+      showIdeal: true,
+      showCarnot: false,
+      lastTime: performance.now(),
+      cycle: null,
+      inst: { x1: 0.5, x2: 0.5, Vh: 0, Vc: 0, Vtot: 0, P: 0, nh: 0, dnh: 0 },
+      hitboxes: [],
+      logs: [],
+      qFilter: 'all'
+    };
+
+    const particles = Array.from({ length: 76 }, () => ({
+      u: Math.random(),
+      v: Math.random(),
+      phase: Math.random() * Math.PI * 2,
+      spd: 0.5 + Math.random() * 0.9
+    }));
+
+    // =========================================================================
+    // 2. THERMODYNAMIC SOLVER (SCHMIDT + ADIABATIC + PARASITIC LOSSES)
+    // =========================================================================
+    function getTr(th, tc) {
+      if (Math.abs(th - tc) < 1) return 0.5 * (th + tc);
+      return (th - tc) / Math.log(th / tc);
+    }
+
+    function evalVolumes(cfg, x1, x2) {
+      const sp = CONFIGS[cfg];
+      const Vsh = sp.Vsh;
+      const Vsc = sp.Vsh * state.kappaRatio;
+      const VdTotal = sp.Vsh * state.deadRatio;
+      const VclH = VdTotal * 0.22;
+      const VclC = VdTotal * 0.22;
+      const Vd = VdTotal * 0.56;
+      let Vh, Vc;
+      if (cfg === 'alpha') {
+        Vh = VclH + x1 * Vsh;
+        Vc = VclC + x2 * Vsc;
+      } else {
+        Vh = VclH + x1 * Vsh;
+        Vc = VclC + (1 - x1) * Vsh + x2 * Vsc;
+      }
+      return { Vh, Vc, Vd, Vtot: Vh + Vc + Vd, Vsh, Vsc, VdTotal };
+    }
+
+    function getCrankPos(theta, phi, isReverse) {
+      const effPhi = isReverse ? -phi : phi;
+      const x1 = 0.5 * (1 - Math.cos(theta));
+      const x2 = 0.5 * (1 - Math.cos(theta - effPhi));
+      return { x1, x2 };
+    }
+
+    function computeOptimalPhase() {
+      // Dead volume & swept ratio slightly shift optimal phase angle above 90°
+      const tau = state.tc / Math.max(1, state.th);
+      const shift = Math.atan2(state.deadRatio * 0.28, 1 + 0.4 * state.kappaRatio * (1 - tau)) * (180 / Math.PI);
+      return Math.round(Math.min(135, Math.max(75, 90 + shift)));
+    }
+
+    function computeCycle() {
+      const N = 180;
+      const sp = CONFIGS[state.cfg];
+      const fl = FLUIDS[state.fluid];
+      const drv = state.cfg === 'beta' ? BETA_DRIVES[state.betaDrive] : { mechMult: 1.0, shuttleMult: 1.0 };
+      const isRev = state.op === 'cryo';
+      const isAdi = state.thermalModel === 'adiabatic';
+      const phi = (state.phaseDeg * Math.PI) / 180;
+      const Tr = getTr(state.th, state.tc);
+
+      // Update optimal phase readout
+      const optAlpha = computeOptimalPhase();
+      document.getElementById('opt-phase-lbl').textContent = `Optimal α_opt = ${optAlpha}°`;
+
+      // Pass 1: Calibrate mR to user's mean charge pressure pmeanBar
+      let rawPts = [];
+      let sumInvDenom = 0;
+      for (let i = 0; i <= N; i++) {
+        const theta = (i / N) * Math.PI * 2;
+        const { x1, x2 } = getCrankPos(theta, phi, isRev);
+        const vols = evalVolumes(state.cfg, x1, x2);
+        const denom = (vols.Vh / state.th) + (vols.Vd / Tr) + (vols.Vc / state.tc);
+        rawPts.push({ theta, x1, x2, ...vols, denom });
+        if (i < N) sumInvDenom += 1 / denom;
+      }
+      const pMeanPa = state.pmeanBar * 1e5;
+      const mR = pMeanPa / (sumInvDenom / N);
+      const mTotal = mR / fl.R;
+
+      // Adiabatic cylinder effect: higher RPM reduces wall heat transfer time -> effective temperature swing
+      // and phase lag (hysteresis) in expansion/compression spaces
+      const speedFactor = isAdi ? Math.min(1, 0.35 + (state.rpm / 1200) * 0.65) : 0;
+      const adiPolytropic = isAdi ? (1 + (fl.gamma - 1) * 0.42 * speedFactor) : 1;
+
+      let Vmin = Infinity, Vmax = -Infinity, Pmin = Infinity, Pmax = -Infinity;
+      const points = rawPts.map(pt => {
+        let P = mR / pt.denom;
+        if (isAdi) {
+          // Polytropic pressure modulation + transient hysteresis shift
+          const vRatio = (sp.Vsh + pt.VdTotal) / Math.max(1e-9, pt.Vtot);
+          P = P * Math.pow(vRatio, (adiPolytropic - 1) * 0.32) * (1 - 0.05 * speedFactor * Math.sin(pt.theta));
+        }
+        if (pt.Vtot < Vmin) Vmin = pt.Vtot;
+        if (pt.Vtot > Vmax) Vmax = pt.Vtot;
+        if (P < Pmin) Pmin = P;
+        if (P > Pmax) Pmax = P;
+        return { ...pt, P };
+      });
+
+      // Integrate Indicated Work & Expansion Work
+      let W_ind = 0, W_exp = 0, W_e = 0;
+      for (let i = 0; i < N; i++) {
+        const a = points[i], b = points[i + 1];
+        const Pavg = 0.5 * (a.P + b.P);
+        const dV = b.Vtot - a.Vtot;
+        W_ind += Pavg * dV;
+        if (dV > 0) W_exp += Pavg * dV;
+        W_e += Pavg * (b.Vh - a.Vh);
+      }
+
+      const r = Math.max(1.01, Vmax / Math.max(1e-9, Vmin));
+      const lnR = Math.log(r);
+      const dT = Math.max(1, state.th - state.tc);
+      const freq = state.rpm / 60;
+
+      // Ideal Carnot & Exact Imperfect Regeneration Formula
+      const etaCarnot = 1 - state.tc / state.th;
+      const numStirl = fl.R * dT * lnR;
+      const denStirl = fl.R * state.th * lnR + (1 - state.regenEff) * fl.cv * dT;
+      const adiEffPenalty = isAdi ? (1 - 0.16 * speedFactor * (fl.gamma - 1)) : 1;
+      const etaStirlingExam = Math.max(0, (numStirl / Math.max(1e-9, denStirl)) * adiEffPenalty);
+
+      // Detailed Parasitic Losses (Watts)
+      const rpmRatio = state.rpm / 1000;
+      const P_ind = Math.abs(W_ind) * freq;
+      const P_shuttle = 0.018 * drv.shuttleMult * dT * Math.sqrt(Math.max(0.1, freq)) * (1 + 0.015 * state.pmeanBar);
+      const P_appendix = 0.012 * drv.shuttleMult * dT * freq * (state.pmeanBar / 15);
+      const P_cond = sp.kCond * dT * (1 + 0.02 * state.pmeanBar);
+      const P_regenLoss = (1 - state.regenEff) * mTotal * 0.42 * fl.cv * dT * freq;
+      const P_pump = 0.28 * fl.pumpFactor * (rpmRatio * rpmRatio) * P_ind;
+      const P_mech = sp.fMech * drv.mechMult * pMeanPa * (sp.Vsh * state.kappaRatio) * 0.45 * freq;
+
+      const losses = { P_shuttle, P_appendix, P_cond, P_regenLoss, P_pump, P_mech };
+
+      let W_net, Q_in, Q_out, powerW, etaBrake, copR_ideal, copHP_ideal, copR_real, coolingW, shaftInW;
+      if (!isRev) {
+        const P_brake = Math.max(0, P_ind - P_pump - P_mech);
+        W_net = freq > 0 ? P_brake / freq : Math.max(0, W_ind - sp.fMech * drv.mechMult * pMeanPa * sp.Vsh * 0.4);
+        const Q_dot_in = Math.max(0.1, P_ind + P_regenLoss + P_shuttle + P_appendix + P_cond);
+        Q_in = freq > 0 ? Q_dot_in / freq : Math.max(0.01, Math.max(0, W_e) + (1 - state.regenEff) * mTotal * 0.42 * fl.cv * dT);
+        Q_out = Math.max(0, Q_in - W_net);
+        powerW = P_brake;
+        etaBrake = Math.min(etaStirlingExam, Math.max(0, powerW / Q_dot_in));
+      } else {
+        const P_shaft = P_ind + P_pump + P_mech;
+        const Q_dot_c_ideal = Math.abs(W_e) * freq;
+        const Q_dot_c_net = Math.max(0, Q_dot_c_ideal - 0.35 * P_regenLoss - 0.5 * (P_shuttle + P_appendix + P_cond));
+        W_net = freq > 0 ? -P_shaft / freq : -(Math.abs(W_ind) + 1.5);
+        Q_in = freq > 0 ? Q_dot_c_net / freq : 0;
+        Q_out = Q_in + Math.abs(W_net);
+        shaftInW = P_shaft;
+        coolingW = Q_dot_c_net;
+        powerW = coolingW;
+        copR_ideal = state.tc / dT;
+        copHP_ideal = state.th / dT;
+        copR_real = Math.min(copR_ideal * 0.85, Q_dot_c_net / Math.max(0.1, P_shaft));
+      }
+
+      // Ratios, IMEP, BMEP, Beale Number (NB), West Number (NW)
+      const workRatio = W_exp > 1e-9 ? Math.max(0, Math.abs(W_ind) / W_exp) : 0;
+      const rwCarnot = Math.max(0.03, Math.min(0.20, etaCarnot * 0.17));
+      const VsweptPower = sp.Vsh * state.kappaRatio;
+      const imepBar = (Math.abs(W_ind) / VsweptPower) / 1e5;
+      const bmepBar = (Math.abs(W_net) / VsweptPower) / 1e5;
+      const pRatio = Pmax / Math.max(1, Pmin);
+
+      const bealeNum = (!isRev && freq > 0 && pMeanPa > 0) ? (powerW / (pMeanPa * freq * VsweptPower)) : 0;
+      const tempFactor = (state.th - state.tc) / (state.th + state.tc);
+      const westNum = (!isRev && freq > 0 && pMeanPa > 0 && tempFactor > 0) ? (bealeNum / tempFactor) : 0;
+      const pWestRef = 0.25 * pMeanPa * freq * VsweptPower * tempFactor;
+
+      // Ideal 4-Process Stirling Reference Cycle & Process Table Values
+      const idealPts = [];
+      const steps = 20;
+      for (let i = 0; i <= steps; i++) {
+        const V = Vmax - (i / steps) * (Vmax - Vmin);
+        idealPts.push({ V, P: (mR * state.tc) / V });
+      }
+      idealPts.push({ V: Vmin, P: (mR * state.th) / Vmin });
+      for (let i = 1; i <= steps; i++) {
+        const V = Vmin + (i / steps) * (Vmax - Vmin);
+        idealPts.push({ V, P: (mR * state.th) / V });
+      }
+      idealPts.push({ V: Vmax, P: (mR * state.tc) / Vmax });
+
+      // Carnot Gas-Cycle Overlay (schematic same TH, TC, Vmin..Vmax)
+      const carnotPts = [
+        { V: Vmin, P: (mR * state.th) / Vmin },
+        { V: Vmin * Math.min(1.35, 1 + 0.28 * (r - 1)), P: (mR * state.th) / (Vmin * Math.min(1.35, 1 + 0.28 * (r - 1))) },
+        { V: Vmax, P: (mR * state.tc) / Vmax },
+        { V: Vmin * Math.min(1.22, 1 + 0.16 * (r - 1)), P: (mR * state.tc) / (Vmin * Math.min(1.22, 1 + 0.16 * (r - 1))) }
+      ];
+
+      // Process-by-Process Reference Cycle Data (1->2, 2->3, 3->4, 4->1)
+      const w12 = -mR * state.tc * lnR;
+      const q12 = w12;
+      const ds12 = -mR * lnR;
+
+      const q23 = mTotal * fl.cv * dT;
+      const ds23 = mTotal * fl.cv * Math.log(state.th / state.tc);
+
+      const w34 = mR * state.th * lnR;
+      const q34 = w34;
+      const ds34 = mR * lnR;
+
+      const q41 = -mTotal * fl.cv * dT;
+      const ds41 = -ds23;
+
+      const procRows = [
+        { name: '1 → 2', desc: 'Isothermal Compression (T = T_C)', dV: -(Vmax - Vmin)*1e6, dT: 0, W: w12, Q: q12, dU: 0, dS: ds12 },
+        { name: '2 → 3', desc: 'Isochoric Reg. Heating (V = V_min)', dV: 0, dT: +dT, W: 0, Q: q23, dU: +q23, dS: ds23 },
+        { name: '3 → 4', desc: 'Isothermal Expansion (T = T_H)', dV: +(Vmax - Vmin)*1e6, dT: 0, W: w34, Q: q34, dU: 0, dS: ds34 },
+        { name: '4 → 1', desc: 'Isochoric Reg. Cooling (V = V_max)', dV: 0, dT: -dT, W: 0, Q: q41, dU: +q41, dS: ds41 },
+        { name: 'NET CYCLE', desc: 'Closed Ideal Cycle Sum (ε = 100%)', dV: 0, dT: 0, W: w12 + w34, Q: q12 + q34, dU: 0, dS: 0 }
+      ];
+
+      state.cycle = {
+        points, idealPts, carnotPts, mR, mTotal, Vmin, Vmax, Pmin, Pmax,
+        PmaxIdeal: (mR * state.th) / Math.max(1e-9, Vmin),
+        r, pRatio, W_ind, W_net, Q_in, Q_out, P_ind, powerW, etaCarnot, etaStirlingExam, etaBrake,
+        workRatio, rwCarnot, imepBar, bmepBar, bealeNum, westNum, pWestRef,
+        copR_ideal, copHP_ideal, copR_real, coolingW, shaftInW,
+        losses, procRows, dsIso: ds34, dsReg: ds23
+      };
+
+      updateTelemetry();
+      renderProcessTable();
+      renderLossBreakdown();
+    }
+
+    // =========================================================================
+    // 3. TELEMETRY, PROCESS TABLE & LOSS BREAKDOWN RENDERERS
+    // =========================================================================
+    function updateTelemetry() {
+      const c = state.cycle;
+      if (!c) return;
+      const isRev = state.op === 'cryo';
+
+      if (!isRev) {
+        document.getElementById('t-lbl-1').innerHTML = 'Carnot Ceiling (η<sub>Carnot</sub>)';
+        document.getElementById('t-val-1').textContent = `${(c.etaCarnot * 100).toFixed(1)}%`;
+        document.getElementById('t-sub-1').textContent = '1 − T_C / T_H';
+
+        document.getElementById('t-lbl-2').innerHTML = 'Regen. Cycle Eff. (η<sub>Stirl,ε</sub>)';
+        document.getElementById('t-val-2').textContent = `${(c.etaStirlingExam * 100).toFixed(1)}%`;
+        document.getElementById('t-sub-2').textContent = `ε=${Math.round(state.regenEff*100)}%, γ=${FLUIDS[state.fluid].gamma}`;
+
+        document.getElementById('t-lbl-3').innerHTML = 'Brake Net Eff. (η<sub>brake</sub>)';
+        document.getElementById('t-val-3').textContent = `${(c.etaBrake * 100).toFixed(1)}%`;
+        document.getElementById('t-sub-3').textContent = state.thermalModel === 'adiabatic' ? 'Adiabatic Cylinders' : 'Isothermal Schmidt';
+
+        document.getElementById('t-lbl-4').innerHTML = 'Brake &amp; Indicated Power';
+        document.getElementById('t-val-4').textContent = c.powerW >= 1000 ? `${(c.powerW/1000).toFixed(2)} kW` : `${c.powerW.toFixed(1)} W`;
+        document.getElementById('t-sub-4').textContent = `P_ind=${c.P_ind.toFixed(0)}W | W_net=${c.W_net.toFixed(1)}J`;
+
+        document.getElementById('t-lbl-5').innerHTML = 'Pressure Ratio &amp; r<sub>V</sub>';
+        document.getElementById('t-val-5').textContent = `${c.pRatio.toFixed(2)}`;
+        document.getElementById('t-sub-5').textContent = `p_max/p_min | r_V=${c.r.toFixed(2)}`;
+
+        document.getElementById('t-lbl-6').innerHTML = 'Work Ratio (r<sub>w</sub>)';
+        document.getElementById('t-val-6').textContent = c.workRatio.toFixed(2);
+        document.getElementById('t-sub-6').textContent = `vs Carnot Gas: ${c.rwCarnot.toFixed(2)}`;
+
+        document.getElementById('t-lbl-7').innerHTML = 'IMEP &amp; BMEP';
+        document.getElementById('t-val-7').textContent = `${c.imepBar.toFixed(2)} bar`;
+        document.getElementById('t-sub-7').textContent = `BMEP = ${c.bmepBar.toFixed(2)} bar`;
+
+        document.getElementById('t-lbl-8').innerHTML = 'Beale (N<sub>B</sub>) &amp; West (N<sub>W</sub>)';
+        document.getElementById('t-val-8').textContent = `${c.bealeNum.toFixed(3)} / ${c.westNum.toFixed(3)}`;
+        document.getElementById('t-sub-8').textContent = `Ref P_West (0.25): ${c.pWestRef.toFixed(0)} W`;
+
+        document.getElementById('pv-dir-badge').textContent = 'CW • WORK OUT';
+        document.getElementById('pv-dir-badge').className = 'badge b-emerald';
+      } else {
+        document.getElementById('t-lbl-1').innerHTML = 'Ideal Cryo COP<sub>R</sub>';
+        document.getElementById('t-val-1').textContent = c.copR_ideal.toFixed(2);
+        document.getElementById('t-sub-1').textContent = 'T_C / (T_H − T_C)';
+
+        document.getElementById('t-lbl-2').innerHTML = 'Heat Pump COP<sub>HP</sub>';
+        document.getElementById('t-val-2').textContent = c.copHP_ideal.toFixed(2);
+        document.getElementById('t-sub-2').textContent = 'T_H / (T_H − T_C)';
+
+        document.getElementById('t-lbl-3').innerHTML = 'Practical Cryo COP<sub>real</sub>';
+        document.getElementById('t-val-3').textContent = c.copR_real.toFixed(2);
+        document.getElementById('t-sub-3').textContent = `ε=${Math.round(state.regenEff*100)}%`;
+
+        document.getElementById('t-lbl-4').innerHTML = 'Cooling Capacity (Q̇<sub>C</sub>)';
+        document.getElementById('t-val-4').textContent = `${c.coolingW.toFixed(1)} W`;
+        document.getElementById('t-sub-4').textContent = `Cold Head: ${state.tc} K`;
+
+        document.getElementById('t-lbl-5').innerHTML = 'Shaft Power Input (Ẇ<sub>in</sub>)';
+        document.getElementById('t-val-5').textContent = `${c.shaftInW.toFixed(1)} W`;
+        document.getElementById('t-sub-5').textContent = `W_in = ${Math.abs(c.W_net).toFixed(1)} J/cyc`;
+
+        document.getElementById('t-lbl-6').innerHTML = 'Pressure Ratio &amp; r<sub>V</sub>';
+        document.getElementById('t-val-6').textContent = `${c.pRatio.toFixed(2)}`;
+        document.getElementById('t-sub-6').textContent = `r_V = ${c.r.toFixed(2)} : 1`;
+
+        document.getElementById('t-lbl-7').innerHTML = 'Work Ratio (r<sub>w</sub>)';
+        document.getElementById('t-val-7').textContent = c.workRatio.toFixed(2);
+        document.getElementById('t-sub-7').textContent = 'Reverse Cycle';
+
+        document.getElementById('t-lbl-8').innerHTML = 'Charge Pressure';
+        document.getElementById('t-val-8').textContent = `${state.pmeanBar} bar`;
+        document.getElementById('t-sub-8').textContent = FLUIDS[state.fluid].name;
+
+        document.getElementById('pv-dir-badge').textContent = 'CCW • WORK IN (CRYO)';
+        document.getElementById('pv-dir-badge').className = 'badge b-sky';
+      }
+      document.getElementById('ts-regen-badge').textContent = `ε = ${Math.round(state.regenEff * 100)}% | ΔS_reg = 0`;
+    }
+
+    function renderProcessTable() {
+      const c = state.cycle;
+      if (!c) return;
+      document.getElementById('proc-mass-badge').textContent = `Gas Mass m = ${(c.mTotal * 1000).toFixed(3)} g | Isothermal ΔS = ±${c.dsIso.toFixed(3)} J/K`;
+      const tb = document.getElementById('proc-table-body');
+      tb.innerHTML = c.procRows.map((row, idx) => {
+        const isNet = idx === 4;
+        const style = isNet ? 'font-weight:700;background:rgba(16,185,129,0.08);color:var(--text-0);' : '';
+        return `
+          <tr style="${style}">
+            <td class="${isNet ? 'c-emerald' : 'c-sky'}">${row.name}</td>
+            <td style="font-family:var(--font-sans);">${row.desc}</td>
+            <td>${row.dV >= 0 ? '+' : ''}${row.dV.toFixed(1)}</td>
+            <td>${row.dT >= 0 ? '+' : ''}${row.dT.toFixed(0)}</td>
+            <td>${row.W >= 0 ? '+' : ''}${row.W.toFixed(2)}</td>
+            <td>${row.Q >= 0 ? '+' : ''}${row.Q.toFixed(2)}</td>
+            <td>${row.dU >= 0 ? '+' : ''}${row.dU.toFixed(2)}</td>
+            <td class="${Math.abs(row.dS) < 1e-6 && isNet ? 'c-emerald' : ''}">${row.dS >= 0 ? '+' : ''}${row.dS.toFixed(4)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderLossBreakdown() {
+      const c = state.cycle;
+      if (!c) return;
+      const L = c.losses;
+      const drvLabel = state.cfg === 'beta' ? ` • ${BETA_DRIVES[state.betaDrive].label}` : '';
+      document.getElementById('loss-drive-badge').textContent = `${CONFIGS[state.cfg].name}${drvLabel} • ${FLUIDS[state.fluid].name}`;
+
+      const items = [
+        { name: '1. Regenerator Ineffectiveness Loss: (1 − ε)·m·c_v·ΔT·f', val: L.P_regenLoss, col: '#f59e0b' },
+        { name: '2. Aerodynamic Pumping Friction (∝ M_gas · RPM²)', val: L.P_pump, col: '#f43f5e' },
+        { name: '3. Mechanical Friction & Dynamic Seal Drag', val: L.P_mech, col: '#a855f7' },
+        { name: '4. Shuttle Heat Transfer Loss (Displacer Reciprocation)', val: L.P_shuttle, col: '#f97316' },
+        { name: '5. Appendix Gap Pumping Loss (Annular Clearance)', val: L.P_appendix, col: '#38bdf8' },
+        { name: '6. Axial Cylinder & Regenerator Wall Conduction', val: L.P_cond, col: '#64748b' }
+      ];
+      const maxVal = Math.max(10, ...items.map(i => i.val));
+      document.getElementById('loss-breakdown-body').innerHTML = items.map(it => {
+        const pct = Math.min(100, (it.val / maxVal) * 100);
+        return `
+          <div class="loss-bar-row">
+            <div class="loss-bar-top">
+              <span>${it.name}</span>
+              <strong class="mono" style="color:${it.col};">${it.val.toFixed(1)} W</strong>
+            </div>
+            <div class="loss-track">
+              <div class="loss-fill" style="width:${pct.toFixed(1)}%;background:${it.col};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. UI EVENT HANDLERS & CONTROLS
+    // =========================================================================
+    function toggleTheme() {
+      document.body.classList.toggle('light-theme');
+      const isLight = document.body.classList.contains('light-theme');
+      document.getElementById('btn-theme').textContent = isLight ? '🌙 Dark' : '☀ Light';
+    }
+
+    function switchView(id, btn) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else {
+        const idx = { sim: 0, exp: 1, theory: 2, exam: 3 }[id];
+        document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+      }
+    }
+
+    function updateConfigHeader() {
+      const sp = CONFIGS[state.cfg];
+      const drv = state.cfg === 'beta' ? BETA_DRIVES[state.betaDrive] : null;
+      document.getElementById('badge-cfg').textContent = drv ? `BETA • ${drv.label}` : sp.name;
+      document.getElementById('subtitle-cfg').textContent = drv ? drv.desc : sp.subtitle;
+      document.getElementById('beta-drive-group').style.display = state.cfg === 'beta' ? 'flex' : 'none';
+    }
+
+    function setConfig(cfg) {
+      state.cfg = cfg;
+      ['alpha', 'beta', 'gamma'].forEach(c => {
+        document.getElementById('cfg-' + c).className = 'seg-btn' + (c === cfg ? ' active' : '');
+      });
+      const sp = CONFIGS[cfg];
+      state.deadRatio = sp.defaultDead;
+      state.kappaRatio = sp.defaultKappa;
+      document.getElementById('lbl-p1').textContent = sp.p1Lbl;
+      document.getElementById('lbl-p2').textContent = sp.p2Lbl;
+      updateConfigHeader();
+      syncSliders();
+      computeCycle();
+    }
+
+    function setBetaDrive(drv) {
+      state.betaDrive = drv;
+      ['crank', 'rhombic', 'fpse'].forEach(d => {
+        document.getElementById('drv-' + d).className = 'seg-btn' + (d === drv ? ' active-purple' : '');
+      });
+      updateConfigHeader();
+      computeCycle();
+    }
+
+    function setOpMode(op) {
+      state.op = op;
+      document.getElementById('op-engine').className = 'seg-btn' + (op === 'engine' ? ' active-orange' : '');
+      document.getElementById('op-cryo').className = 'seg-btn' + (op === 'cryo' ? ' active-cyan' : '');
+      const slTh = document.getElementById('sl-th');
+      const slTc = document.getElementById('sl-tc');
+      if (op === 'cryo') {
+        slTh.min = 280; slTh.max = 400; state.th = 300;
+        slTc.min = 77;  slTc.max = 270; state.tc = 100;
+        document.getElementById('badge-op').textContent = 'CRYOCOOLER (CCW)';
+        document.getElementById('badge-op').className = 'badge b-sky';
+      } else {
+        slTh.min = 300; slTh.max = 1200; state.th = 850;
+        slTc.min = 200; slTc.max = 450;  state.tc = 300;
+        document.getElementById('badge-op').textContent = 'ENGINE (CW)';
+        document.getElementById('badge-op').className = 'badge b-orange';
+      }
+      syncSliders();
+      computeCycle();
+    }
+
+    function setThermalModel(thm) {
+      state.thermalModel = thm;
+      document.getElementById('thm-iso').className = 'seg-btn' + (thm === 'isothermal' ? ' active' : '');
+      document.getElementById('thm-adi').className = 'seg-btn' + (thm === 'adiabatic' ? ' active-purple' : '');
+      computeCycle();
+    }
+
+    function setFluid(fl) {
+      state.fluid = fl;
+      ['air', 'he', 'h2'].forEach(f => {
+        document.getElementById('fl-' + f).className = 'seg-btn' + (f === fl ? ' active-emerald' : '');
+      });
+      computeCycle();
+    }
+
+    function setCtrlMode(mode) {
+      state.ctrlMode = mode;
+      document.getElementById('ctrl-crank').className = 'seg-btn' + (mode === 'crank' ? ' active' : '');
+      document.getElementById('ctrl-manual').className = 'seg-btn' + (mode === 'manual' ? ' active-orange' : '');
+      document.getElementById('manual-status').textContent = mode === 'manual' ? 'Manual Override Active' : 'Drag sliders to override';
+      if (mode === 'manual') { state.playing = false; updatePlayBtn(); }
+    }
+
+    function togglePlay() {
+      if (state.ctrlMode === 'manual') setCtrlMode('crank');
+      state.playing = !state.playing;
+      updatePlayBtn();
+    }
+
+    function updatePlayBtn() {
+      document.getElementById('btn-play').textContent = state.playing ? '⏸ Pause' : '▶ Play';
+    }
+
+    function stepAngle(deg) {
+      if (state.ctrlMode === 'manual') setCtrlMode('crank');
+      state.playing = false; updatePlayBtn();
+      state.angle = (state.angle + (deg * Math.PI) / 180 + Math.PI * 2) % (Math.PI * 2);
+    }
+
+    function resetSim() {
+      state.cfg = 'beta'; state.betaDrive = 'crank'; state.op = 'engine';
+      state.thermalModel = 'isothermal'; state.fluid = 'he';
+      state.th = 850; state.tc = 300; state.rpm = 300; state.phaseDeg = 90;
+      state.pmeanBar = 15; state.regenEff = 0.85; state.playing = true;
+      setConfig('beta'); setBetaDrive('crank'); setOpMode('engine');
+      setThermalModel('isothermal'); setFluid('he'); setCtrlMode('crank');
+      syncSliders(); updatePlayBtn(); computeCycle();
+    }
+
+    function syncSliders() {
+      document.getElementById('sl-th').value = state.th;
+      document.getElementById('val-th').textContent = `${state.th} K`;
+      document.getElementById('sl-tc').value = state.tc;
+      document.getElementById('val-tc').textContent = `${state.tc} K`;
+      document.getElementById('sl-rpm').value = state.rpm;
+      document.getElementById('val-rpm').textContent = `${state.rpm} RPM`;
+      document.getElementById('sl-phase').value = state.phaseDeg;
+      document.getElementById('val-phase').textContent = `${state.phaseDeg}°`;
+      document.getElementById('sl-pmean').value = state.pmeanBar;
+      document.getElementById('val-pmean').textContent = `${state.pmeanBar} bar`;
+      document.getElementById('sl-dead').value = state.deadRatio;
+      document.getElementById('val-dead').textContent = state.deadRatio.toFixed(2);
+      document.getElementById('sl-kappa').value = state.kappaRatio;
+      document.getElementById('val-kappa').textContent = state.kappaRatio.toFixed(2);
+      document.getElementById('sl-regen').value = Math.round(state.regenEff * 100);
+      document.getElementById('val-regen').textContent = `${Math.round(state.regenEff * 100)}%`;
+    }
+
+    function applyPreset(p, goToSim = false) {
+      if (p.op) setOpMode(p.op);
+      if (p.cfg) setConfig(p.cfg);
+      if (p.drv) setBetaDrive(p.drv);
+      if (p.thm) setThermalModel(p.thm);
+      if (p.fluid) setFluid(p.fluid);
+      if (p.th !== undefined) state.th = p.th;
+      if (p.tc !== undefined) state.tc = p.tc;
+      if (p.rpm !== undefined) state.rpm = p.rpm;
+      if (p.phase !== undefined) state.phaseDeg = p.phase;
+      if (p.pmean !== undefined) state.pmeanBar = p.pmean;
+      if (p.dead !== undefined) state.deadRatio = p.dead;
+      if (p.kappa !== undefined) state.kappaRatio = p.kappa;
+      if (p.regen !== undefined) state.regenEff = p.regen / 100;
+      syncSliders();
+      computeCycle();
+      if (goToSim) switchView('sim');
+    }
+
+    // Slider Listeners
+    document.getElementById('sl-th').addEventListener('input', e => {
+      state.th = Math.max(state.tc + 20, Number(e.target.value));
+      e.target.value = state.th;
+      document.getElementById('val-th').textContent = `${state.th} K`;
+      computeCycle();
+    });
+    document.getElementById('sl-tc').addEventListener('input', e => {
+      state.tc = Math.min(state.th - 20, Number(e.target.value));
+      e.target.value = state.tc;
+      document.getElementById('val-tc').textContent = `${state.tc} K`;
+      computeCycle();
+    });
+    document.getElementById('sl-rpm').addEventListener('input', e => {
+      state.rpm = Number(e.target.value);
+      document.getElementById('val-rpm').textContent = `${state.rpm} RPM`;
+      computeCycle();
+    });
+    document.getElementById('sl-phase').addEventListener('input', e => {
+      state.phaseDeg = Number(e.target.value);
+      document.getElementById('val-phase').textContent = `${state.phaseDeg}°`;
+      computeCycle();
+    });
+    document.getElementById('sl-pmean').addEventListener('input', e => {
+      state.pmeanBar = Number(e.target.value);
+      document.getElementById('val-pmean').textContent = `${state.pmeanBar} bar`;
+      computeCycle();
+    });
+    document.getElementById('sl-dead').addEventListener('input', e => {
+      state.deadRatio = Number(e.target.value);
+      document.getElementById('val-dead').textContent = state.deadRatio.toFixed(2);
+      computeCycle();
+    });
+    document.getElementById('sl-kappa').addEventListener('input', e => {
+      state.kappaRatio = Number(e.target.value);
+      document.getElementById('val-kappa').textContent = state.kappaRatio.toFixed(2);
+      computeCycle();
+    });
+    document.getElementById('sl-regen').addEventListener('input', e => {
+      state.regenEff = Number(e.target.value) / 100;
+      document.getElementById('val-regen').textContent = `${e.target.value}%`;
+      computeCycle();
+    });
+    document.getElementById('sl-p1').addEventListener('input', e => {
+      if (state.ctrlMode !== 'manual') setCtrlMode('manual');
+      state.manP1 = Number(e.target.value) / 100;
+      document.getElementById('val-p1').textContent = `${e.target.value}%`;
+    });
+    document.getElementById('sl-p2').addEventListener('input', e => {
+      if (state.ctrlMode !== 'manual') setCtrlMode('manual');
+      state.manP2 = Number(e.target.value) / 100;
+      document.getElementById('val-p2').textContent = `${e.target.value}%`;
+    });
+    document.getElementById('tg-labels').addEventListener('change', e => state.showLabels = e.target.checked);
+    document.getElementById('tg-regen').addEventListener('change', e => state.showRegen = e.target.checked);
+    document.getElementById('tg-ideal').addEventListener('change', e => state.showIdeal = e.target.checked);
+    document.getElementById('tg-carnot').addEventListener('change', e => state.showCarnot = e.target.checked);
+
+    // =========================================================================
+    // 5. EXPERIMENT DATA LOGGER & CSV EXPORT
+    // =========================================================================
+    function logCurrentRun() {
+      const c = state.cycle;
+      if (!c) return;
+      const isRev = state.op === 'cryo';
+      const cfgName = state.cfg === 'beta' ? `BETA (${BETA_DRIVES[state.betaDrive].label})` : CONFIGS[state.cfg].name;
+      state.logs.unshift({
+        cfg: cfgName,
+        fluid: FLUIDS[state.fluid].name,
+        thm: state.thermalModel === 'adiabatic' ? 'Adiabatic' : 'Isothermal',
+        temps: `${state.th}/${state.tc}`,
+        pmean: `${state.pmeanBar} bar`,
+        xAlpha: `${state.deadRatio.toFixed(2)} / ${state.phaseDeg}°`,
+        eps: `${Math.round(state.regenEff*100)}%`,
+        rpm: state.rpm,
+        ideal: isRev ? `COP ${c.copR_ideal.toFixed(2)}` : `${(c.etaCarnot*100).toFixed(1)}%`,
+        real: isRev ? `COP ${c.copR_real.toFixed(2)}` : `${(c.etaBrake*100).toFixed(1)}%`,
+        wnet: c.W_net.toFixed(1),
+        power: c.powerW.toFixed(1),
+        pratio: c.pRatio.toFixed(2),
+        nbNw: isRev ? '—' : `${c.bealeNum.toFixed(3)} / ${c.westNum.toFixed(3)}`
+      });
+      renderLogs();
+    }
+
+    function clearLogs() { state.logs = []; renderLogs(); }
+
+    function renderLogs() {
+      const tb = document.getElementById('log-body');
+      if (!state.logs.length) {
+        tb.innerHTML = '<tr><td colspan="14" style="text-align:center;color:var(--text-2);padding:20px;">No runs logged yet. Click "+ Log Current Run" to capture current operating telemetry.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.logs.map(r => `
+        <tr class="mono">
+          <td class="c-sky">${r.cfg}</td><td>${r.fluid}</td><td>${r.thm}</td><td>${r.temps}</td>
+          <td>${r.pmean}</td><td>${r.xAlpha}</td><td class="c-amber">${r.eps}</td><td>${r.rpm}</td>
+          <td>${r.ideal}</td><td class="c-emerald">${r.real}</td><td>${r.wnet}</td>
+          <td style="color:var(--text-0);font-weight:700;">${r.power}</td><td>${r.pratio}</td><td>${r.nbNw}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (!state.logs.length) return;
+      const headers = ['Config_Drive','Fluid','Cylinder_Model','TH_TC_K','Pmean','DeadRatio_Phase','Regen','RPM','Ideal','Practical','Wnet_J','Power_W','PressRatio','Beale_West'];
+      const rows = state.logs.map(r => [r.cfg,r.fluid,r.thm,r.temps,r.pmean,r.xAlpha,r.eps,r.rpm,r.ideal,r.real,r.wnet,r.power,r.pratio,r.nbNw].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'stirling_engineering_log.csv';
+      a.click();
+    }
+
+    // =========================================================================
+    // 6. MECHANICAL CUTAWAY RENDERER (ALPHA, BETA-CRANK, RHOMBIC, FPSE, GAMMA)
+    // =========================================================================
+    function prepCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function addHit(x, y, w, h, title, desc) {
+      state.hitboxes.push({ x, y, w, h, title, desc });
+    }
+
+    function drawFlame(ctx, cx, cy, scale, intensity, now) {
+      if (state.op === 'cryo') {
+        ctx.save();
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2;
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath(); ctx.moveTo(cx + i * 8 * scale, cy); ctx.lineTo(cx + i * 8 * scale, cy - 14 * scale); ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+      ctx.save();
+      ctx.translate(cx, cy);
+      const flk = 1 + Math.sin(now * 0.02) * 0.1;
+      const h = (15 + intensity * 22) * scale * flk;
+      const w = (10 + intensity * 10) * scale;
+      const g = ctx.createRadialGradient(0, -h * 0.3, 2, 0, -h * 0.3, h);
+      g.addColorStop(0, 'rgba(254,240,138,0.95)');
+      g.addColorStop(0.5, 'rgba(249,115,22,0.85)');
+      g.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-w, 0); ctx.quadraticCurveTo(-w * 0.5, -h * 0.7, 0, -h); ctx.quadraticCurveTo(w * 0.5, -h * 0.7, w, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRegen(ctx, x, y, w, h, vert) {
+      if (!state.showRegen) {
+        ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.setLineDash([4,4]);
+        ctx.strokeRect(x, y, w, h); ctx.restore(); return;
+      }
+      ctx.save();
+      const g = vert ? ctx.createLinearGradient(x, y, x, y + h) : ctx.createLinearGradient(x, y, x + w, y);
+      g.addColorStop(0, 'rgba(249,115,22,0.35)');
+      g.addColorStop(0.5, 'rgba(245,158,11,0.28)');
+      g.addColorStop(1, 'rgba(56,189,248,0.35)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(251,191,36,0.45)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let ix = x; ix <= x + w; ix += 5) { ctx.moveTo(ix, y); ctx.lineTo(ix, y + h); }
+      for (let iy = y; iy <= y + h; iy += 5) { ctx.moveTo(x, iy); ctx.lineTo(x + w, iy); }
+      ctx.stroke();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    function drawFlywheel(ctx, cx, cy, r, angle) {
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.strokeStyle = '#334155'; ctx.lineWidth = 8; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.rotate(angle);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4)); ctx.stroke();
+      }
+      ctx.fillStyle = state.op === 'cryo' ? '#06b6d4' : '#38bdf8';
+      ctx.beginPath(); ctx.arc(r - 4, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, text, x, y, col = '#cbd5e1', align = 'center') {
+      if (!state.showLabels) return;
+      ctx.save();
+      ctx.font = '600 10px system-ui, sans-serif';
+      const tw = ctx.measureText(text).width;
+      let bx = x - tw / 2 - 5;
+      if (align === 'left') bx = x;
+      if (align === 'right') bx = x - tw - 10;
+      ctx.fillStyle = 'rgba(15,23,42,0.88)';
+      ctx.strokeStyle = 'rgba(71,85,105,0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(bx, y - 8, tw + 10, 16, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + 5, y);
+      ctx.restore();
+    }
+
+    function renderEngine(now) {
+      const { ctx, w, h } = prepCanvas(document.getElementById('engine-canvas'));
+      ctx.clearRect(0, 0, w, h);
+      state.hitboxes = [];
+
+      // Blueprint grid
+      ctx.strokeStyle = 'rgba(30,41,59,0.35)'; ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (let gy = 0; gy < h; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+      const heatInt = Math.max(0.1, Math.min(1, (state.th - 300) / 800));
+      const theta = state.angle;
+      const phi = (state.phaseDeg * Math.PI) / 180;
+      const effPhi = state.op === 'cryo' ? -phi : phi;
+
+      if (state.cfg === 'alpha') {
+        const cx = w * 0.5, crankY = h * 0.72, sc = Math.min(w / 560, h / 390);
+        const crankR = 30 * sc, cylW = 66 * sc, cylLen = 124 * sc, pH = 24 * sc;
+        drawFlywheel(ctx, cx, crankY, 54 * sc, theta);
+        addHit(cx - 54*sc, crankY - 54*sc, 108*sc, 108*sc, 'Flywheel & Crankshaft', 'Couples hot expansion and cold compression pistons at phase angle α.');
+
+        const topY = crankY - 190 * sc, regW = 86 * sc, regH = 24 * sc;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 12 * sc; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 115*sc, topY + 32*sc); ctx.quadraticCurveTo(cx - 80*sc, topY, cx - regW/2, topY);
+        ctx.moveTo(cx + regW/2, topY); ctx.quadraticCurveTo(cx + 80*sc, topY, cx + 115*sc, topY + 32*sc);
+        ctx.stroke();
+        drawRegen(ctx, cx - regW/2, topY - regH/2, regW, regH, false);
+        addHit(cx - regW/2, topY - regH/2, regW, regH, 'Regenerator Matrix', 'Porous thermal matrix recycling internal heat between hot and cold spaces.');
+
+        const drawCyl = (ang, isHot, xn) => {
+          ctx.save(); ctx.translate(cx, crankY); ctx.rotate(ang);
+          const baseD = 86 * sc, topD = baseD + cylLen, stroke = 60 * sc;
+          const pC = topD - 20 * sc - xn * stroke;
+          ctx.fillStyle = isHot ? `rgba(249,115,22,${0.22 + heatInt*0.25})` : 'rgba(56,189,248,0.28)';
+          ctx.fillRect(-cylW/2, -topD, cylW, topD - pC);
+          const gH = Math.max(6, topD - pC - pH/2);
+          particles.forEach((pt, idx) => {
+            if ((isHot && idx % 2 === 0) || (!isHot && idx % 2 === 1)) {
+              const px = (pt.u - 0.5) * (cylW - 10);
+              const py = -topD + 4 + pt.v * (gH - 4) + Math.sin(now * 0.01 * pt.spd + pt.phase) * 2;
+              ctx.fillStyle = isHot ? '#fb923c' : '#38bdf8';
+              ctx.beginPath(); ctx.arc(px, py, 2 * sc, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+          ctx.strokeStyle = isHot ? '#f97316' : '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-cylW/2, -baseD); ctx.lineTo(-cylW/2, -topD); ctx.lineTo(cylW/2, -topD); ctx.lineTo(cylW/2, -baseD); ctx.stroke();
+          if (isHot) drawFlame(ctx, 0, -topD - 4*sc, sc * 0.85, heatInt, now);
+          else {
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+            for (let f = 0; f < 5; f++) {
+              const fy = -topD + 10*sc + f * 13*sc;
+              ctx.beginPath(); ctx.moveTo(cylW/2, fy); ctx.lineTo(cylW/2 + 10*sc, fy); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = isHot ? '#9a3412' : '#075985'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.roundRect(-cylW/2 + 3, -pC - pH/2, cylW - 6, pH, 3); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          return { wx: cx + Math.sin(ang) * pC, wy: crankY - Math.cos(ang) * pC };
+        };
+        const pHPin = drawCyl(-Math.PI/4, true, state.inst.x1);
+        const pCPin = drawCyl(Math.PI/4, false, state.inst.x2);
+        const cp1x = cx + Math.cos(theta - Math.PI*0.75) * crankR, cp1y = crankY + Math.sin(theta - Math.PI*0.75) * crankR;
+        const cp2x = cx + Math.cos(theta - effPhi - Math.PI*0.25) * crankR, cp2y = crankY + Math.sin(theta - effPhi - Math.PI*0.25) * crankR;
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4.5 * sc;
+        ctx.beginPath(); ctx.moveTo(pHPin.wx, pHPin.wy); ctx.lineTo(cp1x, cp1y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pCPin.wx, pCPin.wy); ctx.lineTo(cp2x, cp2y); ctx.stroke();
+        drawTag(ctx, 'Hot Expansion Piston', cx - 150*sc, crankY - 120*sc, '#fb923c');
+        drawTag(ctx, 'Cold Compression Piston', cx + 150*sc, crankY - 120*sc, '#38bdf8');
+        drawTag(ctx, 'Regenerator', cx, topY - 22*sc, '#fbbf24');
+      } else if (state.cfg === 'beta') {
+        const cx = w * 0.5, sc = Math.min(w / 530, h / 405);
+        const cylW = 90 * sc, topY = h * 0.13, cylH = 186 * sc, botY = topY + cylH;
+        const dispH = 40 * sc, dispY = topY + 12 * sc + state.inst.x1 * 48 * sc;
+        const powH = 22 * sc, powY = topY + 116 * sc + state.inst.x2 * 42 * sc;
+
+        // Gas spaces
+        ctx.fillStyle = `rgba(249,115,22,${0.24 + heatInt*0.25})`;
+        ctx.fillRect(cx - cylW/2, topY, cylW, Math.max(2, dispY - topY));
+        ctx.fillStyle = state.op === 'cryo' ? 'rgba(6,182,212,0.35)' : 'rgba(56,189,248,0.28)';
+        ctx.fillRect(cx - cylW/2, dispY + dispH, cylW, Math.max(2, powY - (dispY + dispH)));
+
+        // Regenerator bypass
+        const regX = cx + cylW/2 + 16*sc, regW = 24*sc, regY = topY + 32*sc, regH = 88*sc;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 9*sc;
+        ctx.beginPath();
+        ctx.moveTo(cx + cylW/2, topY + 18*sc); ctx.lineTo(regX + regW/2, topY + 18*sc); ctx.lineTo(regX + regW/2, regY);
+        ctx.moveTo(regX + regW/2, regY + regH); ctx.lineTo(regX + regW/2, topY + 140*sc); ctx.lineTo(cx + cylW/2, topY + 140*sc);
+        ctx.stroke();
+        drawRegen(ctx, regX, regY, regW, regH, true);
+        addHit(regX, regY, regW, regH, 'Regenerator', 'Stores thermal energy from hot gas moving to cold space and preheats returning gas.');
+
+        // Particles
+        const hH = Math.max(4, dispY - topY), cH = Math.max(4, powY - (dispY + dispH));
+        particles.forEach((pt, i) => {
+          let px, py, col;
+          if (i % 10 < 4) { px = cx + (pt.u - 0.5)*(cylW - 12); py = topY + 3 + pt.v*(hH - 4); col = '#fb923c'; }
+          else if (i % 10 < 6) { px = regX + 4 + pt.u*(regW - 8); py = regY + pt.v*regH; col = '#fbbf24'; }
+          else { px = cx + (pt.u - 0.5)*(cylW - 12); py = dispY + dispH + 3 + pt.v*(cH - 4); col = '#38bdf8'; }
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 2*sc, 0, Math.PI*2); ctx.fill();
+        });
+
+        // Cylinder walls, flame, cooling fins
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - cylW/2, botY); ctx.lineTo(cx - cylW/2, topY); ctx.lineTo(cx + cylW/2, topY); ctx.lineTo(cx + cylW/2, botY); ctx.stroke();
+        drawFlame(ctx, cx, topY - 4*sc, sc, heatInt, now);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        for (let f = 0; f < 5; f++) {
+          const fy = topY + 108*sc + f * 12*sc;
+          ctx.beginPath(); ctx.moveTo(cx - cylW/2, fy); ctx.lineTo(cx - cylW/2 - 14*sc, fy); ctx.stroke();
+        }
+
+        // Displacer & Power Piston
+        ctx.fillStyle = '#475569'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(cx - cylW/2 + 8, dispY, cylW - 16, dispH, 4); ctx.fill(); ctx.stroke();
+        addHit(cx - cylW/2 + 8, dispY, cylW - 16, dispH, 'Displacer Piston', 'Loose-fitting lightweight piston shuttling gas between hot and cold zones with zero net work.');
+
+        ctx.fillStyle = '#0369a1'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(cx - cylW/2 + 2, powY, cylW - 4, powH, 3); ctx.fill(); ctx.stroke();
+        addHit(cx - cylW/2 + 2, powY, cylW - 4, powH, 'Power Piston', 'Dry-sealed piston extracting net shaft work without contaminating the working gas with oil.');
+
+        // Drive Mechanism Sub-Renderers
+        const driveCenterY = botY + 76 * sc;
+        if (state.betaDrive === 'crank') {
+          const crankR = 24 * sc;
+          drawFlywheel(ctx, cx, driveCenterY, 48 * sc, theta);
+          const cp1x = cx + Math.sin(theta)*crankR, cp1y = driveCenterY - Math.cos(theta)*crankR;
+          const cp2x = cx + Math.sin(theta - effPhi)*crankR, cp2y = driveCenterY - Math.cos(theta - effPhi)*crankR;
+          ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3*sc;
+          ctx.beginPath(); ctx.moveTo(cx, dispY + dispH); ctx.lineTo(cx, powY + powH + 10*sc); ctx.lineTo(cp1x, cp1y); ctx.stroke();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4*sc;
+          ctx.beginPath(); ctx.moveTo(cx - 10*sc, powY + powH); ctx.lineTo(cp2x, cp2y); ctx.stroke();
+          addHit(cx - 48*sc, driveCenterY - 48*sc, 96*sc, 96*sc, 'Standard Crank Drive', 'Simple crank linkage; introduces lateral piston side-thrust requiring dry guide rings.');
+        } else if (state.betaDrive === 'rhombic') {
+          // Twin counter-rotating gears + symmetric upper/lower yokes
+          const gearSep = 44 * sc, gearR = 22 * sc, pinR = 14 * sc;
+          const pYokeY = powY + powH + 26 * sc;
+          const dYokeY = driveCenterY + 34 * sc;
+          // Left & Right Gears
+          [-1, 1].forEach(dir => {
+            const gx = cx + dir * gearSep;
+            ctx.save(); ctx.translate(gx, driveCenterY);
+            ctx.beginPath(); ctx.arc(0, 0, gearR, 0, Math.PI*2);
+            ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.5; ctx.stroke();
+            const gAng = dir * theta;
+            ctx.rotate(gAng);
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-gearR, 0); ctx.lineTo(gearR, 0); ctx.moveTo(0, -gearR); ctx.lineTo(0, gearR); ctx.stroke();
+            ctx.restore();
+            const pinX = gx - dir * Math.cos(theta) * pinR;
+            const pinY = driveCenterY + Math.sin(theta) * pinR;
+            // Upper & lower symmetric links to yokes
+            ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3 * sc;
+            ctx.beginPath(); ctx.moveTo(cx, pYokeY); ctx.lineTo(pinX, pinY); ctx.lineTo(cx, dYokeY); ctx.stroke();
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(pinX, pinY, 3*sc, 0, Math.PI*2); ctx.fill();
+          });
+          // Coaxial rods & yokes
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.5 * sc;
+          ctx.beginPath(); ctx.moveTo(cx, powY + powH); ctx.lineTo(cx, pYokeY); ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(cx - 14*sc, pYokeY - 3*sc, 28*sc, 6*sc);
+
+          ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.5 * sc;
+          ctx.beginPath(); ctx.moveTo(cx, dispY + dispH); ctx.lineTo(cx, dYokeY); ctx.stroke();
+          ctx.fillStyle = '#fb923c'; ctx.fillRect(cx - 14*sc, dYokeY - 3*sc, 28*sc, 6*sc);
+
+          addHit(cx - gearSep - gearR, driveCenterY - gearR - 20*sc, (gearSep + gearR)*2, gearR*2 + 55*sc,
+            'Rhombic Drive Mechanism', 'Twin counter-rotating gears and symmetric yokes cancel all lateral side-thrust on pistons and achieve complete dynamic balance.');
+          drawTag(ctx, 'Rhombic Twin Gears (Zero Side-Thrust)', cx, dYokeY + 14*sc, '#c084fc');
+        } else {
+          // Free-Piston Stirling Engine (FPSE): Hermetic dome, flexure springs & linear alternator
+          const casingW = cylW + 34 * sc, casingTop = topY - 6 * sc, casingBot = driveCenterY + 46 * sc;
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(cx - casingW/2, casingTop, casingW, casingBot - casingTop, 16*sc); ctx.stroke();
+
+          // Linear alternator stator coils & moving magnet
+          const altY = powY + powH + 34 * sc;
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4 * sc;
+          ctx.beginPath(); ctx.moveTo(cx, powY + powH); ctx.lineTo(cx, altY + 24*sc); ctx.stroke();
+          // Copper stator coils
+          [-1, 1].forEach(side => {
+            ctx.fillStyle = 'rgba(245,158,11,0.3)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5;
+            ctx.fillRect(cx + side * 18 * sc - (side < 0 ? 18*sc : 0), altY - 12*sc, 18*sc, 24*sc);
+          });
+          // Permanent magnet plunger
+          ctx.fillStyle = '#10b981'; ctx.fillRect(cx - 12*sc, altY - 9*sc, 24*sc, 18*sc);
+
+          // Planar flexure spring at bottom
+          const flexY = casingBot - 16 * sc;
+          ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.5 * sc;
+          ctx.beginPath(); ctx.moveTo(cx, dispY + dispH); ctx.lineTo(cx, flexY); ctx.stroke();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 34*sc, flexY + 4*sc); ctx.lineTo(cx - 12*sc, flexY); ctx.lineTo(cx + 12*sc, flexY); ctx.lineTo(cx + 34*sc, flexY + 4*sc);
+          ctx.stroke();
+
+          addHit(cx - casingW/2, altY - 20*sc, casingW, 65*sc,
+            'Free-Piston Linear Alternator & Flexures', 'Hermetically sealed casing with zero crankshaft, zero dynamic shaft seals, and zero lubricating oil.');
+          drawTag(ctx, 'Hermetic Linear Alternator (Oil-Free)', cx, casingBot + 12*sc, '#34d399');
+        }
+
+        drawTag(ctx, 'Hot Space', cx - cylW/2 - 36*sc, topY + 18*sc, '#fb923c', 'right');
+        drawTag(ctx, 'Displacer', cx - cylW/2 - 36*sc, dispY + dispH/2, '#fdba74', 'right');
+        drawTag(ctx, 'Cold Space', cx - cylW/2 - 36*sc, topY + 132*sc, '#38bdf8', 'right');
+        drawTag(ctx, 'Power Piston', cx - cylW/2 - 36*sc, powY + powH/2, '#7dd3fc', 'right');
+        drawTag(ctx, 'Regenerator', regX + regW + 8*sc, regY + regH/2, '#fbbf24', 'left');
+      } else {
+        // GAMMA
+        const sc = Math.min(w / 560, h / 390);
+        const dCx = w * 0.36, pCx = w * 0.65, topY = h * 0.14, dW = 84*sc, dH = 162*sc, pW = 66*sc, pH_cyl = 108*sc, pTop = topY + 54*sc, crankY = topY + dH + 82*sc, crankR = 24*sc;
+        drawFlywheel(ctx, (dCx + pCx)/2, crankY, 48*sc, theta);
+        const dispH = 46*sc, dispY = topY + 14*sc + state.inst.x1 * 80*sc;
+        const powH = 22*sc, powY = pTop + 14*sc + state.inst.x2 * 54*sc;
+
+        ctx.fillStyle = `rgba(249,115,22,${0.24 + heatInt*0.25})`;
+        ctx.fillRect(dCx - dW/2, topY, dW, Math.max(2, dispY - topY));
+        ctx.fillStyle = 'rgba(56,189,248,0.28)';
+        ctx.fillRect(dCx - dW/2, dispY + dispH, dW, Math.max(2, topY + dH - (dispY + dispH)));
+        ctx.fillRect(pCx - pW/2, pTop, pW, Math.max(2, powY - pTop));
+
+        const ductY = topY + dH - 20*sc;
+        ctx.fillRect(dCx + dW/2, ductY - 8*sc, (pCx - pW/2) - (dCx + dW/2), 16*sc);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(dCx + dW/2, ductY - 8*sc); ctx.lineTo(pCx - pW/2, ductY - 8*sc);
+        ctx.moveTo(dCx + dW/2, ductY + 8*sc); ctx.lineTo(pCx - pW/2, ductY + 8*sc); ctx.stroke();
+
+        const regW = 22*sc, regH = 88*sc, regX = dCx - dW/2 - 34*sc, regY = topY + 34*sc;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 8*sc;
+        ctx.beginPath();
+        ctx.moveTo(dCx - dW/2, topY + 16*sc); ctx.lineTo(regX + regW/2, topY + 16*sc); ctx.lineTo(regX + regW/2, regY);
+        ctx.moveTo(regX + regW/2, regY + regH); ctx.lineTo(regX + regW/2, topY + dH - 16*sc); ctx.lineTo(dCx - dW/2, topY + dH - 16*sc);
+        ctx.stroke();
+        drawRegen(ctx, regX, regY, regW, regH, true);
+
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+        ctx.strokeRect(dCx - dW/2, topY, dW, dH);
+        ctx.beginPath(); ctx.moveTo(pCx - pW/2, pTop + pH_cyl); ctx.lineTo(pCx - pW/2, pTop); ctx.lineTo(pCx + pW/2, pTop); ctx.lineTo(pCx + pW/2, pTop + pH_cyl); ctx.stroke();
+        drawFlame(ctx, dCx, topY - 4*sc, sc, heatInt, now);
+
+        ctx.fillStyle = '#475569'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(dCx - dW/2 + 7, dispY, dW - 14, dispH, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0369a1'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(pCx - pW/2 + 2, powY, pW - 4, powH, 3); ctx.fill(); ctx.stroke();
+
+        const cp1x = dCx + Math.sin(theta)*crankR, cp1y = crankY - Math.cos(theta)*crankR;
+        const cp2x = pCx + Math.sin(theta - effPhi)*crankR, cp2y = crankY - Math.cos(theta - effPhi)*crankR;
+        ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3.5*sc;
+        ctx.beginPath(); ctx.moveTo(dCx, dispY + dispH); ctx.lineTo(cp1x, cp1y); ctx.stroke();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4*sc;
+        ctx.beginPath(); ctx.moveTo(pCx, powY + powH); ctx.lineTo(cp2x, cp2y); ctx.stroke();
+
+        drawTag(ctx, 'Regenerator', regX - 6*sc, regY + regH/2, '#fbbf24', 'right');
+        drawTag(ctx, 'Displacer Cyl.', dCx, topY - 36*sc, '#fb923c');
+        drawTag(ctx, 'Power Cyl.', pCx, pTop - 12*sc, '#38bdf8');
+        drawTag(ctx, 'Transfer Port (Dead Vol.)', (dCx + pCx)/2, ductY - 18*sc, '#7dd3fc');
+      }
+    }
+
+    // =========================================================================
+    // 7. FOUR SYNCHRONIZED TECHNICAL CHARTS
+    // =========================================================================
+    function renderPV() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('chart-pv'));
+      ctx.clearRect(0, 0, w, h);
+      const c = state.cycle; if (!c) return;
+      const pad = { l: 44, r: 14, t: 14, b: 28 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const vMin = c.Vmin * 0.9, vMax = c.Vmax * 1.06;
+      const pMax = Math.max(c.Pmax, state.showIdeal ? c.PmaxIdeal : c.Pmax) * 1.12;
+      const xOf = v => pad.l + ((v - vMin) / Math.max(1e-9, vMax - vMin)) * pw;
+      const yOf = p => pad.t + ph - (p / Math.max(1, pMax)) * ph;
+
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) { const y = pad.t + (i/4)*ph; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); }
+      ctx.strokeStyle = '#475569';
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${(pMax/1e5).toFixed(0)}b`, pad.l - 5, pad.t + 8);
+      ctx.fillText('0', pad.l - 5, h - pad.b);
+      ctx.textAlign = 'center'; ctx.fillText('Total Volume V (cm³)', pad.l + pw/2, h - 7);
+
+      if (state.showIdeal) {
+        ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.55)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        c.idealPts.forEach((pt, i) => { const x = xOf(pt.V), y = yOf(pt.P); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.closePath(); ctx.stroke(); ctx.restore();
+      }
+      if (state.showCarnot) {
+        ctx.save(); ctx.strokeStyle = 'rgba(244,63,94,0.88)'; ctx.fillStyle = 'rgba(244,63,94,0.14)'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        c.carnotPts.forEach((pt, i) => { const x = xOf(pt.V), y = yOf(pt.P); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+
+      ctx.beginPath();
+      c.points.forEach((pt, i) => { const x = xOf(pt.Vtot), y = yOf(pt.P); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.closePath();
+      const loopCol = state.op === 'cryo' ? '#06b6d4' : (state.thermalModel === 'adiabatic' ? '#a855f7' : '#10b981');
+      ctx.fillStyle = state.op === 'cryo' ? 'rgba(6,182,212,0.18)' : (state.thermalModel === 'adiabatic' ? 'rgba(168,85,247,0.18)' : 'rgba(16,185,129,0.18)');
+      ctx.fill();
+      ctx.strokeStyle = loopCol; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(xOf(state.inst.Vtot), yOf(state.inst.P), 5, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    function renderTS() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('chart-ts'));
+      ctx.clearRect(0, 0, w, h);
+      const c = state.cycle; if (!c) return;
+      const fl = FLUIDS[state.fluid];
+      const pad = { l: 44, r: 16, t: 16, b: 28 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+      const dsIso = fl.R * Math.log(c.r);
+      const dsReg = fl.cv * Math.log(state.th / state.tc);
+      const sMax = Math.max(10, dsIso + dsReg) * 1.18;
+      const tMax = Math.max(state.th * 1.15, 450);
+
+      const xOf = s => pad.l + (s / sMax) * pw;
+      const yOf = T => pad.t + ph - (T / tMax) * ph;
+
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${state.th}K`, pad.l - 4, yOf(state.th) + 3);
+      ctx.fillText(`${state.tc}K`, pad.l - 4, yOf(state.tc) + 3);
+      ctx.textAlign = 'center'; ctx.fillText('Specific Entropy s (J/kg·K)', pad.l + pw/2, h - 7);
+
+      const s2 = 0.08 * sMax, s3 = s2 + dsReg, s4 = s3 + dsIso, s1 = s2 + dsIso;
+
+      // Hatched Regeneration Area under 2->3
+      ctx.fillStyle = 'rgba(245,158,11,0.16)';
+      ctx.beginPath();
+      ctx.moveTo(xOf(s2), h - pad.b);
+      for (let i = 0; i <= 20; i++) {
+        const T = state.tc + (i/20)*(state.th - state.tc);
+        ctx.lineTo(xOf(s2 + fl.cv * Math.log(T / state.tc)), yOf(T));
+      }
+      ctx.lineTo(xOf(s3), h - pad.b); ctx.closePath(); ctx.fill();
+
+      // Unrecovered external heat penalty if eps < 1
+      if (state.regenEff < 0.99) {
+        const penFrac = 1 - state.regenEff;
+        const sPenStart = s2 + (1 - penFrac) * dsReg;
+        ctx.fillStyle = 'rgba(244,63,94,0.28)';
+        ctx.beginPath();
+        ctx.moveTo(xOf(sPenStart), h - pad.b);
+        for (let i = 0; i <= 15; i++) {
+          const frac = (1 - penFrac) + (i/15)*penFrac;
+          const T = state.tc * Math.pow(state.th / state.tc, frac);
+          ctx.lineTo(xOf(s2 + fl.cv * Math.log(T / state.tc)), yOf(T));
+        }
+        ctx.lineTo(xOf(s3), h - pad.b); ctx.closePath(); ctx.fill();
+      }
+
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xOf(s1), yOf(state.tc)); ctx.lineTo(xOf(s2), yOf(state.tc));
+      for (let i = 1; i <= 20; i++) {
+        const T = state.tc + (i/20)*(state.th - state.tc);
+        ctx.lineTo(xOf(s2 + fl.cv * Math.log(T / state.tc)), yOf(T));
+      }
+      ctx.lineTo(xOf(s4), yOf(state.th));
+      for (let i = 1; i <= 20; i++) {
+        const T = state.th - (i/20)*(state.th - state.tc);
+        ctx.lineTo(xOf(s1 + fl.cv * Math.log(T / state.tc)), yOf(T));
+      }
+      ctx.closePath(); ctx.stroke();
+
+      const deg = ((state.angle * 180) / Math.PI) % 360;
+      let dotS = s2, dotT = state.tc;
+      if (deg < 90) { const f = deg/90; dotT = state.tc + f*(state.th - state.tc); dotS = s2 + fl.cv*Math.log(dotT/state.tc); }
+      else if (deg < 180) { const f = (deg-90)/90; dotT = state.th; dotS = s3 + f*dsIso; }
+      else if (deg < 270) { const f = (deg-180)/90; dotT = state.th - f*(state.th - state.tc); dotS = s1 + fl.cv*Math.log(dotT/state.tc); }
+      else { const f = (deg-270)/90; dotT = state.tc; dotS = s1 - f*dsIso; }
+
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(xOf(dotS), yOf(dotT), 5, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Q_reg (Isochoric)', pad.l + 6, pad.t + 12);
+      if (state.regenEff < 0.99) {
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText('Penalty: (1−ε)c_vΔT', pad.l + 6, pad.t + 25);
+      }
+    }
+
+    function renderTemp() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('chart-temp'));
+      ctx.clearRect(0, 0, w, h);
+      const pad = { l: 42, r: 14, t: 16, b: 28 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const tMax = Math.max(state.th * 1.15, 450);
+      const yOf = T => pad.t + ph - (T / tMax) * ph;
+      const x1 = pad.l + pw * 0.3, x2 = pad.l + pw * 0.7;
+
+      ctx.fillStyle = 'rgba(249,115,22,0.08)'; ctx.fillRect(pad.l, pad.t, x1 - pad.l, ph);
+      ctx.fillStyle = 'rgba(245,158,11,0.08)'; ctx.fillRect(x1, pad.t, x2 - x1, ph);
+      ctx.fillStyle = 'rgba(56,189,248,0.08)'; ctx.fillRect(x2, pad.t, w - pad.r - x2, ph);
+
+      ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+
+      const drop = (1 - state.regenEff) * (state.th - state.tc) * 0.35;
+      const g = ctx.createLinearGradient(pad.l, 0, w - pad.r, 0);
+      g.addColorStop(0, '#f97316'); g.addColorStop(0.5, '#f59e0b'); g.addColorStop(1, '#38bdf8');
+      ctx.strokeStyle = g; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yOf(state.th)); ctx.lineTo(x1, yOf(state.th));
+      ctx.lineTo(x1 + 4, yOf(state.th - drop)); ctx.lineTo(x2 - 4, yOf(state.tc + drop));
+      ctx.lineTo(x2, yOf(state.tc)); ctx.lineTo(w - pad.r, yOf(state.tc));
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${state.th}K`, pad.l - 4, yOf(state.th) + 3);
+      ctx.fillText(`${state.tc}K`, pad.l - 4, yOf(state.tc) + 3);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fb923c'; ctx.fillText('Hot Space', (pad.l + x1)/2, h - 8);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText('Regenerator', (x1 + x2)/2, h - 8);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('Cold Space', (x2 + w - pad.r)/2, h - 8);
+    }
+
+    function renderPos() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('chart-pos'));
+      ctx.clearRect(0, 0, w, h);
+      const c = state.cycle; if (!c) return;
+      const pad = { l: 34, r: 12, t: 14, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const xOf = deg => pad.l + (deg / 360) * pw;
+      const yOf = val => pad.t + ph - val * ph;
+
+      ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+
+      const drawC = (fn, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+        c.points.forEach((pt, i) => {
+          const x = xOf((pt.theta * 180) / Math.PI), y = yOf(fn(pt));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      drawC(pt => pt.x1, '#f97316');
+      drawC(pt => pt.x2, '#38bdf8');
+      drawC(pt => (pt.Vtot - c.Vmin) / Math.max(1e-9, c.Vmax - c.Vmin), '#10b981');
+
+      const curDeg = ((state.angle * 180) / Math.PI) % 360;
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xOf(curDeg), pad.t); ctx.lineTo(xOf(curDeg), h - pad.b); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+      [0, 90, 180, 270, 360].forEach(d => ctx.fillText(`${d}°`, xOf(d), h - 8));
+    }
+
+    // =========================================================================
+    // 8. TOOLTIPS & ANIMATION LOOP
+    // =========================================================================
+    const engCanvas = document.getElementById('engine-canvas');
+    const tipBox = document.getElementById('tooltip-box');
+    function onPointer(e) {
+      const rect = engCanvas.getBoundingClientRect();
+      const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+      const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+      const hit = state.hitboxes.find(b => cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h);
+      if (hit) {
+        document.getElementById('tooltip-title').textContent = hit.title;
+        document.getElementById('tooltip-desc').textContent = hit.desc;
+        tipBox.style.display = 'block';
+        tipBox.style.left = `${Math.min(rect.width - 265, Math.max(8, cx + 12))}px`;
+        tipBox.style.top = `${Math.min(rect.height - 95, Math.max(8, cy + 12))}px`;
+      } else tipBox.style.display = 'none';
+    }
+    engCanvas.addEventListener('mousemove', onPointer);
+    engCanvas.addEventListener('touchstart', onPointer, { passive: true });
+    engCanvas.addEventListener('mouseleave', () => tipBox.style.display = 'none');
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+      state.lastTime = now;
+
+      const prevNh = state.inst.nh || 0;
+      const c = state.cycle;
+      if (state.ctrlMode === 'crank') {
+        if (state.playing && state.rpm > 0) {
+          const visRadPerSec = (Math.min(state.rpm, 180) / 60 + Math.max(0, state.rpm - 180) / 360) * Math.PI * 2 * 0.45;
+          const dir = state.op === 'cryo' ? -1 : 1;
+          state.angle = (state.angle + dir * visRadPerSec * dt + Math.PI * 2) % (Math.PI * 2);
+        }
+        const { x1, x2 } = getCrankPos(state.angle, (state.phaseDeg * Math.PI) / 180, state.op === 'cryo');
+        const vols = evalVolumes(state.cfg, x1, x2);
+        const Tr = getTr(state.th, state.tc);
+        const denom = (vols.Vh / state.th) + (vols.Vd / Tr) + (vols.Vc / state.tc);
+        const P = c ? c.mR / denom : 1e5;
+        state.inst = { x1, x2, ...vols, P, nh: (P * vols.Vh) / state.th, dnh: 0 };
+        document.getElementById('sl-p1').value = Math.round(x1 * 100);
+        document.getElementById('val-p1').textContent = `${Math.round(x1 * 100)}%`;
+        document.getElementById('sl-p2').value = Math.round(x2 * 100);
+        document.getElementById('val-p2').textContent = `${Math.round(x2 * 100)}%`;
+      } else {
+        const vols = evalVolumes(state.cfg, state.manP1, state.manP2);
+        const Tr = getTr(state.th, state.tc);
+        const denom = (vols.Vh / state.th) + (vols.Vd / Tr) + (vols.Vc / state.tc);
+        const P = c ? c.mR / denom : 1e5;
+        state.inst = { x1: state.manP1, x2: state.manP2, ...vols, P, nh: (P * vols.Vh) / state.th, dnh: 0 };
+      }
+      state.inst.dnh = state.inst.nh - prevNh;
+
+      const deg = Math.round(((state.angle * 180) / Math.PI) % 360);
+      document.getElementById('rd-angle').textContent = `${deg}°`;
+      document.getElementById('rd-p').textContent = `${(state.inst.P / 1e5).toFixed(1)} bar`;
+      document.getElementById('rd-v').textContent = `${(state.inst.Vtot * 1e6).toFixed(0)} cm³`;
+
+      const activeSt = deg < 90 ? 1 : deg < 180 ? 2 : deg < 270 ? 3 : 0;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('st-' + i).className = 'stage-card' + (i === activeSt ? ' active' : '');
+      }
+      const fb = document.getElementById('temp-flow-badge');
+      if (state.inst.dnh > 1e-4) { fb.textContent = 'Flow: Cold → Hot'; fb.className = 'badge b-orange'; }
+      else if (state.inst.dnh < -1e-4) { fb.textContent = 'Flow: Hot → Cold'; fb.className = 'badge b-sky'; }
+      else { fb.textContent = 'Flow: Balanced'; fb.className = 'badge b-emerald'; }
+
+      if (document.getElementById('view-sim').classList.contains('active')) {
+        renderEngine(now);
+        renderPV();
+        renderTS();
+        renderTemp();
+        renderPos();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 9. QUANTITATIVE & INTERVIEW PRACTICE LAB (16 PROBLEMS, ZERO EXAM NAMES)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        cat: 'thermo', tag: 'Thermodynamics & T-s',
+        q: '1. Why does an ideal Stirling cycle with 100% regeneration (ε = 1) achieve the exact Carnot thermal efficiency between T_H and T_C?',
+        opts: [
+          'Because all four processes are adiabatic and reversible.',
+          'Because entropy and heat rejected during isochoric cooling (4→1) equal entropy and heat absorbed during isochoric heating (2→3), leaving only isothermal external heat exchange at T_H and T_C.',
+          'Because the volume compression ratio approaches infinity.',
+          'Because monatomic Helium is used as the working fluid.'
+        ],
+        ans: 1,
+        sol: 'On the T-s diagram, ΔS_23 = +m·c_v·ln(T_H/T_C) and ΔS_41 = −m·c_v·ln(T_H/T_C) cancel out exactly. With ε = 1, Q_23 is supplied internally by Q_41, so all external heat enters reversibly at T_H and leaves at T_C: η = 1 − T_C/T_H.',
+        preset: { op:'engine', regen:100, th:900, tc:300 }
+      },
+      {
+        cat: 'thermo', tag: 'Quantitative Problem',
+        q: '2. A Stirling engine operates between T_H = 900 K and T_C = 300 K with volume ratio r = 2, Air (R = 0.287 kJ/kg·K, c_v = 0.718 kJ/kg·K), and regenerator effectiveness ε = 0.80. Calculate its thermal efficiency.',
+        opts: ['66.7%', '45.0%', '52.4%', '33.3%'],
+        ans: 1,
+        sol: 'η = [R(T_H−T_C)ln(r)] / [R·T_H·ln(r) + (1−ε)c_v(T_H−T_C)] = [0.287×600×0.693] / [0.287×900×0.693 + 0.2×0.718×600] = 119.3 / (179.0 + 86.2) = 45.0%.',
+        preset: { op:'engine', th:900, tc:300, regen:80, fluid:'air' }
+      },
+      {
+        cat: 'thermo', tag: 'Thermodynamics & T-s',
+        q: '3. On an ideal Stirling T-s diagram, how does the horizontal entropy width Δs between the two constant-volume curves (2→3 and 4→1) vary with temperature T?',
+        opts: [
+          'It widens exponentially as T increases.',
+          'It remains strictly constant at Δs = R·ln(r) at every temperature between T_C and T_H.',
+          'It narrows to zero at T_H.',
+          'It depends on specific heat c_v.'
+        ],
+        ans: 1,
+        sol: 'For an ideal gas, s(T,V) − s_ref = c_v·ln(T/T_ref) + R·ln(V/V_ref). At any given temperature T, the horizontal distance between isochore V_max and isochore V_min is s(T,V_max) − s(T,V_min) = R·ln(V_max/V_min) = R·ln(r), which is independent of T.',
+        preset: { op:'engine', regen:100 }
+      },
+      {
+        cat: 'thermo', tag: 'Thermodynamics & T-s',
+        q: '4. When regenerator effectiveness ε = 100%, how does changing the working gas from Air (γ = 1.40) to Helium (γ = 1.67) affect the ideal thermal efficiency?',
+        opts: [
+          'Helium increases ideal efficiency by 19%.',
+          'Air gives higher ideal efficiency.',
+          'Ideal efficiency is completely unchanged (η = 1 − T_C/T_H), independent of both γ and compression ratio r.',
+          'Efficiency drops to zero.'
+        ],
+        ans: 2,
+        sol: 'When ε = 1, the (1−ε)c_v(T_H−T_C) term vanishes and R·ln(r) cancels from numerator and denominator, leaving η = 1 − T_C/T_H. Gas properties (γ, c_v) only affect efficiency when ε < 1 or when real aerodynamic/adiabatic losses are included.',
+        preset: { op:'engine', regen:100, fluid:'he' }
+      },
+      {
+        cat: 'thermo', tag: 'Conceptual Interview',
+        q: '5. Why is a Stirling gas engine practically viable while a Carnot gas-cycle engine operating between the same temperatures and volume limits is not?',
+        opts: [
+          'Stirling has a much higher Work Ratio (r_w) and Indicated Mean Effective Pressure (IMEP).',
+          'Carnot requires a regenerator while Stirling does not.',
+          'Stirling operates at lower peak pressures.',
+          'Carnot violates the Second Law for gases.'
+        ],
+        ans: 0,
+        sol: 'In a Carnot gas cycle, the isentropic and isothermal curves have nearly parallel slopes on a P-V diagram, yielding a sliver-thin enclosed area (r_w < 0.10, tiny IMEP). Isochoric regeneration widens the P-V loop dramatically.',
+        preset: { op:'engine', th:850, tc:300 }
+      },
+      {
+        cat: 'geom', tag: 'Quantitative Problem',
+        q: '6. Using the empirical Beale formula P = N_B · p_mean · f · V_p, estimate the brake power of a Stirling engine with N_B = 0.15, p_mean = 20 bar (2 MPa), speed = 600 RPM (f = 10 Hz), and swept volume V_p = 100 cm³ (10⁻⁴ m³).',
+        opts: ['30 W', '150 W', '300 W', '3,000 W'],
+        ans: 2,
+        sol: 'P = 0.15 × (2 × 10⁶ Pa) × 10 Hz × (10⁻⁴ m³) = 300 W. Pressurizing the internal charge gas scales power linearly without raising heater wall temperatures.',
+        preset: { op:'engine', pmean:20, rpm:600, fluid:'he' }
+      },
+      {
+        cat: 'geom', tag: 'Scaling & Geometry',
+        q: '7. How does the West Number (N_W) refine the Beale Number (N_B) for preliminary Stirling engine power sizing?',
+        opts: [
+          'It multiplies by the number of cylinders.',
+          'It explicitly accounts for the temperature ratio via the factor (T_H − T_C) / (T_H + T_C), making N_W ≈ 0.25–0.35 roughly constant across wide temperature ranges.',
+          'It divides by the molecular weight of Helium.',
+          'It applies only to open-cycle engines.'
+        ],
+        ans: 1,
+        sol: 'While Beale number N_B varies strongly with T_H and T_C, the West formula P = N_W · p_mean · f · V_p · (T_H − T_C)/(T_H + T_C) normalizes the temperature differential so N_W remains nearly constant (~0.25–0.35) for well-designed engines.',
+        preset: { op:'engine', th:950, tc:300, pmean:25, rpm:500 }
+      },
+      {
+        cat: 'geom', tag: 'Scaling & Geometry',
+        q: '8. What happens when the Dead Volume Ratio X = V_D / V_s is increased (such as moving from a compact Beta layout to a Gamma layout with a long transfer duct)?',
+        opts: [
+          'Pressure ratio p_max/p_min and specific work decrease, and the optimal phase angle α_opt shifts slightly above 90°.',
+          'Compression ratio increases to infinity.',
+          'Net work doubles.',
+          'Regeneration becomes unnecessary.'
+        ],
+        ans: 0,
+        sol: 'Unswept dead volume cushions the pressure swing created by piston motion, reducing p_max/p_min, IMEP, and specific power while shifting the optimal phase angle away from 90°.',
+        preset: { op:'engine', cfg:'gamma', dead:1.10, phase:105 }
+      },
+      {
+        cat: 'geom', tag: 'Scaling & Geometry',
+        q: '9. Why are pressurized Helium (M = 4 g/mol) or Hydrogen (M = 2 g/mol) chosen over Air (M = 29 g/mol) for high-speed Stirling engines?',
+        opts: [
+          'They have higher density to store kinetic energy.',
+          'Their low molecular weight slashes aerodynamic pumping pressure drop across the regenerator at high RPM, while their high thermal conductivity accelerates heat transfer.',
+          'They prevent all thermal conduction losses.',
+          'They are easier to seal than Air.'
+        ],
+        ans: 1,
+        sol: 'Regenerator flow friction scales with gas density (∝ M) and velocity squared (∝ RPM²). Light gases like He and H₂ dramatically reduce pumping losses at high speed and conduct heat 5–7× faster than Air.',
+        preset: { op:'engine', rpm:1200, pmean:30, fluid:'he' }
+      },
+      {
+        cat: 'arch', tag: 'Design & Troubleshooting',
+        q: '10. What are the primary mechanical advantages of using a Rhombic Drive in a Beta Stirling engine?',
+        opts: [
+          'It eliminates the need for a heat source.',
+          'Twin counter-rotating gears and symmetric yokes cancel all lateral piston side-thrust, provide complete dynamic balance, and require only one cylindrical rod seal.',
+          'It converts the engine into an internal combustion engine.',
+          'It doubles the hot-side temperature.'
+        ],
+        ans: 1,
+        sol: 'Because the left and right connecting rods pull symmetrically at equal and opposite angles, horizontal force components cancel completely—eliminating piston sidewall wear and enabling clean, single-rod high-pressure sealing.',
+        preset: { op:'engine', cfg:'beta', drv:'rhombic' }
+      },
+      {
+        cat: 'arch', tag: 'Design & Troubleshooting',
+        q: '11. How does a Free-Piston Stirling Engine (FPSE) achieve multi-decade maintenance-free operation without lubricating oil?',
+        opts: [
+          'It uses heavy grease on a standard crankshaft.',
+          'It eliminates the crankshaft entirely, suspending the displacer and power piston on non-contact planar flexure springs (or gas bearings) inside a hermetically welded vessel coupled to a linear alternator.',
+          'It runs at atmospheric pressure with open cylinders.',
+          'It uses liquid water as a lubricant.'
+        ],
+        ans: 1,
+        sol: 'Without rotary-to-linear crank side-loads or sliding shaft seals, an FPSE uses planar flexure springs and a hermetically sealed linear alternator—eliminating gas leakage and oil fouling.',
+        preset: { op:'engine', cfg:'beta', drv:'fpse' }
+      },
+      {
+        cat: 'arch', tag: 'Losses & Architecture',
+        q: '12. What is the primary limitation of the classical isothermal Schmidt analysis compared to a real high-speed Stirling engine?',
+        opts: [
+          'Schmidt assumes gas in the expansion and compression cylinders remains strictly isothermal, whereas at high RPM cylinder gas behaves closer to adiabatic (PV^γ = C), lowering actual work and efficiency.',
+          'Schmidt ignores dead volume.',
+          'Schmidt only applies to Alpha engines.',
+          'Schmidt overestimates aerodynamic friction.'
+        ],
+        ans: 0,
+        sol: 'In real engines running at hundreds or thousands of RPM, the cylinder walls lack sufficient surface area and time to keep the bulk cylinder gas isothermal. Near-adiabatic behavior plus mixing hysteresis reduces actual work below the Schmidt value.',
+        preset: { op:'engine', rpm:1000, thm:'adiabatic' }
+      },
+      {
+        cat: 'arch', tag: 'Design & Troubleshooting',
+        q: '13. Why must liquid lubricating oil be strictly excluded from the working gas space of a Stirling engine?',
+        opts: [
+          'Oil lowers the boiling point of Helium.',
+          'Oil vaporizes in the hot space and cracks/carbonizes inside the fine porous regenerator matrix, clogging gas flow and destroying heat transfer.',
+          'Oil makes the flywheel spin backward.',
+          'Oil increases Carnot efficiency too much.'
+        ],
+        ans: 1,
+        sol: 'A Stirling regenerator consists of thousands of fine wire screens or micro-channels. Any lubricating oil mist migrating past piston seals will thermally crack at T_H and foul the regenerator.',
+        preset: null
+      },
+      {
+        cat: 'arch', tag: 'Losses & Architecture',
+        q: '14. What is "Shuttle Heat Loss" in a Beta or Gamma Stirling engine?',
+        opts: [
+          'Heat lost through the exhaust tailpipe.',
+          'Parasitic axial heat transport caused by the reciprocating displacer absorbing heat near the hot cylinder head and releasing it near the cold end on every stroke.',
+          'Heat generated by flywheel air drag.',
+          'Radiation from the cooling fins.'
+        ],
+        ans: 1,
+        sol: 'Because the displacer reciprocates across the steep axial temperature gradient between T_H and T_C, its wall acts as a thermal shuttle carrying heat directly from the hot end to the cold end.',
+        preset: { op:'engine', cfg:'beta', th:950, tc:300 }
+      },
+      {
+        cat: 'cryo', tag: 'Quantitative Problem',
+        q: '15. A Reverse Stirling Cryocooler maintains a cryogenic sensor at T_C = 80 K while rejecting heat to ambient at T_H = 300 K. What is its ideal Coefficient of Performance (COP_R)?',
+        opts: ['0.27', '0.36', '1.36', '2.75'],
+        ans: 1,
+        sol: 'For an ideal Reverse Stirling refrigerator/cryocooler: COP_R = T_C / (T_H − T_C) = 80 / (300 − 80) = 80 / 220 = 0.364.',
+        preset: { op:'cryo', th:300, tc:80, fluid:'he', pmean:20 }
+      },
+      {
+        cat: 'cryo', tag: 'Cryocooler & Cycles',
+        q: '16. How does the ideal Ericsson cycle differ from the ideal Stirling cycle?',
+        opts: [
+          'Ericsson replaces the two constant-volume (isochoric) regeneration processes with two constant-pressure (isobaric) regeneration processes.',
+          'Ericsson uses isentropic expansion and compression.',
+          'Ericsson has a lower ideal efficiency than Stirling.',
+          'Ericsson does not use a regenerator.'
+        ],
+        ans: 0,
+        sol: 'Both cycles achieve Carnot efficiency with ideal regeneration: Stirling comprises 2 isothermals + 2 isochores (V = const), whereas Ericsson comprises 2 isothermals + 2 isobars (P = const).',
+        preset: null
+      }
+    ];
+
+    let examAnswered = {};
+
+    function filterQuestions(cat, btn) {
+      state.qFilter = cat;
+      if (btn) {
+        btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderExam();
+    }
+
+    function renderExam() {
+      const list = document.getElementById('q-list');
+      const filtered = QUESTIONS.map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => state.qFilter === 'all' || item.cat === state.qFilter);
+
+      list.innerHTML = filtered.map(({ item, idx }) => {
+        const chosen = examAnswered[idx];
+        const isDone = chosen !== undefined;
+        return `
+          <div class="q-card" id="qcard-${idx}">
+            <div class="q-meta">
+              <span class="badge b-sky">${item.tag}</span>
+              ${item.preset ? `<button class="btn btn-sm" onclick='applyPreset(${JSON.stringify(item.preset)}, true)'>▶ Simulate This Scenario</button>` : ''}
+            </div>
+            <div class="q-text">${item.q}</div>
+            <div class="q-options">
+              ${item.opts.map((opt, oi) => {
+                let cls = 'q-opt';
+                if (isDone) {
+                  if (oi === item.ans) cls += ' correct';
+                  else if (oi === chosen) cls += ' wrong';
+                }
+                return `<button class="${cls}" id="qopt-${idx}-${oi}" onclick="answerQ(${idx}, ${oi})">${String.fromCharCode(65+oi)}. ${opt}</button>`;
+              }).join('')}
+            </div>
+            <div class="q-solution ${isDone ? 'show' : ''}" id="qsol-${idx}">
+              <strong class="c-emerald">Worked Derivation:</strong> ${item.sol}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerQ(qi, oi) {
+      if (examAnswered[qi] !== undefined) return;
+      examAnswered[qi] = oi;
+      const score = Object.keys(examAnswered).filter(k => examAnswered[k] === QUESTIONS[k].ans).length;
+      document.getElementById('exam-score').textContent = score;
+      renderExam();
+    }
+
+    function resetExam() {
+      examAnswered = {};
+      document.getElementById('exam-score').textContent = '0';
+      renderExam();
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      setConfig('beta');
+      setBetaDrive('crank');
+      setOpMode('engine');
+      setThermalModel('isothermal');
+      setFluid('he');
+      setCtrlMode('crank');
+      syncSliders();
+      computeCycle();
+      renderExam();
+      state.lastTime = performance.now();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

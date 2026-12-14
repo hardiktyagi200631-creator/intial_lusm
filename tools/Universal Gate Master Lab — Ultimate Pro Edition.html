@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Gate Master Lab — Ultimate Pro Edition</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME SYSTEM (Dark Engineering Lab + Crisp Light Mode)
+       ========================================================================== */
+    :root {
+      --bg-app: #060a13;
+      --bg-panel: #0e1627;
+      --bg-panel-alt: #152036;
+      --bg-canvas: #080e1c;
+      --bg-input: #0a1120;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --sig-high: #10b981;
+      --sig-high-bright: #34d399;
+      --sig-high-glow: rgba(16, 185, 129, 0.45);
+      --sig-low: #475569;
+      --sig-low-rose: #f43f5e;
+      --accent-cyan: #06b6d4;
+      --accent-cyan-bright: #22d3ee;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-purple: #a78bfa;
+      --grid-line: rgba(51, 65, 85, 0.22);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-panel-alt: #f8fafc;
+      --bg-canvas: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --sig-high: #059669;
+      --sig-high-bright: #047857;
+      --sig-high-glow: rgba(5, 150, 105, 0.28);
+      --sig-low: #94a3b8;
+      --accent-cyan: #0284c7;
+      --accent-cyan-bright: #0369a1;
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --grid-line: rgba(148, 163, 184, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       HEADER & 6-TAB NAVIGATION
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-top {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.015em; }
+    .brand p { font-size: 0.75rem; color: var(--text-secondary); }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .nav-tabs-bar {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover { color: var(--text-primary); background: rgba(6, 182, 212, 0.05); }
+    .nav-tab.active {
+      color: var(--accent-cyan-bright);
+      border-bottom-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.09);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      font-family: var(--font-sans); font-size: 0.78rem; font-weight: 700;
+      padding: 5px 12px; border-radius: 7px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active { background: var(--accent-cyan); color: #04131c; }
+    .seg-btn.active.nor-active { background: var(--accent-purple); color: #0d061c; }
+
+    /* ==========================================================================
+       LAYOUT, PANELS & COMMON UI
+       ========================================================================== */
+    .app-main { max-width: 1520px; margin: 0 auto; padding: 16px 18px 44px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(350px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace-grid, .two-col-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .panel-header {
+      padding: 11px 15px;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title { font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .panel-body { padding: 14px 15px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .badge {
+      font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan-bright);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+    .badge.nor { background: rgba(167, 139, 250, 0.15); color: var(--accent-purple); border-color: rgba(167, 139, 250, 0.35); }
+    .badge.amber { background: var(--accent-amber-soft); color: #f59e0b; border-color: rgba(245, 158, 11, 0.4); }
+    .badge.emerald { background: rgba(16, 185, 129, 0.15); color: var(--sig-high-bright); border-color: rgba(16, 185, 129, 0.35); }
+    .badge.rose { background: rgba(244, 63, 94, 0.15); color: #f43f5e; border-color: rgba(244, 63, 94, 0.35); }
+
+    .btn {
+      font-family: var(--font-sans); font-size: 0.78rem; font-weight: 600;
+      padding: 6px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-panel-alt);
+      color: var(--text-primary); cursor: pointer; transition: all 0.14s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent-cyan); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-cyan { background: var(--accent-cyan); border-color: var(--accent-cyan); color: #04131c; }
+    .btn-emerald { background: var(--sig-high); border-color: var(--sig-high); color: #022c22; }
+    .btn-amber { background: var(--accent-amber-soft); border-color: rgba(245, 158, 11, 0.45); color: #f59e0b; }
+    .btn-rose { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.38); color: #f43f5e; }
+
+    .pill-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      padding: 10px 15px; border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+    }
+
+    .pill {
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+      padding: 5px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-input);
+      color: var(--text-secondary); cursor: pointer; transition: all 0.14s ease;
+    }
+    .pill:hover { color: var(--text-primary); border-color: var(--accent-cyan); }
+    .pill.active { background: rgba(6, 182, 212, 0.16); border-color: var(--accent-cyan); color: var(--accent-cyan-bright); }
+
+    .select-input {
+      font-family: var(--font-sans); font-size: 0.78rem; font-weight: 600;
+      background: var(--bg-input); color: var(--text-primary);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 6px 10px; cursor: pointer;
+    }
+
+    .toggle-label {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      padding: 4px 10px; border-radius: var(--radius-sm);
+      background: var(--accent-amber-soft); border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #f59e0b; user-select: none;
+    }
+    .toggle-label input { accent-color: var(--accent-amber); width: 14px; height: 14px; cursor: pointer; }
+
+    /* ==========================================================================
+       SCHEMATIC CANVAS & SVG ELEMENTS
+       ========================================================================== */
+    .canvas-wrapper {
+      position: relative;
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      width: 100%; overflow: hidden; user-select: none;
+    }
+
+    .schematic-svg { display: block; width: 100%; height: auto; min-height: 310px; }
+
+    .wire-path {
+      fill: none; stroke: var(--sig-low); stroke-width: 3;
+      stroke-linecap: round; stroke-linejoin: round;
+      transition: stroke 0.16s ease, opacity 0.2s ease;
+    }
+    .wire-path.high { stroke: var(--sig-high); filter: drop-shadow(0 0 4px var(--sig-high-glow)); }
+
+    .wire-flow {
+      fill: none; stroke: #a7f3d0; stroke-width: 1.8;
+      stroke-dasharray: 6 12; stroke-linecap: round; pointer-events: none; opacity: 0;
+    }
+    .wire-flow.active { opacity: 0.9; animation: signalFlow 0.75s linear infinite; }
+    @keyframes signalFlow { from { stroke-dashoffset: 18; } to { stroke-dashoffset: 0; } }
+
+    .dimmed { opacity: 0.18 !important; }
+    .trace-highlight { filter: drop-shadow(0 0 9px rgba(6, 182, 212, 0.9)); }
+    .svg-clickable { cursor: pointer; }
+
+    .gate-body { fill: var(--bg-panel-alt); stroke: var(--border-strong); stroke-width: 2.1; transition: stroke 0.16s ease; }
+    .gate-group:hover .gate-body { stroke: var(--accent-cyan); }
+    .gate-group.high-out .gate-body { stroke: var(--sig-high); }
+    .gate-label { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--text-primary); pointer-events: none; }
+
+    .canvas-tooltip {
+      position: absolute; pointer-events: none;
+      background: var(--bg-panel); border: 1px solid var(--accent-cyan);
+      border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.76rem;
+      color: var(--text-primary); box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+      z-index: 30; opacity: 0; transition: opacity 0.12s ease; max-width: 260px;
+    }
+    .canvas-tooltip.visible { opacity: 1; }
+
+    .canvas-footer {
+      padding: 9px 15px; background: var(--bg-panel-alt);
+      border-top: 1px solid var(--border-subtle);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 0.76rem; color: var(--text-secondary);
+    }
+
+    .trace-banner {
+      display: none; padding: 8px 15px;
+      background: rgba(6, 182, 212, 0.12); border-top: 1px solid rgba(6, 182, 212, 0.35);
+      color: var(--accent-cyan-bright); font-size: 0.8rem;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .trace-banner.visible { display: flex; }
+
+    /* ==========================================================================
+       METRICS, MATH OVERBARS, CODE BLOCKS & TABLES
+       ========================================================================== */
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px 15px; }
+    .metric-card { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 9px; text-align: center; }
+    .metric-val { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; color: var(--accent-cyan-bright); }
+    .metric-label { font-size: 0.68rem; color: var(--text-secondary); margin-top: 2px; font-weight: 700; text-transform: uppercase; }
+
+    .deriv-step { background: var(--bg-input); border: 1px solid var(--border-subtle); border-left: 3px solid var(--accent-cyan); border-radius: var(--radius-sm); padding: 7px 11px; }
+    .deriv-step-label { font-size: 0.69rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 2px; }
+    .math-expr { font-family: var(--font-mono); font-size: 0.88rem; color: var(--text-primary); line-height: 1.75; }
+    .ov { display: inline-block; border-top: 1.5px solid currentColor; padding-top: 1px; line-height: 1.15; margin: 0 1px; }
+    .ov > .ov { padding-top: 2px; margin-top: 2px; }
+
+    .code-box {
+      background: var(--bg-input); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 0.77rem; color: var(--accent-cyan-bright);
+      white-space: pre; overflow-x: auto; line-height: 1.5;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.78rem; text-align: center; }
+    .data-table th { padding: 8px 6px; color: var(--text-secondary); font-weight: 700; border-bottom: 1px solid var(--border-strong); background: var(--bg-input); }
+    .data-table td { padding: 7px 6px; border-bottom: 1px solid var(--border-subtle); }
+    .data-table tbody tr.clickable { cursor: pointer; }
+    .data-table tbody tr.clickable:hover { background: rgba(6, 182, 212, 0.08); }
+    .data-table tbody tr.active-row { background: rgba(16, 185, 129, 0.16); outline: 1px solid rgba(16, 185, 129, 0.45); }
+    .data-table tbody tr.amber-row { background: rgba(245, 158, 11, 0.16); color: #f59e0b; font-weight: 700; }
+    .data-table tbody tr.fault-row { background: rgba(244, 63, 94, 0.18); color: #f43f5e; font-weight: 700; }
+
+    .bit-1 { color: var(--sig-high-bright); font-weight: 700; }
+    .bit-0 { color: var(--text-muted); }
+
+    .callout { padding: 10px 13px; border-radius: var(--radius-md); font-size: 0.8rem; border: 1px solid var(--border-strong); background: var(--bg-input); line-height: 1.55; }
+    .callout.amber { background: var(--accent-amber-soft); border-color: rgba(245, 158, 11, 0.45); }
+    .callout.emerald { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); }
+    .callout.rose { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.45); }
+    .callout.cyan { background: rgba(6, 182, 212, 0.1); border-color: rgba(6, 182, 212, 0.35); }
+
+    /* K-Map Grid */
+    .kmap-grid {
+      display: grid; grid-template-columns: 62px repeat(4, 1fr);
+      gap: 6px; font-family: var(--font-mono); text-align: center; align-items: center;
+    }
+    .kmap-hdr { font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); padding: 6px; }
+    .kmap-cell {
+      position: relative; padding: 16px 8px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong); background: var(--bg-input);
+      font-size: 1.15rem; font-weight: 800; cursor: pointer; transition: all 0.14s ease;
+    }
+    .kmap-cell:hover { border-color: var(--accent-cyan); transform: translateY(-1px); }
+    .kmap-cell.v1 { background: rgba(16, 185, 129, 0.18); color: var(--sig-high-bright); border-color: var(--sig-high); }
+    .kmap-cell.vX { background: var(--accent-amber-soft); color: #f59e0b; border-color: var(--accent-amber); }
+    .kmap-cell .min-idx { position: absolute; top: 4px; left: 6px; font-size: 0.65rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Sandbox & Quiz */
+    .pin-circle { fill: var(--bg-panel); stroke: var(--text-secondary); stroke-width: 2; cursor: crosshair; transition: all 0.12s ease; }
+    .pin-circle:hover, .pin-circle.pin-active { fill: var(--accent-cyan); stroke: #fff; r: 7; }
+    .sandbox-wire { fill: none; stroke: var(--sig-low); stroke-width: 3; stroke-linecap: round; cursor: pointer; }
+    .sandbox-wire.high { stroke: var(--sig-high); filter: drop-shadow(0 0 4px var(--sig-high-glow)); }
+    .sandbox-wire:hover { stroke: var(--sig-low-rose) !important; stroke-width: 4.5; }
+    .sandbox-gate-delete { opacity: 0; cursor: pointer; transition: opacity 0.14s ease; }
+    .sandbox-gate:hover .sandbox-gate-delete { opacity: 1; }
+
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 14px;
+      border-radius: var(--radius-md); border: 1px solid var(--border-strong);
+      background: var(--bg-input); color: var(--text-primary);
+      font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.14s ease;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--accent-cyan); }
+    .quiz-opt.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--sig-high); color: var(--sig-high-bright); }
+    .quiz-opt.wrong { background: rgba(244, 63, 94, 0.18); border-color: #f43f5e; color: #f43f5e; }
+
+    .mission-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle); background: var(--bg-input);
+    }
+    .mission-card.done { border-color: var(--sig-high); background: rgba(16, 185, 129, 0.1); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); max-width: 540px; width: 100%; padding: 18px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       HEADER & 6-TAB NAVIGATION
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h5a6 6 0 0 1 0 12H4V6z"/>
+            <circle cx="17.5" cy="12" r="2"/>
+            <line x1="2" y1="9" x2="4" y2="9"/>
+            <line x1="2" y1="15" x2="4" y2="15"/>
+            <line x1="19.5" y1="12" x2="22" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Universal Gate Master Lab — Ultimate Pro Edition</h1>
+          <p>GATE / ESE / VLSI Digital Design Workbench &bull; Keys: 1–6 Tabs, Space Cycle, Esc Cancel</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="segmented" role="group" aria-label="Global Universal Basis">
+          <button id="globalNandBtn" class="seg-btn active">NAND-Only</button>
+          <button id="globalNorBtn" class="seg-btn">NOR-Only</button>
+        </div>
+        <button id="soundToggleBtn" class="btn" title="Toggle Web Audio Click Feedback">&#128266; Sound ON</button>
+        <button id="themeToggleBtn" class="btn" title="Toggle Dark/Light Theme">&#9788; Light</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs-bar" role="tablist">
+      <button class="nav-tab active" data-tab="tab1">1. Basic Gates &amp; HDL</button>
+      <button class="nav-tab" data-tab="tab2">2. K-Map &amp; Auto-Synthesizer</button>
+      <button class="nav-tab" data-tab="tab3">3. Blocks, CMOS &amp; 74xx IC Lab</button>
+      <button class="nav-tab" data-tab="tab4">4. Timing, Hazards &amp; Faults</button>
+      <button class="nav-tab" data-tab="tab5">5. Pro EDA Sandbox</button>
+      <button class="nav-tab" data-tab="tab6">6. Exam &amp; Interview Arena <span id="missionCounterBadge" class="badge emerald" style="margin-left:4px;">0/6</span></button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- ====================================================================
+         TAB 1: BASIC GATES, BUBBLE-PUSHING & LIVE HDL
+         ==================================================================== -->
+    <section id="tab1" class="tab-section active">
+      <div class="workspace-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span id="t1Title">AND Gate (NAND-Only)</span>
+              <span id="t1BasisBadge" class="badge">NAND-ONLY</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <label class="toggle-label" title="Exam Trap: See how minimum gate counts drop when A' and B' are directly available">
+                <input type="checkbox" id="t1CompToggle" />
+                Complemented Inputs (A', B') Available
+              </label>
+              <button id="t1TraceBtn" class="btn btn-cyan">&#9654; Step Trace</button>
+            </div>
+          </div>
+
+          <div id="t1GateBar" class="pill-bar"></div>
+
+          <div class="canvas-wrapper" id="t1CanvasWrap">
+            <svg id="t1Svg" class="schematic-svg" viewBox="0 0 820 380"></svg>
+            <div id="t1Tooltip" class="canvas-tooltip"></div>
+          </div>
+
+          <div id="t1TraceBanner" class="trace-banner">
+            <span id="t1TraceMsg">Tracing...</span>
+            <button id="t1StopTraceBtn" class="btn" style="padding:3px 9px;">Stop</button>
+          </div>
+
+          <div class="canvas-footer">
+            <span>Click switches <strong>A</strong> / <strong>B</strong> (or press Space) &bull; Hover gates for Boolean expression</span>
+            <span id="t1TrapNote" style="color:#f59e0b; font-weight:700;"></span>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Engineering Metrics</div>
+              <span class="badge emerald">4T CMOS / 2-In Gate</span>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-card"><div id="t1MetricGates" class="metric-val">2</div><div class="metric-label">Min Gates</div></div>
+              <div class="metric-card"><div id="t1MetricDepth" class="metric-val">2 t<sub>pd</sub></div><div class="metric-label">Logic Levels</div></div>
+              <div class="metric-card"><div id="t1MetricTrans" class="metric-val">8</div><div class="metric-label">CMOS Transistors</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">De Morgan's Law Derivation</div></div>
+            <div id="t1DerivBody" class="panel-body stack" style="gap:8px;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Live HDL &amp; Code Preview</div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <div class="segmented">
+                  <button class="seg-btn active" data-hdl="verilog">Verilog</button>
+                  <button class="seg-btn" data-hdl="vhdl">VHDL</button>
+                  <button class="seg-btn" data-hdl="python">Python/C</button>
+                </div>
+                <button id="t1CopyHdlBtn" class="btn" style="padding:4px 9px;">Copy</button>
+              </div>
+            </div>
+            <div class="panel-body" style="padding-top:10px;">
+              <div id="t1HdlBox" class="code-box"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Interactive Truth Table</div>
+              <button id="t1CycleBtn" class="btn">&#8635; Auto-Cycle</button>
+            </div>
+            <div class="panel-body table-wrap" style="padding-top:8px;">
+              <table class="data-table" id="t1TruthTable"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: K-MAP & AUTO-SYNTHESIZER (SOP/POS -> NAND/NOR)
+         ==================================================================== -->
+    <section id="tab2" class="tab-section">
+      <div class="workspace-grid">
+        <div class="stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">3-Variable Karnaugh Map (Click cell: 0 &rarr; 1 &rarr; X)</div>
+              <select id="t2KmapPreset" class="select-input">
+                <option value="maj">Preset: Majority Function &Sigma;m(3,5,6,7)</option>
+                <option value="odd">Preset: Odd Parity / 3-XOR &Sigma;m(1,2,4,7)</option>
+                <option value="prime">Preset: Prime Detector &Sigma;m(2,3,5,7)</option>
+                <option value="mux">Preset: 2:1 MUX (A=S, B=I1, C=I0)</option>
+                <option value="clear">Clear All (0)</option>
+              </select>
+            </div>
+            <div class="panel-body">
+              <div class="kmap-grid" id="t2KmapGrid"></div>
+              <div id="t2KmapLoops" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Synthesized Equations &amp; Fan-In Decomposition</div>
+              <div class="segmented">
+                <button id="t2SynthSop" class="seg-btn active">SOP &rarr; NAND-NAND</button>
+                <button id="t2SynthPos" class="seg-btn">POS &rarr; NOR-NOR</button>
+              </div>
+            </div>
+            <div class="panel-body stack" id="t2SynthReport"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">3-Stage Bubble-Pushing Visualizer</div>
+            <div class="segmented" id="t2StageSeg">
+              <button class="seg-btn" data-st="1">1. AND-OR</button>
+              <button class="seg-btn" data-st="2">2. Bubble Cancel</button>
+              <button class="seg-btn active" data-st="3">3. Pure Universal</button>
+            </div>
+          </div>
+
+          <div class="pill-bar" style="justify-content:space-between;">
+            <div style="display:flex; gap:8px;">
+              <button id="t2InA" class="btn">A = 1</button>
+              <button id="t2InB" class="btn">B = 1</button>
+              <button id="t2InC" class="btn">C = 0</button>
+            </div>
+            <span id="t2LiveOutBadge" class="badge emerald">F = 1</span>
+          </div>
+
+          <div class="canvas-wrapper">
+            <svg id="t2SynthSvg" class="schematic-svg" viewBox="0 0 760 400"></svg>
+          </div>
+
+          <div class="canvas-footer">
+            <span id="t2StageExplain">Stage 3: Double bubbles cancel, yielding pure universal gates!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: COMBINATIONAL BLOCKS, CMOS PHYSICS & 74xx IC LAB
+         ==================================================================== -->
+    <section id="tab3" class="tab-section">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="pill-bar" id="t3SubNav">
+          <button class="pill active" data-sub="blocks">A. Combinational Blocks &amp; Exam Cheat Sheet</button>
+          <button class="pill" data-sub="cmos">B. Transistor-Level CMOS Physics (NAND vs NOR)</button>
+          <button class="pill" data-sub="ic74">C. 74LS00 vs 74LS02 DIP-14 Pinout &amp; VLSI Traps</button>
+        </div>
+      </div>
+
+      <!-- Sub-tab A: Combinational Blocks -->
+      <div id="t3SubBlocks" class="stack">
+        <div class="workspace-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <span id="t3BlockTitle">2:1 Multiplexer</span>
+                <span id="t3BlockBadge" class="badge">4 NAND GATES</span>
+              </div>
+              <span id="t3LatchBadge" class="badge emerald hidden">HOLD</span>
+            </div>
+            <div id="t3BlockBar" class="pill-bar">
+              <button class="pill active" data-blk="MUX">2:1 MUX (4 Gates)</button>
+              <button class="pill" data-blk="HA">Half Adder (5 Gates)</button>
+              <button class="pill" data-blk="FA">Full Adder (9 Gates)</button>
+              <button class="pill" data-blk="SR">SR Latch (2 Gates)</button>
+            </div>
+            <div class="canvas-wrapper">
+              <svg id="t3BlockSvg" class="schematic-svg" viewBox="0 0 840 410"></svg>
+            </div>
+            <div class="canvas-footer">
+              <span>Click left switches to test live outputs</span>
+              <span id="t3BlockSummary" style="font-family:var(--font-mono); color:var(--accent-cyan-bright);"></span>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="panel">
+              <div class="panel-header"><div class="panel-title">Exam &amp; Interview Insight</div></div>
+              <div id="t3BlockNote" class="panel-body"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="panel-title">Live Function Table</div></div>
+              <div class="panel-body table-wrap" style="padding-top:8px;">
+                <table class="data-table" id="t3BlockTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Competitive Exam Minimum 2-Input Universal Gate Count Cheat Sheet</div>
+            <span class="badge amber">GATE / ESE Must-Know</span>
+          </div>
+          <div class="panel-body table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Gate / Block</th>
+                  <th>NAND (Uncomp.)</th><th>NOR (Uncomp.)</th>
+                  <th>NAND (A',B' Avail.)</th><th>NOR (A',B' Avail.)</th>
+                  <th style="text-align:left;">Key Exam Insight</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="text-align:left;font-weight:700;">NOT</td><td>1</td><td>1</td><td>0</td><td>0</td><td style="text-align:left;color:var(--text-secondary);">Tie inputs or tie one pin to 1 (NAND) / 0 (NOR)</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">AND</td><td>2</td><td>3</td><td>2</td><td class="bit-1">1</td><td style="text-align:left;color:var(--text-secondary);">NOR(A', B') = AB</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">OR</td><td>3</td><td>2</td><td class="bit-1">1</td><td>2</td><td style="text-align:left;color:var(--text-secondary);">NAND(A', B') = A+B</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">XOR</td><td class="bit-1">4</td><td>5</td><td class="bit-1">3</td><td class="bit-1">3</td><td style="text-align:left;color:var(--text-secondary);">4-NAND bridge shares (AB)'; 3 gates with A', B'</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">XNOR</td><td>5</td><td class="bit-1">4</td><td class="bit-1">3</td><td class="bit-1">3</td><td style="text-align:left;color:var(--text-secondary);">4-NOR bridge shares (A+B)'; dual of XOR</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">2:1 MUX</td><td>4</td><td>4</td><td>3</td><td>3</td><td style="text-align:left;color:var(--text-secondary);">4 if S' generated; 3 if S' directly available</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">Half Adder</td><td>5</td><td>5</td><td>5</td><td>4</td><td style="text-align:left;color:var(--text-secondary);">Shares first gate of XOR for Carry</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">Full Adder</td><td>9</td><td>9</td><td>9</td><td>9</td><td style="text-align:left;color:var(--text-secondary);">4 + 4 + 1 = 9 gates (both NAND and NOR)</td></tr>
+                <tr><td style="text-align:left;font-weight:700;">SR Latch</td><td>2</td><td>2</td><td>2</td><td>2</td><td style="text-align:left;color:var(--text-secondary);">NAND = Active-Low (S', R'); NOR = Active-High (S, R)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab B: Transistor-Level CMOS Physics -->
+      <div id="t3SubCmos" class="hidden stack">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Interactive CMOS Transistor-Level Simulator (2-Input NAND vs 2-Input NOR)</div>
+            <div style="display:flex; gap:8px;">
+              <button id="t3CmosA" class="btn btn-cyan">Input A = 0</button>
+              <button id="t3CmosB" class="btn btn-cyan">Input B = 1</button>
+            </div>
+          </div>
+          <div class="panel-body two-col-grid">
+            <div class="stack">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>2-Input CMOS NAND</strong>
+                <span id="t3CmosNandOut" class="badge emerald">Y = 1 (Pull-Up)</span>
+              </div>
+              <div class="canvas-wrapper" style="border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                <svg id="t3CmosNandSvg" class="schematic-svg" viewBox="0 0 420 320" style="min-height:300px;"></svg>
+              </div>
+              <div class="callout emerald">
+                <strong>Topology:</strong> 2 PMOS in <strong>Parallel</strong> (Pull-Up), 2 NMOS in <strong>Series</strong> (Pull-Down).<br>
+                <strong>Advantage:</strong> Faster &amp; smaller! Since electron mobility (&mu;<sub>n</sub> &approx; 2–3 &times; &mu;<sub>p</sub>) is higher than hole mobility, stacking NMOS in series has much lower resistance than stacking PMOS.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>2-Input CMOS NOR</strong>
+                <span id="t3CmosNorOut" class="badge rose">Y = 0 (Pull-Down)</span>
+              </div>
+              <div class="canvas-wrapper" style="border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                <svg id="t3CmosNorSvg" class="schematic-svg" viewBox="0 0 420 320" style="min-height:300px;"></svg>
+              </div>
+              <div class="callout amber">
+                <strong>Topology:</strong> 2 PMOS in <strong>Series</strong> (Pull-Up), 2 NMOS in <strong>Parallel</strong> (Pull-Down).<br>
+                <strong>VLSI Interview Fact:</strong> Stacking slow PMOS transistors in series doubles pull-up resistance, requiring wider PMOS gates (larger silicon area &amp; higher capacitance) to match rise/fall symmetry.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab C: 74LS00 vs 74LS02 & VLSI Traps -->
+      <div id="t3SubIc74" class="hidden stack">
+        <div class="two-col-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">74LS00 (Quad NAND) vs 74LS02 (Quad NOR) DIP-14</div>
+              <span class="badge amber">Classic Lab &amp; Exam Trap!</span>
+            </div>
+            <div class="panel-body stack">
+              <div class="canvas-wrapper" style="border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                <svg id="t3IcSvg" class="schematic-svg" viewBox="0 0 600 260" style="min-height:240px;"></svg>
+              </div>
+              <div class="callout amber" id="t3IcInfo">
+                Click any pin on either DIP-14 chip! Notice the famous trap: on <strong>74LS00</strong>, Pins 1 &amp; 2 are Inputs and Pin 3 is Output. On <strong>74LS02</strong>, <strong>Pin 1 is Output</strong> and Pins 2 &amp; 3 are Inputs!
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Enable/Disable Control &amp; Tied vs Constant Inverter</div>
+              <div class="segmented">
+                <button id="t3CtrlNand" class="seg-btn active">NAND</button>
+                <button id="t3CtrlNor" class="seg-btn">NOR</button>
+              </div>
+            </div>
+            <div class="panel-body stack">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="t3CtrlEnBtn" class="btn btn-cyan">Control (EN) = 1</button>
+                <button id="t3CtrlABtn" class="btn">Data (A) = 0</button>
+              </div>
+              <div id="t3CtrlBox" class="callout emerald"></div>
+              <div class="callout cyan">
+                <strong>Tied-Input (A,A) vs Constant-Input (A,1 or A,0):</strong> Tying one pin to Logic 1 (NAND) or Logic 0 (NOR) cuts input capacitance from <code>2 C_in</code> to <code>1 C_in</code>, reducing upstream fan-out load and dynamic power (<code>CV&sup2;f</code>).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Commutativity vs. Non-Associativity Interactive Proof</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <div class="segmented">
+                <button id="t3AlgNand" class="seg-btn active">NAND (&uarr;)</button>
+                <button id="t3AlgNor" class="seg-btn">NOR (&darr;)</button>
+              </div>
+              <button id="t3AlgA" class="btn">A=0</button>
+              <button id="t3AlgB" class="btn">B=0</button>
+              <button id="t3AlgC" class="btn">C=1</button>
+            </div>
+          </div>
+          <div class="panel-body two-col-grid">
+            <div id="t3AlgLive" class="callout amber"></div>
+            <div class="table-wrap"><table class="data-table" id="t3AlgTable"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: TIMING DIAGRAMS, HAZARDS & STUCK-AT FAULTS
+         ==================================================================== -->
+    <section id="tab4" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span id="t4Title">Static-1 Hazard (NAND-NAND SOP)</span>
+            <span id="t4Badge" class="badge amber">GLITCH DETECTED</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <label id="t4DelayWrap" style="font-size:0.78rem; color:var(--text-secondary); display:flex; align-items:center; gap:7px;">
+              t<sub>pd</sub>: <strong id="t4DelayVal" style="color:var(--accent-cyan-bright); font-family:var(--font-mono);">10 ns</strong>
+              <input type="range" id="t4DelaySlider" min="5" max="20" value="10" style="accent-color:var(--accent-cyan);" />
+            </label>
+            <label class="toggle-label" id="t4FixWrap">
+              <input type="checkbox" id="t4FixToggle" />
+              <span id="t4FixLabel">Add Consensus Term (BC)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pill-bar" id="t4ModeBar">
+          <button class="pill active" data-mode="s1">1. Static-1 Hazard (NAND-NAND)</button>
+          <button class="pill" data-mode="s0">2. Static-0 Hazard (NOR-NOR)</button>
+          <button class="pill" data-mode="xor">3. 4-NAND XOR 3-Level Delay</button>
+          <button class="pill" data-mode="fault">4. Stuck-at-Fault (SA0 / SA1) Simulator</button>
+        </div>
+
+        <!-- Timing Waveforms View -->
+        <div id="t4WaveView" class="panel-body">
+          <div class="canvas-wrapper" style="border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+            <svg id="t4WaveSvg" class="schematic-svg" viewBox="0 0 900 350"></svg>
+          </div>
+          <div id="t4ExplainBox" class="callout amber" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Stuck-at-Fault View -->
+        <div id="t4FaultView" class="panel-body hidden">
+          <div class="workspace-grid">
+            <div class="stack">
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <select id="t4FaultCirc" class="select-input">
+                  <option value="XOR">Circuit: 4-NAND XOR Gate</option>
+                  <option value="MUX">Circuit: 4-NAND 2:1 MUX</option>
+                </select>
+                <select id="t4FaultGate" class="select-input">
+                  <option value="G1">Fault Site: Gate G1 Output</option>
+                  <option value="G2">Fault Site: Gate G2 Output</option>
+                  <option value="G3">Fault Site: Gate G3 Output</option>
+                  <option value="G4">Fault Site: Gate G4 Output</option>
+                </select>
+                <div class="segmented">
+                  <button id="t4Sa0Btn" class="seg-btn active">Stuck-at-0 (SA0)</button>
+                  <button id="t4Sa1Btn" class="seg-btn">Stuck-at-1 (SA1)</button>
+                </div>
+              </div>
+              <div id="t4FaultSummary" class="callout cyan"></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="t4FaultTable"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: PRO CIRCUIT SANDBOX (EDA STUDIO)
+         ==================================================================== -->
+    <section id="tab5" class="tab-section">
+      <div class="workspace-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>Pro EDA Sandbox</span>
+              <span id="t5GateCount" class="badge">Gates: 0</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <select id="t5ChallengeSelect" class="select-input">
+                <option value="NOT">Challenge: NOT Gate</option>
+                <option value="AND" selected>Challenge: AND Gate</option>
+                <option value="OR">Challenge: OR Gate</option>
+                <option value="XOR">Challenge: XOR Gate</option>
+                <option value="XNOR">Challenge: XNOR Gate</option>
+                <option value="MUX">Challenge: 2:1 MUX</option>
+                <option value="HA">Challenge: Half Adder</option>
+              </select>
+              <button id="t5LoadPresetBtn" class="btn btn-amber">Load Optimal</button>
+              <button id="t5JsonBtn" class="btn">Export/Import JSON</button>
+            </div>
+          </div>
+
+          <div class="pill-bar" style="justify-content:space-between;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-cyan" data-add="NAND2">+ 2-In NAND</button>
+              <button class="btn" data-add="NAND3">+ 3-In NAND</button>
+              <button class="btn" data-add="NOR2">+ 2-In NOR</button>
+              <button class="btn" data-add="NOR3">+ 3-In NOR</button>
+              <button id="t5ClkToggle" class="btn">CLK: OFF</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="t5VerifyBtn" class="btn btn-emerald">&#10003; Verify</button>
+              <button id="t5UndoBtn" class="btn" disabled>Undo</button>
+              <button id="t5ClearBtn" class="btn btn-rose">Clear</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <svg id="t5Svg" class="schematic-svg" viewBox="0 0 840 460"></svg>
+          </div>
+
+          <div class="canvas-footer">
+            <span>Drag gates (grid snap) &bull; Click output pin &rarr; input pin to wire &bull; Click wire to delete &bull; Esc cancels</span>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Automated Verification &amp; Live Truth Table</div></div>
+            <div class="panel-body stack">
+              <div id="t5StatusBox" class="callout cyan">
+                Wire inputs to gates and connect to the output LED(s). The live truth table updates automatically!
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="t5LiveTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 6: EXAM & INTERVIEW ARENA (15-Q QUIZ + 6 LAB MISSIONS)
+         ==================================================================== -->
+    <section id="tab6" class="tab-section">
+      <div class="workspace-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>GATE / ESE / VLSI Interview Quiz</span>
+              <span id="t6ScoreBadge" class="badge emerald">Score: 0 / 15</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <span id="t6CatBadge" class="badge amber">Minimum Gates</span>
+              <button id="t6RestartBtn" class="btn">Restart Quiz</button>
+            </div>
+          </div>
+          <div class="panel-body stack">
+            <div style="font-size:0.78rem; color:var(--text-secondary);" id="t6Progress">Question 1 of 15</div>
+            <div style="font-size:0.98rem; font-weight:700;" id="t6Question"></div>
+            <div class="stack" id="t6Options" style="gap:8px;"></div>
+            <div id="t6Explain" class="callout cyan hidden"></div>
+            <div style="display:flex; justify-content:space-between;">
+              <button id="t6PrevBtn" class="btn">&larr; Previous</button>
+              <button id="t6NextBtn" class="btn btn-cyan">Next Question &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Interactive Lab Missions</div>
+            <span id="t6MissionBadge" class="badge emerald">0 / 6 Completed</span>
+          </div>
+          <div class="panel-body stack" id="t6MissionList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- JSON Import/Export Modal (Zero alert/prompt) -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Export / Import Sandbox Circuit JSON</strong>
+        <button id="closeJsonModal" class="btn" style="padding:3px 8px;">&times;</button>
+      </div>
+      <textarea id="jsonTextarea" rows="8" style="width:100%; background:var(--bg-input); color:var(--text-primary); border:1px solid var(--border-strong); border-radius:var(--radius-sm); padding:8px; font-family:var(--font-mono); font-size:0.76rem;"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="copyJsonBtn" class="btn">Copy JSON</button>
+        <button id="importJsonBtn" class="btn btn-cyan">Import Circuit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CORE LOGIC, WEB AUDIO & UTILITIES
+       ========================================================================== */
+    const NAND = (a, b) => (a & b) ? 0 : 1;
+    const NOR  = (a, b) => (a | b) ? 0 : 1;
+    const NAND3 = (a, b, c) => (a & b & c) ? 0 : 1;
+    const NOR3  = (a, b, c) => (a | b | c) ? 0 : 1;
+    const ov = (s) => `<span class="ov">${s}</span>`;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    let audioCtx = null;
+    function playClick(freq = 520, dur = 0.035) {
+      if (!app.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function copyText(text, btn) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (btn) { const old = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = old, 1200); }
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function getGatePath(type) {
+      return type.startsWith('NAND')
+        ? 'M 0 0 L 34 0 A 24 24 0 0 1 34 48 L 0 48 Z'
+        : 'M 0 0 Q 14 24 0 48 L 22 48 Q 48 48 60 24 Q 48 0 22 0 Z';
+    }
+
+    function buildWirePath(x1, y1, x2, y2) {
+      const dx = Math.max(28, Math.abs(x2 - x1) * 0.45);
+      return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+    }
+
+    /* ==========================================================================
+       GLOBAL APPLICATION STATE
+       ========================================================================== */
+    const app = {
+      activeTab: 'tab1',
+      basis: 'NAND',
+      theme: 'dark',
+      soundOn: true,
+
+      // Tab 1
+      t1Gate: 'AND', t1CompAvail: false, t1In: { A: 0, B: 0 },
+      t1HdlLang: 'verilog', t1TraceStage: null, t1TraceTimer: null, t1CycleTimer: null,
+
+      // Tab 2 (K-Map: 8 cells indexed by ABC = 0..7)
+      t2Cells: [0, 0, 0, 1, 0, 1, 1, 1], // Majority default
+      t2Form: 'SOP', t2Stage: 3, t2In: { A: 1, B: 1, C: 0 },
+
+      // Tab 3
+      t3Sub: 'blocks', t3Block: 'MUX',
+      t3In: { I0: 0, I1: 1, S: 0, A: 0, B: 0, Cin: 0, SR1: 1, SR2: 1 }, t3LatchQ: 0,
+      t3CmosIn: { A: 0, B: 1 },
+      t3CtrlBasis: 'NAND', t3CtrlEn: 1, t3CtrlA: 0,
+      t3AlgBasis: 'NAND', t3AlgIn: { A: 0, B: 0, C: 1 },
+
+      // Tab 4
+      t4Mode: 's1', t4Delay: 10, t4Fix: false,
+      t4FaultCirc: 'XOR', t4FaultGate: 'G1', t4FaultType: 0,
+
+      // Tab 5 (Sandbox)
+      t5Challenge: 'AND', t5In: { A: 0, B: 0, S: 0, CLK: 0 },
+      t5ClkTimer: null, t5Gates: [], t5Wires: [], t5NextNum: 1,
+      t5History: [], t5WiringFrom: null, t5Mouse: { x: 0, y: 0 }, t5Dragging: null,
+
+      // Tab 6 (Quiz & Missions)
+      t6Idx: 0, t6Answers: {},
+      missions: {
+        m1: false, // Toggle Complemented Inputs in Tab 1
+        m2: false, // Synthesize Majority or Odd Parity in Tab 2
+        m3: false, // Explore CMOS Pull-up/Pull-down in Tab 3
+        m4: false, // Eliminate a Static-1 Hazard in Tab 4
+        m5: false, // Detect a Stuck-at Fault in Tab 4
+        m6: false  // Verify an Optimal Circuit in Tab 5
+      }
+    };
+
+    function completeMission(id) {
+      if (!app.missions[id]) {
+        app.missions[id] = true;
+        playClick(880, 0.08);
+        updateMissionBadge();
+        if (app.activeTab === 'tab6') renderTab6();
+      }
+    }
+
+    function updateMissionBadge() {
+      const done = Object.values(app.missions).filter(Boolean).length;
+      document.getElementById('missionCounterBadge').textContent = `${done}/6`;
+      const b2 = document.getElementById('t6MissionBadge');
+      if (b2) b2.textContent = `${done} / 6 Completed`;
+    }
+
+    /* ==========================================================================
+       TAB 1: BASIC GATES & LIVE HDL
+       ========================================================================== */
+    const T1_DATA = {
+      NAND: {
+        uncomp: {
+          NOT:  { name:'NOT Gate', inputs:['A'], depth:1, gates:[{id:'G1',x:370,y:165,layer:1,in1:'A',in2:'A',expr:ov('A')}], out:'G1', deriv:[{l:'Idempotent',h:`Y = ${ov('A &middot; A')} = NAND(A, A)`}] },
+          AND:  { name:'AND Gate', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:165,layer:1,in1:'A',in2:'B',expr:ov('AB')},{id:'G2',x:490,y:165,layer:2,in1:'G1',in2:'G1',expr:'AB'}], out:'G2', deriv:[{l:'Double Negation',h:`Y = ${ov(ov('AB'))} = NAND(NAND(A,B), NAND(A,B))`}] },
+          OR:   { name:'OR Gate', inputs:['A','B'], depth:2, gates:[{id:'G1',x:260,y:90,layer:1,in1:'A',in2:'A',expr:ov('A')},{id:'G2',x:260,y:240,layer:1,in1:'B',in2:'B',expr:ov('B')},{id:'G3',x:490,y:165,layer:2,in1:'G1',in2:'G2',expr:'A + B'}], out:'G3', deriv:[{l:'De Morgan',h:`Y = A + B = ${ov(ov('A')+'&middot;'+ov('B'))}`}] },
+          NOR:  { name:'NOR Gate', inputs:['A','B'], depth:3, gates:[{id:'G1',x:215,y:90,layer:1,in1:'A',in2:'A',expr:ov('A')},{id:'G2',x:215,y:240,layer:1,in1:'B',in2:'B',expr:ov('B')},{id:'G3',x:395,y:165,layer:2,in1:'G1',in2:'G2',expr:'A + B'},{id:'G4',x:570,y:165,layer:3,in1:'G3',in2:'G3',expr:ov('A+B')}], out:'G4', deriv:[{l:'OR + Inverter',h:`Y = ${ov('A+B')} = NAND(A+B, A+B)`}] },
+          XOR:  { name:'XOR Gate (4-NAND)', inputs:['A','B'], depth:3, gates:[{id:'G1',x:215,y:165,layer:1,in1:'A',in2:'B',expr:ov('AB')},{id:'G2',x:390,y:85,layer:2,in1:'A',in2:'G1',expr:ov('A&middot;G1')},{id:'G3',x:390,y:245,layer:2,in1:'G1',in2:'B',expr:ov('B&middot;G1')},{id:'G4',x:565,y:165,layer:3,in1:'G2',in2:'G3',expr:'A &oplus; B'}], out:'G4', deriv:[{l:'4-NAND Bridge',h:`G1 = ${ov('AB')}; Y = ${ov(ov('A&middot;G1')+'&middot;'+ov('B&middot;G1'))}`}] },
+          XNOR: { name:'XNOR Gate', inputs:['A','B'], depth:4, gates:[{id:'G1',x:195,y:165,layer:1,in1:'A',in2:'B',expr:ov('AB')},{id:'G2',x:335,y:85,layer:2,in1:'A',in2:'G1',expr:ov('A&middot;G1')},{id:'G3',x:335,y:245,layer:2,in1:'G1',in2:'B',expr:ov('B&middot;G1')},{id:'G4',x:475,y:165,layer:3,in1:'G2',in2:'G3',expr:'A &oplus; B'},{id:'G5',x:615,y:165,layer:4,in1:'G4',in2:'G4',expr:ov('A&oplus;B')}], out:'G5', deriv:[{l:'XOR + Inverter',h:`Y = ${ov('A&oplus;B')} = NAND(G4, G4)`}] }
+        },
+        comp: {
+          NOT:  { name:"NOT (Direct A')", inputs:['A'], depth:0, gates:[], out:'An', deriv:[{l:'Exam Trap',h:`0 NAND gates needed when ${ov('A')} is available!`}] },
+          AND:  { name:'AND Gate', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:165,layer:1,in1:'A',in2:'B',expr:ov('AB')},{id:'G2',x:490,y:165,layer:2,in1:'G1',in2:'G1',expr:'AB'}], out:'G2', deriv:[{l:'No Reduction',h:`Still requires 2 NAND gates.`}] },
+          OR:   { name:'OR (1-NAND!)', inputs:['A','B'], depth:1, gates:[{id:'G1',x:370,y:165,layer:1,in1:'An',in2:'Bn',expr:'A + B'}], out:'G1', deriv:[{l:'De Morgan',h:`Y = A + B = NAND(${ov('A')}, ${ov('B')}) — drops from 3 to 1!`}] },
+          NOR:  { name:'NOR (2-NAND!)', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:165,layer:1,in1:'An',in2:'Bn',expr:'A + B'},{id:'G2',x:490,y:165,layer:2,in1:'G1',in2:'G1',expr:ov('A+B')}], out:'G2', deriv:[{l:'Reduced 4 -> 2',h:`G1 = A+B; G2 inverts G1.`}] },
+          XOR:  { name:'XOR (3-NAND!)', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:90,layer:1,in1:'A',in2:'Bn',expr:ov('A'+ov('B'))},{id:'G2',x:270,y:240,layer:1,in1:'An',in2:'B',expr:ov(ov('A')+'B')},{id:'G3',x:490,y:165,layer:2,in1:'G1',in2:'G2',expr:'A &oplus; B'}], out:'G3', deriv:[{l:'2-Level SOP',h:`Drops from 4 to <strong>3 NAND gates</strong>!`}] },
+          XNOR: { name:'XNOR (3-NAND!)', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:90,layer:1,in1:'A',in2:'B',expr:ov('AB')},{id:'G2',x:270,y:240,layer:1,in1:'An',in2:'Bn',expr:ov(ov('A')+ov('B'))},{id:'G3',x:490,y:165,layer:2,in1:'G1',in2:'G2',expr:ov('A&oplus;B')}], out:'G3', deriv:[{l:'2-Level SOP',h:`Drops from 5 to <strong>3 NAND gates</strong>!`}] }
+        }
+      },
+      NOR: {
+        uncomp: {
+          NOT:  { name:'NOT Gate', inputs:['A'], depth:1, gates:[{id:'G1',x:370,y:165,layer:1,in1:'A',in2:'A',expr:ov('A')}], out:'G1', deriv:[{l:'Idempotent',h:`Y = ${ov('A + A')} = NOR(A, A)`}] },
+          OR:   { name:'OR Gate', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:165,layer:1,in1:'A',in2:'B',expr:ov('A+B')},{id:'G2',x:490,y:165,layer:2,in1:'G1',in2:'G1',expr:'A + B'}], out:'G2', deriv:[{l:'Double Negation',h:`Y = NOR(NOR(A,B), NOR(A,B))`}] },
+          AND:  { name:'AND Gate', inputs:['A','B'], depth:2, gates:[{id:'G1',x:260,y:90,layer:1,in1:'A',in2:'A',expr:ov('A')},{id:'G2',x:260,y:240,layer:1,in1:'B',in2:'B',expr:ov('B')},{id:'G3',x:490,y:165,layer:2,in1:'G1',in2:'G2',expr:'AB'}], out:'G3', deriv:[{l:'De Morgan',h:`Y = AB = ${ov(ov('A')+'+'+ov('B'))}`}] },
+          NAND: { name:'NAND Gate', inputs:['A','B'], depth:3, gates:[{id:'G1',x:215,y:90,layer:1,in1:'A',in2:'A',expr:ov('A')},{id:'G2',x:215,y:240,layer:1,in1:'B',in2:'B',expr:ov('B')},{id:'G3',x:395,y:165,layer:2,in1:'G1',in2:'G2',expr:'AB'},{id:'G4',x:570,y:165,layer:3,in1:'G3',in2:'G3',expr:ov('AB')}], out:'G4', deriv:[{l:'AND + Inverter',h:`Y = ${ov('AB')} = NOR(AB, AB)`}] },
+          XNOR: { name:'XNOR (4-NOR)', inputs:['A','B'], depth:3, gates:[{id:'G1',x:215,y:165,layer:1,in1:'A',in2:'B',expr:ov('A+B')},{id:'G2',x:390,y:85,layer:2,in1:'A',in2:'G1',expr:ov('A+G1')},{id:'G3',x:390,y:245,layer:2,in1:'G1',in2:'B',expr:ov('B+G1')},{id:'G4',x:565,y:165,layer:3,in1:'G2',in2:'G3',expr:ov('A&oplus;B')}], out:'G4', deriv:[{l:'4-NOR Bridge',h:`Dual of 4-NAND XOR.`}] },
+          XOR:  { name:'XOR Gate', inputs:['A','B'], depth:4, gates:[{id:'G1',x:195,y:165,layer:1,in1:'A',in2:'B',expr:ov('A+B')},{id:'G2',x:335,y:85,layer:2,in1:'A',in2:'G1',expr:ov('A+G1')},{id:'G3',x:335,y:245,layer:2,in1:'G1',in2:'B',expr:ov('B+G1')},{id:'G4',x:475,y:165,layer:3,in1:'G2',in2:'G3',expr:ov('A&oplus;B')},{id:'G5',x:615,y:165,layer:4,in1:'G4',in2:'G4',expr:'A &oplus; B'}], out:'G5', deriv:[{l:'XNOR + Inverter',h:`Y = A &oplus; B = NOR(G4, G4)`}] }
+        },
+        comp: {
+          NOT:  { name:"NOT (Direct A')", inputs:['A'], depth:0, gates:[], out:'An', deriv:[{l:'Exam Trap',h:`0 NOR gates needed!`}] },
+          OR:   { name:'OR Gate', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:165,layer:1,in1:'A',in2:'B',expr:ov('A+B')},{id:'G2',x:490,y:165,layer:2,in1:'G1',in2:'G1',expr:'A + B'}], out:'G2', deriv:[{l:'No Reduction',h:`Still requires 2 NOR gates.`}] },
+          AND:  { name:'AND (1-NOR!)', inputs:['A','B'], depth:1, gates:[{id:'G1',x:370,y:165,layer:1,in1:'An',in2:'Bn',expr:'AB'}], out:'G1', deriv:[{l:'De Morgan',h:`Y = AB = NOR(${ov('A')}, ${ov('B')}) — drops from 3 to 1!`}] },
+          NAND: { name:'NAND (2-NOR!)', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:165,layer:1,in1:'An',in2:'Bn',expr:'AB'},{id:'G2',x:490,y:165,layer:2,in1:'G1',in2:'G1',expr:ov('AB')}], out:'G2', deriv:[{l:'Reduced 4 -> 2',h:`G1 = AB; G2 inverts G1.`}] },
+          XNOR: { name:'XNOR (3-NOR!)', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:90,layer:1,in1:'A',in2:'Bn',expr:ov('A+'+ov('B'))},{id:'G2',x:270,y:240,layer:1,in1:'An',in2:'B',expr:ov(ov('A')+'+B')},{id:'G3',x:490,y:165,layer:2,in1:'G1',in2:'G2',expr:ov('A&oplus;B')}], out:'G3', deriv:[{l:'2-Level POS',h:`Drops from 4 to <strong>3 NOR gates</strong>!`}] },
+          XOR:  { name:'XOR (3-NOR!)', inputs:['A','B'], depth:2, gates:[{id:'G1',x:270,y:90,layer:1,in1:'A',in2:'B',expr:ov('A+B')},{id:'G2',x:270,y:240,layer:1,in1:'An',in2:'Bn',expr:ov(ov('A')+'+'+ov('B'))},{id:'G3',x:490,y:165,layer:2,in1:'G1',in2:'G2',expr:'A &oplus; B'}], out:'G3', deriv:[{l:'2-Level POS',h:`Drops from 5 to <strong>3 NOR gates</strong>!`}] }
+        }
+      }
+    };
+
+    function genHDL(c, lang) {
+      const prim = app.basis.toLowerCase();
+      const ports = c.inputs.join(', ') + (app.t1CompAvail ? ', An' + (c.inputs.length > 1 ? ', Bn' : '') : '');
+      const wires = c.gates.slice(0, -1).map(g => g.id).join(', ');
+      if (lang === 'verilog') {
+        const lines = [`module ${app.t1Gate.toLowerCase()}_via_${prim} (output Y, input ${ports});`];
+        if (wires) lines.push(`  wire ${wires};`);
+        if (c.gates.length === 0) lines.push(`  assign Y = ${c.out};`);
+        else c.gates.forEach(g => lines.push(`  ${prim} ${g.id} (${g.id === c.out ? 'Y' : g.id}, ${g.in1}, ${g.in2});`));
+        lines.push(`endmodule`);
+        return lines.join('\n');
+      } else if (lang === 'vhdl') {
+        const lines = [`-- VHDL Structural ${app.t1Gate} using ${app.basis}`];
+        if (c.gates.length === 0) lines.push(`Y <= ${c.out};`);
+        else c.gates.forEach(g => lines.push(`${g.id === c.out ? 'Y' : g.id} <= ${g.in1} ${prim} ${g.in2};`));
+        return lines.join('\n');
+      } else {
+        const fnDef = app.basis === 'NAND' ? 'def U(x, y): return ~(x & y) & 1' : 'def U(x, y): return ~(x | y) & 1';
+        const lines = [fnDef, `def gate_${app.t1Gate}(${ports}):`];
+        if (c.gates.length === 0) lines.push(`  return ${c.out}`);
+        else {
+          c.gates.forEach(g => lines.push(`  ${g.id} = U(${g.in1}, ${g.in2})`));
+          lines.push(`  return ${c.out}`);
+        }
+        return lines.join('\n');
+      }
+    }
+
+    function renderTab1() {
+      const list = app.basis === 'NAND' ? ['NOT','AND','OR','NOR','XOR','XNOR'] : ['NOT','OR','AND','NAND','XNOR','XOR'];
+      if (!list.includes(app.t1Gate)) app.t1Gate = list[1];
+      const bar = document.getElementById('t1GateBar');
+      bar.innerHTML = list.map(k => `<button class="pill ${app.t1Gate===k?'active':''}" data-g="${k}">${k}</button>`).join('');
+      bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { playClick(); stopT1Timers(); app.t1Gate = b.dataset.g; renderTab1(); }));
+
+      const c = T1_DATA[app.basis][app.t1CompAvail ? 'comp' : 'uncomp'][app.t1Gate];
+      const fn = app.basis === 'NAND' ? NAND : NOR;
+      const evalC = (a, b) => { const v = { A:a, B:b, An:a?0:1, Bn:b?0:1 }; c.gates.forEach(g => v[g.id] = fn(v[g.in1], v[g.in2])); v.Y = v[c.out]; return v; };
+      const v = evalC(app.t1In.A, app.t1In.B);
+
+      document.getElementById('t1Title').textContent = `${c.name} (${app.basis}-Only)`;
+      const badge = document.getElementById('t1BasisBadge');
+      badge.textContent = `${app.basis}-ONLY`; badge.className = 'badge' + (app.basis === 'NOR' ? ' nor' : '');
+      document.getElementById('t1MetricGates').textContent = c.gates.length;
+      document.getElementById('t1MetricDepth').innerHTML = `${c.depth} t<sub>pd</sub>`;
+      document.getElementById('t1MetricTrans').textContent = c.gates.length * 4;
+      document.getElementById('t1TrapNote').textContent = app.t1CompAvail ? "Complemented Inputs ON: A' & B' available!" : 'Standard Uncomplemented Inputs';
+      document.getElementById('t1DerivBody').innerHTML = c.deriv.map(s => `<div class="deriv-step"><div class="deriv-step-label">${s.l}</div><div class="math-expr">${s.h}</div></div>`).join('');
+      document.getElementById('t1HdlBox').textContent = genHDL(c, app.t1HdlLang);
+
+      // SVG Schematic
+      const svg = document.getElementById('t1Svg'); svg.innerHTML = '';
+      const isSingle = c.inputs.length === 1;
+      const inPos = { A:{x:75,y:isSingle?190:85}, An:{x:75,y:isSingle?190:150}, B:{x:75,y:240}, Bn:{x:75,y:305} };
+      if (!app.t1CompAvail && !isSingle) { inPos.A.y = 115; inPos.B.y = 265; }
+      const outPos = { x: 755, y: 190 };
+      const getSrc = (id) => inPos[id] ? { x: inPos[id].x + 30, y: inPos[id].y, layer: 0 } : (() => { const g = c.gates.find(x => x.id === id); return { x: g.x + 72, y: g.y + 24, layer: g.layer }; })();
+
+      const wg = svgEl('g');
+      const drawW = (srcId, x2, y2) => {
+        const s = getSrc(srcId), hi = v[srcId] === 1, dim = app.t1TraceStage !== null && s.layer > app.t1TraceStage;
+        const d = buildWirePath(s.x, s.y, x2, y2);
+        wg.appendChild(svgEl('path', { d, class: `wire-path ${hi?'high':''} ${dim?'dimmed':''}` }));
+        if (hi && !dim) wg.appendChild(svgEl('path', { d, class: 'wire-flow active' }));
+      };
+      c.gates.forEach(g => { const ix = app.basis === 'NOR' ? g.x + 5 : g.x; drawW(g.in1, ix, g.y + 14); drawW(g.in2, ix, g.y + 34); });
+      drawW(c.out, outPos.x - 24, outPos.y);
+      svg.appendChild(wg);
+
+      const drawSw = (key, lbl, baseK) => {
+        const p = inPos[key], val = v[key];
+        const g = svgEl('g', { class: 'svg-clickable' + (app.t1TraceStage===0?' trace-highlight':''), transform: `translate(${p.x-30},${p.y-20})` });
+        g.appendChild(svgEl('rect', { width:60, height:40, rx:9, fill:val?'rgba(16,185,129,0.2)':'var(--bg-panel-alt)', stroke:val?'#10b981':'var(--border-strong)', 'stroke-width':2 }));
+        const t1 = svgEl('text', { x:14, y:25, fill:'var(--text-primary)', 'font-family':'var(--font-mono)', 'font-size':'14', 'font-weight':'700' }); t1.textContent = lbl; g.appendChild(t1);
+        const t2 = svgEl('text', { x:42, y:25, fill:val?'#10b981':'#f43f5e', 'font-family':'var(--font-mono)', 'font-size':'14', 'font-weight':'800' }); t2.textContent = val; g.appendChild(t2);
+        g.addEventListener('click', () => { playClick(); stopT1Timers(); app.t1In[baseK] = app.t1In[baseK]?0:1; renderTab1(); });
+        svg.appendChild(g);
+      };
+      if (app.t1CompAvail) { if (isSingle) drawSw('An',"A'",'A'); else { drawSw('A','A','A'); drawSw('An',"A'",'A'); drawSw('B','B','B'); drawSw('Bn',"B'",'B'); } }
+      else c.inputs.forEach(k => drawSw(k, k, k));
+
+      const tip = document.getElementById('t1Tooltip'), wrap = document.getElementById('t1CanvasWrap');
+      c.gates.forEach(gate => {
+        const ovVal = v[gate.id], dim = app.t1TraceStage !== null && gate.layer > app.t1TraceStage;
+        const g = svgEl('g', { class: `gate-group ${ovVal?'high-out':''} ${dim?'dimmed':''} ${app.t1TraceStage===gate.layer?'trace-highlight':''}`, transform: `translate(${gate.x},${gate.y})` });
+        g.appendChild(svgEl('path', { d: getGatePath(app.basis), class: 'gate-body' }));
+        g.appendChild(svgEl('circle', { cx: 66, cy: 24, r: 5, class: 'gate-body' }));
+        const lb = svgEl('text', { x: 27, y: 28, 'text-anchor': 'middle', class: 'gate-label' }); lb.textContent = gate.id; g.appendChild(lb);
+        g.addEventListener('mouseenter', (e) => {
+          tip.innerHTML = `<strong style="color:var(--accent-cyan-bright)">${gate.id} (${app.basis})</strong> &bull; L${gate.layer}<div class="math-expr">${gate.expr} = <strong>${ovVal}</strong></div>`;
+          tip.classList.add('visible');
+          const r = wrap.getBoundingClientRect();
+          tip.style.left = Math.min(r.width - 200, e.clientX - r.left + 12) + 'px';
+          tip.style.top = Math.max(8, e.clientY - r.top - 10) + 'px';
+        });
+        g.addEventListener('mouseleave', () => tip.classList.remove('visible'));
+        svg.appendChild(g);
+      });
+
+      const outG = svgEl('g', { transform: `translate(${outPos.x},${outPos.y})` });
+      outG.appendChild(svgEl('circle', { cx:0, cy:0, r:21, fill:v.Y?'#10b981':'var(--bg-panel-alt)', stroke:v.Y?'#a7f3d0':'var(--border-strong)', 'stroke-width':2.5 }));
+      const yt = svgEl('text', { x:0, y:5, 'text-anchor':'middle', fill:v.Y?'#022c22':'var(--text-secondary)', 'font-family':'var(--font-mono)', 'font-size':'15', 'font-weight':'800' }); yt.textContent = v.Y; outG.appendChild(yt);
+      svg.appendChild(outG);
+
+      // Truth Table
+      const combos = isSingle ? [[0],[1]] : [[0,0],[0,1],[1,0],[1,1]];
+      let th = `<thead><tr><th>A</th>${isSingle?'':'<th>B</th>'}${c.gates.map(g=>`<th>${g.id}</th>`).join('')}<th>Y</th></tr></thead><tbody>`;
+      combos.forEach(r => {
+        const rv = evalC(r[0], isSingle?0:r[1]), act = isSingle ? app.t1In.A===r[0] : (app.t1In.A===r[0] && app.t1In.B===r[1]);
+        th += `<tr class="clickable ${act?'active-row':''}" data-a="${r[0]}" data-b="${isSingle?0:r[1]}"><td class="${r[0]?'bit-1':'bit-0'}">${r[0]}</td>${isSingle?'':`<td class="${r[1]?'bit-1':'bit-0'}">${r[1]}</td>`}${c.gates.map(g=>`<td class="${rv[g.id]?'bit-1':'bit-0'}">${rv[g.id]}</td>`).join('')}<td class="${rv.Y?'bit-1':'bit-0'}">${rv.Y}</td></tr>`;
+      });
+      const tbl = document.getElementById('t1TruthTable'); tbl.innerHTML = th + '</tbody>';
+      tbl.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', () => { playClick(); stopT1Timers(); app.t1In.A = +tr.dataset.a; if (!isSingle) app.t1In.B = +tr.dataset.b; renderTab1(); }));
+    }
+
+    function stopT1Timers() {
+      if (app.t1TraceTimer) clearTimeout(app.t1TraceTimer);
+      if (app.t1CycleTimer) clearInterval(app.t1CycleTimer);
+      app.t1TraceTimer = null; app.t1TraceStage = null; app.t1CycleTimer = null;
+      document.getElementById('t1TraceBanner').classList.remove('visible');
+      document.getElementById('t1CycleBtn').innerHTML = '&#8635; Auto-Cycle';
+    }
+
+    /* ==========================================================================
+       TAB 2: K-MAP & AUTO-SYNTHESIZER (EXACT 3-VAR IMPLICANT SOLVER)
+       ========================================================================== */
+    const ALL_3VAR_IMPLICANTS = [
+      { cells:[0,1,2,3,4,5,6,7], sop:'1', pos:'0', lits:[] },
+      { cells:[0,1,2,3], sop:"A'", pos:'A', lits:["A'"], posLits:['A'] },
+      { cells:[4,5,6,7], sop:'A', pos:"A'", lits:['A'], posLits:["A'"] },
+      { cells:[0,1,4,5], sop:"B'", pos:'B', lits:["B'"], posLits:['B'] },
+      { cells:[2,3,6,7], sop:'B', pos:"B'", lits:['B'], posLits:["B'"] },
+      { cells:[0,2,4,6], sop:"C'", pos:'C', lits:["C'"], posLits:['C'] },
+      { cells:[1,3,5,7], sop:'C', pos:"C'", lits:['C'], posLits:["C'"] },
+      { cells:[0,1], sop:"A'B'", pos:'(A+B)', lits:["A'","B'"], posLits:['A','B'] },
+      { cells:[2,3], sop:"A'B", pos:"(A+B')", lits:["A'",'B'], posLits:['A',"B'"] },
+      { cells:[4,5], sop:"AB'", pos:"(A'+B)", lits:['A',"B'"], posLits:["A'",'B'] },
+      { cells:[6,7], sop:'AB', pos:"(A'+B')", lits:['A','B'], posLits:["A'","B'"] },
+      { cells:[0,2], sop:"A'C'", pos:'(A+C)', lits:["A'","C'"], posLits:['A','C'] },
+      { cells:[1,3], sop:"A'C", pos:"(A+C')", lits:["A'",'C'], posLits:['A',"C'"] },
+      { cells:[4,6], sop:"AC'", pos:"(A'+C)", lits:['A',"C'"], posLits:["A'",'C'] },
+      { cells:[5,7], sop:'AC', pos:"(A'+C')", lits:['A','C'], posLits:["A'","C'"] },
+      { cells:[0,4], sop:"B'C'", pos:'(B+C)', lits:["B'","C'"], posLits:['B','C'] },
+      { cells:[1,5], sop:"B'C", pos:"(B+C')", lits:["B'",'C'], posLits:['B',"C'"] },
+      { cells:[2,6], sop:"BC'", pos:"(B'+C)", lits:['B',"C'"], posLits:["B'",'C'] },
+      { cells:[3,7], sop:'BC', pos:"(B'+C')", lits:['B','C'], posLits:["B'","C'"] },
+      { cells:[0], sop:"A'B'C'", pos:'(A+B+C)', lits:["A'","B'","C'"], posLits:['A','B','C'] },
+      { cells:[1], sop:"A'B'C", pos:"(A+B+C')", lits:["A'","B'",'C'], posLits:['A','B',"C'"] },
+      { cells:[2], sop:"A'BC'", pos:"(A+B'+C)", lits:["A'",'B',"C'"], posLits:['A',"B'",'C'] },
+      { cells:[3], sop:"A'BC", pos:"(A+B'+C')", lits:["A'",'B','C'], posLits:['A',"B'","C'"] },
+      { cells:[4], sop:"AB'C'", pos:"(A'+B+C)", lits:['A',"B'","C'"], posLits:["A'",'B','C'] },
+      { cells:[5], sop:"AB'C", pos:"(A'+B+C')", lits:['A',"B'",'C'], posLits:["A'",'B',"C'"] },
+      { cells:[6], sop:"ABC'", pos:"(A'+B'+C)", lits:['A','B',"C'"], posLits:["A'","B'",'C'] },
+      { cells:[7], sop:'ABC', pos:"(A'+B'+C')", lits:['A','B','C'], posLits:["A'","B'","C'"] }
+    ];
+
+    function solveKMap(cells, targetVal) {
+      const req = [];
+      cells.forEach((v, i) => { if (v === targetVal) req.push(i); });
+      if (req.length === 0) return [];
+      const valid = ALL_3VAR_IMPLICANTS.filter(imp => imp.cells.every(c => cells[c] === targetVal || cells[c] === 'X'));
+      // Remove non-prime implicants
+      const primes = valid.filter(p => !valid.some(q => q !== p && q.cells.length > p.cells.length && p.cells.every(c => q.cells.includes(c))));
+      // Exact minimum cover search (fast for <= 8 primes)
+      let best = null;
+      const search = (idx, chosen, covered) => {
+        if (best && chosen.length >= best.length) return;
+        if (req.every(r => covered.has(r))) { best = [...chosen]; return; }
+        if (idx >= primes.length) return;
+        const p = primes[idx];
+        const nextCov = new Set(covered); p.cells.forEach(c => nextCov.add(c));
+        if (nextCov.size > covered.size) { chosen.push(p); search(idx + 1, chosen, nextCov); chosen.pop(); }
+        search(idx + 1, chosen, covered);
+      };
+      search(0, [], new Set());
+      return best || [];
+    }
+
+    function renderTab2() {
+      const grid = document.getElementById('t2KmapGrid');
+      const order = [[0,1,3,2], [4,5,7,6]]; // Gray code columns: 00, 01, 11, 10
+      const sopTerms = solveKMap(app.t2Cells, 1);
+      const posTerms = solveKMap(app.t2Cells, 0);
+      const activeTerms = app.t2Form === 'SOP' ? sopTerms : posTerms;
+      const loopColors = ['#22d3ee', '#f59e0b', '#a78bfa', '#f43f5e'];
+
+      let html = `<div class="kmap-hdr">A \\ BC</div><div class="kmap-hdr">00</div><div class="kmap-hdr">01</div><div class="kmap-hdr">11</div><div class="kmap-hdr">10</div>`;
+      order.forEach((row, rIdx) => {
+        html += `<div class="kmap-hdr">A = ${rIdx}</div>`;
+        row.forEach(idx => {
+          const val = app.t2Cells[idx];
+          const cls = val === 1 ? 'v1' : (val === 'X' ? 'vX' : '');
+          const matchedIdx = activeTerms.findIndex(t => t.cells.includes(idx));
+          const ring = matchedIdx !== -1 ? `box-shadow: inset 0 0 0 3px ${loopColors[matchedIdx % 4]};` : '';
+          html += `<button class="kmap-cell ${cls}" style="${ring}" data-idx="${idx}"><span class="min-idx">m${idx}</span>${val}</button>`;
+        });
+      });
+      grid.innerHTML = html;
+      grid.querySelectorAll('.kmap-cell').forEach(btn => btn.addEventListener('click', () => {
+        playClick();
+        const i = +btn.dataset.idx;
+        app.t2Cells[i] = app.t2Cells[i] === 0 ? 1 : (app.t2Cells[i] === 1 ? 'X' : 0);
+        completeMission('m2');
+        renderTab2();
+      }));
+
+      // Loops legend
+      document.getElementById('t2KmapLoops').innerHTML = activeTerms.length === 0
+        ? `<span class="badge">Constant ${app.t2Form === 'SOP' ? '0' : '1'}</span>`
+        : activeTerms.map((t, i) => `<span class="badge" style="border-color:${loopColors[i%4]}; color:${loopColors[i%4]};">${app.t2Form === 'SOP' ? t.sop : t.pos}</span>`).join('');
+
+      // Equations & Decomposition
+      const sopExpr = sopTerms.length ? sopTerms.map(t => t.sop).join(' + ') : '0';
+      const posExpr = posTerms.length ? posTerms.map(t => t.pos).join('') : '1';
+      const multiGates = activeTerms.length === 0 ? 0 : (activeTerms.length === 1 && activeTerms[0].lits.length <= 1 ? 0 : activeTerms.length + 1);
+      const decomp2In = activeTerms.reduce((acc, t) => acc + Math.max(0, t.lits.length === 3 ? 3 : (t.lits.length === 2 ? 1 : 0)), 0) + (activeTerms.length > 2 ? (activeTerms.length * 2 - 1) : (activeTerms.length === 2 ? 1 : 0));
+
+      document.getElementById('t2SynthReport').innerHTML = `
+        <div class="callout cyan">
+          <strong>Minimal SOP (NAND-NAND):</strong> <code>F = ${sopExpr}</code><br>
+          <strong>Minimal POS (NOR-NOR):</strong> <code>F = ${posExpr}</code>
+        </div>
+        <div class="callout amber">
+          <strong>Gate Count Analysis (${app.t2Form === 'SOP' ? 'NAND-Only' : 'NOR-Only'}):</strong><br>
+          &bull; Multi-Input Universal Gates (2-Level): <strong>${multiGates}</strong><br>
+          &bull; Decomposed 2-Input Universal Gates (excl. input inverters): <strong>${decomp2In}</strong><br>
+          <span style="font-size:0.74rem; color:var(--text-secondary);">Note: Remember a 3-input NAND/NOR cannot be cascaded directly with 2 gates due to non-associativity — it requires 3 two-input gates!</span>
+        </div>
+      `;
+
+      // Live Evaluation
+      const { A, B, C } = app.t2In;
+      document.getElementById('t2InA').textContent = `A = ${A}`;
+      document.getElementById('t2InB').textContent = `B = ${B}`;
+      document.getElementById('t2InC').textContent = `C = ${C}`;
+      const litVal = (l) => {
+        const base = l[0] === 'A' ? A : (l[0] === 'B' ? B : C);
+        return l.includes("'") ? (base ? 0 : 1) : base;
+      };
+      const evalF = app.t2Form === 'SOP'
+        ? (sopTerms.some(t => t.lits.every(l => litVal(l) === 1)) ? 1 : 0)
+        : (posTerms.every(t => t.posLits.some(l => litVal(l) === 1)) ? 1 : 0);
+      const ob = document.getElementById('t2LiveOutBadge');
+      ob.textContent = `F = ${evalF}`; ob.className = `badge ${evalF ? 'emerald' : 'rose'}`;
+
+      // 3-Stage Bubble-Pushing SVG
+      const svg = document.getElementById('t2SynthSvg'); svg.innerHTML = '';
+      const isSop = app.t2Form === 'SOP';
+      const st = app.t2Stage;
+      const stagesTxt = [
+        '',
+        `Stage 1: Standard 2-Level ${isSop ? 'AND-OR' : 'OR-AND'} realization.`,
+        `Stage 2: Insert Double Bubbles on every internal wire (inv + inv = identity).`,
+        `Stage 3: Push bubbles to inputs — pure 2-Level ${isSop ? 'NAND-NAND' : 'NOR-NOR'} realization!`
+      ];
+      document.getElementById('t2StageExplain').textContent = stagesTxt[st];
+
+      if (activeTerms.length === 0) {
+        const t = svgEl('text', { x:380, y:200, 'text-anchor':'middle', fill:'var(--text-secondary)', 'font-family':'var(--font-mono)', 'font-size':'16' });
+        t.textContent = `Constant Output F = ${evalF} (0 Gates Required)`; svg.appendChild(t); return;
+      }
+
+      const outY = 200;
+      activeTerms.slice(0, 4).forEach((term, idx) => {
+        const lits = isSop ? term.lits : term.posLits;
+        const gy = 50 + idx * 85;
+        const termVal = isSop ? (lits.every(l => litVal(l) === 1) ? 1 : 0) : (lits.some(l => litVal(l) === 1) ? 1 : 0);
+        const wireVal = st === 3 ? (termVal ? 0 : 1) : termVal;
+
+        lits.forEach((l, li) => {
+          const ly = gy + 10 + li * 14;
+          const lv = litVal(l);
+          const tx = svgEl('text', { x: 65, y: ly + 4, fill: lv ? '#10b981' : 'var(--text-secondary)', 'font-family': 'var(--font-mono)', 'font-size': '13', 'font-weight': '700' });
+          tx.textContent = l; svg.appendChild(tx);
+          svg.appendChild(svgEl('path', { d: `M 95 ${ly} L 200 ${ly}`, class: `wire-path ${lv ? 'high' : ''}` }));
+        });
+
+        // Level 1 Gate
+        const g1 = svgEl('g', { class: `gate-group ${wireVal ? 'high-out' : ''}`, transform: `translate(200, ${gy})` });
+        g1.appendChild(svgEl('path', { d: getGatePath(isSop ? 'NAND' : 'NOR'), class: 'gate-body' }));
+        if (st >= 2) g1.appendChild(svgEl('circle', { cx: 66, cy: 24, r: 5, fill: st === 2 ? '#f59e0b' : 'var(--bg-panel-alt)', stroke: st === 2 ? '#f59e0b' : 'var(--sig-high)', 'stroke-width': 2 }));
+        const lb = svgEl('text', { x: 26, y: 28, 'text-anchor': 'middle', class: 'gate-label' });
+        lb.textContent = st === 1 ? (isSop ? 'AND' : 'OR') : (isSop ? 'NAND' : 'NOR'); g1.appendChild(lb);
+        svg.appendChild(g1);
+
+        // Wire to Level 2
+        const ty = outY - 14 + idx * 10;
+        svg.appendChild(svgEl('path', { d: buildWirePath(272, gy + 24, 510, ty), class: `wire-path ${wireVal ? 'high' : ''}` }));
+        if (st === 2) svg.appendChild(svgEl('circle', { cx: 504, cy: ty, r: 5, fill: '#f59e0b', stroke: '#f59e0b' }));
+      });
+
+      // Level 2 Output Gate
+      const g2 = svgEl('g', { class: `gate-group ${evalF ? 'high-out' : ''}`, transform: `translate(510, ${outY - 24})` });
+      g2.appendChild(svgEl('path', { d: getGatePath(st === 3 ? (isSop ? 'NAND' : 'NOR') : (isSop ? 'NOR' : 'NAND')), class: 'gate-body' }));
+      if (st === 3) g2.appendChild(svgEl('circle', { cx: 66, cy: 24, r: 5, class: 'gate-body' }));
+      const ol = svgEl('text', { x: 28, y: 28, 'text-anchor': 'middle', class: 'gate-label' });
+      ol.textContent = st === 3 ? (isSop ? 'NAND' : 'NOR') : (isSop ? 'OR' : 'AND'); g2.appendChild(ol);
+      svg.appendChild(g2);
+
+      svg.appendChild(svgEl('path', { d: `M 582 ${outY} L 660 ${outY}`, class: `wire-path ${evalF ? 'high' : ''}` }));
+      const ft = svgEl('text', { x: 675, y: outY + 5, fill: evalF ? '#10b981' : '#f43f5e', 'font-family': 'var(--font-mono)', 'font-size': '16', 'font-weight': '800' });
+      ft.textContent = `F = ${evalF}`; svg.appendChild(ft);
+    }
+
+    /* ==========================================================================
+       TAB 3: COMBINATIONAL BLOCKS, CMOS PHYSICS & 74xx IC LAB
+       ========================================================================== */
+    function renderTab3() {
+      // Sub-tab A: Blocks
+      if (app.t3Sub === 'blocks') {
+        const fn = app.basis === 'NAND' ? NAND : NOR;
+        const svg = document.getElementById('t3BlockSvg'); svg.innerHTML = '';
+        const lb = document.getElementById('t3LatchBadge'); lb.classList.add('hidden');
+        let title='', bdg='', note='', gates=[], inputs=[], outputs=[], vals={};
+
+        if (app.t3Block === 'MUX') {
+          const { I0, I1, S } = app.t3In;
+          title = `2:1 MUX (${app.basis}-Only)`; bdg = `4 ${app.basis} GATES`;
+          inputs = [{id:'I0',y:90,v:I0},{id:'I1',y:205,v:I1},{id:'S',y:320,v:S}];
+          const g1 = fn(S,S), g2 = app.basis==='NAND'?NAND(I0,g1):NOR(I0,S), g3 = app.basis==='NAND'?NAND(I1,S):NOR(I1,g1), g4 = fn(g2,g3);
+          vals = { I0, I1, S, G1:g1, G2:g2, G3:g3, G4:g4 };
+          gates = [
+            {id:'G1',x:220,y:290,in1:'S',in2:'S'},
+            {id:'G2',x:400,y:105,in1:'I0',in2:app.basis==='NAND'?'G1':'S'},
+            {id:'G3',x:400,y:255,in1:'I1',in2:app.basis==='NAND'?'S':'G1'},
+            {id:'G4',x:590,y:180,in1:'G2',in2:'G3'}
+          ];
+          outputs = [{id:'Y',from:'G4',y:204}];
+          note = `<div class="callout cyan"><strong>Y = I<sub>0</sub>S' + I<sub>1</sub>S</strong><br>Uses <strong>4</strong> gates (or 3 if S' is directly available).</div>`;
+          document.getElementById('t3BlockTable').innerHTML = `<thead><tr><th>S</th><th>Selected</th><th>Y</th></tr></thead><tbody><tr class="${S===0?'active-row':''}"><td>0</td><td>I0 (${I0})</td><td>${I0}</td></tr><tr class="${S===1?'active-row':''}"><td>1</td><td>I1 (${I1})</td><td>${I1}</td></tr></tbody>`;
+        } else if (app.t3Block === 'HA') {
+          const { A, B } = app.t3In;
+          title = `Half Adder (${app.basis}-Only)`; bdg = `5 ${app.basis} GATES`;
+          inputs = [{id:'A',y:120,v:A},{id:'B',y:290,v:B}];
+          if (app.basis === 'NAND') {
+            const g1=NAND(A,B), g2=NAND(A,g1), g3=NAND(B,g1), g4=NAND(g2,g3), g5=NAND(g1,g1);
+            vals = {A,B,G1:g1,G2:g2,G3:g3,G4:g4,G5:g5};
+            gates = [{id:'G1',x:210,y:180,in1:'A',in2:'B'},{id:'G2',x:380,y:90,in1:'A',in2:'G1'},{id:'G3',x:380,y:235,in1:'G1',in2:'B'},{id:'G4',x:570,y:140,in1:'G2',in2:'G3'},{id:'G5',x:570,y:290,in1:'G1',in2:'G1'}];
+            outputs = [{id:'Sum',from:'G4',y:164},{id:'Carry',from:'G5',y:314}];
+          } else {
+            const g1=NOR(A,A), g2=NOR(B,B), g3=NOR(g1,g2), g4=NOR(A,B), g5=NOR(g3,g4);
+            vals = {A,B,G1:g1,G2:g2,G3:g3,G4:g4,G5:g5};
+            gates = [{id:'G1',x:210,y:80,in1:'A',in2:'A'},{id:'G2',x:210,y:200,in1:'B',in2:'B'},{id:'G3',x:400,y:140,in1:'G1',in2:'G2'},{id:'G4',x:400,y:280,in1:'A',in2:'B'},{id:'G5',x:585,y:210,in1:'G3',in2:'G4'}];
+            outputs = [{id:'Carry',from:'G3',y:130},{id:'Sum',from:'G5',y:234}];
+          }
+          note = `<div class="callout emerald"><strong>5-Gate Trick:</strong> Shares the first gate of XOR to produce Carry cheaply!</div>`;
+          document.getElementById('t3BlockTable').innerHTML = `<thead><tr><th>A</th><th>B</th><th>Sum</th><th>Carry</th></tr></thead><tbody>` + [[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>`<tr class="${A===a&&B===b?'active-row':''}"><td>${a}</td><td>${b}</td><td>${a^b}</td><td>${a&b}</td></tr>`).join('') + `</tbody>`;
+        } else if (app.t3Block === 'FA') {
+          const { A, B, Cin } = app.t3In;
+          title = `Full Adder (${app.basis}-Only)`; bdg = `9 ${app.basis} GATES`;
+          inputs = [{id:'A',y:90,v:A},{id:'B',y:200,v:B},{id:'Cin',y:330,v:Cin}];
+          const g1=fn(A,B),g2=fn(A,g1),g3=fn(B,g1),g4=fn(g2,g3),g5=fn(g4,Cin),g6=fn(g4,g5),g7=fn(Cin,g5),g8=fn(g6,g7),g9=fn(g1,g5);
+          vals = {A,B,Cin,G1:g1,G2:g2,G3:g3,G4:g4,G5:g5,G6:g6,G7:g7,G8:g8,G9:g9};
+          gates = [{id:'G1',x:165,y:120,in1:'A',in2:'B'},{id:'G2',x:275,y:50,in1:'A',in2:'G1'},{id:'G3',x:275,y:180,in1:'G1',in2:'B'},{id:'G4',x:380,y:115,in1:'G2',in2:'G3'},{id:'G5',x:465,y:225,in1:'G4',in2:'Cin'},{id:'G6',x:565,y:135,in1:'G4',in2:'G5'},{id:'G7',x:565,y:260,in1:'G5',in2:'Cin'},{id:'G8',x:665,y:170,in1:'G6',in2:'G7'},{id:'G9',x:665,y:320,in1:'G1',in2:'G5'}];
+          outputs = [{id:'Sum',from:'G8',y:194},{id:'Cout',from:'G9',y:344}];
+          note = `<div class="callout amber"><strong>GATE Favorite:</strong> 4 + 4 + 1 = <strong>9</strong> universal gates!</div>`;
+          document.getElementById('t3BlockTable').innerHTML = `<thead><tr><th>A</th><th>B</th><th>Cin</th><th>Sum</th><th>Cout</th></tr></thead><tbody>` + [[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]].map(([a,b,c])=>`<tr class="${A===a&&B===b&&Cin===c?'active-row':''}"><td>${a}</td><td>${b}</td><td>${c}</td><td>${a^b^c}</td><td>${(a&b)|(b&c)|(a&c)}</td></tr>`).join('') + `</tbody>`;
+        } else {
+          const isN = app.basis === 'NAND', sIn = app.t3In.SR1, rIn = app.t3In.SR2;
+          let q = app.t3LatchQ, qn = q?0:1, st = 'HOLD', sc = 'badge cyan';
+          if (isN) {
+            if (sIn===0&&rIn===1) { q=1;qn=0;app.t3LatchQ=1;st='SET';sc='badge emerald'; }
+            else if (sIn===1&&rIn===0) { q=0;qn=1;app.t3LatchQ=0;st='RESET';sc='badge'; }
+            else if (sIn===0&&rIn===0) { q=1;qn=1;st='FORBIDDEN';sc='badge rose'; }
+          } else {
+            if (sIn===1&&rIn===0) { q=1;qn=0;app.t3LatchQ=1;st='SET';sc='badge emerald'; }
+            else if (sIn===0&&rIn===1) { q=0;qn=1;app.t3LatchQ=0;st='RESET';sc='badge'; }
+            else if (sIn===1&&rIn===1) { q=0;qn=0;st='FORBIDDEN';sc='badge rose'; }
+          }
+          lb.textContent = st; lb.className = sc; lb.classList.remove('hidden');
+          title = `SR Latch (${isN ? "Active-Low S',R'" : 'Active-High S,R'})`; bdg = `2 ${app.basis} GATES`;
+          inputs = [{id:'SR1',label:isN?"S'":'R',y:120,v:sIn},{id:'SR2',label:isN?"R'":'S',y:290,v:rIn}];
+          vals = {SR1:sIn,SR2:rIn,G1:q,G2:qn};
+          gates = [{id:'G1',x:360,y:105,in1:'SR1',in2:'G2'},{id:'G2',x:360,y:255,in1:'G1',in2:'SR2'}];
+          outputs = [{id:'Q',from:'G1',y:129},{id:"Q'",from:'G2',y:279}];
+          note = `<div class="callout amber"><strong>Latch Trap:</strong> NAND SR Latch is Active-Low (Hold=1,1; Invalid=0,0). NOR SR Latch is Active-High (Hold=0,0; Invalid=1,1).</div>`;
+          document.getElementById('t3BlockTable').innerHTML = isN
+            ? `<thead><tr><th>S'</th><th>R'</th><th>State</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>SET</td></tr><tr><td>1</td><td>0</td><td>RESET</td></tr><tr><td>1</td><td>1</td><td>HOLD</td></tr><tr class="amber-row"><td>0</td><td>0</td><td>INVALID</td></tr></tbody>`
+            : `<thead><tr><th>S</th><th>R</th><th>State</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>SET</td></tr><tr><td>0</td><td>1</td><td>RESET</td></tr><tr><td>0</td><td>0</td><td>HOLD</td></tr><tr class="amber-row"><td>1</td><td>1</td><td>INVALID</td></tr></tbody>`;
+        }
+        document.getElementById('t3BlockTitle').textContent = title;
+        document.getElementById('t3BlockBadge').textContent = bdg;
+        document.getElementById('t3BlockNote').innerHTML = note;
+        document.getElementById('t3BlockSummary').textContent = `${gates.length} ${app.basis} Gates (${gates.length*4}T CMOS)`;
+
+        const getP = (id) => { const inp = inputs.find(x=>x.id===id); if (inp) return {x:100,y:inp.y}; const g = gates.find(x=>x.id===id); return {x:g.x+72,y:g.y+24}; };
+        const wg = svgEl('g');
+        gates.forEach(g => [g.in1,g.in2].forEach((src,i) => {
+          const p1 = getP(src), x2 = app.basis==='NOR'?g.x+5:g.x, y2 = g.y+(i===0?14:34), hi = vals[src]===1;
+          let d = buildWirePath(p1.x,p1.y,x2,y2);
+          if (app.t3Block==='SR' && (src==='G1'||src==='G2')) d = `M ${p1.x} ${p1.y} L ${p1.x+24} ${p1.y} L ${p1.x+24} ${p1.y>y2?210:200} L ${x2-24} ${p1.y>y2?200:210} L ${x2-24} ${y2} L ${x2} ${y2}`;
+          wg.appendChild(svgEl('path',{d,class:`wire-path ${hi?'high':''}`}));
+          if (hi) wg.appendChild(svgEl('path',{d,class:'wire-flow active'}));
+        }));
+        outputs.forEach(o => { const p1 = getP(o.from), hi = vals[o.from]===1, d = buildWirePath(p1.x,p1.y,760,o.y); wg.appendChild(svgEl('path',{d,class:`wire-path ${hi?'high':''}`})); if (hi) wg.appendChild(svgEl('path',{d,class:'wire-flow active'})); });
+        svg.appendChild(wg);
+
+        inputs.forEach(inp => {
+          const g = svgEl('g',{class:'svg-clickable',transform:`translate(36,${inp.y-20})`});
+          g.appendChild(svgEl('rect',{width:64,height:40,rx:9,fill:inp.v?'rgba(16,185,129,0.2)':'var(--bg-panel-alt)',stroke:inp.v?'#10b981':'var(--border-strong)','stroke-width':2}));
+          const l1 = svgEl('text',{x:10,y:25,fill:'var(--text-primary)','font-family':'var(--font-mono)','font-size':'13','font-weight':'700'}); l1.textContent = inp.label||inp.id; g.appendChild(l1);
+          const l2 = svgEl('text',{x:46,y:25,fill:inp.v?'#10b981':'#f43f5e','font-family':'var(--font-mono)','font-size':'14','font-weight':'800'}); l2.textContent = inp.v; g.appendChild(l2);
+          g.addEventListener('click', () => { playClick(); app.t3In[inp.id] = app.t3In[inp.id]?0:1; renderTab3(); });
+          svg.appendChild(g);
+        });
+        gates.forEach(gate => {
+          const g = svgEl('g',{class:`gate-group ${vals[gate.id]?'high-out':''}`,transform:`translate(${gate.x},${gate.y})`});
+          g.appendChild(svgEl('path',{d:getGatePath(app.basis),class:'gate-body'}));
+          g.appendChild(svgEl('circle',{cx:66,cy:24,r:5,class:'gate-body'}));
+          const lb = svgEl('text',{x:27,y:28,'text-anchor':'middle',class:'gate-label'}); lb.textContent = gate.id; g.appendChild(lb);
+          svg.appendChild(g);
+        });
+        outputs.forEach(o => {
+          const ovVal = vals[o.from];
+          const g = svgEl('g',{transform:`translate(784,${o.y})`});
+          g.appendChild(svgEl('circle',{cx:0,cy:0,r:20,fill:ovVal?'#10b981':'var(--bg-panel-alt)',stroke:ovVal?'#a7f3d0':'var(--border-strong)','stroke-width':2.5}));
+          const t = svgEl('text',{x:0,y:5,'text-anchor':'middle',fill:ovVal?'#022c22':'var(--text-secondary)','font-family':'var(--font-mono)','font-size':'15','font-weight':'800'}); t.textContent = ovVal; g.appendChild(t);
+          const l = svgEl('text',{x:0,y:34,'text-anchor':'middle',fill:'var(--text-secondary)','font-family':'var(--font-mono)','font-size':'11','font-weight':'700'}); l.textContent = o.id; g.appendChild(l);
+          svg.appendChild(g);
+        });
+      }
+
+      // Sub-tab B: CMOS Transistor Physics
+      if (app.t3Sub === 'cmos') {
+        const { A, B } = app.t3CmosIn;
+        document.getElementById('t3CmosA').textContent = `Input A = ${A}`;
+        document.getElementById('t3CmosB').textContent = `Input B = ${B}`;
+        const yNand = NAND(A, B), yNor = NOR(A, B);
+        const b1 = document.getElementById('t3CmosNandOut');
+        b1.textContent = `Y = ${yNand} (${yNand ? 'Pull-Up to VDD' : 'Pull-Down to GND'})`;
+        b1.className = `badge ${yNand ? 'emerald' : 'rose'}`;
+        const b2 = document.getElementById('t3CmosNorOut');
+        b2.textContent = `Y = ${yNor} (${yNor ? 'Pull-Up to VDD' : 'Pull-Down to GND'})`;
+        b2.className = `badge ${yNor ? 'emerald' : 'rose'}`;
+
+        const drawMos = (svg, x, y, type, gateLbl, isOn) => {
+          const g = svgEl('g', { transform: `translate(${x},${y})` });
+          g.appendChild(svgEl('rect', { x:-26, y:-16, width:52, height:32, rx:6, fill: isOn ? 'rgba(16,185,129,0.22)' : 'var(--bg-panel-alt)', stroke: isOn ? '#10b981' : 'var(--border-strong)', 'stroke-width': 2 }));
+          const t1 = svgEl('text', { x:0, y:-2, 'text-anchor':'middle', fill: isOn ? '#34d399' : 'var(--text-secondary)', 'font-family':'var(--font-mono)', 'font-size':'10', 'font-weight':'700' });
+          t1.textContent = `${type} (${gateLbl})`; g.appendChild(t1);
+          const t2 = svgEl('text', { x:0, y:11, 'text-anchor':'middle', fill: isOn ? '#10b981' : '#f43f5e', 'font-family':'var(--font-mono)', 'font-size':'10', 'font-weight':'800' });
+          t2.textContent = isOn ? 'ON' : 'OFF'; g.appendChild(t2);
+          svg.appendChild(g);
+        };
+
+        // NAND CMOS: PMOS parallel (A,B), NMOS series (A,B)
+        const sNand = document.getElementById('t3CmosNandSvg'); sNand.innerHTML = '';
+        sNand.appendChild(svgEl('line', { x1:110, y1:24, x2:290, y2:24, stroke:'#f59e0b', 'stroke-width':3 }));
+        const vdd1 = svgEl('text', { x:200, y:16, 'text-anchor':'middle', fill:'#f59e0b', 'font-family':'var(--font-mono)', 'font-size':'12', 'font-weight':'800' }); vdd1.textContent = 'VDD (+5V)'; sNand.appendChild(vdd1);
+        const pAon = A === 0, pBon = B === 0, nAon = A === 1, nBon = B === 1;
+        // Pull-up parallel wires
+        sNand.appendChild(svgEl('path', { d: 'M 145 24 L 145 145 L 200 145', class: `wire-path ${pAon ? 'high' : ''}` }));
+        sNand.appendChild(svgEl('path', { d: 'M 255 24 L 255 145 L 200 145', class: `wire-path ${pBon ? 'high' : ''}` }));
+        // Output node
+        sNand.appendChild(svgEl('path', { d: 'M 200 145 L 350 145', class: `wire-path ${yNand ? 'high' : ''}` }));
+        const yo1 = svgEl('text', { x:360, y:150, fill: yNand ? '#10b981' : '#f43f5e', 'font-family':'var(--font-mono)', 'font-size':'14', 'font-weight':'800' }); yo1.textContent = `Y=${yNand}`; sNand.appendChild(yo1);
+        // Pull-down series wires
+        sNand.appendChild(svgEl('path', { d: 'M 200 145 L 200 295', class: `wire-path ${(nAon && nBon) ? 'high' : ''}` }));
+        sNand.appendChild(svgEl('line', { x1:160, y1:295, x2:240, y2:295, stroke:'#64748b', 'stroke-width':3 }));
+        const gnd1 = svgEl('text', { x:200, y:312, 'text-anchor':'middle', fill:'#94a3b8', 'font-family':'var(--font-mono)', 'font-size':'11' }); gnd1.textContent = 'GND (0V)'; sNand.appendChild(gnd1);
+        drawMos(sNand, 145, 82, 'PMOS', 'A', pAon);
+        drawMos(sNand, 255, 82, 'PMOS', 'B', pBon);
+        drawMos(sNand, 200, 195, 'NMOS', 'A', nAon);
+        drawMos(sNand, 200, 255, 'NMOS', 'B', nBon);
+
+        // NOR CMOS: PMOS series (A,B), NMOS parallel (A,B)
+        const sNor = document.getElementById('t3CmosNorSvg'); sNor.innerHTML = '';
+        sNor.appendChild(svgEl('line', { x1:110, y1:24, x2:290, y2:24, stroke:'#f59e0b', 'stroke-width':3 }));
+        const vdd2 = svgEl('text', { x:200, y:16, 'text-anchor':'middle', fill:'#f59e0b', 'font-family':'var(--font-mono)', 'font-size':'12', 'font-weight':'800' }); vdd2.textContent = 'VDD (+5V)'; sNor.appendChild(vdd2);
+        sNor.appendChild(svgEl('path', { d: 'M 200 24 L 200 175', class: `wire-path ${(pAon && pBon) ? 'high' : ''}` }));
+        sNor.appendChild(svgEl('path', { d: 'M 200 175 L 350 175', class: `wire-path ${yNor ? 'high' : ''}` }));
+        const yo2 = svgEl('text', { x:360, y:180, fill: yNor ? '#10b981' : '#f43f5e', 'font-family':'var(--font-mono)', 'font-size':'14', 'font-weight':'800' }); yo2.textContent = `Y=${yNor}`; sNor.appendChild(yo2);
+        sNor.appendChild(svgEl('path', { d: 'M 200 175 L 145 175 L 145 295', class: `wire-path ${nAon ? 'high' : ''}` }));
+        sNor.appendChild(svgEl('path', { d: 'M 200 175 L 255 175 L 255 295', class: `wire-path ${nBon ? 'high' : ''}` }));
+        sNor.appendChild(svgEl('line', { x1:120, y1:295, x2:280, y2:295, stroke:'#64748b', 'stroke-width':3 }));
+        const gnd2 = svgEl('text', { x:200, y:312, 'text-anchor':'middle', fill:'#94a3b8', 'font-family':'var(--font-mono)', 'font-size':'11' }); gnd2.textContent = 'GND (0V)'; sNor.appendChild(gnd2);
+        drawMos(sNor, 200, 68, 'PMOS', 'A', pAon);
+        drawMos(sNor, 200, 128, 'PMOS', 'B', pBon);
+        drawMos(sNor, 145, 235, 'NMOS', 'A', nAon);
+        drawMos(sNor, 255, 235, 'NMOS', 'B', nBon);
+      }
+
+      // Sub-tab C: 74LS00 vs 74LS02 & VLSI Traps
+      if (app.t3Sub === 'ic74') {
+        const svg = document.getElementById('t3IcSvg'); svg.innerHTML = '';
+        const drawDip = (ox, name, desc, pins) => {
+          svg.appendChild(svgEl('rect', { x:ox, y:45, width:230, height:170, rx:10, fill:'#1e293b', stroke:'#475569', 'stroke-width':2 }));
+          svg.appendChild(svgEl('path', { d:`M ${ox} 115 A 15 15 0 0 1 ${ox} 145`, fill:'#0f172a', stroke:'#475569' }));
+          const t1 = svgEl('text', { x:ox+115, y:125, 'text-anchor':'middle', fill:'#22d3ee', 'font-family':'var(--font-mono)', 'font-size':'16', 'font-weight':'800' }); t1.textContent = name; svg.appendChild(t1);
+          const t2 = svgEl('text', { x:ox+115, y:144, 'text-anchor':'middle', fill:'#94a3b8', 'font-family':'var(--font-mono)', 'font-size':'10' }); t2.textContent = desc; svg.appendChild(t2);
+          // Bottom pins 1..7, Top pins 14..8
+          for (let i = 0; i < 7; i++) {
+            const px = ox + 16 + i * 33;
+            // Bottom (1..7)
+            const pBot = pins[i], pTop = pins[13 - i];
+            const mkPin = (x, y, num, info, isOut) => {
+              const g = svgEl('g', { class: 'svg-clickable' });
+              g.appendChild(svgEl('rect', { x:x-10, y, width:20, height:18, rx:3, fill: isOut ? '#f59e0b' : '#334155', stroke:'#94a3b8' }));
+              const pt = svgEl('text', { x, y:y+13, 'text-anchor':'middle', fill: isOut ? '#000' : '#f1f5f9', 'font-family':'var(--font-mono)', 'font-size':'10', 'font-weight':'800' }); pt.textContent = num; g.appendChild(pt);
+              g.addEventListener('click', () => { playClick(); document.getElementById('t3IcInfo').innerHTML = `<strong>${name} — Pin ${num}:</strong> ${info}`; });
+              svg.appendChild(g);
+            };
+            mkPin(px, 215, i+1, pBot, pBot.includes('OUT'));
+            mkPin(px, 27, 14-i, pTop, pTop.includes('OUT'));
+          }
+        };
+        drawDip(35, '74LS00', 'Quad 2-In NAND', ['1A (In)','1B (In)','1Y (OUT)','2A (In)','2B (In)','2Y (OUT)','GND','3Y (OUT)','3A (In)','3B (In)','4Y (OUT)','4A (In)','4B (In)','VCC (+5V)']);
+        drawDip(335, '74LS02', 'Quad 2-In NOR', ['1Y (OUT!)','1A (In)','1B (In)','2Y (OUT!)','2A (In)','2B (In)','GND','3A (In)','3B (In)','3Y (OUT!)','4A (In)','4B (In)','4Y (OUT!)','VCC (+5V)']);
+
+        // Enable/Disable Control
+        const cFn = app.t3CtrlBasis === 'NAND' ? NAND : NOR;
+        const cOut = cFn(app.t3CtrlEn, app.t3CtrlA);
+        const isInv = (app.t3CtrlBasis === 'NAND' && app.t3CtrlEn === 1) || (app.t3CtrlBasis === 'NOR' && app.t3CtrlEn === 0);
+        document.getElementById('t3CtrlEnBtn').textContent = `Control (EN) = ${app.t3CtrlEn}`;
+        document.getElementById('t3CtrlABtn').textContent = `Data (A) = ${app.t3CtrlA}`;
+        const cb = document.getElementById('t3CtrlBox');
+        cb.className = isInv ? 'callout emerald' : 'callout amber';
+        cb.innerHTML = isInv ? `<strong>ENABLED (Controlled Inverter):</strong> Output Y = A' = <strong>${cOut}</strong>` : `<strong>DISABLED (Blocker):</strong> Output Y is locked at <strong>${cOut}</strong>!`;
+
+        // Commutativity vs Non-Associativity
+        const op = app.t3AlgBasis === 'NAND' ? NAND : NOR, sym = app.t3AlgBasis === 'NAND' ? '&uarr;' : '&darr;';
+        const { A, B, C } = app.t3AlgIn;
+        document.getElementById('t3AlgA').textContent = `A=${A}`; document.getElementById('t3AlgB').textContent = `B=${B}`; document.getElementById('t3AlgC').textContent = `C=${C}`;
+        const lhs = op(op(A,B),C), rhs = op(A,op(B,C));
+        document.getElementById('t3AlgLive').innerHTML = `
+          <div><strong>Commutative:</strong> A ${sym} B = B ${sym} A = <strong>${op(A,B)}</strong> (ALWAYS TRUE)</div>
+          <div style="margin-top:6px;"><strong>Associative?</strong> (A${sym}B)${sym}C = <strong>${lhs}</strong> vs A${sym}(B${sym}C) = <strong>${rhs}</strong> &rarr; ${lhs===rhs ? 'Equal on this row' : '<strong style="color:#f43f5e;">DISPROVED!</strong>'}</div>
+        `;
+        let tb = `<thead><tr><th>A</th><th>B</th><th>C</th><th>(A${sym}B)${sym}C</th><th>A${sym}(B${sym}C)</th><th>Eq?</th></tr></thead><tbody>`;
+        for (let i = 0; i < 8; i++) {
+          const a=(i>>2)&1, b=(i>>1)&1, c=i&1, l=op(op(a,b),c), r=op(a,op(b,c));
+          tb += `<tr class="${l!==r?'amber-row':''}"><td>${a}</td><td>${b}</td><td>${c}</td><td>${l}</td><td>${r}</td><td>${l===r?'YES':'NO'}</td></tr>`;
+        }
+        document.getElementById('t3AlgTable').innerHTML = tb + '</tbody>';
+      }
+    }
+
+    /* ==========================================================================
+       TAB 4: TIMING DIAGRAMS, HAZARDS & STUCK-AT FAULTS
+       ========================================================================== */
+    function renderTab4() {
+      const isFault = app.t4Mode === 'fault';
+      document.getElementById('t4WaveView').classList.toggle('hidden', isFault);
+      document.getElementById('t4FaultView').classList.toggle('hidden', !isFault);
+      document.getElementById('t4DelayWrap').classList.toggle('hidden', isFault);
+      document.getElementById('t4FixWrap').classList.toggle('hidden', isFault || app.t4Mode === 'xor');
+
+      if (isFault) {
+        document.getElementById('t4Title').textContent = `Stuck-at-${app.t4FaultType} Fault Simulation (${app.t4FaultCirc})`;
+        const bdg = document.getElementById('t4Badge');
+        bdg.textContent = `${app.t4FaultGate} SA${app.t4FaultType}`; bdg.className = 'badge rose';
+
+        const isXor = app.t4FaultCirc === 'XOR';
+        const combos = isXor ? [[0,0],[0,1],[1,0],[1,1]] : [[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]];
+        const evalCirc = (vec, inject) => {
+          const f = (id, val) => (inject && id === app.t4FaultGate) ? app.t4FaultType : val;
+          if (isXor) {
+            const [a,b] = vec;
+            const g1 = f('G1', NAND(a,b)), g2 = f('G2', NAND(a,g1)), g3 = f('G3', NAND(b,g1)), g4 = f('G4', NAND(g2,g3));
+            return g4;
+          } else {
+            const [s,i1,i0] = vec;
+            const g1 = f('G1', NAND(s,s)), g2 = f('G2', NAND(i0,g1)), g3 = f('G3', NAND(i1,s)), g4 = f('G4', NAND(g2,g3));
+            return g4;
+          }
+        };
+
+        let detected = 0;
+        let html = `<thead><tr>${isXor ? '<th>A</th><th>B</th>' : '<th>S</th><th>I1</th><th>I0</th>'}<th>Golden Y</th><th>Faulty Y</th><th>Detected?</th></tr></thead><tbody>`;
+        combos.forEach(vec => {
+          const gold = evalCirc(vec, false), flt = evalCirc(vec, true), det = gold !== flt;
+          if (det) detected++;
+          html += `<tr class="${det ? 'fault-row' : ''}">${vec.map(x=>`<td>${x}</td>`).join('')}<td>${gold}</td><td>${flt}</td><td>${det ? 'DETECTED!' : 'Masked'}</td></tr>`;
+        });
+        document.getElementById('t4FaultTable').innerHTML = html + '</tbody>';
+        document.getElementById('t4FaultSummary').innerHTML = `<strong>VLSI Testing Result:</strong> Injecting <code>SA${app.t4FaultType}</code> at <strong>${app.t4FaultGate}</strong> is detected by <strong>${detected} of ${combos.length}</strong> input test vectors (highlighted in red).`;
+        if (detected > 0) completeMission('m5');
+        return;
+      }
+
+      // Timing Waveforms
+      const svg = document.getElementById('t4WaveSvg'); svg.innerHTML = '';
+      const tpd = app.t4Delay;
+      document.getElementById('t4DelayVal').textContent = `${tpd} ns`;
+      const maxT = 100, x0 = 110, xW = 760, tx = (t) => x0 + (t / maxT) * xW;
+      for (let t = 0; t <= maxT; t += 10) {
+        const x = tx(t);
+        svg.appendChild(svgEl('line', { x1:x, y1:18, x2:x, y2:320, stroke:'var(--grid-line)', 'stroke-dasharray':'3 3' }));
+        const lb = svgEl('text', { x, y:338, 'text-anchor':'middle', fill:'var(--text-muted)', 'font-family':'var(--font-mono)', 'font-size':'11' }); lb.textContent = `${t}ns`; svg.appendChild(lb);
+      }
+
+      const drawWave = (row, lbl, segs, col, glitch = null) => {
+        const yHi = 32 + row * 56, yLo = yHi + 30;
+        const t = svgEl('text', { x:14, y:yHi+19, fill:'var(--text-primary)', 'font-family':'var(--font-mono)', 'font-size':'12', 'font-weight':'700' }); t.textContent = lbl; svg.appendChild(t);
+        if (glitch) {
+          const x1 = tx(glitch[0]), x2 = tx(glitch[1]);
+          svg.appendChild(svgEl('rect', { x:x1, y:yHi-4, width:x2-x1, height:38, fill:'rgba(245,158,11,0.25)', stroke:'#f59e0b', 'stroke-dasharray':'3 2' }));
+          const gt = svgEl('text', { x:(x1+x2)/2, y:yHi-7, 'text-anchor':'middle', fill:'#f59e0b', 'font-family':'var(--font-mono)', 'font-size':'10', 'font-weight':'800' }); gt.textContent = 'GLITCH'; svg.appendChild(gt);
+        }
+        let d = '';
+        segs.forEach((s, i) => { const x1 = tx(s.t1), x2 = tx(s.t2), y = s.v ? yHi : yLo; d += (i===0?`M ${x1} ${y}`:` L ${x1} ${y}`) + ` L ${x2} ${y}`; });
+        svg.appendChild(svgEl('path', { d, fill:'none', stroke:col, 'stroke-width':2.5 }));
+      };
+
+      const tSw = 20, bdg = document.getElementById('t4Badge'), ex = document.getElementById('t4ExplainBox');
+      if (app.t4Mode === 's1') {
+        document.getElementById('t4Title').textContent = "Static-1 Hazard (NAND-NAND SOP: F = AB + A'C)";
+        document.getElementById('t4FixLabel').textContent = 'Add Consensus Term (BC)';
+        bdg.textContent = app.t4Fix ? 'HAZARD FIXED' : 'STATIC-1 GLITCH'; bdg.className = app.t4Fix ? 'badge emerald' : 'badge amber';
+        drawWave(0, 'A (1->0)', [{t1:0,t2:tSw,v:1},{t1:tSw,t2:maxT,v:0}], '#22d3ee');
+        drawWave(1, "A' (Inv)", [{t1:0,t2:tSw+tpd,v:0},{t1:tSw+tpd,t2:maxT,v:1}], '#94a3b8');
+        drawWave(2, "G1=(AB)'", [{t1:0,t2:tSw+tpd,v:0},{t1:tSw+tpd,t2:maxT,v:1}], '#a78bfa');
+        drawWave(3, "G2=(A'C)'", [{t1:0,t2:tSw+2*tpd,v:1},{t1:tSw+2*tpd,t2:maxT,v:0}], '#a78bfa');
+        drawWave(4, app.t4Fix?'F (Fixed)':'F (Out)', app.t4Fix ? [{t1:0,t2:maxT,v:1}] : [{t1:0,t2:tSw+2*tpd,v:1},{t1:tSw+2*tpd,t2:tSw+3*tpd,v:0},{t1:tSw+3*tpd,t2:maxT,v:1}], app.t4Fix?'#10b981':'#f59e0b', app.t4Fix?null:[tSw+2*tpd,tSw+3*tpd]);
+        ex.className = app.t4Fix ? 'callout emerald' : 'callout amber';
+        ex.innerHTML = app.t4Fix ? `<strong>Eliminated!</strong> Consensus term <code>BC</code> holds F=1 continuously.` : `<strong>Static-1 Glitch:</strong> With B=1, C=1, inverter delay causes a <code>${tpd} ns</code> 0-glitch.`;
+      } else if (app.t4Mode === 's0') {
+        document.getElementById('t4Title').textContent = "Static-0 Hazard (NOR-NOR POS: F = (A+B)(A'+C))";
+        document.getElementById('t4FixLabel').textContent = 'Add Consensus Term (B+C)';
+        bdg.textContent = app.t4Fix ? 'HAZARD FIXED' : 'STATIC-0 GLITCH'; bdg.className = app.t4Fix ? 'badge emerald' : 'badge amber';
+        drawWave(0, 'A (0->1)', [{t1:0,t2:tSw,v:0},{t1:tSw,t2:maxT,v:1}], '#22d3ee');
+        drawWave(1, "A' (Inv)", [{t1:0,t2:tSw+tpd,v:1},{t1:tSw+tpd,t2:maxT,v:0}], '#94a3b8');
+        drawWave(2, "G1=(A+B)'", [{t1:0,t2:tSw+tpd,v:1},{t1:tSw+tpd,t2:maxT,v:0}], '#a78bfa');
+        drawWave(3, "G2=(A'+C)'", [{t1:0,t2:tSw+2*tpd,v:0},{t1:tSw+2*tpd,t2:maxT,v:1}], '#a78bfa');
+        drawWave(4, app.t4Fix?'F (Fixed)':'F (Out)', app.t4Fix ? [{t1:0,t2:maxT,v:0}] : [{t1:0,t2:tSw+2*tpd,v:0},{t1:tSw+2*tpd,t2:tSw+3*tpd,v:1},{t1:tSw+3*tpd,t2:maxT,v:0}], app.t4Fix?'#10b981':'#f59e0b', app.t4Fix?null:[tSw+2*tpd,tSw+3*tpd]);
+        ex.className = app.t4Fix ? 'callout emerald' : 'callout amber';
+        ex.innerHTML = app.t4Fix ? `<strong>Eliminated!</strong> Consensus term <code>(B+C)</code> holds F=0 continuously.` : `<strong>Static-0 Glitch:</strong> Dual of Static-1 — pulses to 1 for <code>${tpd} ns</code>.`;
+      } else {
+        document.getElementById('t4Title').textContent = '4-NAND XOR 3-Level Propagation Delay';
+        bdg.textContent = `TOTAL: ${3*tpd} ns`; bdg.className = 'badge cyan';
+        drawWave(0, 'A (0->1)', [{t1:0,t2:tSw,v:0},{t1:tSw,t2:maxT,v:1}], '#22d3ee');
+        drawWave(1, 'B (Const 1)', [{t1:0,t2:maxT,v:1}], '#22d3ee');
+        drawWave(2, 'G1 (1 t_pd)', [{t1:0,t2:tSw+tpd,v:1},{t1:tSw+tpd,t2:maxT,v:0}], '#a78bfa');
+        drawWave(3, 'G2 (2 t_pd)', [{t1:0,t2:tSw+2*tpd,v:1},{t1:tSw+2*tpd,t2:maxT,v:1}], '#a78bfa');
+        drawWave(4, 'Y (3 t_pd)', [{t1:0,t2:tSw+3*tpd,v:1},{t1:tSw+3*tpd,t2:maxT,v:0}], '#10b981');
+        ex.className = 'callout cyan';
+        ex.innerHTML = `<strong>3-Level Delay:</strong> Signal ripples across G1 &rarr; G2/G3 &rarr; G4, taking <strong>3 &times; ${tpd} ns = ${3*tpd} ns</strong>.`;
+      }
+    }
+
+    /* ==========================================================================
+       TAB 5: PRO EDA SANDBOX
+       ========================================================================== */
+    const T5_META = {
+      NOT: { opt:1, inputs:['A'], outputs:['Y'], fn:(a)=>({Y:a?0:1}) },
+      AND: { opt:2, inputs:['A','B'], outputs:['Y'], fn:(a,b)=>({Y:a&b}) },
+      OR:  { opt:3, inputs:['A','B'], outputs:['Y'], fn:(a,b)=>({Y:a|b}) },
+      XOR: { opt:4, inputs:['A','B'], outputs:['Y'], fn:(a,b)=>({Y:a^b}) },
+      XNOR:{ opt:5, inputs:['A','B'], outputs:['Y'], fn:(a,b)=>({Y:(a^b)?0:1}) },
+      MUX: { opt:4, inputs:['A','B','S'], outputs:['Y'], fn:(a,b,s)=>({Y:s?b:a}) },
+      HA:  { opt:5, inputs:['A','B'], outputs:['Sum','Carry'], fn:(a,b)=>({Sum:a^b, Carry:a&b}) }
+    };
+
+    function evalT5(a, b, s, clk) {
+      const v = { A:a, B:b, S:s, CLK:clk, '1':1, '0':0 };
+      app.t5Gates.forEach(g => v[g.id] = 0);
+      for (let i = 0; i < Math.max(6, app.t5Gates.length + 2); i++) {
+        let ch = false;
+        app.t5Gates.forEach(g => {
+          const getIn = (p) => { const w = app.t5Wires.find(x => x.to === `${g.id}:${p}`); return w ? v[w.from] : 0; };
+          let out = 0;
+          if (g.type === 'NAND2') out = NAND(getIn('in1'), getIn('in2'));
+          else if (g.type === 'NAND3') out = NAND3(getIn('in1'), getIn('in2'), getIn('in3'));
+          else if (g.type === 'NOR2') out = NOR(getIn('in1'), getIn('in2'));
+          else out = NOR3(getIn('in1'), getIn('in2'), getIn('in3'));
+          if (v[g.id] !== out) { v[g.id] = out; ch = true; }
+        });
+        if (!ch) break;
+      }
+      T5_META[app.t5Challenge].outputs.forEach(o => {
+        const w = app.t5Wires.find(x => x.to === `${o}:in`);
+        v[o] = w ? v[w.from] : null;
+      });
+      return v;
+    }
+
+    function getT5Pin(key) {
+      const m = T5_META[app.t5Challenge];
+      const srcs = [...m.inputs, '1', '0', 'CLK'];
+      const si = srcs.indexOf(key);
+      if (si !== -1) return { x: 102, y: 45 + si * 68 };
+      if (key.endsWith(':in')) {
+        const oi = m.outputs.indexOf(key.split(':')[0]);
+        return { x: 740, y: m.outputs.length === 1 ? 225 : (140 + oi * 170) };
+      }
+      const [gId, port] = key.split(':');
+      const g = app.t5Gates.find(x => x.id === gId);
+      if (!g) return { x:0, y:0 };
+      if (!port || port === 'out') return { x: g.x + 74, y: g.y + 24 };
+      const ix = g.type.startsWith('NOR') ? g.x + 4 : g.x;
+      if (g.type.endsWith('3')) return { x: ix, y: port==='in1'?g.y+8:(port==='in2'?g.y+24:g.y+40) };
+      return { x: ix, y: port==='in1'?g.y+14:g.y+34 };
+    }
+
+    function renderTab5() {
+      const svg = document.getElementById('t5Svg'); svg.innerHTML = '';
+      const m = T5_META[app.t5Challenge];
+      const v = evalT5(app.t5In.A, app.t5In.B, app.t5In.S, app.t5In.CLK);
+      document.getElementById('t5GateCount').textContent = `Gates: ${app.t5Gates.length} (Target: ${m.opt})`;
+
+      const wg = svgEl('g');
+      app.t5Wires.forEach(w => {
+        const p1 = getT5Pin(w.from), p2 = getT5Pin(w.to);
+        const path = svgEl('path', { d: buildWirePath(p1.x,p1.y,p2.x,p2.y), class: `sandbox-wire ${v[w.from]?'high':''}` });
+        path.addEventListener('click', () => { playClick(320); saveT5Snap(); app.t5Wires = app.t5Wires.filter(x=>x.id!==w.id); renderTab5(); });
+        wg.appendChild(path);
+      });
+      if (app.t5WiringFrom) {
+        const p1 = getT5Pin(app.t5WiringFrom);
+        wg.appendChild(svgEl('path', { d: buildWirePath(p1.x,p1.y,app.t5Mouse.x,app.t5Mouse.y), fill:'none', stroke:'#22d3ee', 'stroke-width':2.5, 'stroke-dasharray':'5 5', 'pointer-events':'none' }));
+      }
+      svg.appendChild(wg);
+
+      // Sources
+      [...m.inputs, '1', '0', 'CLK'].forEach(k => {
+        const p = getT5Pin(k), val = v[k], isConst = k==='1'||k==='0'||k==='CLK';
+        const g = svgEl('g', { transform:`translate(${p.x-66},${p.y-18})` });
+        const box = svgEl('rect', { width:58, height:36, rx:8, fill:val?'rgba(16,185,129,0.2)':'var(--bg-panel-alt)', stroke:isConst?'#f59e0b':(val?'#10b981':'var(--border-strong)'), 'stroke-width':2, class:isConst?'':'svg-clickable' });
+        if (!isConst) box.addEventListener('click', () => { playClick(); app.t5In[k] = app.t5In[k]?0:1; renderTab5(); });
+        g.appendChild(box);
+        const t = svgEl('text', { x:29, y:22, 'text-anchor':'middle', fill:'var(--text-primary)', 'font-family':'var(--font-mono)', 'font-size':'12', 'font-weight':'700', 'pointer-events':'none' });
+        t.textContent = k==='CLK'?`CLK=${val}`:(k==='1'||k==='0'?`Const ${k}`:`${k}=${val}`); g.appendChild(t);
+        const pin = svgEl('circle', { cx:66, cy:18, r:6, class:'pin-circle'+(app.t5WiringFrom===k?' pin-active':'') });
+        pin.addEventListener('click', (e) => { e.stopPropagation(); playClick(); app.t5WiringFrom = app.t5WiringFrom===k?null:k; renderTab5(); });
+        g.appendChild(pin); svg.appendChild(g);
+      });
+
+      // Outputs
+      m.outputs.forEach(o => {
+        const p = getT5Pin(`${o}:in`), val = v[o];
+        const g = svgEl('g', { transform:`translate(${p.x+28},${p.y})` });
+        g.appendChild(svgEl('circle', { cx:0, cy:0, r:21, fill:val===1?'#10b981':'var(--bg-panel-alt)', stroke:val===1?'#a7f3d0':'var(--border-strong)', 'stroke-width':2.5 }));
+        const t = svgEl('text', { x:0, y:5, 'text-anchor':'middle', fill:val===1?'#022c22':'var(--text-secondary)', 'font-family':'var(--font-mono)', 'font-size':'15', 'font-weight':'800' }); t.textContent = val===null?'?':val; g.appendChild(t);
+        const lb = svgEl('text', { x:0, y:36, 'text-anchor':'middle', fill:'var(--text-secondary)', 'font-family':'var(--font-mono)', 'font-size':'11', 'font-weight':'700' }); lb.textContent = o; g.appendChild(lb);
+        const pin = svgEl('circle', { cx:-28, cy:0, r:6.5, class:'pin-circle' });
+        pin.addEventListener('click', (e) => { e.stopPropagation(); if (app.t5WiringFrom) finishT5Wire(`${o}:in`); });
+        g.appendChild(pin); svg.appendChild(g);
+      });
+
+      // Gates
+      app.t5Gates.forEach(gate => {
+        const g = svgEl('g', { class:`gate-group sandbox-gate ${v[gate.id]?'high-out':''}`, transform:`translate(${gate.x},${gate.y})` });
+        const body = svgEl('path', { d:getGatePath(gate.type), class:'gate-body', style:'cursor:grab;' });
+        body.addEventListener('pointerdown', (e) => { const pt = getSvgPt(svg, e.clientX, e.clientY); app.t5Dragging = { id:gate.id, ox:pt.x-gate.x, oy:pt.y-gate.y }; });
+        g.appendChild(body);
+        g.appendChild(svgEl('circle', { cx:66, cy:24, r:5, class:'gate-body', 'pointer-events':'none' }));
+        const lb = svgEl('text', { x:27, y:28, 'text-anchor':'middle', class:'gate-label' }); lb.textContent = gate.id; g.appendChild(lb);
+
+        const ix = gate.type.startsWith('NOR') ? 4 : 0;
+        const ports = gate.type.endsWith('3') ? [['in1',8],['in2',24],['in3',40]] : [['in1',14],['in2',34]];
+        ports.forEach(([pt, py]) => {
+          const pin = svgEl('circle', { cx:ix, cy:py, r:5.5, class:'pin-circle' });
+          pin.addEventListener('click', (e) => { e.stopPropagation(); if (app.t5WiringFrom && app.t5WiringFrom !== gate.id) finishT5Wire(`${gate.id}:${pt}`); });
+          g.appendChild(pin);
+        });
+        const opin = svgEl('circle', { cx:74, cy:24, r:6, class:'pin-circle'+(app.t5WiringFrom===gate.id?' pin-active':'') });
+        opin.addEventListener('click', (e) => { e.stopPropagation(); playClick(); app.t5WiringFrom = app.t5WiringFrom===gate.id?null:gate.id; renderTab5(); });
+        g.appendChild(opin);
+
+        const del = svgEl('g', { class:'sandbox-gate-delete', transform:'translate(54,-10)' });
+        del.appendChild(svgEl('circle', { cx:0, cy:0, r:9, fill:'#f43f5e' }));
+        const xt = svgEl('text', { x:0, y:4, 'text-anchor':'middle', fill:'#fff', 'font-size':'12', 'font-weight':'800' }); xt.textContent = '×'; del.appendChild(xt);
+        del.addEventListener('click', (e) => { e.stopPropagation(); playClick(280); saveT5Snap(); app.t5Gates = app.t5Gates.filter(x=>x.id!==gate.id); app.t5Wires = app.t5Wires.filter(w=>w.from!==gate.id && !w.to.startsWith(`${gate.id}:`)); renderTab5(); });
+        g.appendChild(del); svg.appendChild(g);
+      });
+
+      // Live Truth Table
+      const nIn = m.inputs.length;
+      let html = `<thead><tr>${m.inputs.map(i=>`<th>${i}</th>`).join('')}${m.outputs.map(o=>`<th>Exp ${o}</th><th>Your ${o}</th>`).join('')}</tr></thead><tbody>`;
+      for (let i = 0; i < (1 << nIn); i++) {
+        const c = m.inputs.map((_, idx) => (i >> (nIn - 1 - idx)) & 1);
+        const exp = m.fn(c[0]||0, c[1]||0, c[2]||0), act = evalT5(c[0]||0, c[1]||0, c[2]||0, app.t5In.CLK);
+        const ok = m.outputs.every(o => act[o] === exp[o]);
+        html += `<tr class="${ok ? 'active-row' : ''}">${c.map(x=>`<td>${x}</td>`).join('')}${m.outputs.map(o=>`<td>${exp[o]}</td><td class="${act[o]===exp[o]?'bit-1':''}">${act[o]===null?'?':act[o]}</td>`).join('')}</tr>`;
+      }
+      document.getElementById('t5LiveTable').innerHTML = html + '</tbody>';
+    }
+
+    function saveT5Snap() {
+      app.t5History.push({ g:JSON.parse(JSON.stringify(app.t5Gates)), w:JSON.parse(JSON.stringify(app.t5Wires)), n:app.t5NextNum });
+      document.getElementById('t5UndoBtn').disabled = false;
+    }
+
+    function finishT5Wire(toPin) {
+      playClick(640); saveT5Snap();
+      app.t5Wires = app.t5Wires.filter(w => w.to !== toPin);
+      app.t5Wires.push({ id:'W'+Date.now()+Math.random(), from:app.t5WiringFrom, to:toPin });
+      app.t5WiringFrom = null; renderTab5();
+    }
+
+    function getSvgPt(svg, cx, cy) {
+      const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function verifyT5() {
+      const m = T5_META[app.t5Challenge], nIn = m.inputs.length;
+      let allPass = true;
+      for (let i = 0; i < (1 << nIn); i++) {
+        const c = m.inputs.map((_, idx) => (i >> (nIn - 1 - idx)) & 1);
+        const exp = m.fn(c[0]||0, c[1]||0, c[2]||0), act = evalT5(c[0]||0, c[1]||0, c[2]||0, app.t5In.CLK);
+        if (!m.outputs.every(o => act[o] === exp[o])) allPass = false;
+      }
+      const box = document.getElementById('t5StatusBox');
+      if (allPass) {
+        box.className = 'callout emerald';
+        if (app.t5Gates.length <= m.opt) {
+          box.innerHTML = `<strong>OPTIMAL DESIGN VERIFIED!</strong> 100% match using only <strong>${app.t5Gates.length} gate(s)</strong>!`;
+          completeMission('m6');
+        } else {
+          box.innerHTML = `<strong>Verified!</strong> Matches all rows (${app.t5Gates.length} gates). Try optimizing to ${m.opt} gates!`;
+        }
+      } else {
+        box.className = 'callout rose';
+        box.innerHTML = `<strong>Mismatch Detected.</strong> Check the live truth table below or click <strong>Load Optimal</strong> to see the reference solution.`;
+      }
+    }
+
+    function loadT5Optimal() {
+      saveT5Snap(); app.t5Wires = []; app.t5Gates = [];
+      const ch = app.t5Challenge;
+      if (ch === 'NOT') {
+        app.t5Gates = [{id:'G1',type:'NAND2',x:360,y:190}];
+        app.t5Wires = [{id:'w1',from:'A',to:'G1:in1'},{id:'w2',from:'A',to:'G1:in2'},{id:'w3',from:'G1',to:'Y:in'}];
+      } else if (ch === 'AND') {
+        app.t5Gates = [{id:'G1',type:'NAND2',x:260,y:190},{id:'G2',type:'NAND2',x:480,y:190}];
+        app.t5Wires = [{id:'w1',from:'A',to:'G1:in1'},{id:'w2',from:'B',to:'G1:in2'},{id:'w3',from:'G1',to:'G2:in1'},{id:'w4',from:'G1',to:'G2:in2'},{id:'w5',from:'G2',to:'Y:in'}];
+      } else if (ch === 'OR') {
+        app.t5Gates = [{id:'G1',type:'NAND2',x:240,y:100},{id:'G2',type:'NAND2',x:240,y:260},{id:'G3',type:'NAND2',x:480,y:180}];
+        app.t5Wires = [{id:'w1',from:'A',to:'G1:in1'},{id:'w2',from:'A',to:'G1:in2'},{id:'w3',from:'B',to:'G2:in1'},{id:'w4',from:'B',to:'G2:in2'},{id:'w5',from:'G1',to:'G3:in1'},{id:'w6',from:'G2',to:'G3:in2'},{id:'w7',from:'G3',to:'Y:in'}];
+      } else {
+        app.t5Gates = [{id:'G1',type:'NAND2',x:220,y:180},{id:'G2',type:'NAND2',x:380,y:90},{id:'G3',type:'NAND2',x:380,y:270},{id:'G4',type:'NAND2',x:540,y:180}];
+        app.t5Wires = [{id:'w1',from:'A',to:'G1:in1'},{id:'w2',from:'B',to:'G1:in2'},{id:'w3',from:'A',to:'G2:in1'},{id:'w4',from:'G1',to:'G2:in2'},{id:'w5',from:'G1',to:'G3:in1'},{id:'w6',from:'B',to:'G3:in2'},{id:'w7',from:'G2',to:'G4:in1'},{id:'w8',from:'G3',to:'G4:in2'},{id:'w9',from:'G4',to:ch==='HA'?'Sum:in':'Y:in'}];
+        if (ch === 'HA') {
+          app.t5Gates.push({id:'G5',type:'NAND2',x:540,y:320});
+          app.t5Wires.push({id:'w10',from:'G1',to:'G5:in1'},{id:'w11',from:'G1',to:'G5:in2'},{id:'w12',from:'G5',to:'Carry:in'});
+        }
+      }
+      app.t5NextNum = app.t5Gates.length + 1;
+      renderTab5(); verifyT5();
+    }
+
+    /* ==========================================================================
+       TAB 6: 15-QUESTION EXAM ARENA & 6 LAB MISSIONS
+       ========================================================================== */
+    const QUIZ_QS = [
+      { cat:'Minimum Gates', q:'Minimum number of 2-input NAND gates required to implement a 2-input XOR gate (uncomplemented inputs)?', opts:['3','4','5','6'], ans:1, exp:'The classic 4-NAND bridge shares G1 = (AB)\' to compute XOR in 4 gates.' },
+      { cat:'Exam Trap', q:'Minimum 2-input NAND gates for XOR if complemented inputs (A\', B\') ARE available?', opts:['2','3','4','5'], ans:1, exp:'Using 2-level SOP: NAND(NAND(A,B\'), NAND(A\',B)) takes only 3 gates!' },
+      { cat:'Minimum Gates', q:'Minimum 2-input NOR gates required to implement a 2-input XNOR gate (uncomplemented inputs)?', opts:['3','4','5','6'], ans:1, exp:'By duality, the 4-NOR bridge directly produces XNOR in 4 gates.' },
+      { cat:'Combinational', q:'Minimum 2-input NAND gates required to build a Full Adder?', opts:['7','8','9','10'], ans:2, exp:'Two 4-NAND XOR bridges + 1 carry NAND gate = 9 NAND gates.' },
+      { cat:'Combinational', q:'Minimum 2-input NAND gates required to build a Half Adder?', opts:['4','5','6','7'], ans:1, exp:'Share the first gate (AB)\' of the 4-NAND XOR and invert it with 1 extra NAND gate = 5 gates.' },
+      { cat:'Combinational', q:'Minimum 2-input NAND gates for a 2:1 MUX when select complement S\' is NOT available?', opts:['3','4','5','6'], ans:1, exp:'1 gate to invert S + 3 gates for 2-level NAND-NAND = 4 gates.' },
+      { cat:'Algebra', q:'Which algebraic property do NAND and NOR gates FAIL to satisfy?', opts:['Commutativity','Associativity','Idempotence (when inverted)','De Morgan\'s Law'], ans:1, exp:'NAND and NOR are commutative, but NOT associative: (A↑B)↑C ≠ A↑(B↑C).' },
+      { cat:'CMOS Physics', q:'Why is a 2-input CMOS NAND gate faster and smaller than a 2-input CMOS NOR gate?', opts:['NAND has fewer transistors','NAND stacks faster NMOS in series; NOR stacks slower PMOS in series','NOR has no pull-up network','NAND uses bipolar transistors'], ans:1, exp:'Electron mobility in NMOS is 2-3x higher than hole mobility in PMOS, so series PMOS in NOR is much slower.' },
+      { cat:'74xx IC Pinout', q:'What is the famous pinout difference between 74LS00 (NAND) and 74LS02 (NOR) DIP-14 ICs?', opts:['Different VCC/GND pins','74LS02 has Pin 1 as OUTPUT, whereas 74LS00 has Pin 1 as INPUT','74LS02 has only 3 gates','74LS00 is 16-pin'], ans:1, exp:'On 74LS02, Pin 1 is 1Y (Output) and Pins 2,3 are Inputs — a classic lab & exam trap!' },
+      { cat:'VLSI Design', q:'Why is tying one NAND input to Logic 1 often preferred over tying both inputs together to make an inverter?', opts:['Reduces input capacitance from 2 Cin to 1 Cin','Uses fewer transistors','Eliminates propagation delay','Prevents static hazards'], ans:0, exp:'Tying one pin to Logic 1 cuts the capacitive load on the driving stage in half (1 Cin vs 2 Cin).' },
+      { cat:'Control Logic', q:'Holding one input of a 2-input NOR gate at Logic 1 makes the gate behave as a:', opts:['Controlled Inverter','Buffer','Constant-0 Blocker','Constant-1 Blocker'], ans:2, exp:'NOR(A, 1) = 0 always, blocking the data signal A.' },
+      { cat:'Latches', q:'What is the FORBIDDEN (invalid) input state for a cross-coupled NAND SR Latch?', opts:['S\'=0, R\'=0','S\'=1, R\'=1','S\'=0, R\'=1','S\'=1, R\'=0'], ans:0, exp:'NAND SR Latch is active-low: S\'=0, R\'=0 forces both Q and Q\' to 1.' },
+      { cat:'Hazards', q:'How do you eliminate a Static-1 Hazard in a 2-level NAND-NAND SOP circuit?', opts:['Add a redundant consensus product term','Remove all inverters','Convert to XOR','Increase clock frequency'], ans:0, exp:'Adding the consensus term (e.g., BC for AB + A\'C) bridges the adjacent K-Map 1s.' },
+      { cat:'Fan-In', q:'Minimum 2-input NAND gates needed to build a 3-input NAND gate?', opts:['2','3','4','5'], ans:1, exp:'Because NAND is not associative, 3-input NAND requires 3 two-input NAND gates: NAND(NAND(NAND(A,B),NAND(A,B)), C).' },
+      { cat:'VLSI Testing', q:'In a 2-input NAND gate, which input vector detects a Stuck-at-1 (SA1) fault on the output?', opts:['00','01','10','11'], ans:3, exp:'Only input 11 produces a golden output of 0, which differs from the faulty SA1 output of 1.' }
+    ];
+
+    const MISSIONS_META = [
+      { id:'m1', title:'Exam Trap Explorer', desc:'Toggle "Complemented Inputs (A\', B\') Available" in Tab 1.' },
+      { id:'m2', title:'K-Map Synthesizer', desc:'Click a cell in the 3-Variable K-Map in Tab 2 to synthesize a custom function.' },
+      { id:'m3', title:'CMOS Physicist', desc:'Toggle inputs A or B in the Tab 3 Transistor-Level CMOS Simulator.' },
+      { id:'m4', title:'Glitch Buster', desc:'Eliminate a Static-1 or Static-0 Hazard using the Consensus Term toggle in Tab 4.' },
+      { id:'m5', title:'VLSI Test Engineer', desc:'Run the Stuck-at-Fault Simulator in Tab 4 to detect a fault.' },
+      { id:'m6', title:'Optimal Circuit Designer', desc:'Verify an Optimal Gate Count circuit in the Tab 5 Pro EDA Sandbox.' }
+    ];
+
+    function renderTab6() {
+      const q = QUIZ_QS[app.t6Idx];
+      const chosen = app.t6Answers[app.t6Idx];
+      const score = Object.entries(app.t6Answers).filter(([i, a]) => QUIZ_QS[i].ans === a).length;
+
+      document.getElementById('t6ScoreBadge').textContent = `Score: ${score} / ${QUIZ_QS.length}`;
+      document.getElementById('t6CatBadge').textContent = q.cat;
+      document.getElementById('t6Progress').textContent = `Question ${app.t6Idx + 1} of ${QUIZ_QS.length}`;
+      document.getElementById('t6Question').textContent = q.q;
+
+      const optsDiv = document.getElementById('t6Options');
+      optsDiv.innerHTML = q.opts.map((opt, idx) => {
+        let cls = 'quiz-opt';
+        if (chosen !== undefined) {
+          if (idx === q.ans) cls += ' correct';
+          else if (idx === chosen) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-idx="${idx}" ${chosen !== undefined ? 'disabled' : ''}>${String.fromCharCode(65+idx)}. ${opt}</button>`;
+      }).join('');
+
+      optsDiv.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+        const pick = +btn.dataset.idx;
+        app.t6Answers[app.t6Idx] = pick;
+        playClick(pick === q.ans ? 780 : 240, 0.07);
+        renderTab6();
+      }));
+
+      const exp = document.getElementById('t6Explain');
+      if (chosen !== undefined) {
+        exp.classList.remove('hidden');
+        exp.className = chosen === q.ans ? 'callout emerald' : 'callout rose';
+        exp.innerHTML = `<strong>${chosen === q.ans ? 'Correct!' : 'Incorrect.'}</strong> ${q.exp}`;
+      } else exp.classList.add('hidden');
+
+      document.getElementById('t6PrevBtn').disabled = app.t6Idx === 0;
+      document.getElementById('t6NextBtn').disabled = app.t6Idx === QUIZ_QS.length - 1;
+
+      // Missions
+      updateMissionBadge();
+      document.getElementById('t6MissionList').innerHTML = MISSIONS_META.map(m => `
+        <div class="mission-card ${app.missions[m.id] ? 'done' : ''}">
+          <div>
+            <div style="font-weight:700; font-size:0.86rem;">${m.title}</div>
+            <div style="font-size:0.76rem; color:var(--text-secondary);">${m.desc}</div>
+          </div>
+          <span class="badge ${app.missions[m.id] ? 'emerald' : ''}">${app.missions[m.id] ? 'DONE' : 'TODO'}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       INITIALIZATION, KEYBOARD SHORTCUTS & EVENT BINDINGS
+       ========================================================================== */
+    function renderActiveTab() {
+      if (app.activeTab === 'tab1') renderTab1();
+      else if (app.activeTab === 'tab2') renderTab2();
+      else if (app.activeTab === 'tab3') renderTab3();
+      else if (app.activeTab === 'tab4') renderTab4();
+      else if (app.activeTab === 'tab5') renderTab5();
+      else if (app.activeTab === 'tab6') renderTab6();
+    }
+
+    function switchTab(tabId) {
+      stopT1Timers();
+      app.activeTab = tabId;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === tabId));
+      renderActiveTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Tab bar
+      document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => { playClick(); switchTab(b.dataset.tab); }));
+
+      // Global Basis, Theme, Sound
+      const setBasis = (b) => {
+        playClick(); stopT1Timers(); app.basis = b;
+        document.getElementById('globalNandBtn').classList.toggle('active', b === 'NAND');
+        const nb = document.getElementById('globalNorBtn');
+        nb.classList.toggle('active', b === 'NOR'); nb.classList.toggle('nor-active', b === 'NOR');
+        renderActiveTab();
+      };
+      document.getElementById('globalNandBtn').addEventListener('click', () => setBasis('NAND'));
+      document.getElementById('globalNorBtn').addEventListener('click', () => setBasis('NOR'));
+
+      document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
+        app.theme = app.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', app.theme);
+        e.target.innerHTML = app.theme === 'dark' ? '&#9788; Light' : '&#9790; Dark';
+        playClick();
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+        app.soundOn = !app.soundOn;
+        e.target.innerHTML = app.soundOn ? '&#128266; Sound ON' : '&#128263; Muted';
+      });
+
+      // Keyboard Shortcuts (1-6, Space, Esc)
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.key >= '1' && e.key <= '6') switchTab('tab' + e.key);
+        else if (e.key === 'Escape' && app.t5WiringFrom) { app.t5WiringFrom = null; renderTab5(); }
+        else if (e.code === 'Space' && app.activeTab === 'tab1') {
+          e.preventDefault();
+          const n = ((app.t1In.A << 1) | app.t1In.B + 1) % 4;
+          app.t1In.A = (n >> 1) & 1; app.t1In.B = n & 1;
+          playClick(); renderTab1();
+        }
+      });
+
+      // Tab 1 events
+      document.getElementById('t1CompToggle').addEventListener('change', (e) => { app.t1CompAvail = e.target.checked; completeMission('m1'); renderTab1(); });
+      document.querySelectorAll('[data-hdl]').forEach(b => b.addEventListener('click', () => {
+        app.t1HdlLang = b.dataset.hdl;
+        document.querySelectorAll('[data-hdl]').forEach(x => x.classList.toggle('active', x === b));
+        renderTab1();
+      }));
+      document.getElementById('t1CopyHdlBtn').addEventListener('click', (e) => copyText(document.getElementById('t1HdlBox').textContent, e.target));
+      document.getElementById('t1StopTraceBtn').addEventListener('click', () => { stopT1Timers(); renderTab1(); });
+      document.getElementById('t1TraceBtn').addEventListener('click', () => {
+        stopT1Timers();
+        const c = T1_DATA[app.basis][app.t1CompAvail ? 'comp' : 'uncomp'][app.t1Gate];
+        app.t1TraceStage = 0; document.getElementById('t1TraceBanner').classList.add('visible');
+        const step = () => {
+          document.getElementById('t1TraceMsg').textContent = app.t1TraceStage===0?'Stage 0: Inputs Applied':(app.t1TraceStage<=c.depth?`Stage ${app.t1TraceStage}: Gate Layer ${app.t1TraceStage}`:'Final Output!');
+          renderTab1();
+          if (app.t1TraceStage < c.depth + 1) { app.t1TraceStage++; app.t1TraceTimer = setTimeout(step, 900); }
+          else app.t1TraceTimer = setTimeout(() => { stopT1Timers(); renderTab1(); }, 1000);
+        };
+        step();
+      });
+      document.getElementById('t1CycleBtn').addEventListener('click', () => {
+        if (app.t1CycleTimer) { stopT1Timers(); return; }
+        document.getElementById('t1CycleBtn').textContent = '■ Stop';
+        let i = 0; const cs = [[0,0],[0,1],[1,0],[1,1]];
+        app.t1CycleTimer = setInterval(() => { app.t1In.A = cs[i][0]; app.t1In.B = cs[i][1]; renderTab1(); i = (i+1)%4; }, 900);
+      });
+
+      // Tab 2 events
+      document.getElementById('t2KmapPreset').addEventListener('change', (e) => {
+        const p = e.target.value;
+        if (p === 'maj') app.t2Cells = [0,0,0,1,0,1,1,1];
+        else if (p === 'odd') app.t2Cells = [0,1,1,0,1,0,0,1];
+        else if (p === 'prime') app.t2Cells = [0,0,1,1,0,1,0,1];
+        else if (p === 'mux') app.t2Cells = [0,1,0,1,0,0,1,1];
+        else app.t2Cells = [0,0,0,0,0,0,0,0];
+        completeMission('m2'); renderTab2();
+      });
+      document.getElementById('t2SynthSop').addEventListener('click', () => { app.t2Form='SOP'; document.getElementById('t2SynthSop').classList.add('active'); document.getElementById('t2SynthPos').classList.remove('active'); renderTab2(); });
+      document.getElementById('t2SynthPos').addEventListener('click', () => { app.t2Form='POS'; document.getElementById('t2SynthPos').classList.add('active'); document.getElementById('t2SynthSop').classList.remove('active'); renderTab2(); });
+      document.querySelectorAll('#t2StageSeg button').forEach(b => b.addEventListener('click', () => {
+        app.t2Stage = +b.dataset.st;
+        document.querySelectorAll('#t2StageSeg button').forEach(x => x.classList.toggle('active', x === b));
+        renderTab2();
+      }));
+      ['A','B','C'].forEach(k => document.getElementById('t2In'+k).addEventListener('click', () => { playClick(); app.t2In[k] = app.t2In[k]?0:1; renderTab2(); }));
+
+      // Tab 3 events
+      document.querySelectorAll('#t3SubNav .pill').forEach(b => b.addEventListener('click', () => {
+        app.t3Sub = b.dataset.sub;
+        document.querySelectorAll('#t3SubNav .pill').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('t3SubBlocks').classList.toggle('hidden', app.t3Sub !== 'blocks');
+        document.getElementById('t3SubCmos').classList.toggle('hidden', app.t3Sub !== 'cmos');
+        document.getElementById('t3SubIc74').classList.toggle('hidden', app.t3Sub !== 'ic74');
+        renderTab3();
+      }));
+      document.querySelectorAll('#t3BlockBar .pill').forEach(b => b.addEventListener('click', () => {
+        app.t3Block = b.dataset.blk;
+        document.querySelectorAll('#t3BlockBar .pill').forEach(x => x.classList.toggle('active', x === b));
+        renderTab3();
+      }));
+      document.getElementById('t3CmosA').addEventListener('click', () => { playClick(); app.t3CmosIn.A = app.t3CmosIn.A?0:1; completeMission('m3'); renderTab3(); });
+      document.getElementById('t3CmosB').addEventListener('click', () => { playClick(); app.t3CmosIn.B = app.t3CmosIn.B?0:1; completeMission('m3'); renderTab3(); });
+      document.getElementById('t3CtrlNand').addEventListener('click', () => { app.t3CtrlBasis='NAND'; document.getElementById('t3CtrlNand').classList.add('active'); document.getElementById('t3CtrlNor').classList.remove('active'); renderTab3(); });
+      document.getElementById('t3CtrlNor').addEventListener('click', () => { app.t3CtrlBasis='NOR'; document.getElementById('t3CtrlNor').classList.add('active'); document.getElementById('t3CtrlNand').classList.remove('active'); renderTab3(); });
+      document.getElementById('t3CtrlEnBtn').addEventListener('click', () => { playClick(); app.t3CtrlEn = app.t3CtrlEn?0:1; renderTab3(); });
+      document.getElementById('t3CtrlABtn').addEventListener('click', () => { playClick(); app.t3CtrlA = app.t3CtrlA?0:1; renderTab3(); });
+      document.getElementById('t3AlgNand').addEventListener('click', () => { app.t3AlgBasis='NAND'; document.getElementById('t3AlgNand').classList.add('active'); document.getElementById('t3AlgNor').classList.remove('active'); renderTab3(); });
+      document.getElementById('t3AlgNor').addEventListener('click', () => { app.t3AlgBasis='NOR'; document.getElementById('t3AlgNor').classList.add('active'); document.getElementById('t3AlgNand').classList.remove('active'); renderTab3(); });
+      ['A','B','C'].forEach(k => document.getElementById('t3Alg'+k).addEventListener('click', () => { playClick(); app.t3AlgIn[k] = app.t3AlgIn[k]?0:1; renderTab3(); }));
+
+      // Tab 4 events
+      document.querySelectorAll('#t4ModeBar .pill').forEach(b => b.addEventListener('click', () => {
+        app.t4Mode = b.dataset.mode; app.t4Fix = false; document.getElementById('t4FixToggle').checked = false;
+        document.querySelectorAll('#t4ModeBar .pill').forEach(x => x.classList.toggle('active', x === b));
+        renderTab4();
+      }));
+      document.getElementById('t4DelaySlider').addEventListener('input', (e) => { app.t4Delay = +e.target.value; renderTab4(); });
+      document.getElementById('t4FixToggle').addEventListener('change', (e) => { app.t4Fix = e.target.checked; if (app.t4Fix) completeMission('m4'); renderTab4(); });
+      document.getElementById('t4FaultCirc').addEventListener('change', (e) => { app.t4FaultCirc = e.target.value; renderTab4(); });
+      document.getElementById('t4FaultGate').addEventListener('change', (e) => { app.t4FaultGate = e.target.value; renderTab4(); });
+      document.getElementById('t4Sa0Btn').addEventListener('click', () => { app.t4FaultType=0; document.getElementById('t4Sa0Btn').classList.add('active'); document.getElementById('t4Sa1Btn').classList.remove('active'); renderTab4(); });
+      document.getElementById('t4Sa1Btn').addEventListener('click', () => { app.t4FaultType=1; document.getElementById('t4Sa1Btn').classList.add('active'); document.getElementById('t4Sa0Btn').classList.remove('active'); renderTab4(); });
+
+      // Tab 5 events
+      document.getElementById('t5ChallengeSelect').addEventListener('change', (e) => { app.t5Challenge = e.target.value; renderTab5(); });
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        playClick(); saveT5Snap();
+        const i = app.t5Gates.length;
+        app.t5Gates.push({ id:`G${app.t5NextNum++}`, type:b.dataset.add, x:216 + (i%3)*144, y:72 + (Math.floor(i/3)%3)*120 });
+        renderTab5();
+      }));
+      document.getElementById('t5ClkToggle').addEventListener('click', (e) => {
+        if (app.t5ClkTimer) { clearInterval(app.t5ClkTimer); app.t5ClkTimer = null; e.target.textContent = 'CLK: OFF'; }
+        else { e.target.textContent = 'CLK: ON'; app.t5ClkTimer = setInterval(() => { app.t5In.CLK = app.t5In.CLK?0:1; if (app.activeTab==='tab5') renderTab5(); }, 800); }
+      });
+      document.getElementById('t5VerifyBtn').addEventListener('click', verifyT5);
+      document.getElementById('t5LoadPresetBtn').addEventListener('click', loadT5Optimal);
+      document.getElementById('t5UndoBtn').addEventListener('click', () => {
+        if (!app.t5History.length) return;
+        const s = app.t5History.pop(); app.t5Gates = s.g; app.t5Wires = s.w; app.t5NextNum = s.n;
+        document.getElementById('t5UndoBtn').disabled = !app.t5History.length; renderTab5();
+      });
+      document.getElementById('t5ClearBtn').addEventListener('click', () => { saveT5Snap(); app.t5Gates=[]; app.t5Wires=[]; app.t5NextNum=1; app.t5WiringFrom=null; renderTab5(); });
+
+      // JSON Modal
+      document.getElementById('t5JsonBtn').addEventListener('click', () => {
+        document.getElementById('jsonTextarea').value = JSON.stringify({ challenge:app.t5Challenge, gates:app.t5Gates, wires:app.t5Wires }, null, 2);
+        document.getElementById('jsonModal').classList.remove('hidden');
+      });
+      document.getElementById('closeJsonModal').addEventListener('click', () => document.getElementById('jsonModal').classList.add('hidden'));
+      document.getElementById('copyJsonBtn').addEventListener('click', (e) => copyText(document.getElementById('jsonTextarea').value, e.target));
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        try {
+          const d = JSON.parse(document.getElementById('jsonTextarea').value);
+          if (Array.isArray(d.gates) && Array.isArray(d.wires)) {
+            saveT5Snap(); app.t5Gates = d.gates; app.t5Wires = d.wires; app.t5NextNum = d.gates.length + 1;
+            document.getElementById('jsonModal').classList.add('hidden'); renderTab5();
+          }
+        } catch (e) {}
+      });
+
+      const t5Svg = document.getElementById('t5Svg');
+      t5Svg.addEventListener('pointermove', (e) => {
+        const pt = getSvgPt(t5Svg, e.clientX, e.clientY); app.t5Mouse = pt;
+        if (app.t5Dragging) {
+          const g = app.t5Gates.find(x => x.id === app.t5Dragging.id);
+          if (g) {
+            g.x = Math.round(Math.max(130, Math.min(640, pt.x - app.t5Dragging.ox)) / 12) * 12;
+            g.y = Math.round(Math.max(20, Math.min(390, pt.y - app.t5Dragging.oy)) / 12) * 12;
+            renderTab5();
+          }
+        } else if (app.t5WiringFrom) renderTab5();
+      });
+      window.addEventListener('pointerup', () => { app.t5Dragging = null; });
+      t5Svg.addEventListener('click', () => { if (app.t5WiringFrom) { app.t5WiringFrom = null; renderTab5(); } });
+
+      // Tab 6 events
+      document.getElementById('t6PrevBtn').addEventListener('click', () => { if (app.t6Idx > 0) { app.t6Idx--; renderTab6(); } });
+      document.getElementById('t6NextBtn').addEventListener('click', () => { if (app.t6Idx < QUIZ_QS.length - 1) { app.t6Idx++; renderTab6(); } });
+      document.getElementById('t6RestartBtn').addEventListener('click', () => { app.t6Idx = 0; app.t6Answers = {}; renderTab6(); });
+
+      // Initial render
+      renderTab1();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroJet 3D Master Lab — Turbojet &amp; Propulsion Engineering Simulator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #060a13;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #060a13; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #060a13;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    .glass-panel {
+      background: rgba(11, 18, 33, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+
+    .nav-tab {
+      transition: all 0.15s ease;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-tab.active {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .pill-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    @keyframes pulseCrimson {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      50% { box-shadow: 0 0 14px 3px rgba(244, 63, 94, 0.85); }
+    }
+    .surge-pulse { animation: pulseCrimson 0.9s infinite; }
+
+    .formula-card {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- ==================== TOP AEROSPACE HUD HEADER ==================== -->
+  <header class="bg-[#090f1d] border-b border-slate-800 shrink-0 z-30">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 via-sky-500 to-orange-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight text-white leading-none">
+            AeroJet <span class="text-cyan-400">3D Master Lab</span>
+          </h1>
+          <p class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mt-0.5">
+            Turbojet &amp; Propulsion Engineering Simulator
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Status Badges -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span id="badge-nozzle" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300">
+          SUBSONIC NOZZLE
+        </span>
+        <span id="badge-ab" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-slate-700 bg-slate-800/80 text-slate-400">
+          AB: OFF
+        </span>
+        <span id="badge-bleed" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-slate-700 bg-slate-800/80 text-slate-400">
+          BLEED β: 0%
+        </span>
+        <span id="badge-tit" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300">
+          TIT: 1450 K
+        </span>
+        <span id="badge-surge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border border-rose-500 bg-rose-600/30 text-rose-200 surge-pulse">
+          ⚠ SURGE / STALL WARNING
+        </span>
+      </div>
+
+      <!-- Quick KPI Summary -->
+      <div class="hidden xl:flex items-center gap-3 font-mono text-xs bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1">
+        <div><span class="text-slate-400 text-[10px]">F:</span> <span id="hdr-thrust" class="font-bold text-cyan-400">0.0</span> <span class="text-[10px] text-slate-500">kN</span></div>
+        <div class="w-px h-3.5 bg-slate-700"></div>
+        <div><span class="text-slate-400 text-[10px]">TSFC:</span> <span id="hdr-tsfc" class="font-bold text-emerald-400">0.0</span> <span class="text-[10px] text-slate-500">g/kN·s</span></div>
+        <div class="w-px h-3.5 bg-slate-700"></div>
+        <div><span class="text-slate-400 text-[10px]">η₀:</span> <span id="hdr-etao" class="font-bold text-violet-400">0.0%</span></div>
+      </div>
+    </div>
+
+    <!-- 5 Main Module Tabs -->
+    <nav class="flex items-center overflow-x-auto border-t border-slate-800/80 bg-[#070c18] px-2">
+      <button data-module="mod-3d" class="nav-tab active px-3.5 py-2 text-xs font-semibold text-slate-300 whitespace-nowrap">
+        1. 3D Engine &amp; Live Cycle
+      </button>
+      <button data-module="mod-thermo" class="nav-tab px-3.5 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+        2. Thermodynamics &amp; Nozzle Lab
+      </button>
+      <button data-module="mod-map" class="nav-tab px-3.5 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+        3. Compressor Map &amp; Sweeps
+      </button>
+      <button data-module="mod-stage" class="nav-tab px-3.5 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+        4. Axial Stage &amp; Velocity Triangles
+      </button>
+      <button data-module="mod-mastery" class="nav-tab px-3.5 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+        5. Scenarios, Comparison &amp; Mastery Quiz
+      </button>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <div class="flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: 3D ENGINE & LIVE CYCLE                                       -->
+    <!-- =================================================================== -->
+    <section id="mod-3d" class="module-pane flex flex-col lg:flex-row w-full h-full">
+      <!-- Left/Center: 3D Viewport + Bottom Telemetry Strip -->
+      <div class="flex-1 flex flex-col min-w-0 min-h-0 relative">
+        <div id="viewport-container" class="relative flex-1 min-h-[260px] bg-[#060a13] overflow-hidden">
+          <canvas id="three-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Top-Left 3D Controls -->
+          <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-24px)]">
+            <div class="glass-panel rounded-xl p-1 flex items-center gap-1">
+              <button data-view="cutaway" class="view-btn pill-btn active px-2 py-1 rounded-lg border border-slate-700 text-[11px] font-medium text-slate-300">Cutaway</button>
+              <button data-view="full" class="view-btn pill-btn px-2 py-1 rounded-lg border border-slate-700 text-[11px] font-medium text-slate-300">Full</button>
+              <button data-view="xray" class="view-btn pill-btn px-2 py-1 rounded-lg border border-slate-700 text-[11px] font-medium text-slate-300">X-Ray</button>
+            </div>
+            <div class="glass-panel rounded-xl p-1 flex items-center gap-1">
+              <button id="btn-play" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200">⏸ Pause</button>
+              <button id="btn-reset-cam" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200">⟲ Reset View</button>
+              <button id="btn-surge-demo" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/50 text-[11px] font-semibold text-rose-300">⚠ Surge Demo</button>
+            </div>
+          </div>
+
+          <!-- Surge Banner Overlay -->
+          <div id="surge-overlay" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-200 font-mono text-xs font-bold shadow-xl surge-pulse">
+            ⚠ COMPRESSOR SURGE DETECTED — AXISYMMETRIC FLOW REVERSAL
+          </div>
+
+          <!-- Thermal Color Legend -->
+          <div class="absolute top-3 right-3 z-20 glass-panel rounded-xl px-2.5 py-2 hidden md:flex flex-col gap-1 pointer-events-none text-[10px]">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Airflow Thermal Map</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Ambient / Intake (0→02)</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-yellow-300"></span> Compressed (02→03)</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Combustor / Turb (04→05)</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-200"></span> Cooling Bleed / Reheat</div>
+          </div>
+
+          <!-- Component Inspector Card -->
+          <div id="inspector-card" class="hidden absolute bottom-12 left-3 z-20 glass-panel rounded-xl p-3.5 w-80 max-w-[calc(100%-24px)] border-cyan-500/50 shadow-2xl">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <span id="insp-station" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Station 02→03</span>
+                <h3 id="insp-title" class="text-sm font-bold text-white mt-1">Axial Compressor</h3>
+              </div>
+              <button id="insp-close" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded hover:bg-slate-700">✕</button>
+            </div>
+            <p id="insp-desc" class="text-[11px] text-slate-300 leading-relaxed mb-2"></p>
+            <div class="grid grid-cols-3 gap-1.5 mb-2 font-mono">
+              <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-800">
+                <div class="text-[9px] text-slate-400">TEMP</div>
+                <div id="insp-t" class="text-xs font-bold text-amber-400">-- K</div>
+              </div>
+              <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-800">
+                <div class="text-[9px] text-slate-400">PRESS</div>
+                <div id="insp-p" class="text-xs font-bold text-cyan-400">-- kPa</div>
+              </div>
+              <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-800">
+                <div class="text-[9px] text-slate-400">VEL</div>
+                <div id="insp-v" class="text-xs font-bold text-orange-400">-- m/s</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2">
+              <span class="font-bold">Engineering Note:</span> <span id="insp-takeaway"></span>
+            </div>
+          </div>
+
+          <!-- Bottom Component Highlight Strip -->
+          <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 flex-wrap justify-center max-w-[calc(100%-16px)]">
+            <button data-comp="intake" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Intake</button>
+            <button data-comp="compressor" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Compressor</button>
+            <button data-comp="diffuser" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Diffuser</button>
+            <button data-comp="combustor" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Combustor</button>
+            <button data-comp="injectors" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Injectors</button>
+            <button data-comp="bleed" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Cooling Bleed</button>
+            <button data-comp="turbine" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Turbine</button>
+            <button data-comp="shaft" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Shaft</button>
+            <button data-comp="afterburner" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Afterburner</button>
+            <button data-comp="nozzle" class="comp-btn px-2 py-0.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300">Nozzle</button>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Strip + Substituted Thrust Equation -->
+        <div class="bg-[#0a1120] border-t border-slate-800 px-3 py-2 shrink-0 space-y-1.5">
+          <div class="grid grid-cols-5 lg:grid-cols-10 gap-1.5 font-mono">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">NET THRUST</div>
+              <div class="text-xs font-bold text-cyan-400"><span id="tel-f">0.0</span> kN</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">MOM. THRUST</div>
+              <div class="text-xs font-bold text-sky-300"><span id="tel-fm">0.0</span> kN</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">PRESS. THRUST</div>
+              <div class="text-xs font-bold text-orange-400"><span id="tel-fp">0.0</span> kN</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">SPEC. THRUST</div>
+              <div class="text-xs font-bold text-indigo-300"><span id="tel-fs">0</span> N·s/kg</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">Vₑ / Mₑ</div>
+              <div class="text-xs font-bold text-amber-400"><span id="tel-ve">0</span> / <span id="tel-me">0.0</span></div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">TSFC</div>
+              <div class="text-xs font-bold text-emerald-400"><span id="tel-tsfc">0.0</span></div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">η_th / η_p</div>
+              <div class="text-xs font-bold text-violet-300"><span id="tel-etath">0</span>/<span id="tel-etap">0</span>%</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">OVERALL η₀</div>
+              <div class="text-xs font-bold text-fuchsia-400"><span id="tel-etao">0.0</span>%</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">P₀₂/P₀ₐ</div>
+              <div class="text-xs font-bold text-teal-300"><span id="tel-rec">1.00</span></div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+              <div class="text-[9px] text-slate-400">A/F RATIO</div>
+              <div class="text-xs font-bold text-yellow-300"><span id="tel-af">55</span>:1</div>
+            </div>
+          </div>
+          <div class="bg-[#060a13] border border-slate-800/90 rounded-lg px-2.5 py-1 font-mono text-[10px] text-slate-300 truncate">
+            <span class="text-cyan-400 font-bold">F = [ṁₑVₑ − ṁₐV₀] + (Pₑ − Pₐ)Aₑ :</span>
+            <span id="tel-eq-live"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Dock: Grouped Control Panel -->
+      <aside class="w-full lg:w-[370px] xl:w-[395px] bg-[#0b1222] border-t lg:border-t-0 lg:border-l border-slate-800 overflow-y-auto p-3 space-y-2.5 shrink-0">
+        <!-- Group 1: Flight & Intake -->
+        <details open class="bg-slate-900/65 border border-slate-800 rounded-xl overflow-hidden">
+          <summary class="px-3 py-2 text-xs font-bold text-cyan-400 cursor-pointer hover:bg-slate-800/50">
+            1. Flight Conditions &amp; Supersonic Intake
+          </summary>
+          <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-slate-800 text-xs">
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Altitude (h)</span><span class="font-mono font-bold text-indigo-300"><span id="v-alt">0</span> m (<span id="v-isa">288K</span>)</span></div>
+              <input id="sl-alt" type="range" min="0" max="18000" step="500" value="0" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Flight Mach (M₀)</span><span class="font-mono font-bold text-violet-300">M <span id="v-mach">0.00</span> (<span id="v-v0">0</span> m/s)</span></div>
+              <input id="sl-mach" type="range" min="0" max="2.5" step="0.05" value="0" />
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 mb-1">Intake Architecture</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button data-intake="pitot" class="intake-btn pill-btn active py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Subsonic Pitot</button>
+                <button data-intake="normal" class="intake-btn pill-btn py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Normal Shock</button>
+                <button data-intake="oblique" class="intake-btn pill-btn py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Multi-Oblique</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 2: Core Engine -->
+        <details open class="bg-slate-900/65 border border-slate-800 rounded-xl overflow-hidden">
+          <summary class="px-3 py-2 text-xs font-bold text-emerald-400 cursor-pointer hover:bg-slate-800/50">
+            2. Core Turbomachinery &amp; Combustor
+          </summary>
+          <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-slate-800 text-xs">
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Pressure Ratio (r_p)</span><span class="font-mono font-bold text-emerald-400"><span id="v-rp">12.0</span> : 1 (opt: <span id="v-rpopt">--</span>)</span></div>
+              <input id="sl-rp" type="range" min="2" max="30" step="0.5" value="12" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Turbine Inlet Temp (T₀₄)</span><span class="font-mono font-bold text-amber-400"><span id="v-tit">1450</span> K (Lim: <span id="v-titlim">1650</span>K)</span></div>
+              <input id="sl-tit" type="range" min="900" max="1900" step="10" value="1450" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Throttle / RPM (%)</span><span class="font-mono font-bold text-cyan-300"><span id="v-rpm">92</span>%</span></div>
+              <input id="sl-rpm" type="range" min="40" max="105" step="1" value="92" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Ref Sea-Level Airflow</span><span class="font-mono font-bold text-sky-300"><span id="v-mref">70</span> kg/s (Actual: <span id="v-ma">64.4</span>)</span></div>
+              <input id="sl-mref" type="range" min="20" max="120" step="2" value="70" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 3: Nozzle & Afterburner -->
+        <details open class="bg-slate-900/65 border border-slate-800 rounded-xl overflow-hidden">
+          <summary class="px-3 py-2 text-xs font-bold text-orange-400 cursor-pointer hover:bg-slate-800/50">
+            3. Exhaust Nozzle &amp; Afterburner (Reheat)
+          </summary>
+          <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-slate-800 text-xs">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-noz="conv" class="noz-btn pill-btn active py-1 rounded-lg border border-slate-700 text-[11px] font-semibold">Convergent</button>
+              <button data-noz="cd" class="noz-btn pill-btn py-1 rounded-lg border border-slate-700 text-[11px] font-semibold">Conv–Div (C-D)</button>
+            </div>
+            <div id="cd-ar-wrap" class="opacity-40 pointer-events-none transition">
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">C-D Area Ratio (Aₑ/A*)</span><span class="font-mono font-bold text-orange-300"><span id="v-ar">1.80</span></span></div>
+              <input id="sl-ar" type="range" min="1.05" max="3.5" step="0.05" value="1.8" />
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+              <span class="text-slate-300 font-semibold">Afterburner (Reheat)</span>
+              <button id="btn-ab-toggle" class="px-3 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300">OFF</button>
+            </div>
+            <div id="ab-slider-wrap" class="opacity-40 pointer-events-none transition">
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Reheat Temp (T₀₆)</span><span class="font-mono font-bold text-orange-300"><span id="v-t06">1950</span> K</span></div>
+              <input id="sl-t06" type="range" min="1400" max="2200" step="25" value="1950" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 4: Advanced Real-Cycle Physics -->
+        <details class="bg-slate-900/65 border border-slate-800 rounded-xl overflow-hidden">
+          <summary class="px-3 py-2 text-xs font-bold text-violet-400 cursor-pointer hover:bg-slate-800/50">
+            4. Gas Model, Polytropic Eff. &amp; Cooling Bleed
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2.5 border-t border-slate-800 text-[11px]">
+            <!-- Gas Property Model -->
+            <div>
+              <div class="text-slate-400 mb-1">Gas Property Model</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button data-gas="variable" class="gas-btn pill-btn active py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Variable Hot-Gas</button>
+                <button data-gas="cold" class="gas-btn pill-btn py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Cold-Air Standard</button>
+              </div>
+            </div>
+
+            <!-- Efficiency Mode -->
+            <div>
+              <div class="text-slate-400 mb-1">Efficiency Definition</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button data-eff="isentropic" class="eff-btn pill-btn active py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Isentropic (η_c, η_t)</button>
+                <button data-eff="polytropic" class="eff-btn pill-btn py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Polytropic (η_pc, η_pt)</button>
+              </div>
+            </div>
+
+            <!-- Cooling Bleed -->
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-cyan-300 font-semibold">Turbine Cooling Bleed (β)</span><span class="font-mono font-bold text-cyan-300"><span id="v-bleed">0</span>%</span></div>
+              <input id="sl-bleed" type="range" min="0" max="12" step="1" value="0" />
+            </div>
+
+            <!-- Component Efficiencies -->
+            <div class="space-y-2 pt-1 border-t border-slate-800">
+              <div><div class="flex justify-between"><span>Diffuser η_d</span><span class="font-mono text-cyan-300" id="v-etad">0.95</span></div><input id="sl-etad" type="range" min="0.80" max="1.00" step="0.01" value="0.95" /></div>
+              <div><div class="flex justify-between"><span id="lbl-ec">Compressor η_c</span><span class="font-mono text-cyan-300" id="v-etac">0.86</span></div><input id="sl-etac" type="range" min="0.72" max="1.00" step="0.01" value="0.86" /></div>
+              <div><div class="flex justify-between"><span>Burner ΔP_b (%)</span><span class="font-mono text-cyan-300" id="v-dpb">4.0%</span></div><input id="sl-dpb" type="range" min="0" max="10" step="0.5" value="4" /></div>
+              <div><div class="flex justify-between"><span id="lbl-et">Turbine η_t</span><span class="font-mono text-cyan-300" id="v-etat">0.89</span></div><input id="sl-etat" type="range" min="0.75" max="1.00" step="0.01" value="0.89" /></div>
+              <div><div class="flex justify-between"><span>Nozzle η_n</span><span class="font-mono text-cyan-300" id="v-etan">0.96</span></div><input id="sl-etan" type="range" min="0.85" max="1.00" step="0.01" value="0.96" /></div>
+            </div>
+          </div>
+        </details>
+      </aside>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: THERMODYNAMICS & NOZZLE LAB                                  -->
+    <!-- =================================================================== -->
+    <section id="mod-thermo" class="module-pane hidden w-full h-full overflow-y-auto p-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">Brayton T–s Diagram (Real vs. Ideal + Reheat)</h3>
+            <span class="text-[10px] font-mono text-slate-400">Solid: Real · Dash: Ideal · Red: TIT Limit</span>
+          </div>
+          <canvas id="chart-ts" class="w-full h-60 rounded-lg bg-[#060a13]"></canvas>
+        </div>
+
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">Brayton P–v Diagram</h3>
+            <span class="text-[10px] font-mono text-slate-400">Stations 02 → 03 → 04 → (06) → e</span>
+          </div>
+          <canvas id="chart-pv" class="w-full h-60 rounded-lg bg-[#060a13]"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Axial Station Profile -->
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">Axial Station Profile (T, P, V, Mach)</h3>
+            <div class="flex gap-2 text-[10px] font-mono">
+              <span class="text-amber-400">■ T</span>
+              <span class="text-cyan-400">■ P</span>
+              <span class="text-orange-400">■ V</span>
+              <span class="text-violet-400">■ M</span>
+            </div>
+          </div>
+          <canvas id="chart-axial" class="w-full h-56 rounded-lg bg-[#060a13]"></canvas>
+        </div>
+
+        <!-- Polytropic vs Isentropic Analyzer -->
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-white">Polytropic vs. Isentropic Efficiency Analyzer</h3>
+            <span id="poly-summary" class="text-[10px] font-mono text-cyan-300"></span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-2">Demonstrates Compressor Preheat Effect (η_c &lt; η_pc) &amp; Turbine Reheat Factor (η_t &gt; η_pt) vs. r_p.</p>
+          <canvas id="chart-poly" class="w-full h-52 rounded-lg bg-[#060a13]"></canvas>
+        </div>
+      </div>
+
+      <!-- C-D Nozzle Axial Flow & Shock Visualizer -->
+      <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Nozzle Axial Flow &amp; Internal Normal Shock Visualizer</h3>
+            <p class="text-[11px] text-slate-400">Static Pressure Ratio (P/P₀₆) and Mach Number from Nozzle Inlet → Throat (x*) → Exit (xₑ).</p>
+          </div>
+          <span id="noz-diag-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-slate-800 text-cyan-300 border border-slate-700">Regime</span>
+        </div>
+        <canvas id="chart-nozzle" class="w-full h-56 rounded-lg bg-[#060a13]"></canvas>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: COMPRESSOR MAP & PARAMETRIC SWEEPS                           -->
+    <!-- =================================================================== -->
+    <section id="mod-map" class="module-pane hidden w-full h-full overflow-y-auto p-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Compressor Map -->
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Axial Compressor Performance Map</h3>
+              <p class="text-[11px] text-slate-400">Pressure Ratio vs. Corrected Mass Flow — Surge Line &amp; Stall Margin</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="map-surge-margin" class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">SM: 24%</span>
+              <button id="btn-map-surge" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/50 text-[11px] font-semibold text-rose-300">Trigger Surge</button>
+            </div>
+          </div>
+          <canvas id="chart-comp-map" class="w-full h-72 rounded-lg bg-[#060a13]"></canvas>
+        </div>
+
+        <!-- 5-Mode Parametric Sweep Plotter -->
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+            <h3 class="text-sm font-bold text-white">Parametric Sweep Plotter</h3>
+            <div class="flex flex-wrap gap-1">
+              <button data-sweep="rp" class="sweep-btn pill-btn active px-2 py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">r_p (Optimum)</button>
+              <button data-sweep="mach" class="sweep-btn pill-btn px-2 py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Mach &amp; Intake</button>
+              <button data-sweep="alt" class="sweep-btn pill-btn px-2 py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Altitude</button>
+              <button data-sweep="bleed" class="sweep-btn pill-btn px-2 py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">Bleed β</button>
+              <button data-sweep="ar" class="sweep-btn pill-btn px-2 py-1 rounded-lg border border-slate-700 text-[10px] font-semibold">C-D Aₑ/A*</button>
+            </div>
+          </div>
+          <canvas id="chart-sweep" class="w-full h-72 rounded-lg bg-[#060a13]"></canvas>
+          <p id="sweep-note" class="text-[11px] text-slate-300 mt-2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: AXIAL STAGE & VELOCITY TRIANGLES LAB                         -->
+    <!-- =================================================================== -->
+    <section id="mod-stage" class="module-pane hidden w-full h-full overflow-y-auto p-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Controls -->
+        <div class="lg:col-span-4 bg-[#0b1222] border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-cyan-400">Axial Stage Parameters</h3>
+            <button id="btn-stage-sym" class="px-2 py-1 rounded-lg bg-violet-500/20 border border-violet-500/50 text-[10px] font-bold text-violet-300">R = 0.5 Symmetric</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-stype="compressor" class="stype-btn pill-btn active py-1.5 rounded-lg border border-slate-700 text-xs font-semibold">Axial Compressor</button>
+            <button data-stype="turbine" class="stype-btn pill-btn py-1.5 rounded-lg border border-slate-700 text-xs font-semibold">Axial Turbine</button>
+          </div>
+
+          <div class="space-y-2.5 text-xs pt-1">
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Mean Blade Speed (U)</span><span class="font-mono font-bold text-cyan-300"><span id="sv-u">300</span> m/s</span></div>
+              <input id="ss-u" type="range" min="150" max="450" step="10" value="300" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Flow Coefficient (φ = Cₐ/U)</span><span class="font-mono font-bold text-sky-300"><span id="sv-phi">0.55</span> (Cₐ: <span id="sv-ca">165</span> m/s)</span></div>
+              <input id="ss-phi" type="range" min="0.30" max="0.90" step="0.02" value="0.55" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Stage Loading (ψ = Δh₀/U²)</span><span class="font-mono font-bold text-amber-300"><span id="sv-psi">0.38</span></span></div>
+              <input id="ss-psi" type="range" min="0.20" max="2.20" step="0.02" value="0.38" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Degree of Reaction (R)</span><span class="font-mono font-bold text-violet-300"><span id="sv-r">0.50</span></span></div>
+              <input id="ss-r" type="range" min="0.00" max="1.00" step="0.05" value="0.50" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">Work-Done Factor (Ω)</span><span class="font-mono font-bold text-emerald-300"><span id="sv-omega">0.88</span></span></div>
+              <input id="ss-omega" type="range" min="0.80" max="1.00" step="0.01" value="0.88" />
+            </div>
+          </div>
+
+          <!-- Euler Equation Readout -->
+          <div class="bg-[#060a13] border border-slate-800 rounded-xl p-3 font-mono text-[11px] space-y-1.5">
+            <div class="text-cyan-400 font-bold">Euler's Turbomachinery Equation</div>
+            <div class="text-slate-300">w = Ω · U · |C_w2 − C_w1|</div>
+            <div id="stage-euler-live" class="text-white font-bold"></div>
+            <div id="stage-pr-live" class="text-emerald-400"></div>
+            <div id="stage-angles-live" class="text-[10px] text-slate-400 pt-1 border-t border-slate-800"></div>
+          </div>
+
+          <div id="stage-reaction-note" class="text-[11px] text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 leading-relaxed"></div>
+        </div>
+
+        <!-- Visualizers: Velocity Triangles + 2D Blade Cascade -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-sm font-bold text-white">Inlet &amp; Outlet Velocity Triangles</h3>
+              <div class="flex gap-3 text-[10px] font-mono">
+                <span class="text-cyan-400">━━ Absolute (C₁, C₂)</span>
+                <span class="text-amber-400">━━ Relative (W₁, W₂)</span>
+                <span class="text-emerald-400">━━ Blade Speed (U)</span>
+              </div>
+            </div>
+            <canvas id="chart-vel-tri" class="w-full h-64 rounded-lg bg-[#060a13]"></canvas>
+          </div>
+
+          <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-white">Adaptive 2D Rotor &amp; Stator Blade Cascade Cross-Section</h3>
+              <span class="text-[10px] font-mono text-slate-400">Camber angles dynamically track β₁→β₂ (Rotor) &amp; α₂→α₁ (Stator)</span>
+            </div>
+            <canvas id="chart-cascade" class="w-full h-56 rounded-lg bg-[#060a13]"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: SCENARIOS, COMPARISON & MASTERY QUIZ                         -->
+    <!-- =================================================================== -->
+    <section id="mod-mastery" class="module-pane hidden w-full h-full overflow-y-auto p-4 space-y-5">
+      <!-- 8 Standard Scenario Presets -->
+      <div>
+        <h3 class="text-sm font-bold text-white mb-2">8 One-Click Standard Propulsion Scenarios</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button data-sc="takeoff" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-cyan-400">1. Sea-Level Static Takeoff</div>
+            <div class="text-[10px] text-slate-400 mt-1">h=0m, M₀=0, r_p=12 · Static η_p=0%, max static thrust.</div>
+          </button>
+          <button data-sc="opt_rp" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-violet-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-violet-400">2. Optimum Pressure Ratio</div>
+            <div class="text-[10px] text-slate-400 mt-1">Ideal cycle at r_p,opt where T₀₃ = √(T₀₂·T₀₄).</div>
+          </button>
+          <button data-sc="choked_conv" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-amber-400">3. Choked Convergent Nozzle</div>
+            <div class="text-[10px] text-slate-400 mt-1">Under-expanded Mₑ=1 with non-zero (Pₑ−Pₐ)Aₑ pressure thrust.</div>
+          </button>
+          <button data-sc="supersonic_intake" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-sky-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-sky-400">4. Supersonic Cruise (M₀=2.0)</div>
+            <div class="text-[10px] text-slate-400 mt-1">Multi-oblique shock intake &amp; C-D nozzle at 14 km altitude.</div>
+          </button>
+          <button data-sc="cd_shock" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-rose-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-rose-400">5. C-D Internal Normal Shock</div>
+            <div class="text-[10px] text-slate-400 mt-1">Over-expanded C-D nozzle (Aₑ/A*=3.2) forming an internal shock disk.</div>
+          </button>
+          <button data-sc="afterburner" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-orange-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-orange-400">6. Afterburner Combat Boost</div>
+            <div class="text-[10px] text-slate-400 mt-1">Reheat to 2100 K — massive thrust gain vs. TSFC penalty.</div>
+          </button>
+          <button data-sc="bleed" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-teal-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-teal-400">7. High-TIT + Cooling Bleed</div>
+            <div class="text-[10px] text-slate-400 mt-1">β=8% cooling bypass enabling 1780 K TIT safely.</div>
+          </button>
+          <button data-sc="surge" class="sc-btn text-left bg-[#0b1222] hover:bg-slate-800 border border-slate-800 hover:border-rose-500/60 rounded-xl p-3 transition">
+            <div class="text-xs font-bold text-rose-300">8. Compressor Surge Demo</div>
+            <div class="text-[10px] text-slate-400 mt-1">High r_p at low RPM triggering 3D flow-reversal pulses.</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Comparison Table & Formula Reference -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4 space-y-3 overflow-x-auto">
+          <h3 class="text-sm font-bold text-white">Gas Turbine Engine Architecture Comparison</h3>
+          <table class="w-full text-[11px] text-left">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-700">
+                <th class="py-1.5 pr-2">Engine</th>
+                <th class="py-1.5 pr-2">Bypass</th>
+                <th class="py-1.5 pr-2">Mach</th>
+                <th class="py-1.5">Propulsion Principle &amp; Use</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr class="bg-orange-500/10"><td class="py-2 pr-2 font-bold text-orange-400">Turbojet</td><td class="py-2 pr-2 font-mono">0:1</td><td class="py-2 pr-2 font-mono">0.9–2.5</td><td class="py-2">All air passes through core; high Vₑ, compact frontal area; supersonic flight.</td></tr>
+              <tr><td class="py-2 pr-2 font-bold text-cyan-400">Turbofan</td><td class="py-2 pr-2 font-mono">0.5–12:1</td><td class="py-2 pr-2 font-mono">0.75–1.8</td><td class="py-2">Large fan moves high mass flow at lower Vₑ; high η_p, low TSFC &amp; noise.</td></tr>
+              <tr><td class="py-2 pr-2 font-bold text-emerald-400">Turboprop</td><td class="py-2 pr-2 font-mono">50–100:1*</td><td class="py-2 pr-2 font-mono">0.3–0.6</td><td class="py-2">Turbine drives geared propeller; peak η_p at low subsonic cruise.</td></tr>
+              <tr><td class="py-2 pr-2 font-bold text-violet-400">Turboshaft</td><td class="py-2 pr-2 font-mono">N/A</td><td class="py-2 pr-2 font-mono">Rotorcraft</td><td class="py-2">Extracts nearly all gas enthalpy as shaft torque for helicopter rotors/APUs.</td></tr>
+            </tbody>
+          </table>
+          <div class="text-[11px] text-slate-400 bg-[#060a13] border border-slate-800 rounded-lg p-2.5">
+            <strong class="text-cyan-400">Documented Model Assumptions:</strong> Simplified 1D steady-state gas-turbine equations (ISA atmosphere 0–18 km, ideal gas, adiabatic components, Q_HV = 43.1 MJ/kg). Values represent analytical engineering models rather than proprietary test-cell data.
+          </div>
+        </div>
+
+        <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4 space-y-2 font-mono text-[11px]">
+          <h3 class="text-sm font-bold text-cyan-400 font-sans mb-1">High-Yield Engineering Formula Reference</h3>
+          <div class="formula-card rounded-lg p-2"><span class="text-cyan-300 font-bold">Ram Compression:</span> T₀₂ = Tₐ[1 + ((γ−1)/2)M₀²] | P₀₂ = P₀ₐ · r_d</div>
+          <div class="formula-card rounded-lg p-2"><span class="text-violet-300 font-bold">Polytropic Relations:</span> T₀₃/T₀₂ = r_p^((γ−1)/(γ·η_pc)) | T₀₅/T₀₄ = (P₀₅/P₀₄)^(η_pt(γ−1)/γ)</div>
+          <div class="formula-card rounded-lg p-2"><span class="text-amber-300 font-bold">Work Balance (with Bleed β):</span> ηₘ(1−β+f)c_pg(T₀₄−T₀₅) = c_pa(T₀₃−T₀₂)</div>
+          <div class="formula-card rounded-lg p-2"><span class="text-emerald-300 font-bold">Optimum r_p (Ideal):</span> r_p,opt = (T₀₄/T₀₂)^(γ/[2(γ−1)]) ⇒ T₀₃ = √(T₀₂·T₀₄)</div>
+          <div class="formula-card rounded-lg p-2"><span class="text-orange-300 font-bold">Thrust &amp; Efficiencies:</span> F = [ṁₑVₑ − ṁₐV₀] + (Pₑ−Pₐ)Aₑ | η_p ≈ 2V₀/(Vₑ+V₀) | η₀ = η_th·η_p</div>
+          <div class="formula-card rounded-lg p-2"><span class="text-pink-300 font-bold">Euler Stage Work:</span> w = Ω · U · ΔC_w | ψ = Δh₀/U² | φ = Cₐ/U</div>
+        </div>
+      </div>
+
+      <!-- Interactive 15-Question Technical Assessment & Interview Quiz -->
+      <div class="bg-[#0b1222] border border-slate-800 rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Interactive Technical Assessment &amp; Interview Mastery Quiz (15 Questions)</h3>
+            <p class="text-[11px] text-slate-400">Covers Brayton cycles, supersonic intakes, C-D nozzle shocks, polytropic efficiency, cooling bleed, and axial velocity triangles.</p>
+          </div>
+          <span id="quiz-score-badge" class="px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold">Score: 0 / 15</span>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-2">
+          <span id="quiz-progress">Question 1 of 15</span>
+          <span id="quiz-tag" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">Category</span>
+        </div>
+
+        <div id="quiz-question" class="text-sm font-semibold text-slate-100 leading-relaxed mb-3 bg-[#060a13] p-3.5 rounded-xl border border-slate-800"></div>
+        <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3"></div>
+        <div id="quiz-explanation" class="hidden p-3 rounded-xl text-xs leading-relaxed border mb-3"></div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <button id="quiz-prev" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">← Prev</button>
+          <button id="quiz-reset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300">Restart Assessment</button>
+          <button id="quiz-next" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950">Next →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE & COMPONENT METADATA
+      // =========================================================================
+      const state = {
+        alt: 0,
+        mach: 0.0,
+        intakeType: 'pitot', // 'pitot' | 'normal' | 'oblique'
+        rp: 12.0,
+        tit: 1450,
+        rpmPct: 92,
+        mRef: 70,
+        nozType: 'conv',     // 'conv' | 'cd'
+        ar: 1.8,             // Ae/A*
+        abOn: false,
+        t06: 1950,
+        gasModel: 'variable', // 'variable' | 'cold'
+        effMode: 'isentropic', // 'isentropic' | 'polytropic'
+        bleed: 0,            // 0..12 (%)
+        eta_d: 0.95,
+        eta_c_in: 0.86,
+        dP_b: 0.04,
+        eta_t_in: 0.89,
+        eta_n: 0.96,
+        eta_m: 0.99,
+        viewMode: 'cutaway',
+        playing: true,
+        surgeDemo: false,
+        selectedComp: null,
+        activeModule: 'mod-3d',
+        activeSweep: 'rp',
+        res: null,
+        // Tab 4 Stage Lab State
+        stage: { type: 'compressor', U: 300, phi: 0.55, psi: 0.38, R: 0.50, omega: 0.88 }
+      };
+
+      const COMP_DATA = {
+        intake: { title: 'Air Intake & Shock System', station: '0 → 02', desc: 'Decelerates freestream air to convert kinetic energy into ram pressure. Supersonic inlets use normal or multi-oblique shocks.', takeaway: 'Multi-oblique shock ramps preserve far higher total pressure recovery (P₀₂/P₀ₐ) than a single normal shock at M₀ > 1.4.' },
+        compressor: { title: '5-Stage Axial Compressor', station: '02 → 03', desc: 'Alternating rotors and stators compress air to pressure ratio r_p.', takeaway: 'Due to the preheat effect, overall isentropic efficiency η_c is always lower than small-stage polytropic efficiency η_pc.' },
+        diffuser: { title: 'Compressor Exit Diffuser', station: '03', desc: 'Slows high-velocity compressor discharge air so combustion remains stable.', takeaway: 'Converts kinetic head to static pressure before fuel injection.' },
+        combustor: { title: 'Annular Combustion Chamber', station: '03 → 04', desc: 'Adds heat at nearly constant pressure (with ~3–5% ΔP_b loss).', takeaway: 'Runs lean overall (A/F ≈ 50:1) to stay within turbine blade thermal limits.' },
+        injectors: { title: 'Fuel Manifold & Injectors', station: '03 → 04', desc: 'Atomizes Jet-A fuel into the primary combustion zone.', takeaway: 'Fuel-air ratio f balances enthalpy rise against Q_HV = 43.1 MJ/kg.' },
+        bleed: { title: 'Turbine Cooling Bleed Manifold', station: '03 → 04', desc: 'Routes compressor discharge air (β%) around the combustor to film-cool Stage 1 turbine blades.', takeaway: 'Raises allowable TIT (~25 K per 1% bleed) while reducing turbine core mass flow to (1 − β + f).' },
+        turbine: { title: '2-Stage Axial Turbine', station: '04 → 05', desc: 'Extracts shaft power to drive the compressor.', takeaway: 'Due to the reheat factor, overall turbine isentropic efficiency η_t is higher than polytropic efficiency η_pt.' },
+        shaft: { title: 'Central Main Shaft', station: 'Core', desc: 'Transmits megawatts of rotational power from turbine to compressor.', takeaway: 'Work matching: ηₘ(1−β+f)c_pg(T₀₄−T₀₅) = c_pa(T₀₃−T₀₂).' },
+        afterburner: { title: 'Afterburner (Reheat Tailpipe)', station: '05 → 06', desc: 'Burns additional fuel in oxygen-rich turbine exhaust behind V-gutter flameholders.', takeaway: 'Large thrust augmentation at the cost of significantly higher TSFC.' },
+        nozzle: { title: 'Exhaust Nozzle (Conv / C-D)', station: '06 → e', desc: 'Expands hot gas into a high-velocity jet. C-D nozzles accelerate flow past Mach 1.', takeaway: 'Ideal expansion (Pₑ = Pₐ) maximizes thrust; over-expansion can trigger an internal normal shock.' }
+      };
+
+      // =========================================================================
+      // 2. ISENTROPIC & GAS DYNAMICS HELPERS (NUMERICALLY STABLE)
+      // =========================================================================
+      function isaAtmosphere(h) {
+        let Ta, Pa;
+        if (h <= 11000) {
+          Ta = 288.15 - 0.0065 * h;
+          Pa = 101.325 * Math.pow(Ta / 288.15, 5.2561);
+        } else {
+          Ta = 216.65;
+          Pa = 22.632 * Math.exp(-0.0001577 * (h - 11000));
+        }
+        return { Ta, Pa, rho_a: Pa / (0.287 * Ta), a0: Math.sqrt(1.4 * 287 * Ta) };
+      }
+
+      // Normal shock total pressure ratio P0y/P0x for M >= 1
+      function normalShockP0Ratio(M, g = 1.4) {
+        if (M <= 1.0) return 1.0;
+        const M2 = M * M;
+        const t1 = Math.pow(((g + 1) * M2) / ((g - 1) * M2 + 2), g / (g - 1));
+        const t2 = Math.pow((g + 1) / (2 * g * M2 - (g - 1)), 1 / (g - 1));
+        return Math.min(1.0, Math.max(0.05, t1 * t2));
+      }
+
+      function normalShockM2(M1, g = 1.4) {
+        if (M1 <= 1.0) return M1;
+        const M2 = M1 * M1;
+        return Math.sqrt(((g - 1) * M2 + 2) / (2 * g * M2 - (g - 1)));
+      }
+
+      function normalShockP2P1(M1, g = 1.4) {
+        return 1 + (2 * g / (g + 1)) * (M1 * M1 - 1);
+      }
+
+      // Area-Mach relation A/A*
+      function areaMach(M, g) {
+        const m = Math.max(0.02, M);
+        const exp = (g + 1) / (2 * (g - 1));
+        return (1 / m) * Math.pow((2 / (g + 1)) * (1 + ((g - 1) / 2) * m * m), exp);
+      }
+
+      // Invert A/A* via bisection (branch: 'sub' or 'sup')
+      function solveMachFromArea(ar, g, branch) {
+        if (ar <= 1.0001) return 1.0;
+        let lo = branch === 'sup' ? 1.0001 : 0.01;
+        let hi = branch === 'sup' ? 6.0 : 0.9999;
+        for (let i = 0; i < 36; i++) {
+          const mid = 0.5 * (lo + hi);
+          const val = areaMach(mid, g);
+          if (branch === 'sup') { if (val < ar) lo = mid; else hi = mid; }
+          else { if (val > ar) lo = mid; else hi = mid; }
+        }
+        return 0.5 * (lo + hi);
+      }
+
+      // =========================================================================
+      // 3. COMPLETE 1D THERMODYNAMIC ENGINE
+      // =========================================================================
+      function computeEngine(p) {
+        const cpa = 1.005, ga = 1.4, R = 0.287, Qhv = 43100;
+        const cpg = p.gasModel === 'variable' ? 1.148 : 1.005;
+        const gg  = p.gasModel === 'variable' ? 1.333 : 1.4;
+        const beta = p.bleed / 100;
+        const titLimit = 1650 + p.bleed * 25; // Cooling raises allowable TIT
+
+        const { Ta, Pa, a0 } = isaAtmosphere(p.alt);
+        const V0 = p.mach * a0;
+
+        // Mass flow & Surge
+        const m_corr = p.mRef * (p.rpmPct / 100);
+        const m_a = Math.max(2, m_corr * (Pa / 101.325) / Math.sqrt(Ta / 288.15));
+        const rp_surge = 4.5 + 0.34 * m_corr;
+        const surgeMargin = ((rp_surge - p.rp) / rp_surge) * 100;
+        const isSurging = p.surgeDemo || (p.rp > rp_surge);
+
+        // Station 0 -> 02: Ram & Supersonic Intake Recovery
+        const ramTerm = ((ga - 1) / 2) * p.mach * p.mach;
+        const T02 = Ta * (1 + ramTerm);
+        const P0a = Pa * Math.pow(1 + ramTerm, ga / (ga - 1));
+
+        let rd_shock = 1.0;
+        if (p.mach > 1.0) {
+          if (p.intakeType === 'normal' || p.intakeType === 'pitot') {
+            rd_shock = normalShockP0Ratio(p.mach, ga);
+          } else {
+            // MIL-E-5008B multi-oblique shock recovery approximation
+            rd_shock = Math.max(0.55, 1 - 0.075 * Math.pow(p.mach - 1, 1.35));
+          }
+        }
+        const rd_sub = Math.pow(1 + p.eta_d * ramTerm, ga / (ga - 1)) / Math.pow(1 + ramTerm, ga / (ga - 1));
+        const intakeRec = rd_shock * rd_sub;
+        const P02 = P0a * intakeRec;
+
+        // Station 02 -> 03: Compressor (Isentropic vs Polytropic)
+        const P03 = P02 * p.rp;
+        const T03s = T02 * Math.pow(p.rp, (ga - 1) / ga);
+        let T03, eta_c_eff, eta_pc_eff;
+        if (p.effMode === 'polytropic') {
+          eta_pc_eff = p.eta_c_in;
+          T03 = T02 * Math.pow(p.rp, (ga - 1) / (ga * eta_pc_eff));
+          eta_c_eff = (T03s - T02) / Math.max(1e-6, T03 - T02);
+        } else {
+          eta_c_eff = p.eta_c_in;
+          T03 = T02 + (T03s - T02) / eta_c_eff;
+          eta_pc_eff = Math.min(0.999, ((ga - 1) / ga) * Math.log(p.rp) / Math.max(1e-6, Math.log(T03 / T02)));
+        }
+        const wc = cpa * (T03 - T02);
+
+        // Optimum r_p (Ideal Max Specific Work)
+        const T04 = Math.max(T03 + 40, p.tit);
+        const rp_opt = Math.pow(T04 / T02, ga / (2 * (ga - 1)));
+        const T03_opt = Math.sqrt(T02 * T04);
+
+        // Station 03 -> 04: Combustor (with Bleed Bypass)
+        const P04 = P03 * (1 - p.dP_b);
+        const denomF = Math.max(100, 0.98 * Qhv - cpg * T04);
+        const f_core = Math.max(0.001, (cpg * T04 - cpa * T03) / denomF);
+        const f = (1 - beta) * f_core; // fuel per unit total intake air
+        const AF_overall = 1 / f;
+
+        // Station 04 -> 05: Turbine Work Matching with Bleed
+        const mTurbFrac = Math.max(0.5, 1 - beta + f);
+        const dT_turb = wc / (p.eta_m * mTurbFrac * cpg);
+        const T05_core = Math.max(280, T04 - dT_turb);
+
+        let P05, eta_t_eff, eta_pt_eff;
+        if (p.effMode === 'polytropic') {
+          eta_pt_eff = p.eta_t_in;
+          P05 = Math.max(Pa * 1.01, P04 * Math.pow(T05_core / T04, gg / (eta_pt_eff * (gg - 1))));
+          const T05s = T04 * Math.pow(P05 / P04, (gg - 1) / gg);
+          eta_t_eff = Math.min(0.999, (T04 - T05_core) / Math.max(1e-6, T04 - T05s));
+        } else {
+          eta_t_eff = p.eta_t_in;
+          const T05s = Math.max(200, T04 - (T04 - T05_core) / eta_t_eff);
+          P05 = Math.max(Pa * 1.01, P04 * Math.pow(T05s / T04, gg / (gg - 1)));
+          eta_pt_eff = Math.min(0.999, Math.log(T05_core / T04) / Math.min(-1e-6, ((gg - 1) / gg) * Math.log(P05 / P04)));
+        }
+
+        // Re-mix cooling bleed downstream of turbine (energy balance)
+        const T05 = (mTurbFrac * cpg * T05_core + beta * cpa * T03) / ((1 + f) * cpg);
+
+        // Station 05 -> 06: Afterburner
+        let T06 = T05, P06 = P05, f_ab = 0;
+        if (p.abOn && p.t06 > T05 + 20) {
+          T06 = p.t06;
+          P06 = Math.max(Pa * 1.01, P05 * 0.95);
+          const denomAB = Math.max(100, 0.95 * Qhv - cpg * T06);
+          f_ab = Math.max(0, ((1 + f) * cpg * (T06 - T05)) / denomAB);
+        }
+        const f_total = f + f_ab;
+        const m_f = m_a * f_total;
+        const m_e = m_a * (1 + f_total);
+
+        // Station 06 -> e: Convergent OR Convergent-Divergent (C-D) Nozzle
+        const CPR = Math.pow((gg + 1) / 2, gg / (gg - 1));
+        const NPR = P06 / Pa;
+        let Pe = Pa, Te = T06, Ve = 0, Me = 0, Ae = 0.25, Fp = 0;
+        let nozRegime = 'SUBSONIC';
+        let shockX = null; // 0.5..1.0 if internal normal shock inside diverging section
+        let shockM1 = 1.0, shockM2 = 1.0;
+
+        if (p.nozType === 'conv') {
+          if (NPR >= CPR) {
+            nozRegime = 'CHOKED (UNDER-EXP)';
+            Pe = P06 / CPR;
+            Te = T06 * (2 / (gg + 1));
+            Me = 1.0;
+            Ve = Math.sqrt(p.eta_n * gg * R * 1000 * Te);
+            Ae = m_e / Math.max(0.01, (Pe / (R * Te)) * Ve);
+            Fp = Math.max(0, (Pe - Pa) * 1000 * Ae);
+          } else {
+            nozRegime = 'SUBSONIC UNCHOKED';
+            Pe = Pa;
+            Te = T06 * (1 - p.eta_n * (1 - Math.pow(Pa / P06, (gg - 1) / gg)));
+            Ve = Math.sqrt(Math.max(0, 2 * cpg * 1000 * (T06 - Te)));
+            Me = Ve / Math.sqrt(gg * R * 1000 * Math.max(150, Te));
+            Ae = Ve > 1 ? m_e / ((Pe / (R * Math.max(150, Te))) * Ve) : 0.25;
+          }
+        } else {
+          // Convergent-Divergent Nozzle
+          const Me_sup = solveMachFromArea(p.ar, gg, 'sup');
+          const Pe_sup = P06 / Math.pow(1 + ((gg - 1) / 2) * Me_sup * Me_sup, gg / (gg - 1));
+          const P_exit_shock = Pe_sup * normalShockP2P1(Me_sup, gg);
+          const Me_sub_lim = solveMachFromArea(p.ar, gg, 'sub');
+          const P_sub_lim = P06 / Math.pow(1 + ((gg - 1) / 2) * Me_sub_lim * Me_sub_lim, gg / (gg - 1));
+
+          if (Pa >= P_sub_lim) {
+            // Fully subsonic venturi
+            nozRegime = 'C-D SUBSONIC';
+            Pe = Pa;
+            Te = T06 * (1 - p.eta_n * (1 - Math.pow(Pa / P06, (gg - 1) / gg)));
+            Ve = Math.sqrt(Math.max(0, 2 * cpg * 1000 * (T06 - Te)));
+            Me = Ve / Math.sqrt(gg * R * 1000 * Math.max(150, Te));
+            Ae = Ve > 1 ? m_e / ((Pe / (R * Math.max(150, Te))) * Ve) : 0.25;
+          } else if (Pa > P_exit_shock) {
+            // Internal Normal Shock inside diverging section!
+            nozRegime = 'INTERNAL NORMAL SHOCK';
+            // Approximate shock position along diverging section (0.55 to 0.96)
+            const frac = Math.min(0.96, Math.max(0.55, 0.55 + 0.41 * ((P_sub_lim - Pa) / Math.max(0.1, P_sub_lim - P_exit_shock))));
+            shockX = frac;
+            const ar_sh = 1 + (p.ar - 1) * ((frac - 0.5) / 0.5);
+            shockM1 = solveMachFromArea(ar_sh, gg, 'sup');
+            shockM2 = normalShockM2(shockM1, gg);
+            const P0_after = P06 * normalShockP0Ratio(shockM1, gg);
+            Pe = Pa;
+            Te = T06 * (1 - p.eta_n * (1 - Math.pow(Pa / Math.max(Pa * 1.01, P0_after), (gg - 1) / gg)));
+            Ve = Math.sqrt(Math.max(0, 2 * cpg * 1000 * (T06 - Te)));
+            Me = Math.min(0.95, Ve / Math.sqrt(gg * R * 1000 * Math.max(150, Te)));
+            Ae = Ve > 1 ? m_e / ((Pe / (R * Math.max(150, Te))) * Ve) : 0.25;
+          } else {
+            // Supersonic exit (Over-expanded, Ideally Expanded, or Under-expanded)
+            Me = Me_sup;
+            Pe = Pe_sup;
+            Te = T06 / (1 + ((gg - 1) / 2) * Me * Me);
+            Ve = Math.sqrt(p.eta_n) * Me * Math.sqrt(gg * R * 1000 * Te);
+            Ae = m_e / Math.max(0.01, (Pe / (R * Te)) * Ve);
+            Fp = (Pe - Pa) * 1000 * Ae;
+            if (Math.abs(Pe - Pa) / Pa < 0.06) nozRegime = 'IDEALLY EXPANDED';
+            else if (Pe > Pa) nozRegime = 'UNDER-EXPANDED';
+            else nozRegime = 'OVER-EXPANDED';
+          }
+        }
+
+        // Thrust & Efficiencies
+        const Fm = m_e * Ve - m_a * V0;
+        const F_net = Math.max(0, Fm + Fp);
+        const Fs = F_net / m_a;
+        const tsfc = F_net > 10 ? (m_f * 1e6) / F_net : 0; // g/(kN·s)
+
+        const jetPower = Math.max(0, 0.5 * m_e * Ve * Ve - 0.5 * m_a * V0 * V0);
+        const fuelPower = Math.max(1, m_f * Qhv * 1000);
+        const eta_th = Math.min(0.88, jetPower / fuelPower);
+        const eta_p = (jetPower > 1 && V0 > 0.1) ? Math.min(0.99, (F_net * V0) / jetPower) : 0;
+        const eta_o = eta_th * eta_p;
+
+        // Brayton T-s & P-v points
+        const s02 = 0;
+        const s03 = cpa * Math.log(T03 / T02) - R * Math.log(P03 / P02);
+        const s04 = s03 + cpg * Math.log(T04 / T03) - R * Math.log(P04 / P03);
+        const s05 = s04 + cpg * Math.log(T05 / T04) - R * Math.log(P05 / P04);
+        const s06 = p.abOn ? s05 + cpg * Math.log(T06 / T05) - R * Math.log(P06 / P05) : s05;
+        const se  = s06 + cpg * Math.log(Te / T06) - R * Math.log(Pe / P06);
+        const s04_id = cpg * Math.log(T04 / T03s);
+        const Te_id  = Math.max(200, T04 * Math.pow(Pa / P03, (gg - 1) / gg));
+
+        return {
+          Ta, Pa, V0, m_a, m_corr, m_f, m_e, intakeRec, titLimit,
+          T02, P02, T03, T03s, P03, T04, P04, T05, P05, T06, P06, Te, Pe, Ve, Me, Ae,
+          eta_c_eff, eta_pc_eff, eta_t_eff, eta_pt_eff,
+          f, f_total, AF_overall, rp_opt, T03_opt, CPR, NPR, nozRegime, shockX, shockM1, shockM2,
+          Fm, Fp, F_net, Fs, tsfc, eta_th, eta_p, eta_o,
+          rp_surge, surgeMargin, isSurging, ga, gg,
+          ts: {
+            real: [[s02, T02], [s03, T03], [s04, T04], [s05, T05], ...(p.abOn ? [[s06, T06]] : []), [se, Te]],
+            ideal: [[0, T02], [0, T03s], [s04_id, T04], [s04_id, Te_id]]
+          },
+          pv: {
+            real: [[(R*T02)/P02, P02], [(R*T03)/P03, P03], [(R*T04)/P04, P04], ...(p.abOn ? [[(R*T06)/P06, P06]] : []), [(R*Te)/Pe, Pe]]
+          }
+        };
+      }
+
+      // =========================================================================
+      // 4. THREE.JS 3D ENGINE (INTAKE SPIKE, BLEED, C-D NOZZLE, SHOCKS)
+      // =========================================================================
+      const canvas3D = document.getElementById('three-canvas');
+      const viewportEl = document.getElementById('viewport-container');
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x060a13, 1);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x060a13, 0.013);
+      const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 160);
+
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.72));
+      const keyL = new THREE.DirectionalLight(0xffffff, 1.4); keyL.position.set(10, 14, 15); scene.add(keyL);
+      const rimL = new THREE.DirectionalLight(0x38bdf8, 0.9); rimL.position.set(-12, -6, -12); scene.add(rimL);
+      const combL = new THREE.PointLight(0xff5500, 3.0, 10); combL.position.set(0.8, 0, 0.5); scene.add(combL);
+      const abL = new THREE.PointLight(0x38bdf8, 0.0, 12); abL.position.set(5.2, 0, 0.5); scene.add(abL);
+
+      const grid = new THREE.GridHelper(38, 38, 0x1e293b, 0x0f172a);
+      grid.position.y = -3.4; scene.add(grid);
+
+      const orbit = { theta: 0.48, phi: 1.32, radius: 17.5, target: new THREE.Vector3(0.8, 0, 0), tTheta: 0.48, tPhi: 1.32, tRadius: 17.5, tTarget: new THREE.Vector3(0.8, 0, 0), drag: false, pan: false, px: 0, py: 0, dx: 0, dy: 0 };
+      function resetCamera() { orbit.tTheta = 0.48; orbit.tPhi = 1.32; orbit.tRadius = 17.5; orbit.tTarget.set(0.8, 0, 0); }
+      function updateCamera() {
+        orbit.theta += (orbit.tTheta - orbit.theta) * 0.1; orbit.phi += (orbit.tPhi - orbit.phi) * 0.1; orbit.radius += (orbit.tRadius - orbit.radius) * 0.1;
+        orbit.target.lerp(orbit.tTarget, 0.1);
+        const sp = Math.sin(orbit.phi);
+        camera.position.set(orbit.target.x + orbit.radius * sp * Math.sin(orbit.theta), orbit.target.y + orbit.radius * Math.cos(orbit.phi), orbit.target.z + orbit.radius * sp * Math.cos(orbit.theta));
+        camera.lookAt(orbit.target);
+      }
+
+      const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+      canvas3D.addEventListener('pointerdown', (e) => { orbit.drag = true; orbit.pan = e.button === 2 || e.shiftKey; orbit.px = orbit.dx = e.clientX; orbit.py = orbit.dy = e.clientY; canvas3D.setPointerCapture(e.pointerId); });
+      canvas3D.addEventListener('pointermove', (e) => {
+        if (!orbit.drag) return;
+        const mx = e.clientX - orbit.px, my = e.clientY - orbit.py; orbit.px = e.clientX; orbit.py = e.clientY;
+        if (orbit.pan) {
+          const s = orbit.tRadius * 0.0012, r = new THREE.Vector3(), u = new THREE.Vector3();
+          camera.matrix.extractBasis(r, u, new THREE.Vector3());
+          orbit.tTarget.addScaledVector(r, -mx * s).addScaledVector(u, my * s);
+        } else {
+          orbit.tTheta -= mx * 0.007; orbit.tPhi = THREE.MathUtils.clamp(orbit.tPhi - my * 0.007, 0.15, Math.PI - 0.15);
+        }
+      });
+      canvas3D.addEventListener('pointerup', (e) => {
+        if (!orbit.drag) return; orbit.drag = false;
+        if (Math.hypot(e.clientX - orbit.dx, e.clientY - orbit.dy) < 5 && e.button === 0) {
+          const rect = canvas3D.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(engineRoot.children, true);
+          selectComponent(hits.length > 0 && hits[0].object.userData.compId ? hits[0].object.userData.compId : null);
+        }
+      });
+      canvas3D.addEventListener('contextmenu', e => e.preventDefault());
+      canvas3D.addEventListener('wheel', e => { e.preventDefault(); orbit.tRadius = THREE.MathUtils.clamp(orbit.tRadius * (1 + e.deltaY * 0.001), 5, 32); }, { passive: false });
+
+      const engineRoot = new THREE.Group(); scene.add(engineRoot);
+      const compGroups = {}, rotors = [];
+      let combFlames = [], abFlameMesh = null, plumeMesh = null, shockDiamonds = [], internalShockDisk = null;
+      let bleedGroup = null, intakeSpike = null, intakeShockCone = null;
+
+      function latheX(pts, phiS, phiL, mat) {
+        const g = new THREE.LatheGeometry(pts.map(([x, r]) => new THREE.Vector2(r, x)), 42, phiS, phiL);
+        g.rotateZ(-Math.PI / 2);
+        return new THREE.Mesh(g, mat);
+      }
+      function tagComp(grp, id) { grp.traverse(o => o.userData.compId = id); compGroups[id] = grp; engineRoot.add(grp); }
+
+      function buildEngine3D() {
+        while (engineRoot.children.length) engineRoot.remove(engineRoot.children[0]);
+        rotors.length = 0; combFlames = []; shockDiamonds = [];
+
+        const isCut = state.viewMode === 'cutaway', isXray = state.viewMode === 'xray';
+        const phiS = isCut ? Math.PI * 0.5 : 0, phiL = isCut ? Math.PI : Math.PI * 2;
+        const mkMat = (c, m = 0.8, r = 0.3, em = 0, ei = 0, cas = false) => {
+          const mat = new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, emissive: em, emissiveIntensity: ei, side: THREE.DoubleSide });
+          if (isXray && cas) { mat.wireframe = true; mat.transparent = true; mat.opacity = 0.24; }
+          return mat;
+        };
+
+        // 1. INTAKE + SUPERSONIC SPIKE & SHOCK
+        const gIn = new THREE.Group();
+        gIn.add(latheX([[-6.2, 1.9], [-6.0, 2.02], [-5.2, 1.9], [-4.0, 1.72]], phiS, phiL, mkMat(0x94a3b8, 0.88, 0.22, 0, 0, true)));
+        const spin = new THREE.Group();
+        spin.add(latheX([[-5.5, 0.01], [-5.0, 0.32], [-4.0, 0.72]], 0, Math.PI * 2, mkMat(0x1e293b, 0.5, 0.4)));
+        gIn.add(spin); rotors.push(spin);
+
+        // Supersonic Centerbody Spike (visible when oblique intake)
+        intakeSpike = latheX([[-7.6, 0.01], [-6.0, 0.65], [-5.0, 0.35]], 0, Math.PI * 2, mkMat(0x64748b, 0.9, 0.2));
+        gIn.add(intakeSpike);
+
+        // Translucent Intake Shock Cone / Disk
+        intakeShockCone = new THREE.Mesh(
+          new THREE.ConeGeometry(2.15, 2.2, 32, 1, true).rotateZ(Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        intakeShockCone.position.x = -6.5;
+        gIn.add(intakeShockCone);
+        tagComp(gIn, 'intake');
+
+        // 2. 5-STAGE AXIAL COMPRESSOR
+        const gComp = new THREE.Group();
+        gComp.add(latheX([[-4.0, 1.72], [-2.5, 1.54], [-1.0, 1.38]], phiS, phiL, mkMat(0x475569, 0.78, 0.32, 0, 0, true)));
+        const cRot = new THREE.Group();
+        for (let s = 0; s < 5; s++) {
+          const t = s / 4, xr = -3.75 + s * 0.6, xs = xr + 0.28, rH = 0.74 + t * 0.25, rT = 1.66 - t * 0.29, bH = rT - rH;
+          const d = new THREE.Mesh(new THREE.CylinderGeometry(rH, rH + 0.02, 0.2, 22).rotateZ(Math.PI / 2), mkMat(0x7dd3fc, 0.85, 0.22));
+          d.position.x = xr; cRot.add(d);
+          for (let b = 0; b < 18 + s * 2; b++) {
+            const a = (b / (18 + s * 2)) * Math.PI * 2;
+            const bl = new THREE.Mesh(new THREE.BoxGeometry(0.13, bH, 0.026), mkMat(0x38bdf8, 0.85, 0.2));
+            bl.position.set(xr, Math.cos(a) * (rH + bH / 2), Math.sin(a) * (rH + bH / 2)); bl.rotation.x = a; bl.rotation.y = 0.45; cRot.add(bl);
+          }
+          for (let b = 0; b < 16; b++) {
+            const a = (b / 16) * Math.PI * 2; if (isCut && Math.sin(a) > 0.15) continue;
+            const st = new THREE.Mesh(new THREE.BoxGeometry(0.11, bH * 0.94, 0.022), mkMat(0x64748b, 0.8, 0.3));
+            st.position.set(xs, Math.cos(a) * (rH + bH / 2), Math.sin(a) * (rH + bH / 2)); st.rotation.x = a; st.rotation.y = -0.35; gComp.add(st);
+          }
+        }
+        gComp.add(cRot); rotors.push(cRot);
+        tagComp(gComp, 'compressor');
+
+        // 3. DIFFUSER
+        const gDiff = new THREE.Group();
+        gDiff.add(latheX([[-1.0, 1.38], [-0.5, 1.54], [0.0, 1.64]], phiS, phiL, mkMat(0x94a3b8, 0.75, 0.35, 0, 0, true)));
+        tagComp(gDiff, 'diffuser');
+
+        // 4. COMBUSTION CHAMBER
+        const gComb = new THREE.Group();
+        gComb.add(latheX([[0.0, 1.64], [1.0, 1.70], [2.1, 1.54]], phiS, phiL, mkMat(0x475569, 0.78, 0.32, 0, 0, true)));
+        gComb.add(latheX([[0.2, 1.46], [1.0, 1.50], [1.95, 1.38]], phiS, phiL, mkMat(0x78350f, 0.65, 0.45, 0x451a03, 0.6, true)));
+        for (let f = 0; f < 4; f++) {
+          const fm = new THREE.Mesh(new THREE.TorusGeometry(1.17, 0.19 - f * 0.02, 12, 30).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: f < 2 ? 0xfff7ed : 0xff6b00, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+          fm.position.x = 0.55 + f * 0.4; gComb.add(fm); combFlames.push(fm);
+        }
+        tagComp(gComb, 'combustor');
+
+        // 5. FUEL INJECTORS
+        const gInj = new THREE.Group();
+        const man = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.05, 10, 38).rotateY(Math.PI / 2), mkMat(0xfacc15, 0.7, 0.25));
+        man.position.x = 0.15; gInj.add(man);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const inj = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.55, 8), mkMat(0xfacc15, 0.7, 0.25));
+          inj.position.set(0.25, Math.cos(a) * 1.45, Math.sin(a) * 1.45); inj.rotation.x = a; inj.rotation.z = -0.35; gInj.add(inj);
+        }
+        tagComp(gInj, 'injectors');
+
+        // 6. COOLING BLEED MANIFOLD (Compressor Exit -> Turbine Stage 1)
+        bleedGroup = new THREE.Group();
+        const bMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.85, roughness: 0.2, metalness: 0.6 });
+        [-1, 1].forEach((sgn) => {
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 3.6, 12).rotateZ(Math.PI / 2), bMat);
+          pipe.position.set(0.75, sgn * 1.88, -0.35);
+          bleedGroup.add(pipe);
+        });
+        tagComp(bleedGroup, 'bleed');
+
+        // 7. 2-STAGE AXIAL TURBINE
+        const gTurb = new THREE.Group();
+        gTurb.add(latheX([[2.1, 1.54], [3.3, 1.60]], phiS, phiL, mkMat(0x475569, 0.78, 0.32, 0, 0, true)));
+        const tRot = new THREE.Group();
+        for (let s = 0; s < 2; s++) {
+          const xR = 2.45 + s * 0.55, rH = 0.92 - s * 0.04, rT = 1.48 + s * 0.05, bH = rT - rH;
+          const d = new THREE.Mesh(new THREE.CylinderGeometry(rH, rH, 0.22, 22).rotateZ(Math.PI / 2), mkMat(0xd97706, 0.85, 0.25, 0x7c2d12, 0.4));
+          d.position.x = xR; tRot.add(d);
+          for (let b = 0; b < 22; b++) {
+            const a = (b / 22) * Math.PI * 2;
+            const bl = new THREE.Mesh(new THREE.BoxGeometry(0.15, bH, 0.03), mkMat(0xf59e0b, 0.85, 0.25, 0x9a3412, 0.4));
+            bl.position.set(xR, Math.cos(a) * (rH + bH / 2), Math.sin(a) * (rH + bH / 2)); bl.rotation.x = a; bl.rotation.y = -0.45; tRot.add(bl);
+          }
+        }
+        gTurb.add(tRot); rotors.push(tRot);
+        tagComp(gTurb, 'turbine');
+
+        // 8. CENTRAL SHAFT
+        const gShaft = new THREE.Group();
+        const sRot = new THREE.Group();
+        const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 7.4, 22).rotateZ(Math.PI / 2), mkMat(0xcbd5e1, 0.92, 0.18));
+        sh.position.x = -0.45; sRot.add(sh); gShaft.add(sRot); rotors.push(sRot);
+        tagComp(gShaft, 'shaft');
+
+        // 9. AFTERBURNER
+        const gAB = new THREE.Group();
+        gAB.add(latheX([[3.3, 1.60], [5.8, 1.54]], phiS, phiL, mkMat(0x334155, 0.82, 0.35, 0, 0, true)));
+        [0.65, 1.1].forEach(r => { const fh = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 8, 30).rotateY(Math.PI / 2), mkMat(0x94a3b8, 0.8, 0.3)); fh.position.x = 3.9; gAB.add(fh); });
+        abFlameMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.85, 2.2, 22, 1, true).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        abFlameMesh.position.x = 5.0; gAB.add(abFlameMesh);
+        tagComp(gAB, 'afterburner');
+
+        // 10. CONVERGENT OR C-D NOZZLE + INTERNAL SHOCK DISK + PLUME + DIAMONDS
+        const gNoz = new THREE.Group();
+        const isCD = state.nozType === 'cd';
+        const rExit = isCD ? Math.min(1.68, 0.96 * Math.sqrt(state.ar)) : 1.02;
+        const nozPts = isCD ? [[5.8, 1.54], [6.6, 0.96], [7.8, rExit]] : [[5.8, 1.54], [6.6, 1.30], [7.4, 1.02]];
+        gNoz.add(latheX(nozPts, phiS, phiL, mkMat(0x1e293b, 0.85, 0.3, 0, 0, true)));
+
+        // Internal Normal Shock Disk (inside C-D diverging bell)
+        internalShockDisk = new THREE.Mesh(
+          new THREE.CircleGeometry(1.15, 32).rotateY(Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        internalShockDisk.position.x = 7.2;
+        gNoz.add(internalShockDisk);
+
+        // Exhaust Plume
+        const xEnd = isCD ? 7.8 : 7.4;
+        plumeMesh = new THREE.Mesh(new THREE.CylinderGeometry(rExit * 0.9, 0.35, 5.2, 22, 1, true).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        plumeMesh.position.x = xEnd + 2.6; gNoz.add(plumeMesh);
+
+        for (let d = 0; d < 4; d++) {
+          const dia = new THREE.Mesh(new THREE.OctahedronGeometry(0.42 - d * 0.06, 0), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }));
+          dia.scale.set(1.9, 0.85, 0.85); dia.position.x = xEnd + 0.9 + d * 1.25; gNoz.add(dia); shockDiamonds.push(dia);
+        }
+        tagComp(gNoz, 'nozzle');
+
+        applyHighlight();
+      }
+
+      // 800-Particle Airflow System
+      const P_COUNT = 800, pPos = new Float32Array(P_COUNT * 3), pCol = new Float32Array(P_COUNT * 3), pMeta = [];
+      for (let i = 0; i < P_COUNT; i++) pMeta.push({ x: -8 + Math.random() * 21, th: Math.random() * Math.PI * 2, rf: 0.15 + Math.random() * 0.72, sv: 0.85 + Math.random() * 0.3 });
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+      scene.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.14, vertexColors: true, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })));
+
+      const cBlue = new THREE.Color(0x38bdf8), cYel = new THREE.Color(0xfacc15), cRed = new THREE.Color(0xef4444), cOrg = new THREE.Color(0xf97316), cAB = new THREE.Color(0xe0f2fe), cTmp = new THREE.Color();
+
+      function updateParticles(dt, now) {
+        if (!state.res) return;
+        const pos = pGeo.attributes.position.array, col = pGeo.attributes.color.array;
+        const surging = state.res.isSurging, surgeWave = surging ? Math.sin(now * 0.018) : 0;
+        const vScale = Math.max(0.5, state.res.Ve / 580);
+        for (let i = 0; i < P_COUNT; i++) {
+          const p = pMeta[i];
+          let vx = 3.2, swirl = 0;
+          if (p.x < -4.0) vx = 2.8 + state.mach * 1.8;
+          else if (p.x < -1.0) { vx = surging && surgeWave > 0.2 ? -4.5 : 3.0; swirl = 2.6; }
+          else if (p.x < 0.0) vx = 2.0;
+          else if (p.x < 2.1) { vx = 2.6; swirl = 0.5; }
+          else if (p.x < 3.3) { vx = 4.2; swirl = -2.6; }
+          else if (p.x < 7.6) vx = (state.abOn ? 7.5 : 5.2) * vScale;
+          else vx = (state.abOn ? 10.5 : 7.0) * vScale;
+
+          p.x += vx * p.sv * dt; p.th += swirl * dt;
+          if (p.x > 13.5) { p.x = -8.0 - Math.random(); p.th = Math.random() * Math.PI * 2; }
+          if (p.x < -9.0) p.x = -3.0;
+
+          const rIn = p.x < -4 ? 0.1 : p.x < 3.3 ? 0.85 : p.x < 7.6 ? 0.2 : 0.05;
+          const rOut = p.x < -4 ? 1.8 : p.x < 0 ? 1.45 : p.x < 5.8 ? 1.45 : 1.05;
+          const r = rIn + (rOut - rIn) * p.rf;
+          pos[i * 3] = p.x; pos[i * 3 + 1] = Math.cos(p.th) * r; pos[i * 3 + 2] = Math.sin(p.th) * r;
+
+          if (surging && p.x < -0.5 && surgeWave > 0.2) cTmp.setHex(0xf43f5e);
+          else if (p.x < -4.0) cTmp.copy(cBlue);
+          else if (p.x < 0.0) cTmp.copy(cBlue).lerp(cYel, (p.x + 4) / 4);
+          else if (p.x < 3.3) cTmp.copy(cRed).lerp(cOrg, p.x / 3.3);
+          else if (state.abOn && p.x > 3.9) cTmp.copy(cOrg).lerp(cAB, Math.min(1, (p.x - 3.9) / 4));
+          else cTmp.copy(cOrg);
+
+          col[i * 3] = cTmp.r; col[i * 3 + 1] = cTmp.g; col[i * 3 + 2] = cTmp.b;
+        }
+        pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+      }
+
+      function selectComponent(id) {
+        state.selectedComp = (state.selectedComp === id) ? null : id;
+        document.querySelectorAll('.comp-btn').forEach(b => b.classList.toggle('active', b.dataset.comp === state.selectedComp));
+        applyHighlight(); updateInspector();
+      }
+      function applyHighlight() {
+        const sel = state.selectedComp;
+        Object.entries(compGroups).forEach(([id, grp]) => {
+          grp.traverse(o => {
+            if (o.isMesh && o.material && o.material.isMeshStandardMaterial) {
+              if (!sel) { o.material.opacity = state.viewMode === 'xray' ? 0.24 : 1.0; o.material.transparent = state.viewMode === 'xray'; }
+              else if (sel === id) { o.material.opacity = 1.0; o.material.transparent = false; }
+              else { o.material.opacity = 0.2; o.material.transparent = true; }
+            }
+          });
+        });
+      }
+      function updateInspector() {
+        const card = document.getElementById('inspector-card'), id = state.selectedComp;
+        if (!id || !COMP_DATA[id] || !state.res) { card.classList.add('hidden'); return; }
+        const d = COMP_DATA[id], r = state.res;
+        card.classList.remove('hidden');
+        document.getElementById('insp-station').textContent = 'Station ' + d.station;
+        document.getElementById('insp-title').textContent = d.title;
+        document.getElementById('insp-desc').textContent = d.desc;
+        document.getElementById('insp-takeaway').textContent = d.takeaway;
+        let T = r.Ta, P = r.Pa, V = r.V0;
+        if (id === 'intake') { T = r.T02; P = r.P02; V = 135; }
+        else if (id === 'compressor' || id === 'bleed') { T = r.T03; P = r.P03; V = 145; }
+        else if (id === 'diffuser') { T = r.T03; P = r.P03; V = 42; }
+        else if (id === 'combustor' || id === 'injectors') { T = r.T04; P = r.P04; V = 165; }
+        else if (id === 'turbine') { T = r.T05; P = r.P05; V = 250; }
+        else if (id === 'shaft') { T = (r.T03 + r.T05) / 2; P = r.P03; V = state.rpmPct * 1.4; }
+        else if (id === 'afterburner') { T = r.T06; P = r.P06; V = state.abOn ? 380 : 250; }
+        else if (id === 'nozzle') { T = r.Te; P = r.Pe; V = r.Ve; }
+        document.getElementById('insp-t').textContent = T.toFixed(0) + ' K';
+        document.getElementById('insp-p').textContent = P.toFixed(0) + ' kPa';
+        document.getElementById('insp-v').textContent = V.toFixed(0) + ' m/s';
+      }
+
+      // =========================================================================
+      // 5. 2D CANVAS CHARTS (THERMO, POLYTROPIC, NOZZLE, MAP, SWEEPS, STAGE LAB)
+      // =========================================================================
+      function prep2D(id) {
+        const c = document.getElementById(id); if (!c) return null;
+        const rect = c.getBoundingClientRect(); if (rect.width < 10 || rect.height < 10) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        c.width = Math.round(rect.width * dpr); c.height = Math.round(rect.height * dpr);
+        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, rect.width, rect.height);
+        return { ctx, w: rect.width, h: rect.height };
+      }
+
+      function drawTS() {
+        const g = prep2D('chart-ts'); if (!g || !state.res) return;
+        const { ctx, w, h } = g, r = state.res, pad = { l: 44, r: 18, t: 18, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const all = [...r.ts.real, ...r.ts.ideal];
+        const sMin = Math.min(...all.map(p => p[0])) - 0.15, sMax = Math.max(...all.map(p => p[0])) + 0.2;
+        const tMax = Math.max(2300, ...all.map(p => p[1])) * 1.06;
+        const mx = s => pad.l + ((s - sMin) / (sMax - sMin)) * pw, my = t => pad.t + ph * (1 - t / tMax);
+
+        ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+
+        // Dynamic TIT Limit Line
+        const yL = my(r.titLimit);
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(pad.l, yL); ctx.lineTo(w - pad.r, yL); ctx.stroke();
+        ctx.fillStyle = '#f43f5e'; ctx.font = '9px JetBrains Mono'; ctx.fillText(`TIT Limit: ${r.titLimit}K`, w - 108, yL - 4); ctx.restore();
+
+        // Ideal dashed
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.6)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); r.ts.ideal.forEach(([s, t], i) => i === 0 ? ctx.moveTo(mx(s), my(t)) : ctx.lineTo(mx(s), my(t))); ctx.closePath(); ctx.stroke(); ctx.restore();
+
+        // Real solid
+        ctx.strokeStyle = '#f97316'; ctx.fillStyle = 'rgba(249,115,22,0.14)'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); r.ts.real.forEach(([s, t], i) => i === 0 ? ctx.moveTo(mx(s), my(t)) : ctx.lineTo(mx(s), my(t))); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        const names = state.abOn ? ['02', '03', '04', '05', '06', 'e'] : ['02', '03', '04', '05', 'e'];
+        r.ts.real.forEach(([s, t], i) => {
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(mx(s), my(t), 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 9px JetBrains Mono'; ctx.fillText(names[i] || '', mx(s) + 5, my(t) - 4);
+        });
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono'; ctx.fillText('T (K)', 4, 14); ctx.textAlign = 'right'; ctx.fillText('Δs (kJ/kg·K)', w - 8, h - 6);
+      }
+
+      function drawPV() {
+        const g = prep2D('chart-pv'); if (!g || !state.res) return;
+        const { ctx, w, h } = g, r = state.res, pad = { l: 44, r: 18, t: 18, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const pts = r.pv.real, vMax = Math.max(...pts.map(p => p[0])) * 1.15, pMax = Math.max(...pts.map(p => p[1])) * 1.15;
+        const mx = v => pad.l + (v / vMax) * pw, my = p => pad.t + ph * (1 - p / pMax);
+        ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+        ctx.strokeStyle = '#38bdf8'; ctx.fillStyle = 'rgba(56,189,248,0.14)'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); pts.forEach(([v, p], i) => i === 0 ? ctx.moveTo(mx(v), my(p)) : ctx.lineTo(mx(v), my(p))); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const names = state.abOn ? ['02', '03', '04', '06', 'e'] : ['02', '03', '04', 'e'];
+        pts.forEach(([v, p], i) => { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(mx(v), my(p), 3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 9px JetBrains Mono'; ctx.fillText(names[i] || '', mx(v) + 5, my(p) - 4); });
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono'; ctx.fillText('P (kPa)', 4, 14); ctx.textAlign = 'right'; ctx.fillText('v (m³/kg)', w - 8, h - 6);
+      }
+
+      function drawAxial() {
+        const g = prep2D('chart-axial'); if (!g || !state.res) return;
+        const { ctx, w, h } = g, r = state.res, pad = { l: 34, r: 16, t: 16, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const lbls = ['0', '02', '03', '04', '05', '06', 'e'];
+        const T = [r.Ta, r.T02, r.T03, r.T04, r.T05, r.T06, r.Te];
+        const P = [r.Pa, r.P02, r.P03, r.P04, r.P05, r.P06, r.Pe];
+        const V = [r.V0, 135, 145, 165, 250, state.abOn ? 380 : 250, r.Ve];
+        const M = [state.mach, 0.35, 0.3, 0.25, 0.45, state.abOn ? 0.6 : 0.45, r.Me];
+        ctx.strokeStyle = '#1e293b';
+        for (let i = 0; i <= 4; i++) { const y = pad.t + (ph * i) / 4; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); }
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+        lbls.forEach((l, i) => ctx.fillText(l, pad.l + (pw * i) / 6, h - 6));
+        const plot = (arr, maxV, col) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+          arr.forEach((v, i) => { const x = pad.l + (pw * i) / 6, y = pad.t + ph * (1 - Math.min(1, v / maxV)); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+          ctx.stroke();
+        };
+        plot(T, 2300, '#facc15'); plot(P, Math.max(2000, r.P03 * 1.1), '#38bdf8'); plot(V, 1400, '#f97316'); plot(M, 3.0, '#a78bfa');
+      }
+
+      function drawPolytropic() {
+        const g = prep2D('chart-poly'); if (!g || !state.res) return;
+        const { ctx, w, h } = g, r = state.res, pad = { l: 42, r: 16, t: 18, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const epc = r.eta_pc_eff, ept = r.eta_pt_eff;
+        document.getElementById('poly-summary').textContent = `Comp: η_c=${(r.eta_c_eff*100).toFixed(1)}% < η_pc=${(epc*100).toFixed(1)}% | Turb: η_t=${(r.eta_t_eff*100).toFixed(1)}% > η_pt=${(ept*100).toFixed(1)}%`;
+
+        const mx = rp => pad.l + ((rp - 2) / 28) * pw, my = e => pad.t + ph * (1 - (e - 0.7) / 0.3);
+        ctx.strokeStyle = '#1e293b';
+        for (let i = 0; i <= 3; i++) { const y = pad.t + (ph * i) / 3; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); }
+
+        // Polytropic reference lines
+        ctx.save(); ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(pad.l, my(epc)); ctx.lineTo(w - pad.r, my(epc)); ctx.stroke();
+        ctx.strokeStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(pad.l, my(ept)); ctx.lineTo(w - pad.r, my(ept)); ctx.stroke();
+        ctx.restore();
+
+        // Isentropic Compressor Curve (falls with rp — Preheat Effect)
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let rp = 2; rp <= 30; rp += 0.5) {
+          const ec = (Math.pow(rp, (r.ga - 1) / r.ga) - 1) / (Math.pow(rp, (r.ga - 1) / (r.ga * epc)) - 1);
+          rp === 2 ? ctx.moveTo(mx(rp), my(ec)) : ctx.lineTo(mx(rp), my(ec));
+        }
+        ctx.stroke();
+
+        // Isentropic Turbine Curve (rises with rp — Reheat Factor)
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let rp = 2; rp <= 30; rp += 0.5) {
+          const et = (1 - Math.pow(1 / rp, ept * (r.gg - 1) / r.gg)) / (1 - Math.pow(1 / rp, (r.gg - 1) / r.gg));
+          rp === 2 ? ctx.moveTo(mx(rp), my(et)) : ctx.lineTo(mx(rp), my(et));
+        }
+        ctx.stroke();
+
+        // Current rp marker
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(mx(state.rp), my(r.eta_c_eff), 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(mx(state.rp), my(r.eta_t_eff), 4, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
+        ctx.fillText('100%', 4, pad.t + 6); ctx.fillText('70%', 10, h - pad.b);
+        ctx.textAlign = 'center'; ctx.fillText('Pressure Ratio r_p (2 → 30)', pad.l + pw / 2, h - 6);
+      }
+
+      function drawNozzleProfile() {
+        const g = prep2D('chart-nozzle'); if (!g || !state.res) return;
+        const { ctx, w, h } = g, r = state.res, pad = { l: 42, r: 24, t: 22, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        document.getElementById('noz-diag-badge').textContent = `${r.nozRegime} | NPR=${r.NPR.toFixed(2)} | Mₑ=${r.Me.toFixed(2)}`;
+
+        const mx = x => pad.l + x * pw, myP = p => pad.t + ph * (1 - Math.min(1, p)), myM = m => pad.t + ph * (1 - Math.min(1, m / 3.2));
+        ctx.strokeStyle = '#1e293b';
+        for (let i = 0; i <= 4; i++) { const y = pad.t + (ph * i) / 4; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); }
+
+        // Throat line at x = 0.5 (for C-D) or x = 1.0 (for Conv)
+        const xThroat = state.nozType === 'cd' ? 0.5 : 1.0;
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#64748b';
+        ctx.beginPath(); ctx.moveTo(mx(xThroat), pad.t); ctx.lineTo(mx(xThroat), h - pad.b); ctx.stroke(); ctx.restore();
+
+        // Plot P/P06 (cyan) and Mach (orange)
+        const ptsP = [], ptsM = [];
+        for (let i = 0; i <= 50; i++) {
+          const x = i / 50;
+          let m = 0.35;
+          if (state.nozType === 'conv') {
+            m = 0.35 + (r.Me - 0.35) * Math.pow(x, 1.5);
+          } else {
+            if (x <= 0.5) {
+              const mT = r.nozRegime === 'C-D SUBSONIC' ? Math.min(0.85, r.Me * 1.1) : 1.0;
+              m = 0.35 + (mT - 0.35) * Math.pow(x / 0.5, 1.4);
+            } else if (r.shockX !== null) {
+              if (x < r.shockX) m = 1.0 + (r.shockM1 - 1.0) * ((x - 0.5) / Math.max(0.02, r.shockX - 0.5));
+              else m = r.shockM2 + (r.Me - r.shockM2) * ((x - r.shockX) / Math.max(0.02, 1 - r.shockX));
+            } else if (r.nozRegime === 'C-D SUBSONIC') {
+              m = Math.min(0.85, r.Me * 1.1) - 0.2 * ((x - 0.5) / 0.5);
+            } else {
+              m = 1.0 + (r.Me - 1.0) * ((x - 0.5) / 0.5);
+            }
+          }
+          const pRat = 1 / Math.pow(1 + ((r.gg - 1) / 2) * m * m, r.gg / (r.gg - 1));
+          ptsP.push([x, pRat]); ptsM.push([x, m]);
+        }
+
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2; ctx.beginPath();
+        ptsP.forEach(([x, p], i) => i === 0 ? ctx.moveTo(mx(x), myP(p)) : ctx.lineTo(mx(x), myP(p))); ctx.stroke();
+
+        ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.2; ctx.beginPath();
+        ptsM.forEach(([x, m], i) => i === 0 ? ctx.moveTo(mx(x), myM(m)) : ctx.lineTo(mx(x), myM(m))); ctx.stroke();
+
+        if (r.shockX !== null) {
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx(r.shockX), pad.t); ctx.lineTo(mx(r.shockX), h - pad.b); ctx.stroke();
+          ctx.fillStyle = '#fb7185'; ctx.font = 'bold 10px JetBrains Mono'; ctx.fillText('NORMAL SHOCK', mx(r.shockX) + 5, pad.t + 14);
+        }
+
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('■ P/P₀₆ (0→1)', pad.l, 14);
+        ctx.fillStyle = '#f97316'; ctx.fillText('■ Mach (0→3.2)', pad.l + 100, 14);
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+        ctx.fillText(state.nozType === 'cd' ? 'Inlet (0)  →  Throat (0.5)  →  Exit (1.0)' : 'Inlet (0)  →  Convergent Exit (1.0)', pad.l + pw / 2, h - 6);
+      }
+
+      function drawCompressorMap() {
+        const g = prep2D('chart-comp-map'); if (!g || !state.res) return;
+        const { ctx, w, h } = g, r = state.res, pad = { l: 40, r: 18, t: 18, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const mx = m => pad.l + (m / 110) * pw, my = rp => pad.t + ph * (1 - rp / 34);
+        ctx.strokeStyle = '#1e293b';
+        for (let i = 0; i <= 4; i++) { const y = pad.t + (ph * i) / 4; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); }
+
+        ctx.fillStyle = 'rgba(244,63,94,0.16)'; ctx.beginPath(); ctx.moveTo(mx(0), my(4.5)); ctx.lineTo(mx(86.7), my(34)); ctx.lineTo(mx(0), my(34)); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(mx(0), my(4.5)); ctx.lineTo(mx(86.7), my(34)); ctx.stroke();
+        ctx.fillStyle = '#fb7185'; ctx.font = 'bold 10px JetBrains Mono'; ctx.fillText('SURGE LINE', mx(10), my(26));
+
+        [60, 80, 100].forEach(rpm => {
+          const m0 = state.mRef * (rpm / 100), rpTop = Math.min(32, 4.5 + 0.34 * (m0 * 0.85));
+          ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(mx(m0 * 0.85), my(rpTop)); ctx.quadraticCurveTo(mx(m0 * 1.02), my(rpTop * 0.72), mx(m0 * 1.06), my(3)); ctx.stroke();
+        });
+
+        ctx.fillStyle = r.isSurging ? '#f43f5e' : '#38bdf8'; ctx.beginPath(); ctx.arc(mx(r.m_corr), my(state.rp), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
+        ctx.fillText('r_p', 8, pad.t + 8);
+        ctx.textAlign = 'center';
+        ctx.fillText('Corrected Mass Flow (kg/s)', pad.l + pw / 2, h - 6);
+
+        const smEl = document.getElementById('map-surge-margin');
+        if (smEl) {
+          smEl.textContent = `SM: ${r.surgeMargin.toFixed(1)}%`;
+          smEl.className = r.isSurging
+            ? 'px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/50'
+            : 'px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        }
+      }
+
+      function drawSweep() {
+        const g = prep2D('chart-sweep'); if (!g || !state.res) return;
+        const { ctx, w, h } = g, pad = { l: 46, r: 44, t: 22, b: 28 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const mode = state.activeSweep;
+        const pts = [];
+        let xMin = 0, xMax = 1, xCur = 0, xLbl = '', y1Lbl = 'Net Thrust (kN)', y2Lbl = 'TSFC (g/kN·s)', note = '';
+
+        if (mode === 'rp') {
+          xMin = 2; xMax = 30; xCur = state.rp; xLbl = 'Compressor Pressure Ratio (r_p)';
+          for (let v = 2; v <= 30; v += 1) {
+            const res = computeEngine({ ...state, rp: v, surgeDemo: false });
+            pts.push({ x: v, y1: res.F_net / 1000, y2: res.tsfc });
+          }
+          note = `Optimum ideal r_p = ${state.res.rp_opt.toFixed(1)} (where T₀₃ = √(T₀₂·T₀₄) = ${state.res.T03_opt.toFixed(0)} K). Real peak thrust shifts slightly due to component irreversibilities.`;
+        } else if (mode === 'mach') {
+          xMin = 0; xMax = 2.5; xCur = state.mach; xLbl = 'Flight Mach Number (M₀)';
+          y1Lbl = 'Oblique Recovery P₀₂/P₀ₐ'; y2Lbl = 'Normal Shock P₀₂/P₀ₐ';
+          for (let v = 0; v <= 2.51; v += 0.1) {
+            const rOb = computeEngine({ ...state, mach: v, intakeType: 'oblique', surgeDemo: false });
+            const rNo = computeEngine({ ...state, mach: v, intakeType: 'normal', surgeDemo: false });
+            pts.push({ x: v, y1: rOb.intakeRec * 100, y2: rNo.intakeRec * 100 });
+          }
+          note = 'Above M₀ ≈ 1.4, a single normal shock suffers severe total pressure loss; multi-oblique shock ramps preserve much higher recovery (P₀₂/P₀ₐ).';
+        } else if (mode === 'alt') {
+          xMin = 0; xMax = 18000; xCur = state.alt; xLbl = 'Altitude (m)';
+          for (let v = 0; v <= 18000; v += 1000) {
+            const res = computeEngine({ ...state, alt: v, surgeDemo: false });
+            pts.push({ x: v, y1: res.F_net / 1000, y2: res.tsfc });
+          }
+          note = 'As altitude increases, air density drops (reducing net thrust), while colder ambient air lowers compressor work and improves TSFC up to the tropopause (11 km).';
+        } else if (mode === 'bleed') {
+          xMin = 0; xMax = 12; xCur = state.bleed; xLbl = 'Turbine Cooling Bleed β (%)';
+          for (let v = 0; v <= 12; v += 1) {
+            const res = computeEngine({ ...state, bleed: v, surgeDemo: false });
+            pts.push({ x: v, y1: res.F_net / 1000, y2: res.tsfc });
+          }
+          note = 'At fixed TIT, diverting cooling bleed β reduces turbine core mass flow (slightly lowering thrust), but enables much higher allowable TIT in modern engines.';
+        } else {
+          xMin = 1.05; xMax = 3.5; xCur = state.ar; xLbl = 'C-D Nozzle Area Ratio (Aₑ/A*)';
+          for (let v = 1.05; v <= 3.51; v += 0.1) {
+            const res = computeEngine({ ...state, nozType: 'cd', ar: v, surgeDemo: false });
+            pts.push({ x: v, y1: res.F_net / 1000, y2: res.Me });
+          }
+          y2Lbl = 'Exit Mach (Mₑ)';
+          note = 'Peak C-D nozzle thrust occurs at Ideal Expansion (Pₑ = Pₐ). Excessively large Aₑ/A* causes over-expansion and can trigger an internal normal shock.';
+        }
+
+        const y1Max = Math.max(10, ...pts.map(p => p.y1)) * 1.12;
+        const y2Max = Math.max(1, ...pts.map(p => p.y2)) * 1.12;
+        const mx = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+        const my1 = y => pad.t + ph * (1 - Math.max(0, y) / y1Max);
+        const my2 = y => pad.t + ph * (1 - Math.max(0, y) / y2Max);
+
+        ctx.strokeStyle = '#1e293b';
+        for (let i = 0; i <= 4; i++) { const y = pad.t + (ph * i) / 4; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); }
+
+        // Optimum rp vertical marker
+        if (mode === 'rp' && state.res.rp_opt >= 2 && state.res.rp_opt <= 30) {
+          const xo = mx(state.res.rp_opt);
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(xo, pad.t); ctx.lineTo(xo, h - pad.b); ctx.stroke();
+          ctx.fillStyle = '#c4b5fd'; ctx.font = 'bold 9px JetBrains Mono'; ctx.fillText(`r_p,opt=${state.res.rp_opt.toFixed(1)}`, xo + 4, pad.t + 12);
+          ctx.restore();
+        }
+
+        // Current operating vertical line
+        const xc = mx(xCur);
+        ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, h - pad.b); ctx.stroke(); ctx.restore();
+
+        // Curve 1 (Cyan)
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2; ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(mx(p.x), my1(p.y1)) : ctx.lineTo(mx(p.x), my1(p.y1)));
+        ctx.stroke();
+
+        // Curve 2 (Emerald/Amber)
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.0; ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(mx(p.x), my2(p.y2)) : ctx.lineTo(mx(p.x), my2(p.y2)));
+        ctx.stroke();
+
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('■ ' + y1Lbl, pad.l, 14);
+        ctx.fillStyle = '#10b981'; ctx.textAlign = 'right'; ctx.fillText('■ ' + y2Lbl, w - pad.r, 14);
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.fillText(xLbl, pad.l + pw / 2, h - 6);
+
+        const noteEl = document.getElementById('sweep-note');
+        if (noteEl) noteEl.textContent = note;
+      }
+
+      // =========================================================================
+      // 6. TAB 4: AXIAL STAGE & VELOCITY TRIANGLES LAB
+      // =========================================================================
+      function drawStageLab() {
+        const s = state.stage;
+        const Ca = s.phi * s.U;
+        const dCw = (s.psi * s.U) / Math.max(0.5, s.omega);
+
+        let Cw1, Cw2;
+        if (s.type === 'compressor') {
+          // R = 1 - (Cw1 + Cw2) / (2U)  =>  Cw1 + Cw2 = 2U(1 - R),  Cw2 - Cw1 = dCw
+          const sumCw = 2 * s.U * (1 - s.R);
+          Cw1 = 0.5 * (sumCw - dCw);
+          Cw2 = 0.5 * (sumCw + dCw);
+        } else {
+          // Turbine: flow turns opposite to blade motion; R = 1 - (Cw1 + Cw2)/(2U) with Cw1 > Cw2
+          const sumCw = 2 * s.U * (1 - s.R);
+          Cw1 = 0.5 * (sumCw + dCw);
+          Cw2 = 0.5 * (sumCw - dCw);
+        }
+
+        const Ww1 = Cw1 - s.U, Ww2 = Cw2 - s.U;
+        const a1 = Math.atan2(Cw1, Ca) * 180 / Math.PI;
+        const a2 = Math.atan2(Cw2, Ca) * 180 / Math.PI;
+        const b1 = Math.atan2(Ww1, Ca) * 180 / Math.PI;
+        const b2 = Math.atan2(Ww2, Ca) * 180 / Math.PI;
+
+        const wStage = s.omega * s.U * Math.abs(Cw2 - Cw1) / 1000; // kJ/kg
+        const prStage = s.type === 'compressor'
+          ? Math.pow(1 + (0.88 * wStage) / (1.005 * 300), 3.5)
+          : Math.pow(Math.max(0.2, 1 - wStage / (0.9 * 1.148 * 1400)), -4.0);
+
+        document.getElementById('sv-u').textContent = s.U;
+        document.getElementById('sv-phi').textContent = s.phi.toFixed(2);
+        document.getElementById('sv-ca').textContent = Ca.toFixed(0);
+        document.getElementById('sv-psi').textContent = s.psi.toFixed(2);
+        document.getElementById('sv-r').textContent = s.R.toFixed(2);
+        document.getElementById('sv-omega').textContent = s.omega.toFixed(2);
+        document.getElementById('stage-euler-live').textContent = `w = ${s.omega.toFixed(2)} × ${s.U} × ${Math.abs(Cw2 - Cw1).toFixed(1)} = ${wStage.toFixed(1)} kJ/kg`;
+        document.getElementById('stage-pr-live').textContent = s.type === 'compressor'
+          ? `Est. Stage Pressure Ratio ≈ ${prStage.toFixed(2)} : 1`
+          : `Est. Stage Expansion Ratio ≈ ${prStage.toFixed(2)} : 1`;
+        document.getElementById('stage-angles-live').textContent = `α₁=${a1.toFixed(1)}° | β₁=${b1.toFixed(1)}° | α₂=${a2.toFixed(1)}° | β₂=${b2.toFixed(1)}°`;
+        document.getElementById('stage-reaction-note').textContent = Math.abs(s.R - 0.5) < 0.03
+          ? 'R = 0.50 Symmetric Stage: Static enthalpy rise/drop is split equally (50/50) between rotor and stator, giving symmetric velocity triangles (α₁ = −β₂, β₁ = −α₂).'
+          : s.R < 0.1
+            ? 'R ≈ 0 Impulse Stage: Almost all static pressure change occurs in the stator/nozzle; rotor merely deflects the relative velocity vector.'
+            : `Degree of Reaction R = ${s.R.toFixed(2)}: ${(s.R * 100).toFixed(0)}% of stage static enthalpy change occurs in the rotor.`;
+
+        // Draw Velocity Triangles
+        const g1 = prep2D('chart-vel-tri');
+        if (g1) {
+          const { ctx, w, h } = g1;
+          const drawTri = (cx, cy, Cw, Ww, lblC, lblW, title) => {
+            const sc = Math.min((w * 0.2) / Math.max(250, s.U, Math.abs(Cw), Math.abs(Ww)), (h * 0.55) / Math.max(180, Ca));
+            const x0 = cx, y0 = cy - Ca * sc * 0.5;
+            const xC = x0 + Cw * sc, yC = y0 + Ca * sc;
+            const xU = xC - s.U * sc;
+
+            const arrow = (ax, ay, bx, by, col, txt) => {
+              ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+              const ang = Math.atan2(by - ay, bx - ax);
+              ctx.beginPath(); ctx.moveTo(bx, by);
+              ctx.lineTo(bx - 8 * Math.cos(ang - 0.4), by - 8 * Math.sin(ang - 0.4));
+              ctx.lineTo(bx - 8 * Math.cos(ang + 0.4), by - 8 * Math.sin(ang + 0.4));
+              ctx.closePath(); ctx.fill();
+              ctx.font = 'bold 10px JetBrains Mono'; ctx.fillText(txt, (ax + bx) / 2 + 5, (ay + by) / 2 - 4);
+            };
+
+            ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(title, cx, 18); ctx.textAlign = 'left';
+
+            // Axial reference dashed
+            ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#475569';
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, yC); ctx.stroke(); ctx.restore();
+
+            arrow(x0, y0, xC, yC, '#38bdf8', lblC);
+            arrow(x0, y0, xU, yC, '#f59e0b', lblW);
+            arrow(xU, yC, xC, yC, '#10b981', 'U');
+          };
+          drawTri(w * 0.28, h * 0.54, Cw1, Ww1, 'C₁', 'W₁', 'Inlet Velocity Triangle (1)');
+          drawTri(w * 0.72, h * 0.54, Cw2, Ww2, 'C₂', 'W₂', 'Outlet Velocity Triangle (2)');
+        }
+
+        // Draw Adaptive 2D Blade Cascade
+        const g2 = prep2D('chart-cascade');
+        if (g2) {
+          const { ctx, w, h } = g2;
+          const drawRow = (xStart, xEnd, angInDeg, angOutDeg, col, label) => {
+            ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px JetBrains Mono'; ctx.textAlign = 'center';
+            ctx.fillText(label, (xStart + xEnd) / 2, 18);
+            const t1 = Math.tan(angInDeg * Math.PI / 180), t2 = Math.tan(angOutDeg * Math.PI / 180);
+            const dx = xEnd - xStart;
+            for (let k = 0; k < 4; k++) {
+              const yMid = 46 + k * ((h - 70) / 3);
+              const dy = Math.max(-28, Math.min(28, 0.25 * dx * (t1 + t2)));
+              const y1 = yMid - dy * 0.5, y2 = yMid + dy * 0.5;
+              const yc = yMid - 0.18 * dx * (t2 - t1);
+              ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(xStart, y1); ctx.quadraticCurveTo((xStart + xEnd) / 2, yc, xEnd, y2); ctx.stroke();
+              ctx.strokeStyle = '#060a13'; ctx.lineWidth = 1.5; ctx.stroke();
+            }
+          };
+          drawRow(w * 0.14, w * 0.42, b1, b2, '#38bdf8', s.type === 'compressor' ? 'ROTOR (β₁ → β₂)' : 'NOZZLE / STATOR');
+          drawRow(w * 0.58, w * 0.86, a2, a1, '#f59e0b', s.type === 'compressor' ? 'STATOR (α₂ → α₁)' : 'ROTOR (β₁ → β₂)');
+        }
+      }
+
+      // =========================================================================
+      // 7. MASTER UI & 3D SYNC
+      // =========================================================================
+      function updateAll() {
+        state.res = computeEngine(state);
+        const r = state.res;
+
+        // Header KPIs & Badges
+        document.getElementById('hdr-thrust').textContent = (r.F_net / 1000).toFixed(1);
+        document.getElementById('hdr-tsfc').textContent = r.tsfc.toFixed(1);
+        document.getElementById('hdr-etao').textContent = (r.eta_o * 100).toFixed(1) + '%';
+
+        const bNoz = document.getElementById('badge-nozzle');
+        bNoz.textContent = r.nozRegime;
+        bNoz.className = r.nozRegime.includes('SHOCK') || r.nozRegime.includes('CHOKED')
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-orange-500/60 bg-orange-500/20 text-orange-300'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300';
+
+        const bAB = document.getElementById('badge-ab');
+        bAB.textContent = state.abOn ? `AB: ON (${state.t06}K)` : 'AB: OFF';
+        bAB.className = state.abOn
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-sky-400 bg-sky-500/20 text-sky-200'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-slate-700 bg-slate-800/80 text-slate-400';
+
+        const bBleed = document.getElementById('badge-bleed');
+        bBleed.textContent = `BLEED β: ${state.bleed}%`;
+        bBleed.className = state.bleed > 0
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-cyan-500/50 bg-cyan-500/15 text-cyan-300'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-slate-700 bg-slate-800/80 text-slate-400';
+
+        const bTit = document.getElementById('badge-tit');
+        bTit.textContent = `TIT: ${r.T04.toFixed(0)} K`;
+        bTit.className = r.T04 > r.titLimit
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-rose-500 bg-rose-500/25 text-rose-200'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300';
+
+        document.getElementById('badge-surge').classList.toggle('hidden', !r.isSurging);
+        document.getElementById('surge-overlay').classList.toggle('hidden', !r.isSurging);
+
+        // Telemetry Strip
+        document.getElementById('tel-f').textContent = (r.F_net / 1000).toFixed(1);
+        document.getElementById('tel-fm').textContent = (r.Fm / 1000).toFixed(1);
+        document.getElementById('tel-fp').textContent = (r.Fp / 1000).toFixed(1);
+        document.getElementById('tel-fs').textContent = r.Fs.toFixed(0);
+        document.getElementById('tel-ve').textContent = r.Ve.toFixed(0);
+        document.getElementById('tel-me').textContent = r.Me.toFixed(2);
+        document.getElementById('tel-tsfc').textContent = r.tsfc.toFixed(1);
+        document.getElementById('tel-etath').textContent = (r.eta_th * 100).toFixed(0);
+        document.getElementById('tel-etap').textContent = (r.eta_p * 100).toFixed(0);
+        document.getElementById('tel-etao').textContent = (r.eta_o * 100).toFixed(1);
+        document.getElementById('tel-rec').textContent = r.intakeRec.toFixed(2);
+        document.getElementById('tel-af').textContent = r.AF_overall.toFixed(0);
+        document.getElementById('tel-eq-live').textContent =
+          `[${r.m_e.toFixed(1)}×${r.Ve.toFixed(0)} − ${r.m_a.toFixed(1)}×${r.V0.toFixed(0)}] + (${r.Pe.toFixed(1)}−${r.Pa.toFixed(1)})kPa×${r.Ae.toFixed(2)}m² = ${(r.F_net / 1000).toFixed(2)} kN`;
+
+        // Control Readouts
+        document.getElementById('v-alt').textContent = state.alt;
+        document.getElementById('v-isa').textContent = `${r.Ta.toFixed(0)}K / ${r.Pa.toFixed(0)}kPa`;
+        document.getElementById('v-mach').textContent = state.mach.toFixed(2);
+        document.getElementById('v-v0').textContent = r.V0.toFixed(0);
+        document.getElementById('v-rp').textContent = state.rp.toFixed(1);
+        document.getElementById('v-rpopt').textContent = r.rp_opt.toFixed(1);
+        document.getElementById('v-tit').textContent = state.tit;
+        document.getElementById('v-titlim').textContent = r.titLimit;
+        document.getElementById('v-rpm').textContent = state.rpmPct;
+        document.getElementById('v-mref').textContent = state.mRef;
+        document.getElementById('v-ma').textContent = r.m_a.toFixed(1);
+        document.getElementById('v-ar').textContent = state.ar.toFixed(2);
+        document.getElementById('v-t06').textContent = state.t06;
+        document.getElementById('v-bleed').textContent = state.bleed;
+        document.getElementById('v-etad').textContent = state.eta_d.toFixed(2);
+        document.getElementById('v-etac').textContent = state.eta_c_in.toFixed(2);
+        document.getElementById('v-dpb').textContent = (state.dP_b * 100).toFixed(1) + '%';
+        document.getElementById('v-etat').textContent = state.eta_t_in.toFixed(2);
+        document.getElementById('v-etan').textContent = state.eta_n.toFixed(2);
+
+        // 3D Dynamic Visuals
+        if (intakeSpike) intakeSpike.visible = state.intakeType === 'oblique';
+        if (intakeShockCone) intakeShockCone.material.opacity = state.mach > 1.0 ? Math.min(0.42, (state.mach - 0.95) * 0.35) : 0.0;
+        if (bleedGroup) bleedGroup.visible = state.bleed > 0;
+        if (abFlameMesh) abFlameMesh.material.opacity = state.abOn ? 0.68 : 0.0;
+        abL.intensity = state.abOn ? 4.0 : 0.0;
+        if (internalShockDisk) {
+          internalShockDisk.material.opacity = r.shockX !== null ? 0.72 : 0.0;
+          if (r.shockX !== null) internalShockDisk.position.x = 6.6 + (r.shockX - 0.5) * 2.2;
+        }
+        const showDia = (r.Me >= 0.99 && (state.abOn || r.nozRegime.includes('UNDER') || r.nozRegime.includes('OVER')));
+        shockDiamonds.forEach((d, idx) => { d.material.opacity = showDia ? Math.max(0.12, 0.55 - idx * 0.12) : 0.0; });
+        if (plumeMesh) {
+          plumeMesh.material.opacity = Math.min(0.65, 0.15 + (r.F_net / 120000) * 0.45);
+          plumeMesh.material.color.setHex(state.abOn ? 0x38bdf8 : 0xf97316);
+        }
+
+        updateInspector();
+        redrawActiveTabCharts();
+      }
+
+      function redrawActiveTabCharts() {
+        if (state.activeModule === 'mod-thermo') { drawTS(); drawPV(); drawAxial(); drawPolytropic(); drawNozzleProfile(); }
+        else if (state.activeModule === 'mod-map') { drawCompressorMap(); drawSweep(); }
+        else if (state.activeModule === 'mod-stage') { drawStageLab(); }
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS & 8 STANDARD SCENARIOS
+      // =========================================================================
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeModule = btn.dataset.module;
+          document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.module-pane').forEach(p => p.classList.toggle('hidden', p.id !== state.activeModule));
+          if (state.activeModule === 'mod-3d') resize3D();
+          else setTimeout(redrawActiveTabCharts, 20);
+        });
+      });
+
+      const bindSl = (id, key, scale = 1, rebuild = false) => {
+        document.getElementById(id).addEventListener('input', e => {
+          state[key] = parseFloat(e.target.value) * scale;
+          if (rebuild) buildEngine3D();
+          updateAll();
+        });
+      };
+      bindSl('sl-alt', 'alt');
+      bindSl('sl-mach', 'mach');
+      bindSl('sl-rp', 'rp');
+      bindSl('sl-tit', 'tit');
+      bindSl('sl-rpm', 'rpmPct');
+      bindSl('sl-mref', 'mRef');
+      bindSl('sl-ar', 'ar', 1, true);
+      bindSl('sl-t06', 't06');
+      bindSl('sl-bleed', 'bleed');
+      bindSl('sl-etad', 'eta_d');
+      bindSl('sl-etac', 'eta_c_in');
+      bindSl('sl-dpb', 'dP_b', 0.01);
+      bindSl('sl-etat', 'eta_t_in');
+      bindSl('sl-etan', 'eta_n');
+
+      document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => {
+        state.viewMode = b.dataset.view;
+        document.querySelectorAll('.view-btn').forEach(x => x.classList.toggle('active', x === b));
+        buildEngine3D(); updateAll();
+      }));
+
+      document.querySelectorAll('.intake-btn').forEach(b => b.addEventListener('click', () => {
+        state.intakeType = b.dataset.intake;
+        document.querySelectorAll('.intake-btn').forEach(x => x.classList.toggle('active', x === b));
+        updateAll();
+      }));
+
+      document.querySelectorAll('.noz-btn').forEach(b => b.addEventListener('click', () => {
+        state.nozType = b.dataset.noz;
+        document.querySelectorAll('.noz-btn').forEach(x => x.classList.toggle('active', x === b));
+        const wrap = document.getElementById('cd-ar-wrap');
+        wrap.classList.toggle('opacity-40', state.nozType !== 'cd');
+        wrap.classList.toggle('pointer-events-none', state.nozType !== 'cd');
+        buildEngine3D(); updateAll();
+      }));
+
+      document.getElementById('btn-ab-toggle').addEventListener('click', () => {
+        state.abOn = !state.abOn;
+        const b = document.getElementById('btn-ab-toggle');
+        b.textContent = state.abOn ? 'ON' : 'OFF';
+        b.className = state.abOn
+          ? 'px-3 py-1 rounded-lg text-[11px] font-bold border border-sky-400 bg-sky-500/25 text-sky-200'
+          : 'px-3 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300';
+        const wrap = document.getElementById('ab-slider-wrap');
+        wrap.classList.toggle('opacity-40', !state.abOn);
+        wrap.classList.toggle('pointer-events-none', !state.abOn);
+        updateAll();
+      });
+
+      document.querySelectorAll('.gas-btn').forEach(b => b.addEventListener('click', () => {
+        state.gasModel = b.dataset.gas;
+        document.querySelectorAll('.gas-btn').forEach(x => x.classList.toggle('active', x === b));
+        updateAll();
+      }));
+
+      document.querySelectorAll('.eff-btn').forEach(b => b.addEventListener('click', () => {
+        state.effMode = b.dataset.eff;
+        document.querySelectorAll('.eff-btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('lbl-ec').textContent = state.effMode === 'polytropic' ? 'Compressor η_pc' : 'Compressor η_c';
+        document.getElementById('lbl-et').textContent = state.effMode === 'polytropic' ? 'Turbine η_pt' : 'Turbine η_t';
+        updateAll();
+      }));
+
+      document.getElementById('btn-play').addEventListener('click', () => {
+        state.playing = !state.playing;
+        document.getElementById('btn-play').textContent = state.playing ? '⏸ Pause' : '▶ Play';
+      });
+      document.getElementById('btn-reset-cam').addEventListener('click', resetCamera);
+      const toggleSurge = () => { state.surgeDemo = !state.surgeDemo; updateAll(); };
+      document.getElementById('btn-surge-demo').addEventListener('click', toggleSurge);
+      document.getElementById('btn-map-surge').addEventListener('click', toggleSurge);
+      document.getElementById('insp-close').addEventListener('click', () => selectComponent(null));
+      document.querySelectorAll('.comp-btn').forEach(b => b.addEventListener('click', () => selectComponent(b.dataset.comp)));
+      document.querySelectorAll('.sweep-btn').forEach(b => b.addEventListener('click', () => {
+        state.activeSweep = b.dataset.sweep;
+        document.querySelectorAll('.sweep-btn').forEach(x => x.classList.toggle('active', x === b));
+        drawSweep();
+      }));
+
+      // Stage Lab Controls
+      document.querySelectorAll('.stype-btn').forEach(b => b.addEventListener('click', () => {
+        state.stage.type = b.dataset.stype;
+        document.querySelectorAll('.stype-btn').forEach(x => x.classList.toggle('active', x === b));
+        state.stage.psi = state.stage.type === 'turbine' ? 1.4 : 0.38;
+        document.getElementById('ss-psi').value = state.stage.psi;
+        drawStageLab();
+      }));
+      document.getElementById('btn-stage-sym').addEventListener('click', () => {
+        state.stage.R = 0.50; document.getElementById('ss-r').value = 0.50; drawStageLab();
+      });
+      [['ss-u', 'U'], ['ss-phi', 'phi'], ['ss-psi', 'psi'], ['ss-r', 'R'], ['ss-omega', 'omega']].forEach(([id, k]) => {
+        document.getElementById(id).addEventListener('input', e => { state.stage[k] = parseFloat(e.target.value); drawStageLab(); });
+      });
+
+      // 8 Standard Scenario Presets
+      function applyScenario(sc) {
+        state.surgeDemo = false; state.abOn = false; state.bleed = 0; state.nozType = 'conv'; state.intakeType = 'pitot';
+        state.alt = 0; state.mach = 0; state.rp = 12; state.tit = 1450; state.rpmPct = 92; state.ar = 1.8;
+        state.eta_c_in = 0.86; state.eta_t_in = 0.89; state.eta_d = 0.95; state.dP_b = 0.04; state.eta_n = 0.96;
+
+        if (sc === 'opt_rp') { state.eta_c_in = 1.0; state.eta_t_in = 1.0; state.eta_d = 1.0; state.dP_b = 0.0; state.eta_n = 1.0; state.tit = 1500; state.rp = 18.0; }
+        else if (sc === 'choked_conv') { state.rp = 16; state.tit = 1550; state.nozType = 'conv'; }
+        else if (sc === 'supersonic_intake') { state.alt = 14000; state.mach = 2.0; state.intakeType = 'oblique'; state.nozType = 'cd'; state.ar = 2.1; state.rp = 12; state.tit = 1600; }
+        else if (sc === 'cd_shock') { state.alt = 0; state.mach = 0; state.nozType = 'cd'; state.ar = 3.2; state.rp = 10; state.tit = 1400; }
+        else if (sc === 'afterburner') { state.alt = 6000; state.mach = 1.2; state.intakeType = 'oblique'; state.abOn = true; state.t06 = 2100; state.nozType = 'cd'; state.ar = 2.0; }
+        else if (sc === 'bleed') { state.bleed = 8; state.tit = 1780; state.rp = 18; }
+        else if (sc === 'surge') { state.rp = 26; state.rpmPct = 55; state.surgeDemo = true; }
+
+        // Sync DOM inputs
+        document.getElementById('sl-alt').value = state.alt;
+        document.getElementById('sl-mach').value = state.mach;
+        document.getElementById('sl-rp').value = state.rp;
+        document.getElementById('sl-tit').value = state.tit;
+        document.getElementById('sl-rpm').value = state.rpmPct;
+        document.getElementById('sl-ar').value = state.ar;
+        document.getElementById('sl-t06').value = state.t06;
+        document.getElementById('sl-bleed').value = state.bleed;
+        document.getElementById('sl-etac').value = state.eta_c_in;
+        document.getElementById('sl-etat').value = state.eta_t_in;
+        document.getElementById('sl-etad').value = state.eta_d;
+        document.getElementById('sl-dpb').value = state.dP_b * 100;
+        document.getElementById('sl-etan').value = state.eta_n;
+
+        document.querySelectorAll('.intake-btn').forEach(x => x.classList.toggle('active', x.dataset.intake === state.intakeType));
+        document.querySelectorAll('.noz-btn').forEach(x => x.classList.toggle('active', x.dataset.noz === state.nozType));
+        document.getElementById('cd-ar-wrap').classList.toggle('opacity-40', state.nozType !== 'cd');
+        document.getElementById('cd-ar-wrap').classList.toggle('pointer-events-none', state.nozType !== 'cd');
+        const bAB = document.getElementById('btn-ab-toggle');
+        bAB.textContent = state.abOn ? 'ON' : 'OFF';
+        document.getElementById('ab-slider-wrap').classList.toggle('opacity-40', !state.abOn);
+        document.getElementById('ab-slider-wrap').classList.toggle('pointer-events-none', !state.abOn);
+
+        buildEngine3D(); updateAll();
+        document.querySelector('.nav-tab[data-module="mod-3d"]').click();
+      }
+      document.querySelectorAll('.sc-btn').forEach(b => b.addEventListener('click', () => applyScenario(b.dataset.sc)));
+
+      // =========================================================================
+      // 9. INTERACTIVE 15-QUESTION TECHNICAL ASSESSMENT QUIZ
+      // =========================================================================
+      const QUIZ = [
+        { tag: 'Brayton Cycle', q: 'For an ideal Brayton cycle operating between fixed T_min (T₀₂) and T_max (T₀₄), maximum specific net work occurs when the compressor exit temperature T₀₃ equals:', opts: ['(T₀₂ + T₀₄) / 2', '√(T₀₂ · T₀₄)', 'T₀₄ / 2', 'T₀₂ · γ'], ans: 1, exp: 'Differentiating specific net work with respect to r_p yields T₀₃ = √(T₀₂·T₀₄), giving r_p,opt = (T₀₄/T₀₂)^(γ/[2(γ−1)]).' },
+        { tag: 'Propulsion Efficiency', q: 'At sea-level static takeoff (flight velocity V₀ = 0), what is the propulsive efficiency (η_p) of a turbojet?', opts: ['100%', '50%', '0%', 'Equal to thermal efficiency'], ans: 2, exp: 'Since η_p = F·V₀ / ΔKE ≈ 2V₀ / (Vₑ + V₀), when V₀ = 0 no useful propulsive power (F·V₀) is produced, so η_p = 0%.' },
+        { tag: 'Nozzle Gas Dynamics', q: 'When a convergent nozzle is choked and under-expanded (Pₑ > Pₐ), which additional term contributes to net thrust?', opts: ['Ram drag (ṁₐV₀)', 'Pressure thrust (Pₑ − Pₐ)Aₑ', 'Bleed penalty', 'Friction thrust'], ans: 1, exp: 'In a choked convergent nozzle, exit Mach is limited to Mₑ = 1 and Pₑ > Pₐ, adding positive pressure thrust (Pₑ − Pₐ)Aₑ.' },
+        { tag: 'C-D Nozzle Shocks', q: 'In a Convergent-Divergent (C-D) nozzle operating in the over-expanded regime with moderately high back pressure, what forms inside the diverging section?', opts: ['Expansion fan', 'Internal normal shock', 'Compressor surge', 'Oblique intake cone'], ans: 1, exp: 'An internal normal shock abruptly decelerates supersonic flow to subsonic flow with a sharp static pressure rise and total pressure loss.' },
+        { tag: 'Supersonic Intakes', q: 'Why do supersonic aircraft flying above Mach 1.5 use multi-oblique shock ramps instead of a simple pitot (normal shock) intake?', opts: ['To reduce intake weight', 'To preserve higher total pressure recovery (P₀₂/P₀ₐ)', 'To eliminate the compressor', 'To increase exit Mach'], ans: 1, exp: 'Multiple weak oblique shocks followed by a weaker terminal normal shock incur far less entropy rise than a single strong normal shock.' },
+        { tag: 'Polytropic Efficiency', q: 'Due to the compressor preheat effect, how does overall isentropic efficiency (η_c) compare to small-stage polytropic efficiency (η_pc) as r_p increases?', opts: ['η_c > η_pc', 'η_c = η_pc', 'η_c < η_pc', 'Independent of r_p'], ans: 2, exp: 'Friction heating in early compressor stages raises inlet temperature for later stages, requiring more work per stage so η_c < η_pc.' },
+        { tag: 'Polytropic Efficiency', q: 'Due to the turbine reheat factor, how does overall turbine isentropic efficiency (η_t) compare to polytropic efficiency (η_pt)?', opts: ['η_t > η_pt', 'η_t < η_pt', 'η_t = 0.5 · η_pt', 'Always equal'], ans: 0, exp: 'Frictional reheating in upstream turbine stages increases enthalpy available to downstream stages, making η_t > η_pt.' },
+        { tag: 'Afterburner', q: 'Why is it possible to burn additional fuel in a turbojet afterburner downstream of the turbine?', opts: ['Extra air is injected from the atmosphere', 'Core combustion runs very lean (A/F ≈ 50:1), leaving abundant unburnt O₂', 'Turbine blades generate oxygen', 'Fuel burns without oxygen at high temperature'], ans: 1, exp: 'To respect turbine metallurgical limits, the main combustor operates far leaner than stoichiometric (15:1), leaving ~70% excess oxygen.' },
+        { tag: 'Turbine Cooling Bleed', q: 'How does diverting a compressor bleed fraction (β) for Stage 1 turbine blade cooling affect engine design?', opts: ['Lowers allowable TIT', 'Enables higher TIT while reducing turbine core mass flow to (1 − β + f)', 'Eliminates the diffuser', 'Increases compressor surge margin to infinity'], ans: 1, exp: 'Film cooling protects blades so higher TIT can be sustained, at the cost of reduced core mass flow through the turbine.' },
+        { tag: 'Work Matching', q: 'In a pure turbojet, the turbine is sized to extract just enough shaft power to:', opts: ['Drive the compressor (and accessories)', 'Produce maximum shaft torque for a propeller', 'Bring exhaust velocity to zero', 'Double the nozzle pressure'], ans: 0, exp: 'Work matching requires ηₘ(1−β+f)c_pg(T₀₄−T₀₅) = c_pa(T₀₃−T₀₂), leaving maximum remaining enthalpy for nozzle jet acceleration.' },
+        { tag: 'Axial Stage Lab', q: 'In an axial compressor stage with Degree of Reaction R = 0.5, the velocity triangles are:', opts: ['Zero-whirl', 'Symmetric (equal static enthalpy rise in rotor and stator)', 'Purely impulse', 'Supersonic at inlet'], ans: 1, exp: 'At R = 0.5, static pressure/enthalpy rise is shared equally between rotor and stator, producing symmetric velocity triangles.' },
+        { tag: 'Euler Equation', q: 'According to Euler’s turbomachinery equation, specific stage work is proportional to:', opts: ['U · ΔC_w (blade speed × change in whirl velocity)', 'C_a² / 2', 'P₀₂ / P₀ₐ', 'Aₑ / A*'], ans: 0, exp: 'Euler’s equation gives w = Ω · U · ΔC_w, where Ω is the work-done factor accounting for annulus boundary-layer blockage.' },
+        { tag: 'Off-Design Stability', q: 'What is compressor surge?', opts: ['Normal supersonic acceleration', 'Violent axisymmetric flow reversal caused by crossing the surge line at high r_p / low mass flow', 'Afterburner ignition', 'Nozzle choking'], ans: 1, exp: 'When blade incidence exceeds stall limits across the annulus, the pressure rise collapses and compressed air violently reverses forward.' },
+        { tag: 'Gas Properties', q: 'Switching from a Cold-Air Standard (γ = 1.4, c_p = 1.005) to Variable Hot-Gas properties (γ_g = 1.333, c_pg = 1.148) in the turbine and nozzle:', opts: ['Has zero effect', 'Alters turbine temperature drop and nozzle critical pressure ratio', 'Makes thrust negative', 'Removes ram drag'], ans: 1, exp: 'Higher c_pg reduces the turbine ΔT needed for a given compressor work, and lower γ_g slightly shifts the critical pressure ratio.' },
+        { tag: 'Engine Selection', q: 'Why do high-bypass turbofans achieve much lower TSFC than pure turbojets at subsonic cruise (M₀ ≈ 0.8)?', opts: ['Higher exhaust velocity Vₑ', 'Accelerating a large mass flow by a smaller ΔV maximizes propulsive efficiency η_p', 'They operate without a turbine', 'They use afterburners continuously'], ans: 1, exp: 'Since η_p ≈ 2V₀ / (Vₑ + V₀), lowering average jet velocity Vₑ closer to flight speed V₀ dramatically improves propulsive efficiency.' }
+      ];
+
+      let qIdx = 0;
+      const qAnswers = new Array(QUIZ.length).fill(null);
+
+      function renderQuiz() {
+        const item = QUIZ[qIdx];
+        const score = qAnswers.reduce((acc, a, i) => acc + (a === QUIZ[i].ans ? 1 : 0), 0);
+        document.getElementById('quiz-score-badge').textContent = `Score: ${score} / ${QUIZ.length}`;
+        document.getElementById('quiz-progress').textContent = `Question ${qIdx + 1} of ${QUIZ.length}`;
+        document.getElementById('quiz-tag').textContent = item.tag;
+        document.getElementById('quiz-question').textContent = item.q;
+
+        const optWrap = document.getElementById('quiz-options');
+        optWrap.innerHTML = '';
+        item.opts.forEach((txt, i) => {
+          const btn = document.createElement('button');
+          const picked = qAnswers[qIdx];
+          let cls = 'text-left p-3 rounded-xl border text-xs font-medium transition ';
+          if (picked === null) cls += 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 text-slate-200';
+          else if (i === item.ans) cls += 'bg-emerald-500/20 border-emerald-500 text-emerald-200 font-bold';
+          else if (i === picked) cls += 'bg-rose-500/20 border-rose-500 text-rose-200';
+          else cls += 'bg-slate-900/50 border-slate-800 text-slate-500';
+          btn.className = cls;
+          btn.textContent = `${String.fromCharCode(65 + i)}. ${txt}`;
+          btn.addEventListener('click', () => { if (qAnswers[qIdx] === null) { qAnswers[qIdx] = i; renderQuiz(); } });
+          optWrap.appendChild(btn);
+        });
+
+        const expEl = document.getElementById('quiz-explanation');
+        if (qAnswers[qIdx] !== null) {
+          expEl.classList.remove('hidden');
+          const ok = qAnswers[qIdx] === item.ans;
+          expEl.className = `p-3 rounded-xl text-xs leading-relaxed border mb-3 ${ok ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200' : 'bg-amber-500/10 border-amber-500/40 text-amber-200'}`;
+          expEl.innerHTML = `<strong>${ok ? '✓ Correct:' : '✗ Explanation:'}</strong> ${item.exp}`;
+        } else {
+          expEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('quiz-prev').addEventListener('click', () => { qIdx = (qIdx - 1 + QUIZ.length) % QUIZ.length; renderQuiz(); });
+      document.getElementById('quiz-next').addEventListener('click', () => { qIdx = (qIdx + 1) % QUIZ.length; renderQuiz(); });
+      document.getElementById('quiz-reset').addEventListener('click', () => { qAnswers.fill(null); qIdx = 0; renderQuiz(); });
+
+      // =========================================================================
+      // 10. RESIZE & ANIMATION LOOP
+      // =========================================================================
+      function resize3D() {
+        const w = viewportEl.clientWidth, h = viewportEl.clientHeight;
+        if (w < 10 || h < 10) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener('resize', () => { resize3D(); redrawActiveTabCharts(); });
+
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        updateCamera();
+
+        if (state.playing && state.res) {
+          const omega = (state.rpmPct / 100) * 14.0;
+          rotors.forEach(r => { r.rotation.x += omega * dt; });
+
+          // Combustor & Afterburner flicker
+          const flick = 0.85 + 0.15 * Math.sin(now * 0.025);
+          combL.intensity = (2.2 + (state.tit - 900) / 400) * flick;
+          combFlames.forEach((fm, idx) => { fm.scale.setScalar(0.96 + 0.05 * Math.sin(now * 0.02 + idx)); });
+          if (state.abOn && abFlameMesh) abFlameMesh.scale.set(1, 0.96 + 0.06 * Math.sin(now * 0.03), 0.96 + 0.06 * Math.cos(now * 0.03));
+
+          // Surge Vibration
+          if (state.res.isSurging) {
+            engineRoot.position.y = Math.sin(now * 0.06) * 0.06;
+            engineRoot.position.z = Math.cos(now * 0.07) * 0.04;
+          } else {
+            engineRoot.position.set(0, 0, 0);
+          }
+
+          updateParticles(dt, now);
+        }
+
+        if (state.activeModule === 'mod-3d') {
+          renderer.render(scene, camera);
+        }
+      }
+
+      window.onload = function () {
+        buildEngine3D();
+        resize3D();
+        updateAll();
+        renderQuiz();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

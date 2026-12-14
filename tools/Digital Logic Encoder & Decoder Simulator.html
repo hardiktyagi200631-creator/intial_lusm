@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encoder &amp; Decoder Master Lab Pro — Digital Logic Workbench</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS: DARK SILICON LAB (DEFAULT) & BLUEPRINT LIGHT MODE
+    ===================================================================== */
+    :root {
+      --bg-body: #020617;
+      --bg-panel: #0f172a;
+      --bg-panel-alt: #0b1120;
+      --bg-control: #1e293b;
+      --bg-hover: #334155;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-main: #e2e8f0;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --grid-line: rgba(51, 65, 85, 0.22);
+      --svg-box-bg: #0f172a;
+      --svg-wire-low: #475569;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    body.light-theme {
+      --bg-body: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-panel-alt: #f8fafc;
+      --bg-control: #e2e8f0;
+      --bg-hover: #cbd5e1;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --grid-line: rgba(148, 163, 184, 0.24);
+      --svg-box-bg: #ffffff;
+      --svg-wire-low: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-panel-alt); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* =====================================================================
+       HEADER & NAVIGATION
+    ===================================================================== */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+
+    .header-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 10px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,182,212,0.22));
+      border: 1px solid rgba(16,185,129,0.5);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 1.05rem; font-weight: 800; color: var(--text-heading); letter-spacing: -0.015em; }
+    .brand p { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .top-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+    .status-pill {
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--emerald); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); animation: pulseDot 1.8s infinite; }
+    @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .kbd-hint {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted);
+      background: var(--bg-panel-alt); border: 1px solid var(--border-subtle);
+      padding: 4px 8px; border-radius: 7px; display: none;
+    }
+    @media (min-width: 1180px) { .kbd-hint { display: inline-block; } }
+
+    .nav-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 3px; }
+    .nav-tab {
+      background: var(--bg-panel-alt); color: var(--text-muted);
+      border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 7px 12px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text-heading); background: var(--bg-control); border-color: var(--border-strong); }
+    .nav-tab.active {
+      background: var(--emerald); color: #020617; border-color: var(--emerald);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* =====================================================================
+       MAIN LAYOUT & CARDS
+    ===================================================================== */
+    main {
+      max-width: 1680px; width: 100%; margin: 0 auto; padding: 14px 16px 28px;
+      flex: 1; display: flex; flex-direction: column; gap: 13px;
+    }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: 13px; overflow: hidden;
+    }
+
+    .card-header {
+      padding: 9px 15px; border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+
+    .card-title { font-size: 0.84rem; font-weight: 700; color: var(--text-heading); display: flex; align-items: center; gap: 8px; }
+    .card-body { padding: 13px 15px; }
+
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 13px; align-items: start; }
+    @media (min-width: 1120px) { .grid-main { grid-template-columns: 8fr 4fr; } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 820px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    /* =====================================================================
+       CONTROLS, BUTTONS & TOOLBARS
+    ===================================================================== */
+    .toolbar {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: 13px; padding: 9px 13px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px;
+    }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .ctrl-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+
+    .seg-group {
+      display: inline-flex; background: var(--bg-panel-alt); padding: 3px;
+      border-radius: 8px; border: 1px solid var(--border-subtle); gap: 2px; flex-wrap: wrap;
+    }
+    .seg-btn {
+      background: transparent; color: var(--text-muted); border: none; border-radius: 6px;
+      padding: 5px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.14s;
+    }
+    .seg-btn:hover { color: var(--text-heading); }
+    .seg-btn.active { background: var(--bg-hover); color: var(--text-heading); }
+    .seg-btn.active-emerald { background: var(--emerald); color: #020617; }
+    .seg-btn.active-cyan { background: var(--cyan); color: #020617; }
+    .seg-btn.active-amber { background: var(--amber); color: #020617; }
+    .seg-btn.active-rose { background: var(--rose); color: #fff; }
+    .seg-btn.active-purple { background: var(--purple); color: #fff; }
+
+    .btn {
+      background: var(--bg-control); color: var(--text-main); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 5px 11px; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; transition: all 0.14s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-emerald { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.55); color: #10b981; }
+    .btn-cyan { background: rgba(6,182,212,0.16); border-color: rgba(6,182,212,0.55); color: #06b6d4; }
+    .btn-amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #d97706; }
+    .btn-rose { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.55); color: #f43f5e; }
+
+    .preset-bar {
+      background: var(--bg-panel-alt); border: 1px solid var(--border-subtle);
+      border-radius: 11px; padding: 7px 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+
+    select, input[type="text"] {
+      background: var(--bg-panel-alt); color: var(--text-heading);
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 5px 9px; font-size: 0.78rem; font-family: var(--font-mono);
+    }
+    input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+
+    /* =====================================================================
+       ALERTS & READOUTS
+    ===================================================================== */
+    .alert {
+      border-radius: 11px; padding: 10px 14px; border: 1px solid;
+      font-size: 0.79rem; display: flex; gap: 10px; align-items: flex-start;
+    }
+    .alert-warn { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.5); color: var(--text-heading); }
+    .alert-error { background: rgba(244,63,94,0.13); border-color: rgba(244,63,94,0.55); color: var(--text-heading); }
+    .alert-info { background: rgba(6,182,212,0.12); border-color: rgba(6,182,212,0.48); color: var(--text-heading); }
+    .alert-ok { background: rgba(16,185,129,0.13); border-color: rgba(16,185,129,0.5); color: var(--text-heading); }
+
+    .readout-box {
+      background: var(--bg-panel-alt); border: 1px solid var(--border-subtle);
+      border-radius: 9px; padding: 8px 11px;
+    }
+    .readout-lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 800; }
+    .readout-val { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 800; margin-top: 2px; color: var(--text-heading); }
+
+    /* =====================================================================
+       SVG WORKBENCH & ANIMATED SIGNAL FLOW
+    ===================================================================== */
+    .workbench {
+      background-color: var(--bg-panel-alt);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding: 12px; display: flex; justify-content: center; align-items: center;
+      overflow-x: auto; min-height: 310px;
+    }
+
+    svg.circuit-svg { width: 100%; height: auto; max-width: 960px; user-select: none; }
+
+    .wire-high {
+      stroke: #10b981;
+      stroke-dasharray: 10 4;
+      animation: signalFlow 1.1s linear infinite;
+      filter: drop-shadow(0 0 3px rgba(16,185,129,0.65));
+    }
+    .wire-cyan {
+      stroke: #06b6d4;
+      stroke-dasharray: 10 4;
+      animation: signalFlow 1.1s linear infinite;
+      filter: drop-shadow(0 0 3px rgba(6,182,212,0.65));
+    }
+    .wire-low { stroke: var(--svg-wire-low); transition: stroke 0.15s; }
+    .wire-warn { stroke: #f59e0b; stroke-dasharray: 8 4; animation: signalFlow 0.9s linear infinite; }
+    .wire-error {
+      stroke: #f43f5e; stroke-dasharray: 6 3;
+      animation: signalFlow 0.6s linear infinite;
+      filter: drop-shadow(0 0 4px rgba(244,63,94,0.8));
+    }
+    @keyframes signalFlow { to { stroke-dashoffset: -28; } }
+
+    .led-high { fill: #10b981; filter: drop-shadow(0 0 5px rgba(16,185,129,0.9)); }
+    .led-low { fill: var(--bg-control); stroke: var(--svg-wire-low); stroke-width: 1.5; }
+    .led-cyan { fill: #06b6d4; filter: drop-shadow(0 0 5px rgba(6,182,212,0.9)); }
+    .led-amber { fill: #f59e0b; filter: drop-shadow(0 0 5px rgba(245,158,11,0.9)); }
+    .led-error { fill: #f43f5e; filter: drop-shadow(0 0 5px rgba(244,63,94,0.9)); }
+
+    .svg-btn { cursor: pointer; }
+    .svg-btn:hover rect.btn-frame { stroke: #38bdf8; stroke-width: 2; }
+
+    /* =====================================================================
+       TABLES, K-MAPS, CODE & QUIZ
+    ===================================================================== */
+    .table-wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; }
+    table.truth-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.74rem; text-align: center; }
+    table.truth-table thead th {
+      position: sticky; top: 0; background: var(--bg-panel-alt); color: var(--text-muted);
+      padding: 7px 5px; border-bottom: 1px solid var(--border-strong); z-index: 2;
+    }
+    table.truth-table tbody td { padding: 6px 4px; border-bottom: 1px solid var(--border-subtle); }
+    table.truth-table tbody tr { cursor: pointer; transition: background 0.12s; }
+    table.truth-table tbody tr:hover { background: var(--bg-control); }
+    table.truth-table tbody tr.row-active { background: rgba(16,185,129,0.18); outline: 1px solid rgba(16,185,129,0.6); }
+    table.truth-table tbody tr.row-cyan { background: rgba(6,182,212,0.18); outline: 1px solid rgba(6,182,212,0.6); }
+    table.truth-table tbody tr.row-warn { background: rgba(245,158,11,0.18); outline: 1px solid rgba(245,158,11,0.6); }
+    table.truth-table tbody tr.row-error { background: rgba(244,63,94,0.18); outline: 1px solid rgba(244,63,94,0.6); }
+
+    .c-high { color: #10b981; font-weight: 800; }
+    .c-low { color: var(--text-dim); }
+    .c-cyan { color: #06b6d4; font-weight: 800; }
+    .c-amber { color: #f59e0b; font-weight: 800; font-style: italic; }
+    .c-rose { color: #f43f5e; font-weight: 800; }
+
+    .eq-card {
+      background: var(--bg-panel-alt); border: 1px solid var(--border-subtle);
+      border-radius: 9px; padding: 8px 11px; font-family: var(--font-mono); font-size: 0.75rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .eq-val { padding: 2px 7px; border-radius: 5px; font-weight: 800; font-size: 0.72rem; background: var(--bg-control); }
+
+    /* K-Map Grid */
+    table.kmap { border-collapse: collapse; font-family: var(--font-mono); margin: 0 auto; }
+    table.kmap th { padding: 6px 10px; font-size: 0.72rem; color: var(--text-muted); }
+    table.kmap td {
+      width: 54px; height: 46px; text-align: center; border: 1px solid var(--border-strong);
+      font-size: 0.9rem; font-weight: 800; position: relative; background: var(--bg-panel-alt);
+    }
+    table.kmap td .m-idx { position: absolute; top: 2px; left: 4px; font-size: 0.58rem; color: var(--text-dim); font-weight: 600; }
+    table.kmap td.k-1 { background: rgba(16,185,129,0.2); color: #10b981; }
+    table.kmap td.k-x { background: rgba(245,158,11,0.16); color: #f59e0b; }
+    table.kmap td.k-cur { outline: 2.5px solid #06b6d4; outline-offset: -2px; }
+
+    /* Memory Map Bank */
+    .mem-bank {
+      border: 1px solid var(--border-strong); border-radius: 9px; padding: 9px 11px;
+      background: var(--bg-panel-alt); transition: all 0.15s;
+    }
+    .mem-bank.active { border-color: #10b981; background: rgba(16,185,129,0.15); box-shadow: 0 0 12px rgba(16,185,129,0.25); }
+    .mem-bank.alias { border-color: #f59e0b; background: rgba(245,158,11,0.14); }
+
+    /* Code Tracer */
+    pre.code-block {
+      background: #020617; color: #e2e8f0; border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 12px; font-family: var(--font-mono); font-size: 0.76rem;
+      line-height: 1.6; overflow-x: auto;
+    }
+    .code-line { display: block; padding: 0 6px; border-left: 3px solid transparent; }
+    .code-line.active-line { background: rgba(16,185,129,0.22); border-left-color: #10b981; color: #fff; font-weight: 700; }
+    .code-line.err-line { background: rgba(244,63,94,0.22); border-left-color: #f43f5e; }
+
+    /* Quiz & Missions */
+    .quiz-opt {
+      width: 100%; text-align: left; background: var(--bg-panel-alt); border: 1px solid var(--border-strong);
+      color: var(--text-main); padding: 9px 13px; border-radius: 9px; font-size: 0.82rem;
+      cursor: pointer; transition: all 0.14s; margin-bottom: 7px;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--cyan); background: var(--bg-control); }
+    .quiz-opt.correct { background: rgba(16,185,129,0.18); border-color: #10b981; }
+    .quiz-opt.wrong { background: rgba(244,63,94,0.18); border-color: #f43f5e; }
+
+    .mission-card {
+      background: var(--bg-panel-alt); border: 1px solid var(--border-strong);
+      border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .mission-card.done { border-color: #10b981; background: rgba(16,185,129,0.08); }
+
+    /* Modal (Cheat Sheet) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: 14px; max-width: 860px; width: 100%; max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--emerald); color: #020617;
+      font-weight: 800; font-size: 0.78rem; padding: 9px 15px; border-radius: 9px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); opacity: 0; pointer-events: none;
+      transform: translateY(8px); transition: all 0.2s; z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2">
+              <rect x="4" y="4" width="16" height="16" rx="2.5" />
+              <path d="M9 9h6v6H9zM2 9h2M2 15h2M20 9h2M20 15h2M9 2v2M15 2v2M9 20v2M15 20v2" />
+            </svg>
+          </div>
+          <div>
+            <h1>Encoder &amp; Decoder Master Lab Pro</h1>
+            <p>GATE / ESE / 8085-8086 / VLSI &amp; Systems Interactive Workbench</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <span class="status-pill"><span class="status-dot"></span><span id="live-badge">READY</span></span>
+          <span class="kbd-hint">Keys: 0-7 Toggle &bull; Space Clock &bull; R Reset</span>
+          <button class="btn" id="btn-sound" onclick="toggleSound()">🔇 Sound: OFF</button>
+          <button class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Light Mode</button>
+          <button class="btn btn-cyan" onclick="toggleCheatSheet(true)">📘 Cheat Sheet</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="main-nav">
+        <button class="nav-tab active" data-tab="encoder" onclick="switchTab('encoder')">1. Encoder + Analyzer</button>
+        <button class="nav-tab" data-tab="decoder" onclick="switchTab('decoder')">2. Decoder &amp; DEMUX</button>
+        <button class="nav-tab" data-tab="memory" onclick="switchTab('memory')">3. Memory Decoding</button>
+        <button class="nav-tab" data-tab="synthesis" onclick="switchTab('synthesis')">4. Boolean Synthesis</button>
+        <button class="nav-tab" data-tab="expansion" onclick="switchTab('expansion')">5. Decoder Tree &amp; Calc</button>
+        <button class="nav-tab" data-tab="bcd" onclick="switchTab('bcd')">6. BCD 7-Seg &amp; K-Map</button>
+        <button class="nav-tab" data-tab="vlsi" onclick="switchTab('vlsi')">7. VLSI, Glitch &amp; DSA</button>
+        <button class="nav-tab" data-tab="missions" onclick="switchTab('missions')">8. Missions &amp; 20-Q Arena</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main id="app-root"></main>
+
+  <!-- ==================== CHEAT SHEET MODAL ==================== -->
+  <div class="modal-backdrop" id="cheat-modal" onclick="if(event.target===this)toggleCheatSheet(false)">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">📘 Competitive Exam &amp; Interview Quick Reference Cheat Sheet</div>
+        <button class="btn btn-rose" onclick="toggleCheatSheet(false)">Close ✕</button>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:12px;font-size:0.8rem;">
+        <div class="grid-2">
+          <div class="readout-box">
+            <div class="readout-lbl" style="color:#10b981;">1. Boolean Synthesis (De Morgan Rules)</div>
+            <div class="mono" style="margin-top:5px;line-height:1.6;">
+              &bull; Active-High Decoder + <strong>OR</strong> &rarr; SOP (&Sigma;m)<br>
+              &bull; Active-Low (74LS138) + <strong>NAND</strong> &rarr; SOP (&Sigma;m)<br>
+              &bull; Active-High Decoder + <strong>NOR</strong> &rarr; POS (&Pi;M)<br>
+              &bull; Active-Low (74LS138) + <strong>AND</strong> &rarr; POS (&Pi;M)
+            </div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-lbl" style="color:#06b6d4;">2. Decoder Tree Expansion Formula</div>
+            <div class="mono" style="margin-top:5px;line-height:1.6;">
+              Build n:2ⁿ using k:2ᵏ decoders (with EN):<br>
+              &bull; Level 1 = 2ⁿ / 2ᵏ chips<br>
+              &bull; Level 2 = Level 1 / 2ᵏ chips ... until 1<br>
+              &bull; Example: 6:64 via 2:4 &rarr; 16 + 4 + 1 = <strong>21</strong>
+            </div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-lbl" style="color:#f59e0b;">3. Standard IC Pinouts &amp; Rules</div>
+            <div class="mono" style="margin-top:5px;line-height:1.6;">
+              &bull; <strong>74LS138 (3:8 Dec):</strong> EN = G1 &middot; G2A' &middot; G2B'<br>
+              &bull; <strong>74LS148 (8:3 Pri):</strong> Cascade Upper EO &rarr; Lower EI<br>
+              &bull; <strong>74LS47 (BCD-7Seg):</strong> Active-Low Common Anode<br>
+              &bull; <strong>Decoder &rarr; DEMUX:</strong> Feed D_in to EN pin
+            </div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-lbl" style="color:#a855f7;">4. Priority Encoder Equations (4:2 MSB)</div>
+            <div class="mono" style="margin-top:5px;line-height:1.6;">
+              &bull; Y1 = D3 + D2<br>
+              &bull; Y0 = D3 + D2' &middot; D1<br>
+              &bull; Valid (V) = D3 + D2 + D1 + D0<br>
+              &bull; <strong>VLSI Rule:</strong> Prefer <code>casez</code> over <code>casex</code>; always include <code>default</code> to prevent latches!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Action complete</div>
+
+  <!-- ==================== SIMULATOR ENGINE ==================== -->
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API SYNTHESIZER (ZERO EXTERNAL FILES)
+    ========================================================================= */
+    const soundFX = {
+      enabled: false,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      play(freq, dur = 0.04, type = 'sine', vol = 0.06) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(); osc.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      click() { this.play(580, 0.035, 'triangle', 0.05); },
+      tick()  { this.play(820, 0.025, 'sine', 0.035); },
+      buzz()  { this.play(155, 0.14, 'sawtooth', 0.05); },
+      chime() {
+        if (!this.enabled) return;
+        this.play(523, 0.09, 'sine', 0.06);
+        setTimeout(() => this.play(659, 0.09, 'sine', 0.06), 80);
+        setTimeout(() => this.play(784, 0.16, 'sine', 0.06), 160);
+      }
+    };
+
+    /* =========================================================================
+       2. GLOBAL APPLICATION STATE
+    ========================================================================= */
+    const app = {
+      activeTab: 'encoder',
+      lightTheme: false,
+      completedMissions: {},
+
+      // Tab 1: Encoder + Logic Analyzer
+      enc: {
+        size: '4to2',           // '4to2' | '8to3' | '16to4'
+        type: 'priority',       // 'standard' | 'priority'
+        priorityDir: 'msb',     // 'msb' | 'lsb'
+        polarity: 'high',       // 'high' | 'low'
+        view: 'block',          // 'block' | 'gate' | 'kmap'
+        kmapVar: 'Y0',          // 'Y1' | 'Y0' | 'V'
+        fault: 'none',          // 'none' | 'sa0_y0' | 'sa1_y0' | 'sa0_y1' | 'sa1_y1'
+        inputs: [0, 0, 1, 0, 0, 0, 0, 0],
+        inputs16: [0,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+        ei16: 1,
+        history: [],            // Logic analyzer samples [{inBits, y1, y0, v}]
+      },
+
+      // Tab 2: Decoder & DEMUX
+      dec: {
+        mode: '74138',          // '2to4' | '3to8' | '74138'
+        polarity: 'low',        // 'high' | 'low'
+        simpleEN: 1,
+        g1: 1, g2a: 0, g2b: 0,
+        demuxMode: false,
+        din: 1,
+        pulseHz: 0,
+        pulseTimer: null,
+        view: 'block',
+        inputs: [1, 0, 1],      // [A0, A1, A2]
+        history: [],            // [{din, sel, qSel}]
+      },
+
+      // Tab 3: Memory Address Decoding (8085/8086)
+      mem: {
+        addr: 0x42A0,           // 16-bit address (0x0000 - 0xFFFF)
+        partialDecode: false,   // false = Full Decoding, true = Partial (A15 ignored -> aliasing!)
+        ioM: 0,                 // 0 = Memory (IO/M' = 0 -> G2A'=0), 1 = I/O
+      },
+
+      // Tab 4: Boolean Function Synthesis
+      syn: {
+        minterms: [false, true, true, false, true, false, false, true], // FA Sum
+        decPol: 'high',
+        extGate: 'OR',
+        inputs: [0, 0, 1],      // [C, B, A]
+      },
+
+      // Tab 5: Decoder Tree Expansion & GATE Calc
+      exp: {
+        arch: '3to8',           // '3to8' | '4to16' | '5to32'
+        inputs: [1, 0, 1, 0, 1],// [A0..A4]
+        calcN: 6,
+        calcK: 2,
+        withEnable: true,
+      },
+
+      // Tab 6: BCD to 7-Segment & K-Map
+      bcd: {
+        val: 5,
+        type: 'cathode',        // 'cathode' | 'anode'
+        invalidMode: 'blank',   // 'blank' | 'hex' | 'x'
+        kmapSeg: 'a',
+        autoTimer: null,
+      },
+
+      // Tab 7: VLSI RTL, Glitch & DSA
+      vlsi: {
+        subTab: 'glitch',       // 'glitch' | 'tracer'
+        glitchPreset: '3to4',
+        skew: [2, 5, 9],        // [A0, A1, A2] ns
+        strobeEn: false,        // Strobe/Sync Enable eliminates glitch
+        tracerLang: 'verilog',  // 'verilog' | 'latch' | 'vhdl' | 'c_dsa'
+        tracerIn: [0, 1, 0, 0], // D0..D3 for live code tracing
+      },
+
+      // Tab 8: Missions & 20-Q Arena
+      arena: {
+        subTab: 'missions',     // 'missions' | 'quiz'
+        filter: 'All',          // 'All' | 'Foundations' | 'GATE/ESE' | 'VLSI/Interview'
+        quizIdx: 0,
+        quizAnswers: {},
+      }
+    };
+
+    /* =========================================================================
+       3. HELPERS, TIMERS, KEYBOARD SHORTCUTS & UI CONTROLS
+    ========================================================================= */
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function toggleTheme() {
+      app.lightTheme = !app.lightTheme;
+      document.body.classList.toggle('light-theme', app.lightTheme);
+      document.getElementById('btn-theme').textContent = app.lightTheme ? '🌙 Dark Silicon' : '☀️ Light Mode';
+      soundFX.click();
+    }
+
+    function toggleSound() {
+      soundFX.enabled = !soundFX.enabled;
+      document.getElementById('btn-sound').textContent = soundFX.enabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      if (soundFX.enabled) soundFX.chime();
+    }
+
+    function toggleCheatSheet(open) {
+      document.getElementById('cheat-modal').classList.toggle('open', open);
+      soundFX.click();
+    }
+
+    function stopAllTimers() {
+      if (app.dec.pulseTimer) { clearInterval(app.dec.pulseTimer); app.dec.pulseTimer = null; app.dec.pulseHz = 0; }
+      if (app.bcd.autoTimer)  { clearInterval(app.bcd.autoTimer);  app.bcd.autoTimer = null; }
+    }
+
+    function switchTab(tab) {
+      if (app.activeTab !== tab) stopAllTimers();
+      app.activeTab = tab;
+      soundFX.click();
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      render();
+    }
+
+    // Keyboard shortcuts: 0-7 toggle inputs, Space step clock, R reset
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key >= '0' && e.key <= '7') {
+        const idx = parseInt(e.key, 10);
+        if (app.activeTab === 'encoder' && app.enc.size !== '16to4') {
+          const max = app.enc.size === '4to2' ? 4 : 8;
+          if (idx < max) { toggleEncIn(idx); }
+        } else if (app.activeTab === 'decoder' && idx < 3) {
+          app.dec.inputs[idx] ^= 1; recordDecSample(); soundFX.click(); render();
+        } else if (app.activeTab === 'synthesis' && idx < 3) {
+          app.syn.inputs[idx] ^= 1; soundFX.click(); render();
+        }
+      } else if (e.code === 'Space') {
+        if (app.activeTab === 'decoder' && app.dec.demuxMode) {
+          e.preventDefault(); app.dec.din ^= 1; recordDecSample(); soundFX.tick(); render();
+        } else if (app.activeTab === 'bcd') {
+          e.preventDefault(); app.bcd.val = (app.bcd.val + 1) % 16; soundFX.tick(); render();
+        }
+      } else if (e.key === 'r' || e.key === 'R') {
+        if (app.activeTab === 'encoder') { app.enc.inputs = [0,0,0,0,0,0,0,0]; app.enc.fault='none'; recordEncSample(); soundFX.click(); render(); }
+        else if (app.activeTab === 'bcd') { app.bcd.val = 0; soundFX.click(); render(); }
+      }
+    });
+
+    function svgSwitch(x, y, label, isHigh, onclick, isErr = false, w = 78) {
+      const led = isErr ? 'led-error' : (isHigh ? 'led-high' : 'led-low');
+      const stroke = isErr ? '#f43f5e' : (isHigh ? '#10b981' : 'var(--border-strong)');
+      const txtCol = isHigh ? '#10b981' : 'var(--text-muted)';
+      return `
+        <g class="svg-btn" onclick="${onclick}">
+          <rect class="btn-frame" x="${x}" y="${y - 14}" width="${w}" height="28" rx="7" fill="var(--svg-box-bg)" stroke="${stroke}" stroke-width="1.6" />
+          <circle cx="${x + 14}" cy="${y}" r="5.2" class="${led}" />
+          <text x="${x + 25}" y="${y + 4}" fill="${txtCol}" font-family="monospace" font-size="11" font-weight="700">${label}</text>
+          <text x="${x + w - 11}" y="${y + 4}" fill="${isHigh ? '#10b981' : 'var(--text-dim)'}" font-family="monospace" font-size="11" font-weight="800" text-anchor="middle">${isHigh ? '1' : '0'}</text>
+        </g>`;
+    }
+
+    function svgLed(x, y, label, val, isSelected, isCyan = false, isErr = false, w = 84) {
+      let led = 'led-low';
+      if (isErr && isSelected) led = 'led-error';
+      else if (isSelected) led = isCyan ? 'led-cyan' : 'led-high';
+      else if (val === 1 && !isCyan) led = 'led-high';
+      const stroke = isErr ? '#f43f5e' : (isSelected ? (isCyan ? '#06b6d4' : '#10b981') : 'var(--border-strong)');
+      return `
+        <g>
+          <rect x="${x}" y="${y - 14}" width="${w}" height="28" rx="7" fill="var(--svg-box-bg)" stroke="${stroke}" stroke-width="1.6" />
+          <circle cx="${x + 15}" cy="${y}" r="5.2" class="${led}" />
+          <text x="${x + 27}" y="${y + 4}" fill="var(--text-heading)" font-family="monospace" font-size="11" font-weight="700">${label}</text>
+          <text x="${x + w - 11}" y="${y + 4}" fill="${isErr?'#f43f5e':(isSelected?(isCyan?'#06b6d4':'#10b981'):'var(--text-dim)')}" font-family="monospace" font-size="11" font-weight="800" text-anchor="middle">${val}</text>
+        </g>`;
+    }
+
+    function renderWaveformStrip(title, channels) {
+      // channels = [{ label, color, values: [0,1,...] }]
+      const W = 860, rowH = 26, H = channels.length * rowH + 20;
+      const x0 = 86, steps = Math.max(1, channels[0].values.length);
+      const dx = (W - x0 - 16) / Math.max(12, steps);
+      let s = `<svg class="circuit-svg" viewBox="0 0 ${W} ${H}" style="max-width:100%;">`;
+      channels.forEach((ch, r) => {
+        const yHi = 14 + r * rowH, yLo = yHi + 15;
+        s += `<text x="8" y="${yLo - 3}" fill="${ch.color}" font-family="monospace" font-size="10.5" font-weight="700">${ch.label}</text>`;
+        if (ch.values.length === 0) return;
+        let d = `M ${x0} ${ch.values[0] ? yHi : yLo}`;
+        for (let i = 1; i < ch.values.length; i++) {
+          const x = x0 + i * dx;
+          d += ` L ${x} ${ch.values[i-1] ? yHi : yLo} L ${x} ${ch.values[i] ? yHi : yLo}`;
+        }
+        d += ` L ${x0 + ch.values.length * dx} ${ch.values[ch.values.length-1] ? yHi : yLo}`;
+        s += `<path d="${d}" fill="none" stroke="${ch.color}" stroke-width="2" />`;
+      });
+      s += `</svg>`;
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 ${title}</div>
+            <span class="mono" style="font-size:0.68rem;color:var(--text-muted);">Live Scrolling Waveform (${channels[0].values.length} samples)</span>
+          </div>
+          <div style="padding:8px 12px;background:var(--bg-panel-alt);overflow-x:auto;">${s}</div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       TAB 1: ENCODER LAB + K-MAP + FAULT INJECTION + LOGIC ANALYZER
+    ========================================================================= */
+    function computeEncState() {
+      const e = app.enc;
+      const n = e.size === '4to2' ? 2 : 3;
+      const lines = 1 << n;
+      const active = [];
+      for (let i = 0; i < lines; i++) if (e.inputs[i]) active.push(i);
+
+      const golden = new Array(n).fill(0);
+      let valid = 0, win = -1, status = 'normal';
+
+      if (e.type === 'standard') {
+        for (let b = 0; b < n; b++) {
+          for (let i = 0; i < lines; i++) if (((i >> b) & 1) && e.inputs[i]) golden[b] = 1;
+        }
+        if (active.length === 0) status = 'zero';
+        else if (active.length > 1) status = 'conflict';
+        else { win = active[0]; status = 'normal'; }
+      } else {
+        if (active.length > 0) {
+          valid = 1;
+          win = e.priorityDir === 'msb' ? active[active.length - 1] : active[0];
+          for (let b = 0; b < n; b++) golden[b] = (win >> b) & 1;
+          status = active.length > 1 ? 'resolved' : 'normal';
+        } else {
+          valid = 0; status = 'idle';
+        }
+      }
+
+      // Apply polarity
+      const polGolden = e.polarity === 'low' ? golden.map(b => b ^ 1) : golden.slice();
+      const actual = polGolden.slice();
+      if (e.fault === 'sa0_y0') actual[0] = 0;
+      else if (e.fault === 'sa1_y0') actual[0] = 1;
+      else if (e.fault === 'sa0_y1' && n > 1) actual[1] = 0;
+      else if (e.fault === 'sa1_y1' && n > 1) actual[1] = 1;
+
+      const faultMismatch = actual.some((v, i) => v !== polGolden[i]);
+      return { n, lines, active, golden: polGolden, actual, valid, win, status, faultMismatch };
+    }
+
+    function recordEncSample() {
+      const st = computeEncState();
+      app.enc.history.push({
+        d3: app.enc.inputs[3], d2: app.enc.inputs[2], d1: app.enc.inputs[1], d0: app.enc.inputs[0],
+        y1: st.actual[1] || 0, y0: st.actual[0] || 0, v: st.valid
+      });
+      if (app.enc.history.length > 18) app.enc.history.shift();
+    }
+
+    function toggleEncIn(i) {
+      app.enc.inputs[i] ^= 1;
+      recordEncSample();
+      soundFX.click();
+      render();
+    }
+
+    function renderEncoderTab() {
+      const e = app.enc;
+      if (e.history.length === 0) recordEncSample();
+      const is16 = e.size === '16to4';
+
+      let html = `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Arch:</span>
+            <div class="seg-group">
+              <button class="seg-btn ${e.size==='4to2'?'active-cyan':''}" onclick="app.enc.size='4to2';recordEncSample();soundFX.click();render()">4-to-2</button>
+              <button class="seg-btn ${e.size==='8to3'?'active-cyan':''}" onclick="app.enc.size='8to3';recordEncSample();soundFX.click();render()">8-to-3</button>
+              <button class="seg-btn ${e.size==='16to4'?'active-cyan':''}" onclick="app.enc.size='16to4';soundFX.click();render()">16-to-4 (Dual 74LS148)</button>
+            </div>
+            ${!is16 ? `
+              <div class="seg-group">
+                <button class="seg-btn ${e.type==='standard'?'active':''}" onclick="app.enc.type='standard';recordEncSample();soundFX.click();render()">Standard</button>
+                <button class="seg-btn ${e.type==='priority'?'active-emerald':''}" onclick="app.enc.type='priority';recordEncSample();soundFX.click();render()">Priority</button>
+              </div>
+              ${e.type==='priority' ? `
+                <div class="seg-group">
+                  <button class="seg-btn ${e.priorityDir==='msb'?'active-emerald':''}" onclick="app.enc.priorityDir='msb';recordEncSample();soundFX.click();render()">MSB</button>
+                  <button class="seg-btn ${e.priorityDir==='lsb'?'active-amber':''}" onclick="app.enc.priorityDir='lsb';recordEncSample();soundFX.click();render()">LSB</button>
+                </div>` : ''}
+              <div class="seg-group">
+                <button class="seg-btn ${e.polarity==='high'?'active':''}" onclick="app.enc.polarity='high';recordEncSample();soundFX.click();render()">Act-High</button>
+                <button class="seg-btn ${e.polarity==='low'?'active-cyan':''}" onclick="app.enc.polarity='low';recordEncSample();soundFX.click();render()">Act-Low</button>
+              </div>
+            ` : ''}
+          </div>
+          ${!is16 ? `
+            <div class="ctrl-group">
+              <div class="seg-group">
+                <button class="seg-btn ${e.view==='block'?'active':''}" onclick="app.enc.view='block';soundFX.click();render()">Block</button>
+                <button class="seg-btn ${e.view==='gate'?'active':''}" onclick="app.enc.view='gate';soundFX.click();render()">Gates</button>
+                <button class="seg-btn ${e.view==='kmap'?'active-purple':''}" onclick="app.enc.view='kmap';soundFX.click();render()">K-Map</button>
+              </div>
+              <select onchange="app.enc.fault=this.value;recordEncSample();if(this.value!=='none')soundFX.buzz();render()">
+                <option value="none" ${e.fault==='none'?'selected':''}>Fault: None</option>
+                <option value="sa0_y0" ${e.fault==='sa0_y0'?'selected':''}>Fault: Y0 Stuck-at-0</option>
+                <option value="sa1_y0" ${e.fault==='sa1_y0'?'selected':''}>Fault: Y0 Stuck-at-1</option>
+                <option value="sa0_y1" ${e.fault==='sa0_y1'?'selected':''}>Fault: Y1 Stuck-at-0</option>
+                <option value="sa1_y1" ${e.fault==='sa1_y1'?'selected':''}>Fault: Y1 Stuck-at-1</option>
+              </select>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (is16) return html + renderEncoder16to4();
+
+      const st = computeEncState();
+      const binStr = st.actual.slice().reverse().join('');
+      const tpd = e.type === 'priority' ? (st.n === 2 ? '8.5 ns' : '14.2 ns') : (st.n === 2 ? '4.2 ns' : '6.8 ns');
+      const cmos = e.type === 'priority' ? (st.n === 2 ? '26 FETs' : '84 FETs') : (st.n === 2 ? '12 FETs' : '30 FETs');
+
+      if (st.faultMismatch) {
+        html += `<div class="alert alert-error"><div><strong>⚡ Fault Detected (${e.fault.toUpperCase()}):</strong> Golden output should be <span class="mono">${st.golden.slice().reverse().join('')}₂</span>, but circuit outputs <span class="mono">${binStr}₂</span>!</div></div>`;
+      } else if (st.status === 'zero') {
+        html += `<div class="alert alert-warn"><div><strong>All-Zero Ambiguity:</strong> All inputs are 0, outputting <span class="mono">${binStr}₂</span> (indistinguishable from D0=1). Switch to <strong>Priority Encoder</strong> to inspect the Valid bit (V=0).</div></div>`;
+      } else if (st.status === 'conflict') {
+        html += `<div class="alert alert-error"><div><strong>Multi-Input Conflict:</strong> Standard OR-gate encoder bitwise-ORs <span class="mono">${st.active.map(i=>'D'+i).join(', ')}</span> &rarr; corrupted output <span class="mono">${binStr}₂</span>.</div></div>`;
+      }
+
+      let centerPanel = '';
+      if (e.view === 'kmap') {
+        centerPanel = buildEncKMap(st);
+      } else if (e.view === 'gate') {
+        centerPanel = `<div class="workbench">${buildEncGateSVG(st)}</div>`;
+      } else {
+        centerPanel = `<div class="workbench">${buildEncBlockSVG(st)}</div>`;
+      }
+
+      const analyzer = renderWaveformStrip('Multi-Channel Logic Analyzer (Inputs & Outputs)', [
+        { label: 'D3', color: '#94a3b8', values: e.history.map(h=>h.d3) },
+        { label: 'D2', color: '#94a3b8', values: e.history.map(h=>h.d2) },
+        { label: 'D1', color: '#94a3b8', values: e.history.map(h=>h.d1) },
+        { label: 'D0', color: '#94a3b8', values: e.history.map(h=>h.d0) },
+        { label: 'Y1', color: '#10b981', values: e.history.map(h=>h.y1) },
+        { label: 'Y0', color: '#10b981', values: e.history.map(h=>h.y0) },
+        { label: 'V',  color: '#06b6d4', values: e.history.map(h=>h.v)  },
+      ]);
+
+      html += `
+        <div class="grid-main">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">${st.lines}-to-${st.n} ${e.type==='priority'?e.priorityDir.toUpperCase()+' Priority':'Standard'} Encoder</div>
+                <span class="mono" style="font-size:0.72rem;color:var(--text-muted);">t_pd: <strong>${tpd}</strong> &bull; Area: <strong>${cmos}</strong></span>
+              </div>
+              ${centerPanel}
+              <div class="card-body grid-3" style="border-top:1px solid var(--border-subtle);background:var(--bg-panel-alt);">
+                <div class="readout-box"><div class="readout-lbl">Active Inputs</div><div class="readout-val">${st.active.length?st.active.map(i=>'D'+i).join(', '):'None'}</div></div>
+                <div class="readout-box"><div class="readout-lbl">Output (${e.polarity==='low'?'Act-Low':'Act-High'})</div><div class="readout-val ${st.faultMismatch?'c-rose':'c-high'}">${binStr}₂</div></div>
+                <div class="readout-box"><div class="readout-lbl">Valid Bit (V)</div><div class="readout-val ${st.valid?'c-cyan':'c-rose'}">${e.type==='priority'?(st.valid?'V = 1 (Valid)':'V = 0 (Idle)'):'N/A (Standard)'}</div></div>
+              </div>
+            </div>
+            ${analyzer}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Compressed X Truth Table</div><span class="mono c-cyan" style="font-size:0.68rem;">CLICK ROW</span></div>
+              <div class="table-wrap">${buildEncTruthTable(st)}</div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Live Boolean Equations</div></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:7px;">${buildEncEquations(st)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      return html;
+    }
+
+    function buildEncBlockSVG(st) {
+      const H = st.lines === 8 ? 410 : 300;
+      const bx = 300, bw = 260, by = 24, bh = H - 48;
+      const isConf = st.status === 'conflict';
+      let s = `<svg class="circuit-svg" viewBox="0 0 880 ${H}">`;
+      const stepY = (bh - 34) / (st.lines - 1);
+      for (let i = 0; i < st.lines; i++) {
+        const y = by + 17 + i * stepY, v = app.enc.inputs[i];
+        s += `<line x1="148" y1="${y}" x2="${bx}" y2="${y}" class="${v?(isConf?'wire-error':'wire-high'):'wire-low'}" stroke-width="2.4"/>`;
+        s += svgSwitch(70, y, `D${i}`, v, `toggleEncIn(${i})`, isConf && v);
+      }
+      s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="12" fill="var(--svg-box-bg)" stroke="${st.faultMismatch||isConf?'#f43f5e':'#06b6d4'}" stroke-width="2"/>`;
+      s += `<text x="${bx+130}" y="${H/2-12}" fill="var(--text-heading)" font-size="15" font-weight="800" text-anchor="middle">${st.lines}-to-${st.n} ENCODER</text>`;
+      s += `<text x="${bx+130}" y="${H/2+8}" fill="var(--text-muted)" font-family="monospace" font-size="10.5" text-anchor="middle">${app.enc.type==='priority'?app.enc.priorityDir.toUpperCase()+' PRIORITY':'STANDARD OR'}</text>`;
+      s += `<text x="${bx+130}" y="${H/2+30}" fill="#10b981" font-family="monospace" font-size="13" font-weight="800" text-anchor="middle">OUT: ${st.actual.slice().reverse().join('')}₂</text>`;
+
+      const tot = app.enc.type === 'priority' ? st.n + 1 : st.n;
+      const sp = 48, sy = H / 2 - ((tot - 1) * sp) / 2;
+      for (let idx = 0; idx < st.n; idx++) {
+        const b = st.n - 1 - idx, y = sy + idx * sp, v = st.actual[b];
+        const isF = st.actual[b] !== st.golden[b];
+        s += `<line x1="${bx+bw}" y1="${y}" x2="710" y2="${y}" class="${isF?'wire-error':(v?'wire-high':'wire-low')}" stroke-width="2.4"/>`;
+        s += svgLed(710, y, `Y${b}`, v, v === 1, false, isF);
+      }
+      if (app.enc.type === 'priority') {
+        const y = sy + st.n * sp;
+        s += `<line x1="${bx+bw}" y1="${y}" x2="710" y2="${y}" class="${st.valid?'wire-cyan':'wire-low'}" stroke-width="2.4"/>`;
+        s += svgLed(710, y, 'V', st.valid, st.valid === 1, true, false);
+      }
+      return s + '</svg>';
+    }
+
+    function buildEncGateSVG(st) {
+      const H = st.lines === 8 ? 420 : 310;
+      const isConf = st.status === 'conflict';
+      let s = `<svg class="circuit-svg" viewBox="0 0 880 ${H}">`;
+      const rx0 = 165, rxStep = st.lines === 8 ? 24 : 38, stepY = (H - 60) / (st.lines - 1);
+      for (let i = 0; i < st.lines; i++) {
+        const y = 30 + i * stepY, rx = rx0 + i * rxStep, v = app.enc.inputs[i];
+        const wc = v ? (isConf ? 'wire-error' : 'wire-high') : 'wire-low';
+        s += svgSwitch(22, y, `D${i}`, v, `toggleEncIn(${i})`, isConf && v);
+        s += `<line x1="100" y1="${y}" x2="${rx}" y2="${y}" class="${wc}" stroke-width="2"/>`;
+        s += `<line x1="${rx}" y1="16" x2="${rx}" y2="${H-16}" class="${wc}" stroke-width="1.5" opacity="0.75"/>`;
+      }
+      const gx = 520, gsp = H / (st.n + 1);
+      for (let idx = 0; idx < st.n; idx++) {
+        const b = st.n - 1 - idx, gy = gsp * (idx + 1), ov = st.actual[b];
+        for (let i = 0; i < st.lines; i++) {
+          if ((i >> b) & 1) {
+            const rx = rx0 + i * rxStep, v = app.enc.inputs[i];
+            s += `<line x1="${rx}" y1="${gy - 16 + (i%4)*10}" x2="${gx+10}" y2="${gy - 16 + (i%4)*10}" class="${v?'wire-high':'wire-low'}" stroke-width="1.6"/>`;
+          }
+        }
+        s += `<path d="M ${gx} ${gy-24} Q ${gx+15} ${gy} ${gx} ${gy+24} L ${gx+28} ${gy+24} Q ${gx+58} ${gy+18} ${gx+70} ${gy} Q ${gx+58} ${gy-18} ${gx+28} ${gy-24} Z" fill="var(--svg-box-bg)" stroke="${ov?'#10b981':'var(--border-strong)'}" stroke-width="2"/>`;
+        s += `<text x="${gx+30}" y="${gy+4}" fill="var(--text-heading)" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">OR</text>`;
+        s += `<line x1="${gx+70}" y1="${gy}" x2="730" y2="${gy}" class="${ov?'wire-high':'wire-low'}" stroke-width="2.4"/>`;
+        s += svgLed(730, gy, `Y${b}`, ov, ov === 1);
+      }
+      return s + '</svg>';
+    }
+
+    function buildEncKMap(st) {
+      const kv = app.enc.kmapVar;
+      const gray = [0, 1, 3, 2];
+      const curMask = (app.enc.inputs[3]<<3)|(app.enc.inputs[2]<<2)|(app.enc.inputs[1]<<1)|app.enc.inputs[0];
+      const cellVal = (m) => {
+        if (m === 0) return kv === 'V' ? '0' : 'X';
+        if (kv === 'V') return '1';
+        const d3=(m>>3)&1, d2=(m>>2)&1, d1=(m>>1)&1;
+        if (kv === 'Y1') return (d3 || d2) ? '1' : '0';
+        return (d3 || (!d2 && d1)) ? '1' : '0';
+      };
+      const eq = kv === 'Y1' ? 'Y1 = D3 + D2 (Two 8-cell octets)' : (kv === 'Y0' ? "Y0 = D3 + D2'·D1 (Octet + Quad)" : 'V = D3 + D2 + D1 + D0 (All cells except m0)');
+
+      let rows = '';
+      for (let r = 0; r < 4; r++) {
+        const rb = gray[r];
+        rows += `<tr><th>${rb.toString(2).padStart(2,'0')}</th>`;
+        for (let c = 0; c < 4; c++) {
+          const cb = gray[c], m = (rb << 2) | cb, v = cellVal(m);
+          const cls = (v==='1'?'k-1':(v==='X'?'k-x':'')) + (m===curMask?' k-cur':'');
+          rows += `<td class="${cls}"><span class="m-idx">${m}</span>${v}</td>`;
+        }
+        rows += `</tr>`;
+      }
+      return `
+        <div class="card-body" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div class="seg-group">
+            ${['Y1','Y0','V'].map(k=>`<button class="seg-btn ${kv===k?'active-purple':''}" onclick="app.enc.kmapVar='${k}';soundFX.click();render()">K-Map: ${k}</button>`).join('')}
+          </div>
+          <table class="kmap">
+            <thead><tr><th>D3D2 \\ D1D0</th><th>00</th><th>01</th><th>11</th><th>10</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="alert alert-info" style="width:100%;max-width:520px;"><div><strong>Minimized Prime Implicants:</strong> <span class="mono">${eq}</span>. Cyan outline = current input state (m${curMask}).</div></div>
+        </div>`;
+    }
+
+    function buildEncEquations(st) {
+      const d = app.enc.inputs;
+      const out = [];
+      for (let b = st.n - 1; b >= 0; b--) {
+        let ex = `Bit ${b}`;
+        if (st.n === 2 && app.enc.type === 'priority' && app.enc.priorityDir === 'msb') {
+          ex = b === 1 ? `D3(${d[3]}) + D2(${d[2]})` : `D3(${d[3]}) + D2'(${1-d[2]})·D1(${d[1]})`;
+        } else {
+          const t = [];
+          for (let i = 0; i < st.lines; i++) if ((i >> b) & 1) t.push(`D${i}`);
+          ex = t.join(' + ');
+        }
+        out.push(`<div class="eq-card"><span><strong>Y${b}</strong> = ${ex}</span><span class="eq-val ${st.actual[b]?'c-high':'c-low'}">${st.actual[b]}</span></div>`);
+      }
+      if (app.enc.type === 'priority') {
+        out.push(`<div class="eq-card"><span><strong class="c-cyan">V</strong> = D0 + ... + D${st.lines-1}</span><span class="eq-val ${st.valid?'c-cyan':'c-rose'}">${st.valid}</span></div>`);
+      }
+      return out.join('');
+    }
+
+    function buildEncTruthTable(st) {
+      let th = '';
+      for (let i = st.lines - 1; i >= 0; i--) th += `<th>D${i}</th>`;
+      for (let b = st.n - 1; b >= 0; b--) th += `<th class="c-high">Y${b}</th>`;
+      if (app.enc.type === 'priority') th += `<th class="c-cyan">V</th>`;
+
+      let tb = `<tr class="${st.valid===0&&app.enc.type==='priority'?'row-warn':''}" onclick="app.enc.inputs=[0,0,0,0,0,0,0,0];recordEncSample();soundFX.click();render()">${'<td class="c-low">0</td>'.repeat(st.lines)}${'<td class="c-amber">X</td>'.repeat(st.n)}${app.enc.type==='priority'?'<td class="c-rose">0</td>':''}</tr>`;
+      for (let w = 0; w < st.lines; w++) {
+        let r = '';
+        for (let i = st.lines - 1; i >= 0; i--) {
+          if (i === w) r += `<td class="c-high">1</td>`;
+          else if (app.enc.type === 'priority' && ((app.enc.priorityDir==='msb' && i < w) || (app.enc.priorityDir==='lsb' && i > w))) r += `<td class="c-amber">X</td>`;
+          else r += `<td class="c-low">0</td>`;
+        }
+        for (let b = st.n - 1; b >= 0; b--) {
+          const bit = (w >> b) & 1;
+          r += `<td class="${bit?'c-high':'c-low'}">${bit}</td>`;
+        }
+        if (app.enc.type === 'priority') r += `<td class="c-cyan">1</td>`;
+        tb += `<tr class="${st.win===w?'row-active':''}" onclick="app.enc.inputs=[0,0,0,0,0,0,0,0];app.enc.inputs[${w}]=1;recordEncSample();soundFX.click();render()">${r}</tr>`;
+      }
+      return `<table class="truth-table"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+    }
+
+    function renderEncoder16to4() {
+      const inp = app.enc.inputs16, ei = app.enc.ei16;
+      let hiWin = -1, loWin = -1;
+      for (let i = 15; i >= 8; i--) if (inp[i]) { hiWin = i - 8; break; }
+      for (let i = 7; i >= 0; i--)  if (inp[i]) { loWin = i; break; }
+
+      const hiGS = ei === 1 && hiWin !== -1;
+      const hiEO = ei === 1 && !hiGS;
+      const loGS = hiEO && loWin !== -1;
+      const loEO = hiEO && !loGS;
+      const overallGS = hiGS || loGS;
+      const outCode = hiGS ? (8 + hiWin) : (loGS ? loWin : 0);
+
+      let svg = `<svg class="circuit-svg" viewBox="0 0 920 420">`;
+      svg += svgSwitch(18, 26, 'EI (En)', ei, 'app.enc.ei16^=1;soundFX.click();render()', !ei, 90);
+      svg += `<line x1="108" y1="26" x2="290" y2="26" class="${ei?'wire-cyan':'wire-error'}" stroke-width="2.2"/>`;
+      svg += `<line x1="290" y1="26" x2="290" y2="52" class="${ei?'wire-cyan':'wire-error'}" stroke-width="2.2"/>`;
+
+      svg += `<rect x="200" y="52" width="180" height="154" rx="10" fill="var(--svg-box-bg)" stroke="${hiGS?'#10b981':'var(--border-strong)'}" stroke-width="2"/>`;
+      svg += `<text x="290" y="122" fill="var(--text-heading)" font-size="13" font-weight="800" text-anchor="middle">74LS148 (UPPER)</text>`;
+      svg += `<text x="290" y="142" fill="var(--text-muted)" font-family="monospace" font-size="10.5" text-anchor="middle">I8–I15 | GS=${hiGS?1:0} EO=${hiEO?1:0}</text>`;
+
+      svg += `<line x1="290" y1="206" x2="290" y2="246" class="${hiEO?'wire-cyan':'wire-low'}" stroke-width="2.5"/>`;
+      svg += `<text x="300" y="230" fill="${hiEO?'#06b6d4':'var(--text-dim)'}" font-family="monospace" font-size="10.5" font-weight="800">EO &rarr; EI (${hiEO?1:0})</text>`;
+
+      svg += `<rect x="200" y="246" width="180" height="154" rx="10" fill="var(--svg-box-bg)" stroke="${loGS?'#10b981':'var(--border-strong)'}" stroke-width="2"/>`;
+      svg += `<text x="290" y="316" fill="var(--text-heading)" font-size="13" font-weight="800" text-anchor="middle">74LS148 (LOWER)</text>`;
+      svg += `<text x="290" y="336" fill="var(--text-muted)" font-family="monospace" font-size="10.5" text-anchor="middle">I0–I7 | GS=${loGS?1:0} EO=${loEO?1:0}</text>`;
+
+      for (let i = 15; i >= 0; i--) {
+        const y = i >= 8 ? (62 + (15 - i) * 18.8) : (256 + (7 - i) * 18.8);
+        const v = inp[i];
+        svg += `<line x1="150" y1="${y}" x2="200" y2="${y}" class="${v?'wire-high':'wire-low'}" stroke-width="1.8"/>`;
+        svg += `<g class="svg-btn" onclick="app.enc.inputs16[${i}]^=1;soundFX.click();render()">
+          <rect class="btn-frame" x="72" y="${y-8}" width="78" height="16" rx="4" fill="var(--svg-box-bg)" stroke="${v?'#10b981':'var(--border-strong)'}"/>
+          <text x="111" y="${y+3.5}" fill="${v?'#10b981':'var(--text-muted)'}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">I${i} = ${v}</text>
+        </g>`;
+      }
+
+      svg += `<rect x="490" y="95" width="175" height="230" rx="12" fill="var(--svg-box-bg)" stroke="#06b6d4" stroke-width="2"/>`;
+      svg += `<text x="577" y="195" fill="var(--text-heading)" font-size="13" font-weight="800" text-anchor="middle">OR COMBINER</text>`;
+      svg += `<text x="577" y="216" fill="#06b6d4" font-family="monospace" font-size="10.5" text-anchor="middle">A3 = Upper GS</text>`;
+      svg += `<line x1="380" y1="130" x2="490" y2="165" class="${hiGS?'wire-high':'wire-low'}" stroke-width="2.4"/>`;
+      svg += `<line x1="380" y1="320" x2="490" y2="270" class="${loGS?'wire-high':'wire-low'}" stroke-width="2.4"/>`;
+
+      const outs = [
+        { l:'A3', v:(outCode>>3)&1, c:false }, { l:'A2', v:(outCode>>2)&1, c:false },
+        { l:'A1', v:(outCode>>1)&1, c:false }, { l:'A0', v:outCode&1, c:false },
+        { l:'GS', v:overallGS?1:0, c:true },   { l:'EO', v:loEO?1:0, c:true }
+      ];
+      outs.forEach((o, i) => {
+        const y = 92 + i * 47;
+        svg += `<line x1="665" y1="${y}" x2="780" y2="${y}" class="${o.v?(o.c?'wire-cyan':'wire-high'):'wire-low'}" stroke-width="2.4"/>`;
+        svg += svgLed(780, y, o.l, o.v, o.v === 1, o.c);
+      });
+      svg += `</svg>`;
+
+      return `
+        <div class="alert alert-info"><div><strong>Dual 74LS148 Cascade Rule:</strong> Upper <code>EO</code> drives Lower <code>EI</code>. When no Upper input (I8–I15) is active, Upper <code>GS=0</code> and <code>EO=1</code>, enabling the Lower chip!</div></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">16-to-4 Cascaded Priority Encoder</div><span class="mono c-high">Code: ${outCode.toString(2).padStart(4,'0')}₂ | Upper GS=${hiGS?1:0}, EO=${hiEO?1:0}</span></div>
+          <div class="workbench">${svg}</div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       TAB 2: DECODER, DEMUX & 74LS138 LAB
+    ========================================================================= */
+    function computeDecState() {
+      const d = app.dec;
+      const n = d.mode === '2to4' ? 2 : 3;
+      const lines = 1 << n;
+      const isLow = d.polarity === 'low';
+      let enInt = 0;
+      if (d.demuxMode) enInt = d.din;
+      else if (d.mode === '74138') enInt = (d.g1 === 1 && d.g2a === 0 && d.g2b === 0) ? 1 : 0;
+      else enInt = d.simpleEN;
+
+      const sel = d.inputs.slice(0, n).reduce((a, b, i) => a + (b << i), 0);
+      const outs = [];
+      for (let i = 0; i < lines; i++) {
+        const hit = enInt === 1 && i === sel;
+        outs.push(isLow ? (hit ? 0 : 1) : (hit ? 1 : 0));
+      }
+      return { n, lines, isLow, enInt, sel, outs };
+    }
+
+    function recordDecSample() {
+      const st = computeDecState();
+      app.dec.history.push({ din: st.enInt, q0: st.outs[0], q1: st.outs[1], qSel: st.outs[st.sel] });
+      if (app.dec.history.length > 18) app.dec.history.shift();
+    }
+
+    function toggleDemuxClock(hz) {
+      if (app.dec.pulseHz === hz) { stopAllTimers(); render(); return; }
+      stopAllTimers();
+      app.dec.pulseHz = hz; app.dec.demuxMode = true;
+      app.dec.pulseTimer = setInterval(() => {
+        app.dec.din ^= 1; recordDecSample(); soundFX.tick(); render();
+      }, hz === 1 ? 500 : 250);
+      render();
+    }
+
+    function renderDecoderTab() {
+      const d = app.dec;
+      if (d.history.length === 0) recordDecSample();
+      const st = computeDecState();
+
+      let html = `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <span class="ctrl-label">IC / Mode:</span>
+            <div class="seg-group">
+              <button class="seg-btn ${d.mode==='2to4'?'active-cyan':''}" onclick="app.dec.mode='2to4';recordDecSample();soundFX.click();render()">2-to-4</button>
+              <button class="seg-btn ${d.mode==='3to8'?'active-cyan':''}" onclick="app.dec.mode='3to8';recordDecSample();soundFX.click();render()">3-to-8</button>
+              <button class="seg-btn ${d.mode==='74138'?'active-cyan':''}" onclick="app.dec.mode='74138';app.dec.polarity='low';recordDecSample();soundFX.click();render()">74LS138 IC</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn ${!st.isLow?'active-emerald':''}" onclick="app.dec.polarity='high';recordDecSample();soundFX.click();render()">Active-High (AND)</button>
+              <button class="seg-btn ${st.isLow?'active-cyan':''}" onclick="app.dec.polarity='low';recordDecSample();soundFX.click();render()">Active-Low (NAND)</button>
+            </div>
+            <button class="btn ${d.demuxMode?'btn-amber':''}" onclick="stopAllTimers();app.dec.demuxMode=!app.dec.demuxMode;recordDecSample();soundFX.click();render()">${d.demuxMode?'✓ DEMUX Mode ON':'Decoder-as-DEMUX'}</button>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${d.view==='block'?'active':''}" onclick="app.dec.view='block';soundFX.click();render()">Block</button>
+            <button class="seg-btn ${d.view==='gate'?'active':''}" onclick="app.dec.view='gate';soundFX.click();render()">Gate-Level</button>
+          </div>
+        </div>
+      `;
+
+      if (d.demuxMode) {
+        html += `
+          <div class="preset-bar">
+            <span class="ctrl-label" style="color:#f59e0b;">1-to-${st.lines} DEMUX Clock:</span>
+            <button class="btn ${d.din?'btn-emerald':'btn-rose'}" onclick="stopAllTimers();app.dec.din^=1;recordDecSample();soundFX.click();render()">D_in = ${d.din}</button>
+            <button class="btn" onclick="stopAllTimers();app.dec.din^=1;recordDecSample();soundFX.tick();render()">Step (Space)</button>
+            <button class="btn ${d.pulseHz===1?'btn-cyan':''}" onclick="toggleDemuxClock(1)">${d.pulseHz===1?'Stop':'1 Hz'}</button>
+            <button class="btn ${d.pulseHz===2?'btn-cyan':''}" onclick="toggleDemuxClock(2)">${d.pulseHz===2?'Stop':'2 Hz'}</button>
+            <span class="mono c-cyan" style="margin-left:auto;font-size:0.75rem;">Routing D_in &rarr; Q${st.sel}</span>
+          </div>`;
+      } else if (d.mode === '74138') {
+        html += `
+          <div class="preset-bar">
+            <span class="ctrl-label" style="color:#06b6d4;">74LS138 3-Pin Enable:</span>
+            <button class="btn ${d.g1?'btn-emerald':'btn-rose'}" onclick="app.dec.g1^=1;recordDecSample();soundFX.click();render()">G1 = ${d.g1} (Act-High)</button>
+            <button class="btn ${!d.g2a?'btn-emerald':'btn-rose'}" onclick="app.dec.g2a^=1;recordDecSample();soundFX.click();render()">G2A' = ${d.g2a} (Act-Low)</button>
+            <button class="btn ${!d.g2b?'btn-emerald':'btn-rose'}" onclick="app.dec.g2b^=1;recordDecSample();soundFX.click();render()">G2B' = ${d.g2b} (Act-Low)</button>
+            <span class="mono" style="margin-left:auto;font-size:0.76rem;">EN = G1·G2A'·G2B' = <strong class="${st.enInt?'c-high':'c-rose'}">${st.enInt}</strong></span>
+          </div>`;
+      }
+
+      const svg = d.view === 'block' ? buildDecBlockSVG(st) : buildDecGateSVG(st);
+      const wave = renderWaveformStrip('DEMUX / Decoder Live Waveform', [
+        { label: d.demuxMode?'D_in':'EN_int', color: '#06b6d4', values: d.history.map(h=>h.din) },
+        { label: `Q${st.sel} (Sel)`, color: '#10b981', values: d.history.map(h=>h.qSel) },
+      ]);
+
+      let ttRows = `<tr class="${!st.enInt?'row-error':''}" onclick="app.dec.simpleEN=0;app.dec.g1=0;app.dec.din=0;recordDecSample();render()"><td class="c-rose">0</td>${'<td class="c-amber">X</td>'.repeat(st.n)}${`<td class="c-low">${st.isLow?1:0}</td>`.repeat(st.lines)}</tr>`;
+      for (let v = 0; v < st.lines; v++) {
+        let r = `<td class="c-high">1</td>`;
+        for (let b = st.n - 1; b >= 0; b--) r += `<td class="${((v>>b)&1)?'c-high':'c-low'}">${(v>>b)&1}</td>`;
+        for (let i = st.lines - 1; i >= 0; i--) {
+          const hit = i === v, ov = st.isLow ? (hit ? 0 : 1) : (hit ? 1 : 0);
+          r += `<td class="${hit?(st.isLow?'c-cyan':'c-high'):'c-low'}">${ov}</td>`;
+        }
+        ttRows += `<tr class="${st.enInt&&st.sel===v?(st.isLow?'row-cyan':'row-active'):''}" onclick="setDecInputs(${v})">${r}</tr>`;
+      }
+
+      html += `
+        <div class="grid-main">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">${d.demuxMode?`1-to-${st.lines} DEMUX`:`${st.n}-to-${st.lines} Decoder`}</div><span class="mono ${st.enInt?'c-high':'c-rose'}">${st.enInt?`Active: Q${st.sel}`:'DISABLED'}</span></div>
+              <div class="workbench">${svg}</div>
+            </div>
+            ${wave}
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Truth Table</div><span class="mono c-cyan" style="font-size:0.68rem;">CLICK ROW</span></div>
+            <div class="table-wrap"><table class="truth-table"><thead><tr><th>EN</th>${Array.from({length:st.n},(_,i)=>`<th>A${st.n-1-i}</th>`).join('')}${Array.from({length:st.lines},(_,i)=>`<th>Q${st.lines-1-i}</th>`).join('')}</tr></thead><tbody>${ttRows}</tbody></table></div>
+          </div>
+        </div>`;
+      return html;
+    }
+
+    function setDecInputs(v) {
+      app.dec.simpleEN = 1; app.dec.g1 = 1; app.dec.g2a = 0; app.dec.g2b = 0; app.dec.din = 1;
+      for (let b = 0; b < 3; b++) app.dec.inputs[b] = (v >> b) & 1;
+      recordDecSample(); soundFX.click(); render();
+    }
+
+    function buildDecBlockSVG(st) {
+      const H = st.lines === 8 ? 410 : 300, bx = 300, bw = 250, by = 24, bh = H - 48;
+      let s = `<svg class="circuit-svg" viewBox="0 0 880 ${H}">`;
+      const sp = 48, sy = H / 2 - (st.n * sp) / 2;
+      for (let idx = 0; idx < st.n; idx++) {
+        const b = st.n - 1 - idx, y = sy + idx * sp, v = app.dec.inputs[b];
+        s += `<line x1="148" y1="${y}" x2="${bx}" y2="${y}" class="${v?'wire-high':'wire-low'}" stroke-width="2.4"/>`;
+        s += svgSwitch(70, y, `A${b}`, v, `app.dec.inputs[${b}]^=1;recordDecSample();soundFX.click();render()`);
+      }
+      const ey = sy + st.n * sp + 12;
+      s += `<line x1="148" y1="${ey}" x2="${bx}" y2="${ey}" class="${st.enInt?'wire-cyan':'wire-error'}" stroke-width="2.6"/>`;
+      s += svgSwitch(70, ey, app.dec.demuxMode?'D_in':'EN', st.enInt, app.dec.demuxMode?'app.dec.din^=1;recordDecSample();render()':'app.dec.simpleEN^=1;app.dec.g1^=1;recordDecSample();render()', !st.enInt);
+
+      s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="12" fill="var(--svg-box-bg)" stroke="${st.enInt?(st.isLow?'#06b6d4':'#10b981'):'#f43f5e'}" stroke-width="2"/>`;
+      s += `<text x="${bx+125}" y="${H/2-10}" fill="var(--text-heading)" font-size="15" font-weight="800" text-anchor="middle">${app.dec.demuxMode?`1:${st.lines} DEMUX`:`${st.n}:${st.lines} DECODER`}</text>`;
+      s += `<text x="${bx+125}" y="${H/2+10}" fill="var(--text-muted)" font-family="monospace" font-size="10.5" text-anchor="middle">${st.isLow?'ACTIVE-LOW (74LS138)':'ACTIVE-HIGH'}</text>`;
+
+      const stepY = (bh - 34) / (st.lines - 1);
+      for (let i = 0; i < st.lines; i++) {
+        const y = by + 17 + i * stepY, hit = st.enInt === 1 && i === st.sel;
+        s += `<line x1="${bx+bw+(st.isLow?10:0)}" y1="${y}" x2="710" y2="${y}" class="${hit?(st.isLow?'wire-cyan':'wire-high'):'wire-low'}" stroke-width="2.4"/>`;
+        if (st.isLow) s += `<circle cx="${bx+bw+5}" cy="${y}" r="4.8" fill="var(--svg-box-bg)" stroke="${hit?'#06b6d4':'var(--svg-wire-low)'}" stroke-width="1.8"/>`;
+        s += svgLed(710, y, `Q${i}`, st.outs[i], hit, st.isLow);
+      }
+      return s + '</svg>';
+    }
+
+    function buildDecGateSVG(st) {
+      const H = st.lines === 8 ? 440 : 320;
+      let s = `<svg class="circuit-svg" viewBox="0 0 880 ${H}">`;
+      const enX = 165;
+      s += svgSwitch(20, 34, app.dec.demuxMode?'D_in':'EN', st.enInt, 'app.dec.simpleEN^=1;app.dec.g1^=1;app.dec.din^=1;recordDecSample();render()', !st.enInt);
+      s += `<line x1="98" y1="34" x2="${enX}" y2="34" class="${st.enInt?'wire-cyan':'wire-error'}" stroke-width="2"/>`;
+      s += `<line x1="${enX}" y1="22" x2="${enX}" y2="${H-14}" class="${st.enInt?'wire-cyan':'wire-low'}" stroke-width="1.5"/>`;
+
+      const rails = [];
+      let cx = 205;
+      for (let b = st.n - 1; b >= 0; b--) {
+        const v = app.dec.inputs[b], y = 90 + (st.n - 1 - b) * 68;
+        rails[b] = { t: cx, f: cx + 30 };
+        s += svgSwitch(20, y, `A${b}`, v, `app.dec.inputs[${b}]^=1;recordDecSample();render()`);
+        s += `<line x1="98" y1="${y}" x2="${cx}" y2="${y}" class="${v?'wire-high':'wire-low'}" stroke-width="1.8"/>`;
+        s += `<line x1="${cx}" y1="22" x2="${cx}" y2="${H-14}" class="${v?'wire-high':'wire-low'}" stroke-width="1.5"/>`;
+        s += `<line x1="${cx+30}" y1="22" x2="${cx+30}" y2="${H-14}" class="${!v?'wire-high':'wire-low'}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+        cx += 60;
+      }
+
+      const gx = 530, stepY = (H - 56) / (st.lines - 1);
+      for (let i = 0; i < st.lines; i++) {
+        const gy = 30 + i * stepY, hit = st.enInt === 1 && i === st.sel;
+        const gs = hit ? (st.isLow ? '#06b6d4' : '#10b981') : 'var(--border-strong)';
+        s += `<line x1="${enX}" y1="${gy-8}" x2="${gx}" y2="${gy-8}" class="${st.enInt?'wire-cyan':'wire-low'}" stroke-width="1.4"/>`;
+        for (let b = st.n - 1; b >= 0; b--) {
+          const need = (i >> b) & 1, rx = need ? rails[b].t : rails[b].f;
+          const ok = need ? app.dec.inputs[b] === 1 : app.dec.inputs[b] === 0;
+          s += `<line x1="${rx}" y1="${gy-2+(st.n-1-b)*5}" x2="${gx}" y2="${gy-2+(st.n-1-b)*5}" class="${ok?'wire-high':'wire-low'}" stroke-width="1.4"/>`;
+        }
+        s += `<path d="M ${gx} ${gy-14} L ${gx+22} ${gy-14} A 14 14 0 0 1 ${gx+22} ${gy+14} L ${gx} ${gy+14} Z" fill="var(--svg-box-bg)" stroke="${gs}" stroke-width="1.8"/>`;
+        s += `<text x="${gx+14}" y="${gy+3}" fill="var(--text-heading)" font-family="monospace" font-size="8" font-weight="700" text-anchor="middle">${st.isLow?'NAND':'AND'}</text>`;
+        let ox = gx + 36;
+        if (st.isLow) { s += `<circle cx="${gx+40}" cy="${gy}" r="3.8" fill="var(--svg-box-bg)" stroke="${gs}" stroke-width="1.6"/>`; ox = gx + 44; }
+        s += `<line x1="${ox}" y1="${gy}" x2="730" y2="${gy}" class="${hit?(st.isLow?'wire-cyan':'wire-high'):'wire-low'}" stroke-width="2.2"/>`;
+        s += svgLed(730, gy, `Q${i}`, st.outs[i], hit, st.isLow);
+      }
+      return s + '</svg>';
+    }
+
+    /* =========================================================================
+       TAB 3: MEMORY ADDRESS DECODING LAB (8085/8086 + 74LS138)
+    ========================================================================= */
+    function setMemHex(str) {
+      const clean = str.replace(/^0x/i, '').trim();
+      const val = parseInt(clean, 16);
+      if (!isNaN(val)) { app.mem.addr = val & 0xFFFF; render(); }
+    }
+
+    function renderMemoryTab() {
+      const m = app.mem;
+      const a15 = (m.addr >> 15) & 1, a14 = (m.addr >> 14) & 1, a13 = (m.addr >> 13) & 1;
+      // In Partial Decoding, A15 is ignored (tied to 0 on C pin), so Bank 0..3 mirror Bank 4..7!
+      const selC = m.partialDecode ? 0 : a15;
+      const bankIdx = (selC << 2) | (a14 << 1) | a13;
+      const enabled = m.ioM === 0;
+      const hexStr = '0x' + m.addr.toString(16).toUpperCase().padStart(4, '0');
+      const banks = ['ROM (BIOS)', 'RAM Bank 0', 'RAM Bank 1', 'RAM Bank 2', 'RAM Bank 3', 'RAM Bank 4', 'RAM Bank 5', 'Memory-Mapped I/O'];
+
+      const bitBtns = Array.from({length:16}, (_, i) => {
+        const bit = 15 - i, v = (m.addr >> bit) & 1;
+        const isSel = bit >= 13;
+        return `<button class="btn ${v?(isSel?'btn-cyan':'btn-emerald'):''}" style="padding:4px 6px;flex-direction:column;gap:1px;min-width:36px;" onclick="app.mem.addr^=${1<<bit};soundFX.click();render()">
+          <span style="font-size:0.6rem;opacity:0.75;">A${bit}</span>
+          <span class="mono" style="font-size:0.82rem;">${v}</span>
+        </button>`;
+      }).join('');
+
+      const bankCards = banks.map((name, i) => {
+        const start = '0x' + (i * 0x2000).toString(16).toUpperCase().padStart(4, '0');
+        const end   = '0x' + ((i + 1) * 0x2000 - 1).toString(16).toUpperCase().padStart(4, '0');
+        const isAct = enabled && bankIdx === i;
+        const isAliased = m.partialDecode && enabled && i >= 4 && ((a14<<1)|a13) === (i - 4);
+        return `
+          <div class="mem-bank ${isAct?'active':(isAliased?'alias':'')}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="mono" style="font-size:0.78rem;">CS${i}' — ${name}</strong>
+              <span class="mono ${isAct?'c-high':'c-low'}" style="font-size:0.7rem;">${isAct?'ACTIVE (0)':'INACTIVE (1)'}</span>
+            </div>
+            <div class="mono" style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">Range: ${start} – ${end} (8 KB)</div>
+            ${isAliased ? `<div class="mono c-amber" style="font-size:0.68rem;margin-top:3px;">⚠ Foldback Alias of CS${i-4}'!</div>` : ''}
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Hex Address:</span>
+            <input type="text" value="${hexStr}" style="width:105px;" onchange="setMemHex(this.value)" />
+            <span class="ctrl-label">Decoding:</span>
+            <div class="seg-group">
+              <button class="seg-btn ${!m.partialDecode?'active-emerald':''}" onclick="app.mem.partialDecode=false;soundFX.click();render()">Full Decoding (A15-A13)</button>
+              <button class="seg-btn ${m.partialDecode?'active-amber':''}" onclick="app.mem.partialDecode=true;soundFX.buzz();render()">Partial Decoding (A15 Ignored)</button>
+            </div>
+            <button class="btn ${m.ioM===0?'btn-emerald':'btn-rose'}" onclick="app.mem.ioM^=1;soundFX.click();render()">IO/M' = ${m.ioM} (${m.ioM===0?'Memory':'I/O Disabled'})</button>
+          </div>
+          <div class="ctrl-group">
+            <button class="btn" onclick="app.mem.addr=0x4000;soundFX.click();render()">0x4000 (Bank 2)</button>
+            <button class="btn" onclick="app.mem.addr=0xC000;soundFX.click();render()">0xC000 (Bank 6)</button>
+          </div>
+        </div>
+
+        ${m.partialDecode ? `<div class="alert alert-warn"><div><strong>Address Foldback / Aliasing Warning:</strong> Because <code>A15</code> is disconnected from the 74LS138, addresses <code>0x8000–0xFFFF</code> mirror <code>0x0000–0x7FFF</code>! Two different hex addresses access the exact same physical RAM chip.</div></div>` : ''}
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">16-Bit Microprocessor Address Bus (A15–A13 &rarr; 74LS138 Select | A12–A0 &rarr; 8 KB Chip Offset)</div>
+            <span class="mono c-cyan">${hexStr} &rarr; Bank ${enabled?bankIdx:'NONE'}</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;">${bitBtns}</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Live 64 KB Visual Memory Map (8 &times; 8 KB Banks via 74LS138)</div></div>
+          <div class="card-body grid-4">${bankCards}</div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       TAB 4: BOOLEAN FUNCTION SYNTHESIS LAB
+    ========================================================================= */
+    function evalSyn(idx, minterms, decPol, gate) {
+      const isLow = decPol === 'low';
+      const taps = [];
+      for (let i = 0; i < 8; i++) if (minterms[i]) taps.push(i);
+      if (!taps.length) return 0;
+      const vals = taps.map(t => isLow ? (t === idx ? 0 : 1) : (t === idx ? 1 : 0));
+      if (gate === 'OR') return vals.some(v=>v===1)?1:0;
+      if (gate === 'NOR') return vals.some(v=>v===1)?0:1;
+      if (gate === 'AND') return vals.every(v=>v===1)?1:0;
+      return vals.every(v=>v===1)?0:1;
+    }
+
+    function synPreset(p) {
+      const m = new Array(8).fill(false);
+      if (p === 'fa_sum') [1,2,4,7].forEach(i=>m[i]=true);
+      else if (p === 'fa_carry') [3,5,6,7].forEach(i=>m[i]=true);
+      else if (p === 'maj') [3,5,6,7].forEach(i=>m[i]=true);
+      else if (p === 'parity') [1,2,4,7].forEach(i=>m[i]=true);
+      app.syn.minterms = m; soundFX.click(); render();
+    }
+
+    function renderSynthesisTab() {
+      const s = app.syn, isLow = s.decPol === 'low';
+      const curIdx = (s.inputs[2]<<2)|(s.inputs[1]<<1)|s.inputs[0];
+      const fOut = evalSyn(curIdx, s.minterms, s.decPol, s.extGate);
+      const sel = [];
+      for (let i = 0; i < 8; i++) if (s.minterms[i]) sel.push(i);
+
+      let proof = '';
+      if (!isLow && s.extGate === 'OR') proof = `<strong>Active-High + OR = SOP:</strong> F(A,B,C) = Σm(${sel.join(',')||'∅'}).`;
+      else if (isLow && s.extGate === 'NAND') proof = `<strong>Active-Low (74LS138) + NAND = SOP (De Morgan's Law):</strong> (m'ᵢ · m'ⱼ)' = mᵢ + mⱼ = Σm(${sel.join(',')||'∅'}).`;
+      else if (!isLow && s.extGate === 'NOR') proof = `<strong>Active-High + NOR = POS (De Morgan's Law):</strong> (mᵢ + mⱼ)' = Mᵢ · Mⱼ = ΠM(${sel.join(',')||'∅'}).`;
+      else if (isLow && s.extGate === 'AND') proof = `<strong>Active-Low + AND = POS:</strong> ΠM(${sel.join(',')||'∅'}).`;
+      else proof = `Non-standard pairing. Use <strong>Active-High + OR</strong> or <strong>Active-Low + NAND</strong> for SOP.`;
+
+      let svg = `<svg class="circuit-svg" viewBox="0 0 880 390">`;
+      const bx = 210, bw = 190, by = 24, bh = 342;
+      ['A (MSB)','B','C (LSB)'].forEach((l, idx) => {
+        const b = 2 - idx, y = 120 + idx * 72, v = s.inputs[b];
+        svg += `<line x1="118" y1="${y}" x2="${bx}" y2="${y}" class="${v?'wire-high':'wire-low'}" stroke-width="2.4"/>`;
+        svg += svgSwitch(24, y, l, v, `app.syn.inputs[${b}]^=1;soundFX.click();render()`, false, 94);
+      });
+      svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="12" fill="var(--svg-box-bg)" stroke="${isLow?'#06b6d4':'#10b981'}" stroke-width="2"/>`;
+      svg += `<text x="${bx+95}" y="185" fill="var(--text-heading)" font-size="14" font-weight="800" text-anchor="middle">3:8 DECODER</text>`;
+      svg += `<text x="${bx+95}" y="206" fill="var(--text-muted)" font-family="monospace" font-size="10.5" text-anchor="middle">${isLow?'ACTIVE-LOW':'ACTIVE-HIGH'}</text>`;
+
+      const gx = 610, gy = 195, stepY = 300 / 7;
+      for (let i = 0; i < 8; i++) {
+        const y = 45 + i * stepY, hit = i === curIdx, val = isLow ? (hit?0:1) : (hit?1:0);
+        svg += `<text x="${bx+bw-12}" y="${y+4}" fill="${s.minterms[i]?'#10b981':'var(--text-dim)'}" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="end">m${i}</text>`;
+        if (isLow) svg += `<circle cx="${bx+bw+5}" cy="${y}" r="4.2" fill="var(--svg-box-bg)" stroke="${hit?'#06b6d4':'var(--svg-wire-low)'}" stroke-width="1.6"/>`;
+        if (s.minterms[i]) {
+          const sx = bx + bw + (isLow?10:0);
+          svg += `<path d="M ${sx} ${y} C ${sx+100} ${y}, ${gx-85} ${gy}, ${gx+10} ${gy}" fill="none" class="${val?'wire-high':(isLow&&hit?'wire-cyan':'wire-low')}" stroke-width="2.2"/>`;
+        }
+      }
+      svg += `<rect x="${gx}" y="${gy-34}" width="88" height="68" rx="13" fill="var(--svg-box-bg)" stroke="${fOut?'#10b981':'var(--border-strong)'}" stroke-width="2.2"/>`;
+      svg += `<text x="${gx+44}" y="${gy+5}" fill="var(--text-heading)" font-family="monospace" font-size="15" font-weight="800" text-anchor="middle">${s.extGate}</text>`;
+      svg += `<line x1="${gx+88}" y1="${gy}" x2="760" y2="${gy}" class="${fOut?'wire-high':'wire-low'}" stroke-width="2.8"/>`;
+      svg += svgLed(760, gy, 'F', fOut, fOut === 1, false, false, 88);
+      svg += `</svg>`;
+
+      let tt = '';
+      for (let i = 0; i < 8; i++) {
+        const a=(i>>2)&1, b=(i>>1)&1, c=i&1, f=evalSyn(i, s.minterms, s.decPol, s.extGate);
+        tt += `<tr class="${i===curIdx?'row-active':''}" onclick="app.syn.inputs=[${c},${b},${a}];soundFX.click();render()"><td>m${i}</td><td>${a}</td><td>${b}</td><td>${c}</td><td class="${s.minterms[i]?'c-cyan':'c-low'}">${s.minterms[i]?'●':'—'}</td><td class="${f?'c-high':'c-low'}">${f}</td></tr>`;
+      }
+
+      return `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Decoder:</span>
+            <div class="seg-group">
+              <button class="seg-btn ${!isLow?'active-emerald':''}" onclick="app.syn.decPol='high';soundFX.click();render()">Active-High</button>
+              <button class="seg-btn ${isLow?'active-cyan':''}" onclick="app.syn.decPol='low';soundFX.click();render()">Active-Low (74LS138)</button>
+            </div>
+            <span class="ctrl-label">Gate:</span>
+            <div class="seg-group">
+              ${['OR','NOR','NAND','AND'].map(g=>`<button class="seg-btn ${s.extGate===g?'active-amber':''}" onclick="app.syn.extGate='${g}';soundFX.click();render()">${g}</button>`).join('')}
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <button class="btn" onclick="synPreset('fa_sum')">Full Adder Sum</button>
+            <button class="btn" onclick="synPreset('maj')">Majority Voter</button>
+          </div>
+        </div>
+        <div class="preset-bar">
+          <span class="ctrl-label" style="color:#06b6d4;">Toggle Minterms:</span>
+          ${[0,1,2,3,4,5,6,7].map(i=>`<button class="btn ${s.minterms[i]?'btn-emerald':''}" onclick="app.syn.minterms[${i}]=!app.syn.minterms[${i}];soundFX.click();render()">m${i}</button>`).join('')}
+        </div>
+        <div class="alert alert-info"><div>${proof}</div></div>
+        <div class="grid-main">
+          <div class="card"><div class="card-header"><div class="card-title">Dynamic Synthesis Schematic</div><span class="mono c-high">F = ${fOut}</span></div><div class="workbench">${svg}</div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Truth Table</div></div><div class="table-wrap"><table class="truth-table"><thead><tr><th>m</th><th>A</th><th>B</th><th>C</th><th>Tap</th><th>F</th></tr></thead><tbody>${tt}</tbody></table></div></div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       TAB 5: DECODER TREE EXPANSION (3:8, 4:16, 5:32) & GATE CALCULATOR
+    ========================================================================= */
+    function calcTree(N, k, withEn) {
+      const target = 1 << N, blk = 1 << k;
+      if (!withEn) return { levels: [{ chips: 'Not possible without external AND gates' }], total: 'N/A' };
+      const levels = [];
+      let rem = target;
+      while (rem > 1) {
+        const chips = Math.ceil(rem / blk);
+        levels.push({ chips });
+        if (chips === 1) break;
+        rem = chips;
+      }
+      return { levels, total: levels.reduce((a, l) => a + l.chips, 0) };
+    }
+
+    function renderExpansionTab() {
+      const e = app.exp;
+      const nBits = e.arch === '3to8' ? 3 : (e.arch === '4to16' ? 4 : 5);
+      const val = e.inputs.slice(0, nBits).reduce((a, b, i) => a + (b << i), 0);
+      const grp = e.arch === '3to8' ? e.inputs[2] : (e.arch === '4to16' ? ((e.inputs[3]<<1)|e.inputs[2]) : ((e.inputs[4]<<1)|e.inputs[3]));
+      const sub = e.arch === '5to32' ? ((e.inputs[2]<<2)|(e.inputs[1]<<1)|e.inputs[0]) : ((e.inputs[1]<<1)|e.inputs[0]);
+      const leafCount = e.arch === '3to8' ? 2 : 4;
+      const leafOuts = e.arch === '5to32' ? 8 : 4;
+
+      let svg = `<svg class="circuit-svg" viewBox="0 0 920 400">`;
+      for (let i = 0; i < nBits; i++) {
+        const b = nBits - 1 - i, y = 75 + i * 56;
+        svg += svgSwitch(18, y, `A${b}`, e.inputs[b], `app.exp.inputs[${b}]^=1;soundFX.click();render()`, false, 68);
+      }
+      svg += `<rect x="135" y="120" width="150" height="120" rx="11" fill="var(--svg-box-bg)" stroke="#06b6d4" stroke-width="2"/>`;
+      svg += `<text x="210" y="172" fill="var(--text-heading)" font-size="12.5" font-weight="800" text-anchor="middle">${e.arch==='3to8'?'NOT + ENABLE':'ROOT 2-to-4'}</text>`;
+      svg += `<text x="210" y="192" fill="#06b6d4" font-family="monospace" font-size="10.5" text-anchor="middle">Selects Leaf #${grp}</text>`;
+
+      for (let g = 0; g < leafCount; g++) {
+        const ly = leafCount === 2 ? (65 + g * 170) : (22 + g * 94);
+        const lh = leafCount === 2 ? 120 : 78;
+        const act = g === grp;
+        svg += `<path d="M 285 ${150 + g * (80/leafCount)} C 340 ${150 + g*(80/leafCount)}, 360 ${ly+lh/2}, 420 ${ly+lh/2}" fill="none" class="${act?'wire-cyan':'wire-low'}" stroke-width="2.3"/>`;
+        svg += `<rect x="420" y="${ly}" width="195" height="${lh}" rx="10" fill="var(--svg-box-bg)" stroke="${act?'#10b981':'var(--border-strong)'}" stroke-width="2"/>`;
+        svg += `<text x="517" y="${ly+lh/2-4}" fill="var(--text-heading)" font-size="12" font-weight="800" text-anchor="middle">LEAF ${e.arch==='5to32'?'3:8':'2:4'} #${g}</text>`;
+        svg += `<text x="517" y="${ly+lh/2+14}" fill="${act?'#10b981':'var(--text-dim)'}" font-family="monospace" font-size="10.5" text-anchor="middle">Y${g*leafOuts}–Y${(g+1)*leafOuts-1} (${act?'EN=1':'EN=0'})</text>`;
+
+        svg += `<rect x="655" y="${ly+lh/2-18}" width="235" height="36" rx="8" fill="${act?'rgba(16,185,129,0.16)':'var(--svg-box-bg)'}" stroke="${act?'#10b981':'var(--border-strong)'}" stroke-width="1.6"/>`;
+        svg += `<text x="772" y="${ly+lh/2+4}" fill="${act?'#10b981':'var(--text-dim)'}" font-family="monospace" font-size="11.5" font-weight="800" text-anchor="middle">${act?`ACTIVE: Y${val} (Sub #${sub})`:'Outputs Inactive'}</text>`;
+      }
+      svg += `</svg>`;
+
+      const calc = calcTree(e.calcN, e.calcK, e.withEnable);
+      return `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Interactive Tree:</span>
+            <div class="seg-group">
+              <button class="seg-btn ${e.arch==='3to8'?'active-emerald':''}" onclick="app.exp.arch='3to8';soundFX.click();render()">3-to-8 (Two 2:4)</button>
+              <button class="seg-btn ${e.arch==='4to16'?'active-emerald':''}" onclick="app.exp.arch='4to16';soundFX.click();render()">4-to-16 (Five 2:4)</button>
+              <button class="seg-btn ${e.arch==='5to32'?'active-emerald':''}" onclick="app.exp.arch='5to32';soundFX.click();render()">5-to-32 (Four 3:8 + 2:4)</button>
+            </div>
+          </div>
+          <span class="mono c-high">Active Output: Y${val}</span>
+        </div>
+        <div class="grid-main">
+          <div class="card"><div class="card-header"><div class="card-title">${e.arch.toUpperCase()} Decoder Expansion Tree</div></div><div class="workbench">${svg}</div></div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">GATE Decoder Count Calculator</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:11px;">
+              <div class="grid-2">
+                <div><div class="ctrl-label">Target (n:2ⁿ)</div><select style="width:100%;margin-top:4px;" onchange="app.exp.calcN=+this.value;render()">${[3,4,5,6,7,8].map(n=>`<option value="${n}" ${e.calcN===n?'selected':''}>${n}-to-${1<<n}</option>`).join('')}</select></div>
+                <div><div class="ctrl-label">Block (k:2ᵏ)</div><select style="width:100%;margin-top:4px;" onchange="app.exp.calcK=+this.value;render()">${[2,3,4].map(k=>`<option value="${k}" ${e.calcK===k?'selected':''}>${k}-to-${1<<k}</option>`).join('')}</select></div>
+              </div>
+              <div class="seg-group">
+                <button class="seg-btn ${e.withEnable?'active-emerald':''}" onclick="app.exp.withEnable=true;render()">With Enable Pin</button>
+                <button class="seg-btn ${!e.withEnable?'active-rose':''}" onclick="app.exp.withEnable=false;render()">Without Enable Pin</button>
+              </div>
+              <div class="readout-box" style="border-color:rgba(16,185,129,0.5);">
+                <div class="readout-lbl">Minimum Decoders Required</div>
+                <div class="readout-val c-high" style="font-size:1.2rem;">${calc.total} ${e.withEnable?`&times; (${e.calcK}:${1<<e.calcK})`:''}</div>
+              </div>
+              ${calc.levels.map((l,i)=>`<div class="eq-card"><span>Level ${i+1}</span><strong class="c-cyan">${l.chips}</strong></div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       TAB 6: BCD TO 7-SEGMENT & INTERACTIVE SEGMENT K-MAP LAB
+    ========================================================================= */
+    const SEG_PAT = {
+      0:[1,1,1,1,1,1,0], 1:[0,1,1,0,0,0,0], 2:[1,1,0,1,1,0,1], 3:[1,1,1,1,0,0,1],
+      4:[0,1,1,0,0,1,1], 5:[1,0,1,1,0,1,1], 6:[1,0,1,1,1,1,1], 7:[1,1,1,0,0,0,0],
+      8:[1,1,1,1,1,1,1], 9:[1,1,1,1,0,1,1],
+      10:[1,1,1,0,1,1,1], 11:[0,0,1,1,1,1,1], 12:[1,0,0,1,1,1,0],
+      13:[0,1,1,1,1,0,1], 14:[1,0,0,1,1,1,1], 15:[1,0,0,0,1,1,1]
+    };
+    const SEG_EQS = {
+      a: "A + C + B·D + B'·D'", b: "B' + C'·D' + C·D", c: "B + C' + D",
+      d: "B'·D' + C·D' + B·C'·D + B'·C + A", e: "B'·D' + C·D'",
+      f: "A + C'·D' + B·C' + B·D'", g: "A + B·C' + B'·C + C·D'"
+    };
+
+    function toggleBcdAuto() {
+      if (app.bcd.autoTimer) { stopAllTimers(); render(); return; }
+      app.bcd.autoTimer = setInterval(() => { app.bcd.val = (app.bcd.val + 1) % 16; soundFX.tick(); render(); }, 650);
+      render();
+    }
+
+    function renderBcdTab() {
+      const b = app.bcd, v = b.val, isAnode = b.type === 'anode', inv = v > 9;
+      let segOn = SEG_PAT[v];
+      if (inv && b.invalidMode === 'blank') segOn = [0,0,0,0,0,0,0];
+      const onCol = '#10b981', offCol = 'var(--bg-control)';
+      const segNames = ['a','b','c','d','e','f','g'];
+
+      const segSVG = `
+        <svg width="210" height="270" viewBox="0 0 220 300">
+          <rect x="10" y="10" width="200" height="280" rx="18" fill="#020617" stroke="#334155" stroke-width="2"/>
+          <polygon class="svg-btn" onclick="app.bcd.kmapSeg='a';render()" points="55,34 165,34 152,48 68,48" fill="${segOn[0]?onCol:offCol}" />
+          <polygon class="svg-btn" onclick="app.bcd.kmapSeg='b';render()" points="170,40 170,140 156,128 156,52" fill="${segOn[1]?onCol:offCol}" />
+          <polygon class="svg-btn" onclick="app.bcd.kmapSeg='c';render()" points="170,156 170,256 156,244 156,168" fill="${segOn[2]?onCol:offCol}" />
+          <polygon class="svg-btn" onclick="app.bcd.kmapSeg='d';render()" points="55,262 165,262 152,248 68,248" fill="${segOn[3]?onCol:offCol}" />
+          <polygon class="svg-btn" onclick="app.bcd.kmapSeg='e';render()" points="50,156 50,256 64,244 64,168" fill="${segOn[4]?onCol:offCol}" />
+          <polygon class="svg-btn" onclick="app.bcd.kmapSeg='f';render()" points="50,40 50,140 64,128 64,52" fill="${segOn[5]?onCol:offCol}" />
+          <polygon class="svg-btn" onclick="app.bcd.kmapSeg='g';render()" points="56,148 68,139 152,139 164,148 152,157 68,157" fill="${segOn[6]?onCol:offCol}" />
+        </svg>`;
+
+      // Segment K-Map (10-15 = X)
+      const sIdx = segNames.indexOf(b.kmapSeg), gray = [0,1,3,2];
+      let kmRows = '';
+      for (let r = 0; r < 4; r++) {
+        kmRows += `<tr><th>${gray[r].toString(2).padStart(2,'0')}</th>`;
+        for (let c = 0; c < 4; c++) {
+          const m = (gray[r]<<2)|gray[c];
+          const val = m > 9 ? 'X' : SEG_PAT[m][sIdx];
+          kmRows += `<td class="${val===1?'k-1':(val==='X'?'k-x':'')} ${m===v?'k-cur':''}"><span class="m-idx">${m}</span>${val}</td>`;
+        }
+        kmRows += `</tr>`;
+      }
+
+      const bits = [(v>>3)&1, (v>>2)&1, (v>>1)&1, v&1];
+      return `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Display:</span>
+            <div class="seg-group">
+              <button class="seg-btn ${!isAnode?'active-emerald':''}" onclick="app.bcd.type='cathode';soundFX.click();render()">Common Cathode (Act-High)</button>
+              <button class="seg-btn ${isAnode?'active-cyan':''}" onclick="app.bcd.type='anode';soundFX.click();render()">Common Anode (Act-Low)</button>
+            </div>
+            <span class="ctrl-label">Invalid (10–15):</span>
+            <div class="seg-group">
+              <button class="seg-btn ${b.invalidMode==='blank'?'active':''}" onclick="app.bcd.invalidMode='blank';render()">Blank (7447)</button>
+              <button class="seg-btn ${b.invalidMode==='hex'?'active-amber':''}" onclick="app.bcd.invalidMode='hex';render()">Hex (A–F)</button>
+            </div>
+          </div>
+          <button class="btn ${b.autoTimer?'btn-rose':'btn-cyan'}" onclick="toggleBcdAuto()">${b.autoTimer?'Stop Counter':'Auto-Count'}</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">BCD-to-7-Segment Driver</div><span class="mono c-cyan">Val: ${v} (0x${v.toString(16).toUpperCase()})</span></div>
+            <div class="card-body" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;">
+              <div style="display:flex;flex-direction:column;gap:10px;min-width:210px;">
+                <div style="display:flex;gap:6px;">
+                  ${['D','C','B','A'].map((l,i)=>`<button class="btn ${bits[i]?'btn-emerald':''}" style="flex:1;justify-content:center;" onclick="app.bcd.val^=${1<<(3-i)};soundFX.click();render()">${l}=${bits[i]}</button>`).join('')}
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn" style="flex:1;justify-content:center;" onclick="app.bcd.val=(app.bcd.val+15)%16;soundFX.click();render()">&minus; Down</button>
+                  <button class="btn btn-cyan" style="flex:1;justify-content:center;" onclick="app.bcd.val=(app.bcd.val+1)%16;soundFX.click();render()">+ Up</button>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+                  ${segNames.map((n,i)=>`<div class="readout-box" style="text-align:center;padding:5px 2px;"><div class="readout-lbl">${n}</div><div class="readout-val ${segOn[i]?(isAnode?'c-cyan':'c-high'):'c-low'}">${isAnode?(segOn[i]?0:1):segOn[i]}</div></div>`).join('')}
+                </div>
+              </div>
+              ${segSVG}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Interactive Segment K-Map (10–15 = Don't-Care X)</div>
+              <div class="seg-group">${segNames.map(n=>`<button class="seg-btn ${b.kmapSeg===n?'active-purple':''}" onclick="app.bcd.kmapSeg='${n}';soundFX.click();render()">${n}</button>`).join('')}</div>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <table class="kmap"><thead><tr><th>DC \\ BA</th><th>00</th><th>01</th><th>11</th><th>10</th></tr></thead><tbody>${kmRows}</tbody></table>
+              <div class="eq-card" style="width:100%;"><span>Minimized <strong>seg_${b.kmapSeg}</strong> = ${SEG_EQS[b.kmapSeg]}</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       TAB 7: VLSI RTL, GLITCH OSCILLOSCOPE & BITWISE DSA LAB
+    ========================================================================= */
+    function computeGlitch() {
+      const v = app.vlsi;
+      const presets = {
+        '3to4': { from:[1,1,0], to:[0,0,1], lbl:'011 (3) → 100 (4)' },
+        '1to6': { from:[1,0,0], to:[0,1,1], lbl:'001 (1) → 110 (6)' },
+        '7to0': { from:[1,1,1], to:[0,0,0], lbl:'111 (7) → 000 (0)' }
+      };
+      const pr = presets[v.glitchPreset];
+      const startDec = (pr.from[2]<<2)|(pr.from[1]<<1)|pr.from[0];
+      const endDec   = (pr.to[2]<<2)|(pr.to[1]<<1)|pr.to[0];
+      const states = [];
+      let glitchWidth = 0;
+      const glitchIds = new Set();
+
+      for (let t = 0; t <= 14; t++) {
+        const b0 = t >= v.skew[0] ? pr.to[0] : pr.from[0];
+        const b1 = t >= v.skew[1] ? pr.to[1] : pr.from[1];
+        const b2 = t >= v.skew[2] ? pr.to[2] : pr.from[2];
+        const dec = (b2<<2)|(b1<<1)|b0;
+        const strobeMask = v.strobeEn ? (t >= 11 ? 1 : 0) : 1;
+        const activeOut = strobeMask ? dec : -1;
+        states.push({ t, b0, b1, b2, activeOut });
+        if (strobeMask && dec !== startDec && dec !== endDec) {
+          glitchIds.add(dec);
+          glitchWidth++;
+        }
+      }
+      return { presets, pr, startDec, endDec, states, glitchIds: Array.from(glitchIds), glitchWidth };
+    }
+
+    function renderVlsiTab() {
+      const v = app.vlsi;
+      let html = `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <div class="seg-group">
+              <button class="seg-btn ${v.subTab==='glitch'?'active-rose':''}" onclick="app.vlsi.subTab='glitch';soundFX.click();render()">A. Glitch / Hazard Oscilloscope</button>
+              <button class="seg-btn ${v.subTab==='tracer'?'active-cyan':''}" onclick="app.vlsi.subTab='tracer';soundFX.click();render()">B. Live HDL &amp; Bitwise DSA Tracer</button>
+            </div>
+          </div>
+        </div>`;
+
+      if (v.subTab === 'glitch') {
+        const g = computeGlitch();
+        let svg = `<svg class="circuit-svg" viewBox="0 0 900 315">`;
+        const x0 = 115, dx = 52;
+        for (let t = 0; t <= 14; t++) {
+          const x = x0 + t * dx;
+          svg += `<line x1="${x}" y1="18" x2="${x}" y2="290" stroke="var(--border-subtle)" stroke-dasharray="3 3"/>`;
+          svg += `<text x="${x}" y="308" fill="var(--text-dim)" font-family="monospace" font-size="10" text-anchor="middle">${t}ns</text>`;
+        }
+        const wave = (r, lbl, vals, col) => {
+          const yHi = 30 + r * 42, yLo = yHi + 22;
+          svg += `<text x="12" y="${yLo-4}" fill="${col}" font-family="monospace" font-size="11.5" font-weight="800">${lbl}</text>`;
+          let d = `M ${x0} ${vals[0]?yHi:yLo}`;
+          for (let t = 1; t <= 14; t++) d += ` L ${x0+t*dx} ${vals[t-1]?yHi:yLo} L ${x0+t*dx} ${vals[t]?yHi:yLo}`;
+          svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+        };
+        wave(0, 'A2 (MSB)', g.states.map(s=>s.b2), '#06b6d4');
+        wave(1, 'A1',       g.states.map(s=>s.b1), '#06b6d4');
+        wave(2, 'A0 (LSB)', g.states.map(s=>s.b0), '#06b6d4');
+        wave(3, `Y${g.startDec} (Old)`, g.states.map(s=>s.activeOut===g.startDec?1:0), '#94a3b8');
+        wave(4, `Y${g.endDec} (New)`,   g.states.map(s=>s.activeOut===g.endDec?1:0), '#10b981');
+        if (g.glitchIds.length > 0) {
+          wave(5, `Y${g.glitchIds[0]} GLITCH`, g.states.map(s=>s.activeOut===g.glitchIds[0]?1:0), '#f43f5e');
+        } else {
+          svg += `<text x="470" y="272" fill="#10b981" font-family="monospace" font-size="13" font-weight="800" text-anchor="middle">${v.strobeEn?'✓ Glitch Eliminated by Synchronized Strobe (EN=1 at 11ns)!':'✓ Clean Zero-Skew Transition!'}</text>`;
+        }
+        svg += `</svg>`;
+
+        html += `
+          <div class="preset-bar">
+            <span class="ctrl-label" style="color:#f43f5e;">Transition:</span>
+            ${Object.entries(g.presets).map(([k,p])=>`<button class="btn ${v.glitchPreset===k?'btn-rose':''}" onclick="app.vlsi.glitchPreset='${k}';soundFX.click();render()">${p.lbl}</button>`).join('')}
+            <button class="btn ${v.strobeEn?'btn-emerald':''}" style="margin-left:auto;" onclick="app.vlsi.strobeEn=!app.vlsi.strobeEn;soundFX.click();render()">${v.strobeEn?'✓ Strobe Sync ON (Glitch-Free)':'Enable Strobe Sync'}</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Timing Waveform Oscilloscope</div><span class="mono ${g.glitchWidth?'c-rose':'c-high'}">Glitch Width: ${g.glitchWidth} ns</span></div>
+            <div class="card-body">
+              <div class="grid-3" style="margin-bottom:12px;">
+                ${['A0 (LSB)','A1','A2 (MSB)'].map((l,i)=>`<div class="readout-box"><div class="readout-lbl">${l} Skew: <strong class="c-cyan">${v.skew[i]} ns</strong></div><input type="range" min="1" max="10" value="${v.skew[i]}" style="width:100%;margin-top:5px;" oninput="app.vlsi.skew[${i}]=+this.value;render()"/></div>`).join('')}
+              </div>
+              <div class="workbench" style="min-height:260px;">${svg}</div>
+            </div>
+          </div>`;
+      } else {
+        // Live HDL & Bitwise DSA Tracer
+        const d = v.tracerIn;
+        const win = d[3]?3:(d[2]?2:(d[1]?1:(d[0]?0:-1)));
+        const lang = v.tracerLang;
+        let lines = [];
+        if (lang === 'verilog') {
+          lines = [
+            { t: "always_comb begin", act: false },
+            { t: "  valid = 1'b1;", act: win !== -1 },
+            { t: "  casez (d) // Prefer casez over casex!", act: false },
+            { t: "    4'b1???: y = 2'b11;", act: win === 3 },
+            { t: "    4'b01??: y = 2'b10;", act: win === 2 },
+            { t: "    4'b001?: y = 2'b01;", act: win === 1 },
+            { t: "    4'b0001: y = 2'b00;", act: win === 0 },
+            { t: "    default: begin y = 2'b00; valid = 1'b0; end", act: win === -1 },
+            { t: "  endcase", act: false },
+            { t: "end", act: false }
+          ];
+        } else if (lang === 'latch') {
+          lines = [
+            { t: "// BUGGY VERILOG: Infers Unintended Level-Sensitive Latch!", act: false, err: true },
+            { t: "always @(*) begin", act: false },
+            { t: "  if (d[3])      y = 2'b11;", act: win === 3 },
+            { t: "  else if (d[2]) y = 2'b10;", act: win === 2 },
+            { t: "  else if (d[1]) y = 2'b01;", act: win === 1 },
+            { t: "  // MISSING else! When d==4'b0000, y holds old value -> LATCH!", act: win <= 0, err: true },
+            { t: "end", act: false }
+          ];
+        } else if (lang === 'vhdl') {
+          lines = [
+            { t: "-- Synthesizable VHDL Priority Encoder", act: false },
+            { t: "y <= \"11\" when d(3) = '1' else", act: win === 3 },
+            { t: "     \"10\" when d(2) = '1' else", act: win === 2 },
+            { t: "     \"01\" when d(1) = '1' else", act: win === 1 },
+            { t: "     \"00\"; -- Default prevents latch", act: win <= 0 }
+          ];
+        } else {
+          lines = [
+            { t: "// C / Systems Interview: O(1) Hardware Priority Encoder via CLZ", act: false },
+            { t: "int priority_encode(uint32_t x) {", act: false },
+            { t: "  if (x == 0) return -1; // Valid = 0", act: win === -1 },
+            { t: "  return 31 - __builtin_clz(x); // Maps to single BSR/CLZ CPU instruction!", act: win !== -1 },
+            { t: "}", act: false },
+            { t: "// O(log log N) Binary-Search Bitwise Trick (for 4-bit x):", act: false },
+            { t: "int y = 0;", act: false },
+            { t: "if (x & 0b1100) { y |= 2; x >>= 2; } // Check upper half", act: win >= 2 },
+            { t: "if (x & 0b0010) { y |= 1; }          // Check odd bit", act: win === 3 || win === 1 }
+          ];
+        }
+
+        html += `
+          <div class="preset-bar">
+            <span class="ctrl-label" style="color:#06b6d4;">Live Inputs:</span>
+            ${[3,2,1,0].map(i=>`<button class="btn ${d[i]?'btn-emerald':''}" onclick="app.vlsi.tracerIn[${i}]^=1;soundFX.click();render()">D${i}=${d[i]}</button>`).join('')}
+            <div class="seg-group" style="margin-left:auto;">
+              <button class="seg-btn ${lang==='verilog'?'active-cyan':''}" onclick="app.vlsi.tracerLang='verilog';render()">Verilog (casez)</button>
+              <button class="seg-btn ${lang==='latch'?'active-rose':''}" onclick="app.vlsi.tracerLang='latch';render()">Buggy Latch</button>
+              <button class="seg-btn ${lang==='vhdl'?'active-cyan':''}" onclick="app.vlsi.tracerLang='vhdl';render()">VHDL</button>
+              <button class="seg-btn ${lang==='c_dsa'?'active-amber':''}" onclick="app.vlsi.tracerLang='c_dsa';render()">C / Bitwise DSA</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Live Execution Branch Tracer</div><span class="mono c-high">Active Winner: ${win===-1?'None (Valid=0)':'D'+win+' → '+win.toString(2).padStart(2,'0')+'₂'}</span></div>
+            <div class="card-body">
+              <pre class="code-block">${lines.map(l=>`<span class="code-line ${l.act?'active-line':''} ${l.err?'err-line':''}">${l.t}</span>`).join('\n')}</pre>
+            </div>
+          </div>`;
+      }
+      return html;
+    }
+
+    /* =========================================================================
+       TAB 8: 6 HANDS-ON INTERACTIVE MISSIONS & 20-QUESTION EXAM ARENA
+    ========================================================================= */
+    const MISSIONS = [
+      { id: 'm1', tab: 'encoder', title: '1. Trigger All-Zero Ambiguity', desc: 'In Encoder Lab, select Standard 4-to-2 Encoder and set all inputs D0–D3 to 0.', check: () => app.enc.size==='4to2' && app.enc.type==='standard' && app.enc.inputs.slice(0,4).every(x=>x===0) },
+      { id: 'm2', tab: 'memory',  title: '2. Activate Memory Bank 2 (0x4000–0x5FFF)', desc: 'In Memory Decoding Lab, use Full Decoding with IO/M\'=0 and set an address inside Bank 2.', check: () => !app.mem.partialDecode && app.mem.ioM===0 && app.mem.addr>=0x4000 && app.mem.addr<=0x5FFF },
+      { id: 'm3', tab: 'synthesis', title: '3. Synthesize Majority Voter via NAND', desc: 'In Boolean Synthesis, configure Active-Low Decoder + NAND gate with minterms m3, m5, m6, m7.', check: () => app.syn.decPol==='low' && app.syn.extGate==='NAND' && [0,1,2,4].every(i=>!app.syn.minterms[i]) && [3,5,6,7].every(i=>app.syn.minterms[i]) },
+      { id: 'm4', tab: 'vlsi', title: '4. Generate a >3 ns Glitch Pulse', desc: 'In Glitch Oscilloscope, disable Strobe Sync and adjust A0/A1/A2 skew to create a glitch > 3 ns.', check: () => !app.vlsi.strobeEn && computeGlitch().glitchWidth > 3 },
+      { id: 'm5', tab: 'bcd', title: '5. Display Hex "A" on Common-Anode', desc: 'In BCD 7-Segment Lab, select Common Anode + Hex (A–F) mode and set value to 10 (0xA).', check: () => app.bcd.type==='anode' && app.bcd.invalidMode==='hex' && app.bcd.val===10 },
+      { id: 'm6', tab: 'encoder', title: '6. Cascade 74LS148 (Upper GS=0, EO=1)', desc: 'In Encoder Lab 16-to-4 Dual 74LS148, enable EI=1, keep I8–I15 all 0, and activate any Lower input I0–I7.', check: () => app.enc.size==='16to4' && app.enc.ei16===1 && app.enc.inputs16.slice(8).every(x=>x===0) && app.enc.inputs16.slice(0,8).some(x=>x===1) },
+    ];
+
+    const QUIZ_20 = [
+      { d:'Foundations', q:"How many output lines does an 8-to-3 binary encoder have?", opts:["8","3","4","16"], ans:1, exp:"A 2ⁿ-to-n encoder has 2ⁿ inputs and n outputs (8 inputs → 3 outputs)." },
+      { d:'Foundations', q:"Why does a Priority Encoder include a Valid (V) output bit?", opts:["To speed up clock","To distinguish All-Zero input from D0=1","To invert outputs","To save power"], ans:1, exp:"Both 0000 and 0001 output Y=00; V=0 indicates no active input." },
+      { d:'Foundations', q:"What is the output of a 3-to-8 Active-Low decoder when EN=1 and input is 101₂?", opts:["Q5=1, others 0","Q5=0, others 1","All 0","All 1"], ans:1, exp:"Active-Low decoders drive only the selected line (Q5) to 0 and all others to 1." },
+      { d:'Foundations', q:"How do you convert an n-to-2ⁿ decoder into a 1-to-2ⁿ DEMUX?", opts:["Ground Enable","Feed Data into Enable pin","Invert MSB","Use OR gates"], ans:1, exp:"Connecting serial data D_in to the Enable pin routes it to the selected output." },
+      { d:'Foundations', q:"In BCD-to-7-Segment K-map minimization, states 1010–1111 (10–15) are treated as:", opts:["Logic 1","Logic 0","Don't-Care (X)","Clock pulses"], ans:2, exp:"Invalid BCD states 10–15 never occur in valid BCD, so they act as Don't-Cares (X) to simplify gates." },
+      { d:'GATE/ESE', q:"How many 2-to-4 decoders (with Enable) are needed to build a 6-to-64 decoder?", opts:["16","20","21","22"], ans:2, exp:"Level 1: 64/4 = 16; Level 2: 16/4 = 4; Level 3: 4/4 = 1. Total = 16+4+1 = 21." },
+      { d:'GATE/ESE', q:"Connecting selected outputs of a 74LS138 (Active-Low) to a NAND gate implements:", opts:["SOP (Σm)","POS (ΠM)","XOR","Always 0"], ans:0, exp:"By De Morgan's Law: (m'ᵢ · m'ⱼ)' = mᵢ + mⱼ = Σm (SOP)." },
+      { d:'GATE/ESE', q:"To enable a 74LS138 decoder, its enable pins (G1, G2A', G2B') must be:", opts:["1, 1, 1","0, 0, 0","1, 0, 0","0, 1, 1"], ans:2, exp:"G1 is Active-High (1); G2A' and G2B' are Active-Low (0, 0)." },
+      { d:'GATE/ESE', q:"In a 4-to-2 MSB Priority Encoder, what is the minimized equation for Y0?", opts:["D3 + D1","D3 + D2'·D1","D2 + D1","D3'·D1"], ans:1, exp:"From the 4-variable K-map with X cells: Y1 = D3 + D2 and Y0 = D3 + D2'·D1." },
+      { d:'GATE/ESE', q:"How many 3-to-8 decoders (with Enable) are needed to build a 5-to-32 decoder?", opts:["4","5","6","8"], ans:1, exp:"4 leaf 3:8 decoders give 32 outputs, plus 1 root 3:8 (using 2 inputs) = 5 decoders." },
+      { d:'GATE/ESE', q:"In 8085 memory interfacing, ignoring A15 in a 74LS138 decoder causes:", opts:["Faster RAM","Address Foldback / Aliasing","Bus contention","Stack overflow"], ans:1, exp:"Ignoring an upper address line causes Partial Decoding, where multiple hex ranges map to the same chip." },
+      { d:'GATE/ESE', q:"When cascading two 74LS148 encoders into a 16-to-4 encoder, how are they chained?", opts:["Upper EO → Lower EI","Lower EO → Upper EI","Upper GS → Lower EI","Tie both EI to 0"], ans:0, exp:"Upper (higher priority) EO connects to Lower EI so lower chip only activates if upper has no active input." },
+      { d:'GATE/ESE', q:"An Active-High 3-to-8 decoder connected to an external NOR gate implements:", opts:["SOP (Σm)","POS (ΠM)","Majority","Parity"], ans:1, exp:"(mᵢ + mⱼ)' = m'ᵢ · m'ⱼ = Mᵢ · Mⱼ = ΠM (Product of Sums)." },
+      { d:'GATE/ESE', q:"A 3-to-8 decoder with A15,A14,A13 connected to C,B,A divides a 64 KB address space into:", opts:["8 banks of 8 KB","8 banks of 4 KB","4 banks of 16 KB","16 banks of 4 KB"], ans:0, exp:"64 KB / 8 outputs = 8 KB per chip select (2¹³ bytes, addressed by A12–A0)." },
+      { d:'VLSI/Interview', q:"In Verilog combinational always_comb blocks, omitting 'default:' in a case statement causes:", opts:["Faster area","Unintended Latch Inference","Zero power","Syntax error"], ans:1, exp:"Incomplete branch coverage forces synthesis to infer a level-sensitive latch to retain previous state." },
+      { d:'VLSI/Interview', q:"Why is 'casez' preferred over 'casex' for Verilog priority encoders?", opts:["casex is slower","casex treats unknown X as don't-care, masking bugs","casez uses no gates","casex is illegal"], ans:1, exp:"casex matches uninitialized 'X' signals as wildcards, hiding real bugs during RTL simulation." },
+      { d:'VLSI/Interview', q:"A 3-to-8 decoder switches from 011 (3) to 100 (4). If A2 rises late, which output glitches?", opts:["Y7 (111)","Y0 (000)","Y5 (101)","None"], ans:1, exp:"A1 and A0 drop to 0 before A2 rises, briefly presenting 000 and pulsing Y0." },
+      { d:'VLSI/Interview', q:"How do hardware engineers eliminate multi-bit transition glitches on decoder outputs?", opts:["Remove Enable","Use Gray-code or Synchronized Strobe/Flip-Flop","Use smaller wires","Add OR gates"], ans:1, exp:"Gray-code changes only 1 bit per step; a synchronized strobe or output register masks transient skew." },
+      { d:'VLSI/Interview', q:"Which C/GCC intrinsic maps directly to a hardware priority encoder instruction?", opts:["__builtin_popcount","__builtin_clz","__builtin_parity","memcpy"], ans:1, exp:"Count Leading Zeros (__builtin_clz) finds the MSB set bit in O(1) via BSR/CLZ CPU hardware." },
+      { d:'VLSI/Interview', q:"What is the time complexity of a software binary-search bitwise priority encoder for an N-bit word?", opts:["O(N)","O(log N)","O(log log N)","O(N²)"], ans:1, exp:"Halving the N-bit word (32→16→8→4→2→1) takes log₂(N) steps (5 steps for 32-bit)." }
+    ];
+
+    function verifyMission(id) {
+      const m = MISSIONS.find(x => x.id === id);
+      if (m.check()) {
+        app.completedMissions[id] = true;
+        soundFX.chime();
+        showToast(`🏆 Mission Complete: ${m.title}`);
+      } else {
+        soundFX.buzz();
+        showToast('Not quite yet! Check the mission requirements.');
+      }
+      render();
+    }
+
+    function renderMissionsTab() {
+      const a = app.arena;
+      const doneCount = Object.keys(app.completedMissions).length;
+      let html = `
+        <div class="toolbar">
+          <div class="ctrl-group">
+            <div class="seg-group">
+              <button class="seg-btn ${a.subTab==='missions'?'active-emerald':''}" onclick="app.arena.subTab='missions';soundFX.click();render()">🎯 6 Hands-On Missions (${doneCount}/6)</button>
+              <button class="seg-btn ${a.subTab==='quiz'?'active-cyan':''}" onclick="app.arena.subTab='quiz';soundFX.click();render()">📝 20-Question Exam Arena</button>
+            </div>
+          </div>
+        </div>`;
+
+      if (a.subTab === 'missions') {
+        html += `<div class="grid-2">${MISSIONS.map(m => {
+          const done = !!app.completedMissions[m.id];
+          return `
+            <div class="mission-card ${done?'done':''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.86rem;">${done?'✅ ':'🎯 '}${m.title}</strong>
+                <span class="mono ${done?'c-high':'c-low'}" style="font-size:0.7rem;">${done?'VERIFIED':'PENDING'}</span>
+              </div>
+              <p style="font-size:0.78rem;color:var(--text-muted);">${m.desc}</p>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <button class="btn btn-cyan" onclick="switchTab('${m.tab}')">Go to Lab &rarr;</button>
+                <button class="btn btn-emerald" onclick="verifyMission('${m.id}')">Check My Circuit</button>
+              </div>
+            </div>`;
+        }).join('')}</div>`;
+      } else {
+        const filtered = a.filter === 'All' ? QUIZ_20 : QUIZ_20.filter(q => q.d === a.filter);
+        const qi = Math.min(a.quizIdx, filtered.length - 1);
+        const q = filtered[qi];
+        const qKey = q.q;
+        const chosen = a.quizAnswers[qKey];
+        const answered = chosen !== undefined;
+        let score = 0;
+        QUIZ_20.forEach(item => { if (a.quizAnswers[item.q] === item.ans) score++; });
+
+        html += `
+          <div class="preset-bar">
+            <span class="ctrl-label">Difficulty Filter:</span>
+            ${['All','Foundations','GATE/ESE','VLSI/Interview'].map(f=>`<button class="btn ${a.filter===f?'btn-cyan':''}" onclick="app.arena.filter='${f}';app.arena.quizIdx=0;soundFX.click();render()">${f}</button>`).join('')}
+            <span class="mono c-high" style="margin-left:auto;">Total Score: ${score} / ${Object.keys(a.quizAnswers).length}</span>
+            <button class="btn" onclick="app.arena.quizAnswers={};app.arena.quizIdx=0;render()">Retry</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">[${q.d}] Question ${qi+1} of ${filtered.length}</div></div>
+            <div class="card-body" style="max-width:780px;margin:0 auto;">
+              <h3 style="font-size:1rem;margin-bottom:13px;color:var(--text-heading);">${q.q}</h3>
+              ${q.opts.map((opt, idx) => {
+                let cls = 'quiz-opt';
+                if (answered) { if (idx === q.ans) cls += ' correct'; else if (idx === chosen) cls += ' wrong'; }
+                return `<button class="${cls}" ${answered?'disabled':''} onclick="answerQuiz('${qKey.replace(/'/g,"\\'")}',${idx},${q.ans})">${String.fromCharCode(65+idx)}. ${opt}</button>`;
+              }).join('')}
+              ${answered ? `<div class="alert ${chosen===q.ans?'alert-ok':'alert-error'}" style="margin-top:8px;"><div><strong>${chosen===q.ans?'Correct!':'Incorrect.'}</strong> ${q.exp}</div></div>` : ''}
+              <div style="display:flex;justify-content:space-between;margin-top:14px;">
+                <button class="btn" ${qi===0?'disabled':''} onclick="app.arena.quizIdx--;soundFX.click();render()">&larr; Prev</button>
+                <button class="btn btn-emerald" ${qi>=filtered.length-1?'disabled':''} onclick="app.arena.quizIdx++;soundFX.click();render()">Next &rarr;</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      return html;
+    }
+
+    function answerQuiz(key, chosen, ans) {
+      app.arena.quizAnswers[key] = chosen;
+      if (chosen === ans) soundFX.chime(); else soundFX.buzz();
+      render();
+    }
+
+    /* =========================================================================
+       4. MASTER RENDER DISPATCHER
+    ========================================================================= */
+    function render() {
+      const root = document.getElementById('app-root');
+      const badge = document.getElementById('live-badge');
+      const badges = {
+        encoder: 'ENCODER LAB', decoder: 'DECODER / DEMUX', memory: '8085 MEMORY MAP',
+        synthesis: 'BOOLEAN SYNTHESIS', expansion: 'TREE EXPANSION', bcd: 'BCD 7-SEG',
+        vlsi: 'VLSI & GLITCH', missions: `MISSIONS ${Object.keys(app.completedMissions).length}/6`
+      };
+      badge.textContent = badges[app.activeTab] || 'READY';
+
+      if (app.activeTab === 'encoder') root.innerHTML = renderEncoderTab();
+      else if (app.activeTab === 'decoder') root.innerHTML = renderDecoderTab();
+      else if (app.activeTab === 'memory') root.innerHTML = renderMemoryTab();
+      else if (app.activeTab === 'synthesis') root.innerHTML = renderSynthesisTab();
+      else if (app.activeTab === 'expansion') root.innerHTML = renderExpansionTab();
+      else if (app.activeTab === 'bcd') root.innerHTML = renderBcdTab();
+      else if (app.activeTab === 'vlsi') root.innerHTML = renderVlsiTab();
+      else if (app.activeTab === 'missions') root.innerHTML = renderMissionsTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>

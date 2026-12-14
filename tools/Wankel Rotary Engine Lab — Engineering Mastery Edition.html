@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wankel Rotary Engine Lab — Engineering Mastery Edition</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 + OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070b14;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .glass-panel {
+      background: rgba(11, 17, 30, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(51, 65, 85, 0.75);
+      height: 5px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    .btn-active {
+      background: rgba(56, 189, 248, 0.22) !important;
+      border-color: rgba(56, 189, 248, 0.7) !important;
+      color: #7dd3fc !important;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- ===================================================================== -->
+  <!-- TOP TELEMETRY HUD                                                     -->
+  <!-- ===================================================================== -->
+  <header class="z-30 w-full glass-panel border-b border-slate-800/80 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3 C17 6 20 11 19 17 C14 20 10 20 5 17 C4 11 7 6 12 3 Z" />
+          <circle cx="12" cy="12" r="2.5" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xs sm:text-sm font-bold tracking-tight text-slate-100 leading-tight">Wankel Rotary Engine Lab</h1>
+        <p class="text-[10px] text-sky-400/90 font-mono">Engineering Mastery &amp; Technical Interview Edition</p>
+      </div>
+    </div>
+
+    <!-- Live Engineering Telemetry Strip -->
+    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+      <div class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-800">
+        <span class="text-slate-400">Cfg:</span> <span id="hud-rotors" class="text-sky-300 font-bold">1-Rotor</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-800">
+        <span class="text-slate-400">RPM:</span> <span id="hud-rpm" class="text-sky-300 font-bold">2400</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-800">
+        <span class="text-slate-400">θ:</span> <span id="hud-theta" class="text-amber-300 font-bold">0°</span>
+        <span class="text-slate-500 mx-0.5">|</span>
+        <span class="text-slate-400">φ:</span> <span id="hud-phi" class="text-emerald-300 font-bold">0°</span>
+      </div>
+      <div id="hud-k-box" class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-800 transition">
+        <span class="text-slate-400">K:</span> <span id="hud-k" class="text-sky-300 font-bold">7.00</span>
+        <span id="hud-cusp-badge" class="hidden ml-1 px-1 py-0.2 rounded bg-red-500/25 text-red-300 text-[9px] font-sans font-bold">CUSP!</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-800 hidden md:block">
+        <span class="text-slate-400">r:</span> <span id="hud-cr" class="text-amber-300 font-bold">10.0</span><span class="text-slate-500">/</span><span id="hud-rmax" class="text-slate-400">12.4</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-800 hidden lg:block">
+        <span class="text-slate-400">BP:</span> <span id="hud-bp" class="text-rose-300 font-bold">24.5 kW</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-800 hidden xl:block">
+        <span class="text-slate-400">BSFC:</span> <span id="hud-bsfc" class="text-emerald-300 font-bold">312 g/kWh</span>
+      </div>
+    </div>
+
+    <!-- Quick Camera & Panel Toggle -->
+    <div class="flex items-center gap-1">
+      <button data-cam="iso" class="cam-btn btn-active px-2 py-1 rounded-md bg-slate-800/80 border border-slate-700 text-[10px] font-semibold text-slate-300 hover:text-white transition">Iso</button>
+      <button data-cam="front" class="cam-btn px-2 py-1 rounded-md bg-slate-800/80 border border-slate-700 text-[10px] font-semibold text-slate-300 hover:text-white transition">2D Front</button>
+      <button data-cam="side" class="cam-btn px-2 py-1 rounded-md bg-slate-800/80 border border-slate-700 text-[10px] font-semibold text-slate-300 hover:text-white transition">Side</button>
+      <button data-cam="spark" class="cam-btn px-2 py-1 rounded-md bg-slate-800/80 border border-slate-700 text-[10px] font-semibold text-slate-300 hover:text-white transition">Plugs</button>
+      <button id="btn-toggle-workspace" class="ml-1 px-2 py-1 rounded-md bg-sky-500/20 border border-sky-500/40 text-[10px] font-semibold text-sky-300 lg:hidden">Panel</button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN SPLIT WORKSPACE: 3D VIEWPORT (LEFT) + 5-TAB LAB PANEL (RIGHT)    -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 relative overflow-hidden">
+
+    <!-- 3D VIEWPORT -->
+    <main id="viewport-container" class="relative flex-1 min-h-[42vh] lg:min-h-0 bg-[#070b14]">
+      <canvas id="three-canvas" class="w-full h-full block"></canvas>
+
+      <!-- Floating Top-Left Live Chamber Pills -->
+      <div id="floating-chambers" class="absolute top-3 left-3 z-10 flex flex-col gap-1 pointer-events-none"></div>
+
+      <!-- Floating Top-Right Thermal Legend (shown when Thermal Heatmap is active) -->
+      <div id="thermal-legend" class="hidden absolute top-3 right-3 z-10 glass-panel rounded-xl px-3 py-2 pointer-events-none space-y-1">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Asymmetric Housing Thermal Map</div>
+        <div class="w-40 h-2 rounded-full bg-gradient-to-r from-cyan-400 via-amber-400 to-red-600"></div>
+        <div class="flex justify-between text-[9px] font-mono text-slate-300">
+          <span>Cold Lobe (~70°C)</span>
+          <span>Hot Lobe (~320°C)</span>
+        </div>
+        <div class="text-[9px] text-slate-400">Permanent hot/cold zones cause uneven bore distortion.</div>
+      </div>
+
+      <!-- Floating Bottom-Left Legend & Warnings -->
+      <div class="absolute bottom-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
+        <div id="viewport-warnings" class="flex flex-col gap-1"></div>
+        <div class="glass-panel rounded-xl px-3 py-2 pointer-events-auto">
+          <div class="flex flex-wrap items-center gap-3 text-[10px] font-medium text-slate-300">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Intake</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Compression</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>Combustion</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>Exhaust</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 5-TAB ENGINEERING WORKSPACE -->
+    <aside id="workspace-panel" class="w-full lg:w-[450px] xl:w-[480px] h-[55vh] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-slate-800/90 flex flex-col shrink-0 z-20">
+      <!-- 5-Tab Navigation Bar -->
+      <nav class="grid grid-cols-5 gap-1 p-1.5 bg-slate-950/70 border-b border-slate-800 shrink-0">
+        <button data-tab="controls" class="tab-btn btn-active py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold text-slate-300 border border-transparent transition truncate">1. Controls</button>
+        <button data-tab="thermo" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold text-slate-300 border border-transparent transition truncate">2. Thermo</button>
+        <button data-tab="compare" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold text-slate-300 border border-transparent transition truncate">3. vs Piston</button>
+        <button data-tab="formulas" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold text-slate-300 border border-transparent transition truncate">4. Formulas</button>
+        <button data-tab="quiz" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold text-slate-300 border border-transparent transition truncate">5. Quiz (16)</button>
+      </nav>
+
+      <!-- =============================================================== -->
+      <!-- TAB 1: CONTROLS, MULTI-ROTOR & GEOMETRY                         -->
+      <!-- =============================================================== -->
+      <section id="tab-controls" class="tab-content flex-1 overflow-y-auto p-3.5 space-y-3">
+        <!-- Multi-Rotor Architecture Toggle -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Rotor Architecture</span>
+            <span id="overlap-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">270° Power / 90° Gap</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-rotors="1" class="rotor-btn btn-active py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">1-Rotor (Single)</button>
+            <button data-rotors="2" class="rotor-btn py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">2-Rotor (180° Phased)</button>
+          </div>
+        </div>
+
+        <!-- Playback Bar -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <button id="btn-play" class="flex-1 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 text-xs font-semibold transition">❚❚ Pause</button>
+            <button id="btn-slowmo" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition">0.15× Slow</button>
+            <button id="btn-step-back" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-mono transition">−15°</button>
+            <button id="btn-step-fwd" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-mono transition">+15°</button>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Eccentric Shaft Speed</span>
+              <span id="val-rpm" class="font-mono text-sky-300 font-semibold">2400 RPM</span>
+            </div>
+            <input id="slider-rpm" type="range" min="0" max="9000" step="50" value="2400" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Manual Shaft Angle (0°–1080° = 1 Rotor Rev)</span>
+              <span id="val-angle" class="font-mono text-amber-300 font-semibold">0°</span>
+            </div>
+            <input id="slider-angle" type="range" min="0" max="1080" step="1" value="0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Dynamic Geometric Design Sliders -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Dynamic Epitrochoid Geometry</span>
+            <button id="btn-reset-geo" class="text-[10px] text-slate-400 hover:text-sky-300 underline">Reset Default</button>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-300">K-Factor (K = R / e)</span>
+              <span id="val-k" class="font-mono text-sky-300 font-bold">7.00</span>
+            </div>
+            <input id="slider-k" type="range" min="5.5" max="9.0" step="0.1" value="7.0" class="w-full" />
+            <div id="k-warning" class="hidden mt-1.5 text-[10px] px-2 py-1 rounded bg-red-500/20 border border-red-500/40 text-red-300">
+              ⚠ Cusp Limit Violated (K &lt; 6.0): Severe housing waist pinch, extreme apex obliquity, and chatter marks!
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400">Eccentricity (e)</span>
+                <span id="val-e" class="font-mono text-slate-200">15 mm</span>
+              </div>
+              <input id="slider-e" type="range" min="10" max="20" step="0.5" value="15" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400">Rotor Width (b)</span>
+                <span id="val-b" class="font-mono text-slate-200">80 mm</span>
+              </div>
+              <input id="slider-b" type="range" min="50" max="100" step="2" value="80" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Housing View, Component Isolation & Overlays -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2.5">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">Housing View</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-housing="glass" class="housing-btn btn-active py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-300">Glass</button>
+              <button data-housing="cutaway" class="housing-btn py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-300">Solid Cutaway</button>
+              <button data-housing="wireframe" class="housing-btn py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-300">Wireframe</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="select-iso" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Component Isolation</label>
+            <select id="select-iso" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 px-2.5 py-1.5 outline-none focus:border-sky-400">
+              <option value="all">Full Assembly</option>
+              <option value="housing">Housing &amp; Ports Only</option>
+              <option value="rotor">Rotor &amp; Complete Sealing Grid</option>
+              <option value="seals">Sealing Grid Only (Apex, Side, Corner &amp; Oil Rings)</option>
+              <option value="shaft">Eccentric Shaft &amp; Counterweights</option>
+              <option value="gears">Phasing Gears (16T : 24T)</option>
+            </select>
+          </div>
+
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">Highlight Chamber (Rotor 1)</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-chamber="all" class="chamber-btn btn-active py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">All</button>
+              <button data-chamber="0" class="chamber-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">Ch A</button>
+              <button data-chamber="1" class="chamber-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">Ch B</button>
+              <button data-chamber="2" class="chamber-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">Ch C</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-800 text-[11px]">
+            <label class="flex items-center gap-2 cursor-pointer text-amber-300 font-medium"><input id="chk-thermal" type="checkbox" class="accent-amber-400" /> Thermal Heatmap</label>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300"><input id="chk-obliq" type="checkbox" checked class="accent-sky-400" /> Obliquity Vector</label>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300"><input id="chk-cw" type="checkbox" checked class="accent-sky-400" /> Counterweights</label>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300"><input id="chk-flow" type="checkbox" checked class="accent-sky-400" /> Flow Particles</label>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300"><input id="chk-comb" type="checkbox" checked class="accent-sky-400" /> Combustion Glow</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: THERMODYNAMICS, TORQUE OVERLAP & PORTS                   -->
+      <!-- =============================================================== -->
+      <section id="tab-thermo" class="tab-content hidden flex-1 overflow-y-auto p-3.5 space-y-3">
+        <!-- Geometric Compression Ceiling vs. Rotor Pocket Depth -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Compression &amp; Throttle Load</span>
+            <span id="val-rmax-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">r_max(K) = 12.4</span>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-300">Rotor Combustion Pocket Depth</span>
+              <span id="val-pocket" class="font-mono text-amber-300 font-bold">24% → r = 10.0:1</span>
+            </div>
+            <input id="slider-pocket" type="range" min="0" max="60" step="2" value="24" class="w-full" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Throttle</span><span id="val-load" class="font-mono text-emerald-300">85%</span></div>
+              <input id="slider-load" type="range" min="20" max="100" step="5" value="85" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Lead Adv</span><span id="val-lead" class="font-mono text-sky-300">15°</span></div>
+              <input id="slider-lead" type="range" min="0" max="30" step="1" value="15" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Trail Split</span><span id="val-split" class="font-mono text-rose-300">10°</span></div>
+              <input id="slider-split" type="range" min="0" max="20" step="1" value="10" class="w-full" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] px-2 py-1 rounded bg-slate-950/80 border border-slate-800">
+            <span class="text-slate-400">Combustion / UHC Status:</span>
+            <span id="val-uhc" class="font-mono font-semibold text-emerald-400">Optimal (96% • Low UHC)</span>
+          </div>
+        </div>
+
+        <!-- Exhaust Port & Sealing / OMP Controls -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Exhaust Port &amp; Sealing</span>
+            <span id="val-overlap" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Overlap: ~35°</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-port="peripheral" class="port-btn btn-active py-1 px-2 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">Peripheral Port</button>
+            <button data-port="side" class="port-btn py-1 px-2 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">Side Exhaust Port</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Apex Blow-By</span><span id="val-leak" class="font-mono text-amber-300">0%</span></div>
+              <input id="slider-leak" type="range" min="0" max="50" step="1" value="0" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">OMP Oil Rate</span><span id="val-omp" class="font-mono text-emerald-300">50%</span></div>
+              <input id="slider-omp" type="range" min="0" max="100" step="5" value="50" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Synchronized HTML5 Canvas Graphs -->
+        <div class="space-y-2">
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span class="font-semibold text-slate-200">1. Torque Overlap &amp; 270° Power Stroke</span>
+              <span id="torque-mode-lbl" class="font-mono text-emerald-300">1-Rotor (90° Gap)</span>
+            </div>
+            <canvas id="graph-torque" class="w-full h-24 rounded bg-slate-950/90 block"></canvas>
+          </div>
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span class="font-semibold text-slate-200">2. Chamber Volume V(θ) — A, B, C</span>
+              <span class="font-mono">0° – 1080° Shaft</span>
+            </div>
+            <canvas id="graph-vol" class="w-full h-20 rounded bg-slate-950/90 block"></canvas>
+          </div>
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span class="font-semibold text-slate-200">3. P–V Indicator Diagram</span>
+              <span id="pv-label" class="font-mono text-sky-300">Chamber A</span>
+            </div>
+            <canvas id="graph-pv" class="w-full h-24 rounded bg-slate-950/90 block"></canvas>
+          </div>
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span class="font-semibold text-slate-200">4. Apex Seal Obliquity φ(θ)</span>
+              <span id="obliq-label" class="font-mono text-amber-300">±25.4° Peak</span>
+            </div>
+            <canvas id="graph-obliq" class="w-full h-20 rounded bg-slate-950/90 block"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 3: ROTARY VS. 4-STROKE PISTON                               -->
+      <!-- =============================================================== -->
+      <section id="tab-compare" class="tab-content hidden flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5 space-y-1.5">
+          <div class="flex justify-between items-center text-[11px]">
+            <span class="font-bold text-sky-300">Synchronized Shaft Comparison</span>
+            <span class="font-mono text-[10px] text-slate-400">Same Shaft RPM (N)</span>
+          </div>
+          <canvas id="canvas-compare" class="w-full h-44 rounded-lg bg-slate-950/90 block"></canvas>
+        </div>
+
+        <!-- Live S/V Ratio Gauge -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Surface-to-Volume (S/V) Ratio</span>
+            <span class="text-[10px] font-mono text-slate-400">Flame Quenching</span>
+          </div>
+          <div class="space-y-1.5 text-[11px]">
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-sky-300">Wankel Crescent Chamber</span><span id="sv-wankel-val" class="font-mono text-rose-300">High (1.75×)</span></div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div id="sv-wankel-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-150" style="width: 82%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">4-Stroke Cylindrical Bore</span><span class="font-mono text-emerald-400">Compact (1.00×)</span></div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400" style="width: 46%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exhaustive Comparison Table -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5 overflow-x-auto">
+          <table class="w-full text-[10px] text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-1.5 pr-2">Parameter</th>
+                <th class="py-1.5 px-1.5 text-sky-300">Wankel Rotary</th>
+                <th class="py-1.5 pl-1.5 text-slate-200">4-Stroke Piston</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-300">
+              <tr><td class="py-1.5 pr-2 text-slate-400">Power Stroke Span</td><td class="py-1.5 px-1.5 font-mono text-sky-300">270° Shaft (90° 2R overlap)</td><td class="py-1.5 pl-1.5 font-mono">180° Crankshaft</td></tr>
+              <tr><td class="py-1.5 pr-2 text-slate-400">Firing Frequency</td><td class="py-1.5 px-1.5 font-mono text-sky-300">1 per 360° (N/60)</td><td class="py-1.5 pl-1.5 font-mono">1 per 720° (N/120)</td></tr>
+              <tr><td class="py-1.5 pr-2 text-slate-400">Equiv. Displacement</td><td class="py-1.5 px-1.5">1.3L 2R ≈ 2.6L 4-Stroke</td><td class="py-1.5 pl-1.5">1:1 Rated</td></tr>
+              <tr><td class="py-1.5 pr-2 text-slate-400">Thermal Distribution</td><td class="py-1.5 px-1.5 text-rose-400">Fixed Hot &amp; Cold Lobes</td><td class="py-1.5 pl-1.5 text-emerald-400">Cyclic (Same Cylinder)</td></tr>
+              <tr><td class="py-1.5 pr-2 text-slate-400">BSFC (Fuel Eff.)</td><td class="py-1.5 px-1.5 text-amber-300">Higher (~290–350 g/kWh)</td><td class="py-1.5 pl-1.5 text-emerald-400">Lower (~220–260 g/kWh)</td></tr>
+              <tr><td class="py-1.5 pr-2 text-slate-400">Dynamic Balance</td><td class="py-1.5 px-1.5 text-emerald-400">0 Recip. Mass (2 CWs)</td><td class="py-1.5 pl-1.5 text-amber-300">1st/2nd Order Inertia</td></tr>
+              <tr><td class="py-1.5 pr-2 text-slate-400">Sealing Grid</td><td class="py-1.5 px-1.5">Apex, Side, Corner, Oil Rings</td><td class="py-1.5 pl-1.5">Circular Piston Rings</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 4: PERFORMANCE FORMULAS & TECHNICAL DEEP-DIVE               -->
+      <!-- =============================================================== -->
+      <section id="tab-formulas" class="tab-content hidden flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs">
+        <!-- 1. Swept Volume & Equivalent Displacement -->
+        <div class="rounded-xl bg-slate-900/80 border border-sky-500/30 p-3 space-y-1">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-sky-300">1. Swept Volume &amp; 4-Stroke Equivalent</span>
+            <span id="f-vs-res" class="font-mono font-bold text-white">654.7 cc</span>
+          </div>
+          <div class="font-mono text-[11px] text-sky-200 bg-slate-950/70 px-2 py-1 rounded">Vₛ = 3√3 · e · R · b &nbsp;|&nbsp; V_eq = 2 · n · Vₛ</div>
+          <div id="f-vs-sub" class="text-[10px] font-mono text-slate-400"></div>
+        </div>
+
+        <!-- 2. K-Factor, Obliquity & Geometric Compression Ceiling -->
+        <div class="rounded-xl bg-slate-900/80 border border-amber-500/30 p-3 space-y-1">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-amber-300">2. K-Factor, φₘₐₓ &amp; Geometric rₘₐₓ(K)</span>
+            <span id="f-phi-res" class="font-mono font-bold text-white">25.38°</span>
+          </div>
+          <div class="font-mono text-[11px] text-amber-200 bg-slate-950/70 px-2 py-1 rounded">K = R/e &gt; 6 | φₘₐₓ = arcsin(3/K) | r ≤ rₘₐₓ(K)</div>
+          <div id="f-phi-sub" class="text-[10px] font-mono text-slate-400"></div>
+        </div>
+
+        <!-- 3. Indicated, Brake, Friction Power & BSFC -->
+        <div class="rounded-xl bg-slate-900/80 border border-rose-500/30 p-3 space-y-1">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-rose-300">3. IP, BP, FP &amp; BSFC (Uses N/60)</span>
+            <span id="f-bp-res" class="font-mono font-bold text-white">24.5 kW</span>
+          </div>
+          <div class="font-mono text-[11px] text-rose-200 bg-slate-950/70 px-2 py-1 rounded">IP = n·IMEP·Vₛ·(N/60) | BP = ηₘ·IP | BSFC = ṁ_f/BP</div>
+          <div id="f-bp-sub" class="text-[10px] font-mono text-slate-400"></div>
+        </div>
+
+        <!-- Technical Deep-Dive Reference Cards -->
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2 text-[11px] text-slate-300 leading-relaxed">
+          <h4 class="font-bold text-sky-300 uppercase tracking-wider text-[10px]">Standard Technical Reference</h4>
+          <p><strong class="text-slate-100">• 270° Power Stroke &amp; 90° Torque Overlap:</strong> Each combustion stroke spans 270° of eccentric shaft rotation (vs. 180° in a 4-stroke piston). A 2-rotor engine phased 180° apart achieves continuous 90° torque overlap with zero dead zones.</p>
+          <p><strong class="text-slate-100">• Asymmetric Thermal Distortion:</strong> Intake permanently cools one housing lobe (~70°C) while combustion/exhaust heats the opposite lobe (~320°C), demanding asymmetric cooling jackets to prevent bore distortion and coolant-seal failure.</p>
+          <p><strong class="text-slate-100">• Complete Sealing Grid:</strong> 3 Apex Seals separate chambers; 6 Side Seals seal rotor faces; 6 cylindrical Corner Seals bridge the apex-to-side junctions; Dual Concentric Oil Control Rings keep eccentric-shaft oil out of combustion chambers.</p>
+          <p><strong class="text-slate-100">• Equivalent Displacement Convention:</strong> Because each rotor fires once per 360° of shaft rotation (2× the rate of a 4-stroke cylinder), a 1.3L 2-rotor engine breathes like a 2.6L 4-stroke piston engine.</p>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 5: ENGINEERING MASTERY QUIZ (16 QUESTIONS)                  -->
+      <!-- =============================================================== -->
+      <section id="tab-quiz" class="tab-content hidden flex-1 overflow-y-auto p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs">
+          <span id="quiz-progress-text" class="font-mono text-sky-300 font-semibold">Question 1 / 16</span>
+          <span id="quiz-score-text" class="font-mono text-emerald-400 font-semibold">Score: 0</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 6.25%"></div>
+        </div>
+
+        <div id="quiz-card" class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-3">
+          <div id="quiz-tag" class="inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Kinematics</div>
+          <h3 id="quiz-question" class="text-xs sm:text-sm font-semibold text-slate-100 leading-snug"></h3>
+          <div id="quiz-options" class="space-y-2"></div>
+          <div id="quiz-explanation" class="hidden rounded-lg p-2.5 text-[11px] leading-relaxed border"></div>
+          <div class="flex justify-between items-center pt-1">
+            <button id="btn-quiz-reset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 font-medium transition">Reset Quiz</button>
+            <button id="btn-quiz-next" class="hidden px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Next →</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & PHYSICAL CONSTANTS
+    // =========================================================================
+    const TWO_PI = Math.PI * 2;
+    const SIX_PI = Math.PI * 6;
+    const GAMMA = 1.35;
+
+    const state = {
+      theta: 0,
+      rpm: 2400,
+      playing: true,
+      slowMo: false,
+      numRotors: 1, // 1 or 2 (180 deg phased)
+      // Physical geometry (mm)
+      K: 7.0,
+      e_mm: 15.0,
+      b_mm: 80.0,
+      pocketPct: 24, // 0..60% reduces effective r below r_max(K)
+      // 3D scaled dimensions
+      e3d: 0.42,
+      R3d: 2.94,
+      b3d: 1.60,
+      // Visualization
+      housingMode: 'glass',
+      isolation: 'all',
+      highlightedChamber: 'all',
+      showThermal: false,
+      showFlow: true,
+      showCombustion: true,
+      showCounterweights: true,
+      showObliquity: true,
+      // Thermodynamics & Ports
+      loadPct: 85,
+      leadAdvance: 15,
+      trailSplit: 10,
+      portType: 'peripheral',
+      sealLeakage: 0,
+      ompRate: 50,
+      // UI
+      activeTab: 'controls',
+      camTargetPos: null,
+      camTargetLook: null
+    };
+
+    function syncScaledDims() {
+      state.e3d = 0.42 * (state.e_mm / 15.0);
+      state.R3d = state.K * state.e3d;
+      state.b3d = 1.60 * (state.b_mm / 80.0);
+    }
+    syncScaledDims();
+
+    // Theoretical Geometric Compression Ratio Ceiling r_max(K)
+    // Increases with K-factor as clearance crescent shrinks relative to swept volume
+    function getGeometricRMax(K) {
+      return Math.max(7.2, 1.95 * K - 1.25);
+    }
+
+    function getEffectiveCR() {
+      const rMax = getGeometricRMax(state.K);
+      // Pocket volume adds clearance volume, reducing effective r
+      const rEff = rMax / (1 + (state.pocketPct / 100) * 0.95);
+      return Math.max(6.5, rEff);
+    }
+
+    function epitrochoidPoint(alpha, radialOffset = 0) {
+      const e = state.e3d, R = state.R3d;
+      const x = e * Math.cos(3 * alpha) + R * Math.cos(alpha);
+      const y = e * Math.sin(3 * alpha) + R * Math.sin(alpha);
+      const dx = -3 * e * Math.sin(3 * alpha) - R * Math.sin(alpha);
+      const dy =  3 * e * Math.cos(3 * alpha) + R * Math.cos(alpha);
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = dy / len, ny = -dx / len;
+      return { x: x + nx * radialOffset, y: y + ny * radialOffset, nx, ny };
+    }
+
+    function getLocalFlankPoint(k, t, pocketDepth = 0.22) {
+      const R = state.R3d;
+      const a0 = (k * TWO_PI) / 3, a1 = ((k + 1) * TWO_PI) / 3;
+      const x0 = R * Math.cos(a0), y0 = R * Math.sin(a0);
+      const x1 = R * Math.cos(a1), y1 = R * Math.sin(a1);
+      const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+      const lenM = Math.hypot(mx, my) || 1;
+      const nx = mx / lenM, ny = my / lenM;
+      const bulge = 0.175 * R * Math.sin(Math.PI * t);
+      const pocket = pocketDepth * Math.exp(-Math.pow((t - 0.5) / 0.19, 2));
+      return {
+        x: x0 + (x1 - x0) * t + nx * (bulge - pocket),
+        y: y0 + (y1 - y0) * t + ny * (bulge - pocket)
+      };
+    }
+
+    function getObliquityRad(alpha) {
+      const e = state.e3d, R = state.R3d;
+      const num = 3 * e * Math.sin(2 * alpha);
+      const den = Math.sqrt(R * R + 9 * e * e + 6 * e * R * Math.cos(2 * alpha)) || 1;
+      return Math.asin(Math.max(-1, Math.min(1, num / den)));
+    }
+
+    // =========================================================================
+    // 2. THREE.JS SCENE SETUP & MEMORY-SAFE DISPOSAL
+    // =========================================================================
+    const viewport = document.getElementById('viewport-container');
+    const canvas3d = document.getElementById('three-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070b14);
+    scene.fog = new THREE.FogExp2(0x070b14, 0.02);
+
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.8, 4.2, 10.2);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4.0;
+    controls.maxDistance = 28.0;
+
+    const grid = new THREE.GridHelper(32, 32, 0x1e293b, 0x0f172a);
+    grid.position.y = -4.9;
+    scene.add(grid);
+
+    scene.add(new THREE.AmbientLight(0xcbd5e1, 0.6));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    keyLight.position.set(8, 12, 10);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    fillLight.position.set(-10, -4, 6);
+    scene.add(fillLight);
+
+    const combLight = new THREE.PointLight(0xff5500, 0, 11, 1.7);
+    combLight.position.set(0, 2.4, 0.4);
+    scene.add(combLight);
+
+    const groups = {
+      housing: new THREE.Group(),
+      rotors: new THREE.Group(),
+      seals: new THREE.Group(),
+      gears: new THREE.Group(),
+      shaft: new THREE.Group(),
+      counterweights: new THREE.Group(),
+      ports: new THREE.Group(),
+      chambers: new THREE.Group(),
+      particles: new THREE.Group(),
+      obliquity: new THREE.Group()
+    };
+    Object.values(groups).forEach(g => scene.add(g));
+
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        const obj = group.children[0];
+        group.remove(obj);
+        obj.traverse(child => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+            else child.material.dispose();
+          }
+        });
+      }
+    }
+
+    // Dynamic assembly references
+    const rotorUnits = []; // [{ zOff, phaseOffset, rotorGrp, sealGrp, chamberMeshes, sparkLead, sparkTrail }]
+    const housingMeshes = [], housingWireMeshes = [], frontPlateMeshes = [], chatterGroups = [];
+    let shaftInnerGroup, cwInnerGroup;
+    let obliqNormalLine, obliqRadialLine;
+    const CHAMBER_SEGS = 22;
+
+    // =========================================================================
+    // 3. PROCEDURAL 3D BUILDERS (1-ROTOR & 2-ROTOR + THERMAL HEATMAP + SEALS)
+    // =========================================================================
+    function createGearShape(teeth, pitchRadius, isInternal) {
+      const shape = new THREE.Shape();
+      const add = 0.06, ded = 0.07;
+      const rOut = isInternal ? pitchRadius + ded : pitchRadius + add;
+      const rIn = isInternal ? pitchRadius - add : pitchRadius - ded;
+      const step = TWO_PI / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step, a1 = a0 + step * 0.22, a2 = a0 + step * 0.32, a3 = a0 + step * 0.68, a4 = a0 + step * 0.78;
+        const rA = isInternal ? rOut : rIn, rB = isInternal ? rIn : rOut;
+        const pts = [
+          [Math.cos(a0)*rA, Math.sin(a0)*rA], [Math.cos(a1)*rA, Math.sin(a1)*rA],
+          [Math.cos(a2)*rB, Math.sin(a2)*rB], [Math.cos(a3)*rB, Math.sin(a3)*rB],
+          [Math.cos(a4)*rA, Math.sin(a4)*rA]
+        ];
+        pts.forEach((pt, idx) => (i === 0 && idx === 0) ? shape.moveTo(pt[0], pt[1]) : shape.lineTo(pt[0], pt[1]));
+      }
+      shape.closePath();
+      return shape;
+    }
+
+    // Apply vertex colors for Asymmetric Thermal Gradient (Cold Intake Lobe vs Hot Combustion/Exhaust Lobe)
+    function applyThermalVertexColors(geo) {
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const colCold = new THREE.Color(0x06b6d4); // ~70 C (Intake right-bottom)
+      const colMid  = new THREE.Color(0xf59e0b); // ~180 C
+      const colHot  = new THREE.Color(0xef4444); // ~320 C (Combustion/Exhaust top-left)
+      const tmp = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i);
+        // Hot zone centered around top-left (-0.45, +0.89), Cold zone around bottom-right (+0.45, -0.89)
+        const ang = Math.atan2(y, x);
+        const hotness = 0.5 + 0.5 * Math.cos(ang - 2.05); // 0 = cold, 1 = hot
+        if (hotness < 0.5) tmp.copy(colCold).lerp(colMid, hotness * 2);
+        else tmp.copy(colMid).lerp(colHot, (hotness - 0.5) * 2);
+        colors[i * 3] = tmp.r;
+        colors[i * 3 + 1] = tmp.g;
+        colors[i * 3 + 2] = tmp.b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    }
+
+    function rebuildEngine3D() {
+      syncScaledDims();
+      const e = state.e3d, R = state.R3d, D = state.b3d, halfD = D / 2;
+      const pocketDepth = (0.08 + (state.pocketPct / 60) * 0.28) * (R / 2.94);
+
+      ['housing', 'rotors', 'seals', 'gears', 'shaft', 'counterweights', 'ports', 'chambers', 'obliquity'].forEach(k => clearGroup(groups[k]));
+      rotorUnits.length = 0;
+      housingMeshes.length = 0; housingWireMeshes.length = 0; frontPlateMeshes.length = 0; chatterGroups.length = 0;
+
+      const spacing = D + 0.55;
+      const zOffsets = state.numRotors === 2 ? [spacing * 0.5, -spacing * 0.5] : [0];
+
+      // Shared Housing Geometry
+      const segs = 120;
+      const outerShape = new THREE.Shape();
+      for (let i = 0; i <= segs; i++) {
+        const p = epitrochoidPoint((i / segs) * TWO_PI, 0.76);
+        if (i === 0) outerShape.moveTo(p.x, p.y); else outerShape.lineTo(p.x, p.y);
+      }
+      const innerHole = new THREE.Path();
+      for (let i = 0; i <= segs; i++) {
+        const p = epitrochoidPoint((i / segs) * TWO_PI, 0);
+        if (i === 0) innerHole.moveTo(p.x, p.y); else innerHole.lineTo(p.x, p.y);
+      }
+      outerShape.holes.push(innerHole);
+
+      const plateShape = new THREE.Shape();
+      for (let i = 0; i <= segs; i++) {
+        const p = epitrochoidPoint((i / segs) * TWO_PI, 0.82);
+        if (i === 0) plateShape.moveTo(p.x, p.y); else plateShape.lineTo(p.x, p.y);
+      }
+      const boreHole = new THREE.Path(); boreHole.absarc(0, 0, 0.52, 0, TWO_PI, true);
+      plateShape.holes.push(boreHole);
+
+      // Build each rotor bank
+      zOffsets.forEach((zOff, rIdx) => {
+        const phaseOffset = rIdx * Math.PI; // 180 deg eccentric shaft phase for 2nd rotor
+
+        // --- Housing ---
+        const hGeo = new THREE.ExtrudeGeometry(outerShape, { depth: D, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+        hGeo.translate(0, 0, -halfD);
+        applyThermalVertexColors(hGeo);
+
+        const hMat = new THREE.MeshPhysicalMaterial({
+          color: state.showThermal ? 0xffffff : 0x64748b,
+          vertexColors: state.showThermal,
+          metalness: state.showThermal ? 0.15 : 0.35,
+          roughness: 0.25,
+          transparent: true,
+          opacity: state.showThermal ? 0.72 : 0.28,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const hMesh = new THREE.Mesh(hGeo, hMat);
+        hMesh.position.z = zOff;
+        groups.housing.add(hMesh);
+        housingMeshes.push(hMesh);
+
+        const wMesh = new THREE.Mesh(hGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.25 }));
+        wMesh.position.z = zOff;
+        groups.housing.add(wMesh);
+        housingWireMeshes.push(wMesh);
+
+        // Glowing epitrochoid outline
+        const outPts = [];
+        for (let i = 0; i <= segs; i++) {
+          const p = epitrochoidPoint((i / segs) * TWO_PI, 0);
+          outPts.push(new THREE.Vector3(p.x, p.y, zOff + halfD + 0.05));
+        }
+        groups.housing.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(outPts), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 })));
+
+        // Side Plates
+        const pGeo = new THREE.ExtrudeGeometry(plateShape, { depth: 0.12, bevelEnabled: false });
+        const rearP = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.42 }));
+        rearP.position.z = zOff - halfD - 0.14;
+        groups.housing.add(rearP);
+
+        const frontP = new THREE.Mesh(pGeo, new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.06, depthWrite: false }));
+        frontP.position.z = zOff + halfD + 0.04;
+        groups.housing.add(frontP);
+        frontPlateMeshes.push(frontP);
+
+        // Chatter Marks
+        const cGrp = new THREE.Group();
+        const cMat = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < 36; i++) {
+          const p = epitrochoidPoint((i / 36) * TWO_PI, 0.01);
+          cGrp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(p.x, p.y, zOff - halfD + 0.1),
+            new THREE.Vector3(p.x, p.y, zOff + halfD - 0.1)
+          ]), cMat));
+        }
+        groups.housing.add(cGrp);
+        chatterGroups.push(cGrp);
+
+        // --- Stationary 16T Phasing Gear ---
+        const statShape = createGearShape(16, 2 * e, false);
+        const statHole = new THREE.Path(); statHole.absarc(0, 0, Math.max(0.24, 1.15 * e), 0, TWO_PI, true);
+        statShape.holes.push(statHole);
+        const statGeo = new THREE.ExtrudeGeometry(statShape, { depth: 0.30, bevelEnabled: false });
+        statGeo.translate(0, 0, zOff - halfD - 0.02);
+        groups.gears.add(new THREE.Mesh(statGeo, new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.25 })));
+
+        // --- Triangular Rotor & Internal 24T Ring Gear ---
+        const rGrp = new THREE.Group();
+        rGrp.position.z = zOff;
+
+        const rShape = new THREE.Shape();
+        for (let k = 0; k < 3; k++) {
+          for (let i = 0; i < 24; i++) {
+            const p = getLocalFlankPoint(k, i / 24, pocketDepth);
+            if (k === 0 && i === 0) rShape.moveTo(p.x, p.y); else rShape.lineTo(p.x, p.y);
+          }
+        }
+        rShape.closePath();
+        const rBore = new THREE.Path(); rBore.absarc(0, 0, 3 * e + 0.14, 0, TWO_PI, true);
+        rShape.holes.push(rBore);
+
+        const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: D - 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+        rGeo.translate(0, 0, -(D - 0.08) / 2);
+        rGrp.add(new THREE.Mesh(rGeo, new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.28 })));
+
+        const ringOuter = new THREE.Shape(); ringOuter.absarc(0, 0, 3 * e + 0.18, 0, TWO_PI, false);
+        ringOuter.holes.push(createGearShape(24, 3 * e, true));
+        const ringGeo = new THREE.ExtrudeGeometry(ringOuter, { depth: 0.29, bevelEnabled: false });
+        ringGeo.translate(0, 0, -halfD - 0.01);
+        rGrp.add(new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.8, roughness: 0.28 })));
+        groups.rotors.add(rGrp);
+
+        // --- Complete 3D Sealing Grid (Apex, Side, Corner Seals & Dual Oil Control Rings) ---
+        const sGrp = new THREE.Group();
+        sGrp.position.z = zOff;
+
+        // Dual Concentric Oil Control Rings (Inner & Outer on both faces)
+        const oilMat = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.82, roughness: 0.22 });
+        [halfD - 0.01, -halfD + 0.01].forEach(zFace => {
+          const innerOil = new THREE.Mesh(new THREE.TorusGeometry(3 * e + 0.26, 0.03, 8, 36), oilMat);
+          innerOil.position.z = zFace;
+          const outerOil = new THREE.Mesh(new THREE.TorusGeometry(3 * e + 0.44, 0.03, 8, 36), oilMat);
+          outerOil.position.z = zFace;
+          sGrp.add(innerOil, outerOil);
+        });
+
+        const apexMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2, emissive: 0x78350f, emissiveIntensity: 0.25 });
+        const cornerMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.88, roughness: 0.2 });
+        const sideMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.25 });
+
+        for (let k = 0; k < 3; k++) {
+          const a = (k * TWO_PI) / 3;
+          const ax = R * Math.cos(a), ay = R * Math.sin(a);
+          // Apex Seal Blade
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, D + 0.02), apexMat);
+          blade.position.set(ax * 0.985, ay * 0.985, 0);
+          blade.rotation.z = a;
+          sGrp.add(blade);
+
+          // Cylindrical Corner Seals (front & rear face at each apex)
+          [halfD - 0.01, -halfD + 0.01].forEach(zFace => {
+            const cSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 14), cornerMat);
+            cSeal.rotation.x = Math.PI / 2;
+            cSeal.position.set(ax * 0.87, ay * 0.87, zFace);
+            sGrp.add(cSeal);
+          });
+
+          // Curved Side Seals (front & rear face)
+          [halfD - 0.005, -halfD + 0.005].forEach(zFace => {
+            const pts = [];
+            for (let i = 1; i <= 12; i++) {
+              const p = getLocalFlankPoint(k, i / 13, 0);
+              pts.push(new THREE.Vector3(p.x * 0.87, p.y * 0.87, zFace));
+            }
+            sGrp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.026, 6, false), sideMat));
+          });
+        }
+        groups.seals.add(sGrp);
+
+        // --- Ports & Dual Spark Plugs ---
+        const inP = epitrochoidPoint(1.72 * Math.PI, 0.40);
+        const inPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 1.5, 18),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.6, roughness: 0.3, transparent: true, opacity: 0.85 }));
+        inPipe.position.set(inP.x + 0.45, inP.y - 0.45, zOff);
+        inPipe.rotation.z = Math.PI * 0.25;
+        groups.ports.add(inPipe);
+
+        const exP = epitrochoidPoint(1.28 * Math.PI, 0.40);
+        const exMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7, roughness: 0.35, transparent: true, opacity: 0.88 });
+        if (state.portType === 'peripheral') {
+          const exPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 1.5, 18), exMat);
+          exPipe.position.set(exP.x - 0.45, exP.y - 0.45, zOff);
+          exPipe.rotation.z = -Math.PI * 0.25;
+          groups.ports.add(exPipe);
+        } else {
+          const sidePort = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.9, 18), exMat);
+          sidePort.rotation.x = Math.PI / 2;
+          sidePort.position.set(exP.x * 0.72, exP.y * 0.72, zOff - halfD - 0.55);
+          groups.ports.add(sidePort);
+        }
+
+        function addPlug(alpha, colorTip) {
+          const g = new THREE.Group();
+          const base = epitrochoidPoint(alpha, 0.04);
+          const out = epitrochoidPoint(alpha, 1.0);
+          const ang = Math.atan2(out.y - base.y, out.x - base.x);
+          const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.65, 6), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 }));
+          shell.position.y = 0.38; g.add(shell);
+          const cer = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+          cer.position.y = 0.92; g.add(cer);
+          const arc = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), new THREE.MeshBasicMaterial({ color: colorTip, transparent: true, opacity: 0 }));
+          arc.position.y = -0.04; g.add(arc);
+          g.position.set(base.x, base.y, zOff);
+          g.rotation.z = ang - Math.PI / 2;
+          groups.ports.add(g);
+          return arc;
+        }
+        const sparkLead = addPlug(0.44 * Math.PI, 0x38bdf8);
+        const sparkTrail = addPlug(0.56 * Math.PI, 0xf43f5e);
+
+        // --- Dynamic 3D Combustion Chambers ---
+        const cMeshes = [];
+        for (let k = 0; k < 3; k++) {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(CHAMBER_SEGS * 18 * 3), 3));
+          const mat = new THREE.MeshStandardMaterial({
+            color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.35, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false
+          });
+          const m = new THREE.Mesh(geo, mat);
+          m.position.z = zOff;
+          groups.chambers.add(m);
+          cMeshes.push(m);
+        }
+
+        rotorUnits.push({ zOff, phaseOffset, rotorGrp: rGrp, sealGrp: sGrp, chamberMeshes: cMeshes, sparkLead, sparkTrail });
+      });
+
+      // --- Shared Eccentric Shaft & Front/Rear Counterweights ---
+      shaftInnerGroup = new THREE.Group();
+      const totalLen = (state.numRotors === 2 ? spacing + D : D) + 2.6;
+      const mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, totalLen, 24),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.2 }));
+      mainShaft.rotation.x = Math.PI / 2;
+      shaftInnerGroup.add(mainShaft);
+
+      zOffsets.forEach((zOff, idx) => {
+        const lobe = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.68, 2.7 * e), Math.max(0.68, 2.7 * e), D - 0.14, 28),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.75, roughness: 0.25 }));
+        lobe.rotation.x = Math.PI / 2;
+        lobe.position.set(idx === 0 ? e : -e, 0, zOff);
+        shaftInnerGroup.add(lobe);
+      });
+      groups.shaft.add(shaftInnerGroup);
+
+      cwInnerGroup = new THREE.Group();
+      const cwShape = new THREE.Shape();
+      cwShape.absarc(0, 0, 1.35, Math.PI * 0.65, Math.PI * 1.35, false);
+      cwShape.lineTo(0, 0); cwShape.closePath();
+      const cwGeo = new THREE.ExtrudeGeometry(cwShape, { depth: 0.22, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 });
+      const cwMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.82, roughness: 0.32 });
+      const zFrontCW = zOffsets[0] + halfD + 0.38;
+      const zRearCW  = zOffsets[zOffsets.length - 1] - halfD - 0.58;
+      const cwFront = new THREE.Mesh(cwGeo, cwMat); cwFront.position.z = zFrontCW;
+      const cwRear  = new THREE.Mesh(cwGeo, cwMat); cwRear.position.z = zRearCW;
+      if (state.numRotors === 2) cwRear.rotation.z = Math.PI; // Opposite phase counterweight for 2-rotor couple balance
+      cwInnerGroup.add(cwFront, cwRear);
+      groups.counterweights.add(cwInnerGroup);
+
+      // --- Apex 1 Obliquity Angle Vectors (Rotor 1) ---
+      obliqNormalLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]), new THREE.LineBasicMaterial({ color: 0x10b981 }));
+      obliqRadialLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]), new THREE.LineBasicMaterial({ color: 0xfbbf24 }));
+      groups.obliquity.add(obliqNormalLine, obliqRadialLine);
+
+      applyVisibilityModes();
+    }
+
+    // --- Particle Systems ---
+    function makeParticles(count, color, size) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3).fill(999), 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+      groups.particles.add(pts);
+      return pts;
+    }
+    const INTAKE_N = 50, EXHAUST_N = 50, LEAK_N = 36, OMP_N = 28;
+    const pIntake = makeParticles(INTAKE_N, 0x38bdf8, 0.14);
+    const pExhaust = makeParticles(EXHAUST_N, 0xf97316, 0.16);
+    const pLeak = makeParticles(LEAK_N, 0xfef08a, 0.15);
+    const pOmp = makeParticles(OMP_N, 0x34d399, 0.11);
+
+    function applyVisibilityModes() {
+      const iso = state.isolation;
+      groups.housing.visible = (iso === 'all' || iso === 'housing');
+      groups.ports.visible = (iso === 'all' || iso === 'housing');
+      groups.rotors.visible = (iso === 'all' || iso === 'rotor');
+      groups.seals.visible = (iso === 'all' || iso === 'rotor' || iso === 'seals');
+      groups.gears.visible = (iso === 'all' || iso === 'gears' || iso === 'rotor');
+      groups.shaft.visible = (iso === 'all' || iso === 'shaft');
+      groups.counterweights.visible = (iso === 'all' || iso === 'shaft') && state.showCounterweights;
+      groups.chambers.visible = (iso === 'all');
+      groups.particles.visible = (iso === 'all');
+      groups.obliquity.visible = (iso === 'all' || iso === 'rotor') && state.showObliquity;
+
+      const m = state.housingMode;
+      housingMeshes.forEach(hm => {
+        hm.visible = (m === 'glass' || m === 'cutaway');
+        hm.material.opacity = state.showThermal ? 0.72 : (m === 'glass' ? 0.28 : 0.92);
+        hm.material.transparent = (m === 'glass' || state.showThermal);
+        hm.material.depthWrite = (m === 'cutaway' && !state.showThermal);
+      });
+      housingWireMeshes.forEach(wm => wm.visible = (m === 'wireframe'));
+      frontPlateMeshes.forEach(fp => fp.visible = (m === 'glass'));
+      chatterGroups.forEach(cg => cg.visible = (state.K < 6.2 || state.ompRate < 25));
+      document.getElementById('thermal-legend').classList.toggle('hidden', !state.showThermal);
+    }
+
+    function updateChamberGeometry(mesh, k, theta) {
+      const pos = mesh.geometry.attributes.position.array;
+      const phi = theta / 3;
+      const cosP = Math.cos(phi), sinP = Math.sin(phi);
+      const cx = state.e3d * Math.cos(theta), cy = state.e3d * Math.sin(theta);
+      const aStart = phi + (k * TWO_PI) / 3, aEnd = aStart + TWO_PI / 3;
+      const zF = state.b3d / 2 - 0.05, zB = -state.b3d / 2 + 0.05;
+      const pocketDepth = (0.08 + (state.pocketPct / 60) * 0.28) * (state.R3d / 2.94);
+
+      let ptr = 0;
+      const pushTri = (ax, ay, az, bx, by, bz, cx_, cy_, cz_) => {
+        pos[ptr++]=ax; pos[ptr++]=ay; pos[ptr++]=az;
+        pos[ptr++]=bx; pos[ptr++]=by; pos[ptr++]=bz;
+        pos[ptr++]=cx_; pos[ptr++]=cy_; pos[ptr++]=cz_;
+      };
+      for (let i = 0; i < CHAMBER_SEGS; i++) {
+        const t0 = i / CHAMBER_SEGS, t1 = (i + 1) / CHAMBER_SEGS;
+        const o0 = epitrochoidPoint(aStart + (aEnd - aStart) * t0, -0.02);
+        const o1 = epitrochoidPoint(aStart + (aEnd - aStart) * t1, -0.02);
+        const lf0 = getLocalFlankPoint(k, t0, pocketDepth);
+        const lf1 = getLocalFlankPoint(k, t1, pocketDepth);
+        const i0x = cx + lf0.x * cosP - lf0.y * sinP, i0y = cy + lf0.x * sinP + lf0.y * cosP;
+        const i1x = cx + lf1.x * cosP - lf1.y * sinP, i1y = cy + lf1.x * sinP + lf1.y * cosP;
+
+        pushTri(i0x, i0y, zF, o0.x, o0.y, zF, o1.x, o1.y, zF);
+        pushTri(i0x, i0y, zF, o1.x, o1.y, zF, i1x, i1y, zF);
+        pushTri(i0x, i0y, zB, o1.x, o1.y, zB, o0.x, o0.y, zB);
+        pushTri(i0x, i0y, zB, i1x, i1y, zB, o1.x, o1.y, zB);
+        pushTri(o0.x, o0.y, zB, o1.x, o1.y, zB, o1.x, o1.y, zF);
+        pushTri(o0.x, o0.y, zB, o1.x, o1.y, zF, o0.x, o0.y, zF);
+      }
+      mesh.geometry.attributes.position.needsUpdate = true;
+      mesh.geometry.computeVertexNormals();
+    }
+
+    // =========================================================================
+    // 4. THERMODYNAMICS, PERFORMANCE & FORMULA CALCULATOR
+    // =========================================================================
+    function getChamberTelemetry(k, thetaRad) {
+      const deg = ((thetaRad * 180 / Math.PI) % 1080 + 1080) % 1080;
+      const psi = ((deg + k * 360 - 630) % 1080 + 1080) % 1080;
+      const vNorm = 0.5 * (1 - Math.cos((psi * Math.PI) / 270));
+      const r = getEffectiveCR();
+      const vMin = 1 / (r - 1), V = vMin + vNorm, vMax = vMin + 1;
+      const leakFactor = 1 - (state.sealLeakage / 100) * 0.72;
+      const loadFactor = state.loadPct / 100;
+
+      let phase = 'Intake', colorHex = 0x06b6d4, pressure = 0.95, leadFlash = 0, trailFlash = 0;
+      const leadAngle = 540 - state.leadAdvance;
+      const trailAngle = leadAngle + state.trailSplit;
+
+      if (psi < 270) {
+        phase = 'Intake'; colorHex = 0x06b6d4;
+        pressure = 0.90 + 0.10 * (1 - vNorm);
+      } else if (psi < 540) {
+        phase = 'Compression'; colorHex = 0xf59e0b;
+        pressure = Math.pow(vMax / V, GAMMA) * leakFactor;
+        leadFlash = Math.exp(-Math.pow((psi - leadAngle) / 14, 2));
+        trailFlash = Math.exp(-Math.pow((psi - trailAngle) / 14, 2));
+      } else if (psi < 810) {
+        phase = 'Combustion'; colorHex = 0xf97316;
+        const burn = Math.min(1, (psi - 540) / 36);
+        const compP = Math.pow(r, GAMMA) * leakFactor;
+        const heatMult = 1 + 2.65 * loadFactor * Math.sin(burn * Math.PI * 0.5) * leakFactor;
+        pressure = compP * heatMult * Math.pow(vMin / V, GAMMA);
+        leadFlash = Math.exp(-Math.pow((psi - leadAngle) / 16, 2));
+        trailFlash = Math.exp(-Math.pow((psi - trailAngle) / 16, 2));
+      } else {
+        phase = 'Exhaust'; colorHex = 0x8b5cf6;
+        pressure = 1.15 + 0.35 * vNorm;
+      }
+      return { k, name: ['A', 'B', 'C'][k], psi, vNorm, pressure, phase, colorHex, leadFlash, trailFlash };
+    }
+
+    function updateFormulasAndHUD() {
+      const e = state.e_mm, R = state.K * e, b = state.b_mm;
+      const Vs_cc = (3 * Math.sqrt(3) * e * R * b) / 1000;
+      const Vs_tot = Vs_cc * state.numRotors;
+      const Veq_4s = Vs_tot * 2;
+
+      const rMax = getGeometricRMax(state.K);
+      const rEff = getEffectiveCR();
+      const phiMaxDeg = Math.asin(Math.min(1, 3 / state.K)) * (180 / Math.PI);
+      const etaOtto = (1 - Math.pow(rEff, 1 - GAMMA)) * 100;
+
+      // IMEP, IP, Mechanical Efficiency, BP, FP, BSFC
+      const splitPen = Math.abs(state.trailSplit - 10) * 0.008;
+      const leakFac = 1 - (state.sealLeakage / 100) * 0.75;
+      const IMEP_bar = 11.2 * (state.loadPct / 100) * (etaOtto / 55.3) * leakFac * (1 - splitPen);
+      const IP_kW = state.numRotors * (IMEP_bar * 100) * (Vs_cc * 1e-6) * (state.rpm / 60);
+      const etaMech = Math.max(0.68, 0.88 - (state.rpm / 9000) * 0.08 - (state.ompRate < 25 ? 0.06 : 0));
+      const BP_kW = IP_kW * etaMech;
+      const FP_kW = IP_kW - BP_kW;
+      // Real brake thermal efficiency (~52% of ideal Otto due to high S/V heat loss)
+      const etaBrake = (etaOtto / 100) * 0.52 * etaMech * leakFac * (1 - splitPen);
+      const LHV_kJ_kg = 43500;
+      const BSFC_g_kWh = BP_kW > 0.1 ? (3600 * 1000) / (Math.max(0.12, etaBrake) * LHV_kJ_kg) : 0;
+
+      // HUD
+      document.getElementById('hud-rotors').textContent = state.numRotors === 2 ? '2-Rotor (180°)' : '1-Rotor';
+      document.getElementById('hud-rpm').textContent = state.rpm;
+      document.getElementById('hud-k').textContent = state.K.toFixed(2);
+      document.getElementById('hud-cusp-badge').classList.toggle('hidden', state.K >= 6.0);
+      document.getElementById('hud-k-box').classList.toggle('border-red-500/70', state.K < 6.0);
+      document.getElementById('hud-cr').textContent = rEff.toFixed(1);
+      document.getElementById('hud-rmax').textContent = rMax.toFixed(1);
+      document.getElementById('hud-bp').textContent = `${BP_kW.toFixed(1)} kW`;
+      document.getElementById('hud-bsfc').textContent = BSFC_g_kWh > 0 ? `${Math.round(BSFC_g_kWh)} g/kWh` : '—';
+
+      // Tab 2 Badges
+      document.getElementById('val-rmax-badge').textContent = `r_max(K) = ${rMax.toFixed(1)}`;
+      document.getElementById('val-pocket').textContent = `${state.pocketPct}% → r = ${rEff.toFixed(1)}:1`;
+      document.getElementById('obliq-label').textContent = `±${phiMaxDeg.toFixed(1)}° Peak`;
+      document.getElementById('torque-mode-lbl').textContent = state.numRotors === 2 ? '2-Rotor: 90° Continuous Overlap' : '1-Rotor: 270° Power / 90° Gap';
+
+      // Tab 4 Formula Cards
+      document.getElementById('f-vs-res').textContent = `${Vs_tot.toFixed(1)} cc`;
+      document.getElementById('f-vs-sub').textContent = `${state.numRotors}× ${Vs_cc.toFixed(1)} cc = ${Vs_tot.toFixed(1)} cc → 4-Stroke Equivalent: ${Veq_4s.toFixed(1)} cc (${(Veq_4s/1000).toFixed(2)} L)`;
+      document.getElementById('f-phi-res').textContent = `${phiMaxDeg.toFixed(2)}°`;
+      document.getElementById('f-phi-sub').textContent = `K=${state.K.toFixed(2)} → φₘₐₓ=${phiMaxDeg.toFixed(2)}° | Geometric rₘₐₓ=${rMax.toFixed(1)}:1 → Effective r=${rEff.toFixed(1)}:1`;
+      document.getElementById('f-bp-res').textContent = `${BP_kW.toFixed(1)} kW`;
+      document.getElementById('f-bp-sub').textContent = `IP=${IP_kW.toFixed(1)} kW | FP=${FP_kW.toFixed(1)} kW | ηₘ=${(etaMech*100).toFixed(0)}% | BSFC=${Math.round(BSFC_g_kWh)} g/kWh (Piston ~240)`;
+
+      // Warnings
+      const warns = [];
+      if (state.K < 6.0) warns.push('⚠ CUSP LIMIT (K < 6.0): Housing waist pinch & severe chatter risk');
+      if (state.ompRate < 25) warns.push('⚠ LOW OMP OIL: Chatter marks forming on trochoid wall');
+      if (state.sealLeakage > 25) warns.push(`⚠ HIGH APEX BLOW-BY (${state.sealLeakage}%): Severe compression loss`);
+      document.getElementById('viewport-warnings').innerHTML = warns.map(w =>
+        `<div class="px-2.5 py-1 rounded-lg bg-red-950/85 border border-red-500/60 text-red-200 text-[10px] font-semibold">${w}</div>`
+      ).join('');
+    }
+
+    // =========================================================================
+    // 5. 2D CANVAS GRAPHS (4 THERMO/TORQUE CHARTS + VS PISTON)
+    // =========================================================================
+    const gTrq = document.getElementById('graph-torque'), ctxTrq = gTrq.getContext('2d');
+    const gVol = document.getElementById('graph-vol'), ctxVol = gVol.getContext('2d');
+    const gPV  = document.getElementById('graph-pv'), ctxPV = gPV.getContext('2d');
+    const gObl = document.getElementById('graph-obliq'), ctxObl = gObl.getContext('2d');
+    const gCmp = document.getElementById('canvas-compare'), ctxCmp = gCmp.getContext('2d');
+
+    function resizeCanvases() {
+      const rect = viewport.getBoundingClientRect();
+      camera.aspect = Math.max(0.1, rect.width / Math.max(1, rect.height));
+      camera.updateProjectionMatrix();
+      renderer.setSize(rect.width, rect.height);
+
+      [gTrq, gVol, gPV, gObl, gCmp].forEach(c => {
+        const r = c.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          c.width = Math.floor(r.width * window.devicePixelRatio);
+          c.height = Math.floor(r.height * window.devicePixelRatio);
+        }
+      });
+    }
+
+    function drawThermoGraphs(theta, chambers) {
+      const dpr = window.devicePixelRatio;
+      const degNow = ((theta * 180 / Math.PI) % 1080 + 1080) % 1080;
+
+      // 1. Torque Overlap & 270 deg Power Stroke (0..720 deg shaft)
+      if (gTrq.width > 0) {
+        const w = gTrq.width, h = gTrq.height;
+        ctxTrq.clearRect(0, 0, w, h);
+        const deg720 = degNow % 720;
+
+        // Rotor 1 torque pulses (270 deg wide every 360 deg: 0-270, 360-630)
+        const pulse = (d, start) => {
+          const x = ((d - start) % 360 + 360) % 360;
+          return x < 270 ? Math.sin((x / 270) * Math.PI) : 0;
+        };
+
+        // Draw Overlap Fill in 2-Rotor mode
+        if (state.numRotors === 2) {
+          ctxTrq.fillStyle = 'rgba(16, 185, 129, 0.25)';
+          for (let px = 0; px < w; px += 2) {
+            const d = (px / w) * 720;
+            const t1 = pulse(d, 0), t2 = pulse(d, 180);
+            if (t1 > 0.02 && t2 > 0.02) {
+              const yMin = h - (0.12 * h + Math.min(t1, t2) * 0.72 * h);
+              ctxTrq.fillRect(px, yMin, 2, h - yMin - 0.12 * h);
+            }
+          }
+        }
+
+        // Rotor 1 curve
+        ctxTrq.strokeStyle = '#38bdf8'; ctxTrq.lineWidth = 1.8 * dpr;
+        ctxTrq.beginPath();
+        for (let px = 0; px <= w; px += 3) {
+          const py = h - (0.12 * h + pulse((px / w) * 720, 0) * 0.72 * h);
+          px === 0 ? ctxTrq.moveTo(px, py) : ctxTrq.lineTo(px, py);
+        }
+        ctxTrq.stroke();
+
+        // Rotor 2 curve (180 deg phased)
+        if (state.numRotors === 2) {
+          ctxTrq.strokeStyle = '#f472b6'; ctxTrq.lineWidth = 1.8 * dpr;
+          ctxTrq.beginPath();
+          for (let px = 0; px <= w; px += 3) {
+            const py = h - (0.12 * h + pulse((px / w) * 720, 180) * 0.72 * h);
+            px === 0 ? ctxTrq.moveTo(px, py) : ctxTrq.lineTo(px, py);
+          }
+          ctxTrq.stroke();
+        }
+
+        const cx = (deg720 / 720) * w;
+        ctxTrq.strokeStyle = '#fbbf24'; ctxTrq.lineWidth = 1.5 * dpr;
+        ctxTrq.beginPath(); ctxTrq.moveTo(cx, 0); ctxTrq.lineTo(cx, h); ctxTrq.stroke();
+      }
+
+      // 2. Volume V(theta)
+      if (gVol.width > 0) {
+        const w = gVol.width, h = gVol.height;
+        ctxVol.clearRect(0, 0, w, h);
+        const cols = ['#38bdf8', '#34d399', '#f472b6'];
+        for (let k = 0; k < 3; k++) {
+          ctxVol.strokeStyle = cols[k]; ctxVol.lineWidth = 1.6 * dpr;
+          ctxVol.beginPath();
+          for (let px = 0; px <= w; px += 4) {
+            const psi = (((px / w) * 1080 + k * 360 - 630) % 1080 + 1080) % 1080;
+            const v = 0.5 * (1 - Math.cos((psi * Math.PI) / 270));
+            const py = h - (0.12 * h + v * 0.76 * h);
+            px === 0 ? ctxVol.moveTo(px, py) : ctxVol.lineTo(px, py);
+          }
+          ctxVol.stroke();
+        }
+        const cx = (degNow / 1080) * w;
+        ctxVol.strokeStyle = '#fbbf24'; ctxVol.lineWidth = 1.5 * dpr;
+        ctxVol.beginPath(); ctxVol.moveTo(cx, 0); ctxVol.lineTo(cx, h); ctxVol.stroke();
+      }
+
+      // 3. P-V Diagram
+      if (gPV.width > 0) {
+        const w = gPV.width, h = gPV.height;
+        ctxPV.clearRect(0, 0, w, h);
+        const idx = state.highlightedChamber === 'all' ? 0 : Number(state.highlightedChamber);
+        document.getElementById('pv-label').textContent = `Chamber ${['A','B','C'][idx]}`;
+        const padL = 20*dpr, padB = 12*dpr, padT = 8*dpr, padR = 10*dpr;
+        const gw = w - padL - padR, gh = h - padT - padB;
+        ctxPV.strokeStyle = 'rgba(148,163,184,0.35)'; ctxPV.lineWidth = 1*dpr;
+        ctxPV.beginPath(); ctxPV.moveTo(padL, padT); ctxPV.lineTo(padL, h - padB); ctxPV.lineTo(w - padR, h - padB); ctxPV.stroke();
+
+        ctxPV.strokeStyle = '#38bdf8'; ctxPV.lineWidth = 1.8*dpr;
+        ctxPV.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const t = getChamberTelemetry(idx, (i / 120) * SIX_PI);
+          const x = padL + t.vNorm * gw, y = (h - padB) - Math.min(1, t.pressure / 95) * gh;
+          i === 0 ? ctxPV.moveTo(x, y) : ctxPV.lineTo(x, y);
+        }
+        ctxPV.closePath(); ctxPV.fillStyle = 'rgba(56,189,248,0.12)'; ctxPV.fill(); ctxPV.stroke();
+
+        const cur = chambers[idx];
+        ctxPV.fillStyle = '#fbbf24';
+        ctxPV.beginPath();
+        ctxPV.arc(padL + cur.vNorm * gw, (h - padB) - Math.min(1, cur.pressure / 95) * gh, 4*dpr, 0, TWO_PI);
+        ctxPV.fill();
+      }
+
+      // 4. Obliquity Angle phi(theta)
+      if (gObl.width > 0) {
+        const w = gObl.width, h = gObl.height;
+        ctxObl.clearRect(0, 0, w, h);
+        ctxObl.strokeStyle = 'rgba(148,163,184,0.25)'; ctxObl.lineWidth = 1*dpr;
+        ctxObl.beginPath(); ctxObl.moveTo(0, h/2); ctxObl.lineTo(w, h/2); ctxObl.stroke();
+
+        ctxObl.strokeStyle = '#f59e0b'; ctxObl.lineWidth = 1.6*dpr;
+        ctxObl.beginPath();
+        for (let px = 0; px <= w; px += 4) {
+          const obDeg = getObliquityRad((px / w) * TWO_PI) * (180 / Math.PI);
+          const py = h/2 - (obDeg / 45) * (h * 0.44);
+          px === 0 ? ctxObl.moveTo(px, py) : ctxObl.lineTo(px, py);
+        }
+        ctxObl.stroke();
+        const cx = (degNow / 1080) * w;
+        ctxObl.strokeStyle = '#38bdf8'; ctxObl.lineWidth = 1.5*dpr;
+        ctxObl.beginPath(); ctxObl.moveTo(cx, 0); ctxObl.lineTo(cx, h); ctxObl.stroke();
+      }
+    }
+
+    function drawCompareCanvas(theta) {
+      if (gCmp.width === 0) return;
+      const w = gCmp.width, h = gCmp.height, dpr = window.devicePixelRatio;
+      ctxCmp.clearRect(0, 0, w, h);
+
+      ctxCmp.strokeStyle = 'rgba(148,163,184,0.2)'; ctxCmp.lineWidth = 1*dpr;
+      ctxCmp.beginPath(); ctxCmp.moveTo(w/2, 8*dpr); ctxCmp.lineTo(w/2, h - 8*dpr); ctxCmp.stroke();
+
+      // Left: Wankel
+      const rCx = w * 0.25, rCy = h * 0.55;
+      const sc = Math.min(w * 0.11, h * 0.12) * (2.94 / state.R3d);
+      ctxCmp.strokeStyle = '#38bdf8'; ctxCmp.lineWidth = 1.5*dpr;
+      ctxCmp.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const p = epitrochoidPoint((i/60)*TWO_PI);
+        const px = rCx + p.x*sc, py = rCy - p.y*sc;
+        i === 0 ? ctxCmp.moveTo(px, py) : ctxCmp.lineTo(px, py);
+      }
+      ctxCmp.stroke();
+
+      const cx = state.e3d * Math.cos(theta), cy = state.e3d * Math.sin(theta), phi = theta / 3;
+      ctxCmp.fillStyle = 'rgba(148,163,184,0.35)'; ctxCmp.strokeStyle = '#e2e8f0';
+      ctxCmp.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const a = phi + k * TWO_PI / 3;
+        const ax = rCx + (cx + state.R3d * Math.cos(a)) * sc;
+        const ay = rCy - (cy + state.R3d * Math.sin(a)) * sc;
+        k === 0 ? ctxCmp.moveTo(ax, ay) : ctxCmp.lineTo(ax, ay);
+      }
+      ctxCmp.closePath(); ctxCmp.fill(); ctxCmp.stroke();
+
+      // Right: 4-Stroke Piston
+      const pCx = w * 0.75, crankY = h * 0.78, crankR = h * 0.13, rodL = h * 0.29;
+      const pinX = pCx + crankR * Math.sin(theta), pinY = crankY - crankR * Math.cos(theta);
+      const pistonY = pinY - Math.sqrt(Math.max(1, rodL*rodL - Math.pow(pinX - pCx, 2)));
+      const boreW = h * 0.23;
+
+      const cDeg = ((theta * 180 / Math.PI) % 720 + 720) % 720;
+      let sCol = 'rgba(6,182,212,0.35)', sName = 'INTAKE';
+      if (cDeg >= 180 && cDeg < 360) { sCol = 'rgba(245,158,11,0.35)'; sName = 'COMP'; }
+      else if (cDeg >= 360 && cDeg < 540) { sCol = 'rgba(239,68,68,0.45)'; sName = 'POWER'; }
+      else if (cDeg >= 540) { sCol = 'rgba(139,92,246,0.35)'; sName = 'EXHAUST'; }
+
+      ctxCmp.fillStyle = sCol;
+      ctxCmp.fillRect(pCx - boreW/2 + 2, h*0.17 + 2, boreW - 4, Math.max(2, pistonY - h*0.17 - 2));
+      ctxCmp.strokeStyle = '#64748b'; ctxCmp.lineWidth = 2*dpr;
+      ctxCmp.strokeRect(pCx - boreW/2, h*0.17, boreW, h*0.44);
+      ctxCmp.fillStyle = '#cbd5e1';
+      ctxCmp.fillRect(pCx - boreW/2 + 3, pistonY, boreW - 6, h*0.10);
+      ctxCmp.strokeStyle = '#94a3b8'; ctxCmp.lineWidth = 3*dpr;
+      ctxCmp.beginPath(); ctxCmp.moveTo(pCx, pistonY + h*0.05); ctxCmp.lineTo(pinX, pinY); ctxCmp.stroke();
+      ctxCmp.strokeStyle = '#38bdf8';
+      ctxCmp.beginPath(); ctxCmp.moveTo(pCx, crankY); ctxCmp.lineTo(pinX, pinY); ctxCmp.stroke();
+
+      ctxCmp.fillStyle = '#94a3b8'; ctxCmp.font = `bold ${9*dpr}px Inter, sans-serif`; ctxCmp.textAlign = 'center';
+      ctxCmp.fillText('WANKEL (270° Power / 360°)', rCx, 14*dpr);
+      ctxCmp.fillText(`4-STROKE (${sName} • 180°/720°)`, pCx, 14*dpr);
+    }
+
+    // =========================================================================
+    // 6. 16-QUESTION ENGINEERING MASTERY QUIZ (ZERO EXAM NAMES)
+    // =========================================================================
+    const quizData = [
+      { tag: 'Kinematics', q: 'What is the rotational speed ratio between the eccentric output shaft and the triangular rotor?', opts: ['1 : 1', '2 : 1', '3 : 1', '4 : 1'], ans: 2, exp: 'The eccentric shaft rotates 3 times (1080°) for every 1 complete revolution of the rotor (360°).' },
+      { tag: 'Phasing Gears', q: 'What is the pitch-radius / tooth ratio between the stationary housing gear and the rotor internal ring gear?', opts: ['1 : 2', '2 : 3', '3 : 4', '1 : 3'], ans: 1, exp: 'Stationary gear has pitch radius 2e (16T) and rotor internal gear has pitch radius 3e (24T), giving a 2:3 ratio.' },
+      { tag: 'Geometry', q: 'Which formula gives the swept volume Vₛ of a single-rotor Wankel engine (eccentricity e, radius R, width b)?', opts: ['Vₛ = π · R² · b', 'Vₛ = 3√3 · e · R · b', 'Vₛ = 2√3 · e · R · b', 'Vₛ = 6 · e · R · b'], ans: 1, exp: 'From epitrochoid geometry, V_max − V_min = 3√3 · e · R · b per rotor.' },
+      { tag: 'Power Calculation', q: 'When calculating Indicated Power (IP = IMEP · Vₛ · n) for a single-rotor Wankel at N RPM, what is the firing frequency n?', opts: ['N / 120', 'N / 60', '3N / 60', '2N / 60'], ans: 1, exp: 'A single rotor produces 3 power strokes per 1080° of shaft rotation, which equals 1 power stroke per 360° (N/60).' },
+      { tag: 'Multi-Rotor Torque', q: 'Each Wankel power stroke spans 270° of eccentric shaft rotation. How much continuous torque overlap does a 180°-phased 2-rotor engine achieve?', opts: ['0° (No overlap)', '45° overlap', '90° continuous overlap', '180° overlap'], ans: 2, exp: 'With 270° power pulses firing every 180° of shaft rotation, consecutive power strokes overlap by 270° − 180° = 90°.' },
+      { tag: 'Displacement Convention', q: 'Why is a 1.3L 2-rotor Wankel engine often treated as equivalent to a 2.6L 4-stroke piston engine for airflow and power?', opts: ['It has twice as many valves', 'Each rotor completes a full cycle every 360° of shaft rotation (2× the 4-stroke rate)', 'It runs at double compression', 'It has two crankshafts'], ans: 1, exp: 'Because it fires once per shaft revolution per rotor rather than once every two revolutions, its displacement rate per shaft rev is 2×Vₛ.' },
+      { tag: 'Design Limit', q: 'What is the minimum practical K-factor (K = R / e) required to avoid housing cusps and severe waist pinching?', opts: ['K > 3.0', 'K > 4.5', 'K > 6.0', 'K > 10.0'], ans: 2, exp: 'Below K = 6.0, the epitrochoid waist pinches sharply, causing extreme apex seal obliquity and housing chatter.' },
+      { tag: 'Compression Ceiling', q: 'How does the geometric K-factor (R/e) relate to the maximum theoretical compression ratio rₘₐₓ?', opts: ['Higher K increases rₘₐₓ, while rotor combustion pockets reduce actual r below rₘₐₓ', 'Higher K lowers rₘₐₓ', 'K has no effect on rₘₐₓ', 'Rotor pockets increase r above rₘₐₓ'], ans: 0, exp: 'A higher K-factor yields a smaller clearance crescent (higher rₘₐₓ); machining combustion pockets in the rotor flanks adds clearance volume and lowers effective r.' },
+      { tag: 'Apex Mechanics', q: 'The maximum obliquity (leaning) angle φₘₐₓ of an apex seal relative to the housing normal is:', opts: ['arcsin(e / R)', 'arcsin(3 / K)', 'arctan(K / 3)', 'arccos(2 / K)'], ans: 1, exp: 'φₘₐₓ = arcsin(3e / R) = arcsin(3 / K). Higher K reduces obliquity and seal friction.' },
+      { tag: 'Thermal Management', q: 'What causes "Asymmetric Thermal Distortion" in a Wankel housing?', opts: ['Uneven spark plug weight', 'Intake permanently cools one lobe while combustion/exhaust permanently heats the opposite lobe', 'Counterweight imbalance', 'Gear friction'], ans: 1, exp: 'Unlike a piston cylinder where all 4 strokes share one wall, a Wankel housing has fixed hot and cold zones, causing uneven thermal expansion.' },
+      { tag: 'Performance / BSFC', q: 'Why do Wankel rotary engines typically exhibit higher Brake Specific Fuel Consumption (BSFC) than comparable 4-stroke piston engines?', opts: ['Lower RPM capability', 'High S/V ratio wall heat loss, flame quenching, and apex seal blow-by', 'Excessive valvetrain friction', 'Too few power strokes'], ans: 1, exp: 'The elongated crescent combustion chamber loses more heat to the walls and suffers from flame quenching and seal leakage, raising BSFC.' },
+      { tag: 'Ignition Timing', q: 'Why do Wankel engines use Leading and Trailing spark plugs with a timing split delay?', opts: ['Redundancy only', 'To ignite the elongated trailing crescent pocket and cut unburned hydrocarbons (UHC)', 'To cool the rotor', 'To double peak RPM'], ans: 1, exp: 'The leading plug initiates main combustion; the trailing plug fires 8°–15° later to burn the narrow trailing pocket.' },
+      { tag: 'Port Architecture', q: 'What is the primary advantage of Side Exhaust Ports over classic Peripheral Exhaust Ports?', opts: ['Higher peak race RPM', 'Eliminates intake-exhaust port overlap for cleaner emissions and stable idle', 'Eliminates apex seals', 'Doubles displacement'], ans: 1, exp: 'Moving the exhaust port to the side housing plate prevents simultaneous opening of intake and exhaust ports (zero overlap).' },
+      { tag: 'Sealing Grid', q: 'In the complete Wankel sealing grid, what are the roles of Corner Seals and Dual Oil Control Rings?', opts: ['Corner seals drive the rotor; oil rings pump fuel', 'Corner seals bridge apex-to-side seal junctions; oil rings keep shaft oil out of combustion chambers', 'Both are cooling fins', 'Both are only used in 2-rotor engines'], ans: 1, exp: 'Cylindrical corner seals link apex and side seals at each vertex, while concentric oil control rings scrape eccentric-shaft oil away from the combustion chambers.' },
+      { tag: 'Dynamic Balancing', q: 'How is a Wankel engine dynamically balanced for smooth high-RPM operation?', opts: ['Heavy valvetrain', 'Front and rear rotating counterweights on the eccentric shaft (zero reciprocating mass)', '2× RPM balance shafts', 'It cannot be balanced'], ans: 1, exp: 'With zero reciprocating inertia, rotating eccentric mass is completely balanced by counterweights on the eccentric shaft.' },
+      { tag: 'Tribology', q: 'What causes "chatter marks" on the inner epitrochoid surface, and how does the Oil Metering Pump (OMP) help?', opts: ['Spark knock; OMP cools plugs', 'Apex seal stick-slip vibration; OMP injects metered oil to maintain a lubricating film', 'Coolant leaks; OMP adds water', 'Gear wear; OMP greases gears'], ans: 1, exp: 'Apex seal vibration at high obliquity/sliding speed etches chatter marks; the OMP injects metered oil directly into the chamber to protect the seals.' }
+    ];
+
+    let qIdx = 0, qScore = 0, qAnswered = false;
+    function renderQuiz() {
+      const item = quizData[qIdx];
+      qAnswered = false;
+      document.getElementById('quiz-progress-text').textContent = `Question ${qIdx + 1} / ${quizData.length}`;
+      document.getElementById('quiz-score-text').textContent = `Score: ${qScore}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((qIdx + 1) / quizData.length) * 100}%`;
+      document.getElementById('quiz-tag').textContent = item.tag;
+      document.getElementById('quiz-question').textContent = item.q;
+      document.getElementById('quiz-explanation').classList.add('hidden');
+      document.getElementById('btn-quiz-next').classList.add('hidden');
+
+      const optsEl = document.getElementById('quiz-options');
+      optsEl.innerHTML = '';
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-3 py-2 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition';
+        btn.textContent = `${['A', 'B', 'C', 'D'][i]}. ${opt}`;
+        btn.onclick = () => {
+          if (qAnswered) return;
+          qAnswered = true;
+          const isCorrect = (i === item.ans);
+          if (isCorrect) qScore++;
+          document.getElementById('quiz-score-text').textContent = `Score: ${qScore}`;
+          Array.from(optsEl.children).forEach((b, j) => {
+            if (j === item.ans) b.className = 'w-full text-left px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400 text-xs text-emerald-200 font-semibold';
+            else if (j === i && !isCorrect) b.className = 'w-full text-left px-3 py-2 rounded-lg bg-red-500/20 border border-red-400 text-xs text-red-200';
+          });
+          const expEl = document.getElementById('quiz-explanation');
+          expEl.className = `rounded-lg p-2.5 text-[11px] leading-relaxed border ${isCorrect ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200' : 'bg-amber-950/60 border-amber-500/40 text-amber-200'}`;
+          expEl.innerHTML = `<strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect.'}</strong> ${item.exp}`;
+          expEl.classList.remove('hidden');
+          const nextBtn = document.getElementById('btn-quiz-next');
+          nextBtn.textContent = qIdx < quizData.length - 1 ? 'Next →' : 'View Final Score';
+          nextBtn.classList.remove('hidden');
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-quiz-next').onclick = () => {
+      if (qIdx < quizData.length - 1) { qIdx++; renderQuiz(); }
+      else {
+        document.getElementById('quiz-question').textContent = `Mastery Quiz Complete! Final Score: ${qScore} / ${quizData.length} (${Math.round((qScore/quizData.length)*100)}%)`;
+        document.getElementById('quiz-options').innerHTML = '';
+        document.getElementById('quiz-explanation').classList.add('hidden');
+        document.getElementById('btn-quiz-next').classList.add('hidden');
+      }
+    };
+    document.getElementById('btn-quiz-reset').onclick = () => { qIdx = 0; qScore = 0; renderQuiz(); };
+
+    // =========================================================================
+    // 7. UI EVENT BINDINGS
+    // =========================================================================
+    document.querySelectorAll('.rotor-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.rotor-btn').forEach(x => x.classList.remove('btn-active'));
+      b.classList.add('btn-active');
+      state.numRotors = Number(b.dataset.rotors);
+      document.getElementById('overlap-badge').textContent = state.numRotors === 2 ? '90° Continuous Overlap' : '270° Power / 90° Gap';
+      rebuildEngine3D(); updateFormulasAndHUD();
+    });
+
+    document.getElementById('btn-play').onclick = () => { state.playing = !state.playing; document.getElementById('btn-play').textContent = state.playing ? '❚❚ Pause' : '▶ Play'; };
+    document.getElementById('btn-slowmo').onclick = e => { state.slowMo = !state.slowMo; e.target.classList.toggle('btn-active', state.slowMo); };
+    document.getElementById('btn-step-back').onclick = () => { state.playing = false; document.getElementById('btn-play').textContent = '▶ Play'; state.theta -= Math.PI/12; };
+    document.getElementById('btn-step-fwd').onclick = () => { state.playing = false; document.getElementById('btn-play').textContent = '▶ Play'; state.theta += Math.PI/12; };
+
+    document.getElementById('slider-rpm').oninput = e => { state.rpm = Number(e.target.value); document.getElementById('val-rpm').textContent = `${state.rpm} RPM`; updateFormulasAndHUD(); };
+    document.getElementById('slider-angle').oninput = e => { state.playing = false; document.getElementById('btn-play').textContent = '▶ Play'; state.theta = Number(e.target.value) * Math.PI / 180; };
+
+    document.getElementById('slider-k').oninput = e => {
+      state.K = Number(e.target.value);
+      document.getElementById('val-k').textContent = state.K.toFixed(2);
+      document.getElementById('k-warning').classList.toggle('hidden', state.K >= 6.0);
+      rebuildEngine3D(); updateFormulasAndHUD();
+    };
+    document.getElementById('slider-e').oninput = e => { state.e_mm = Number(e.target.value); document.getElementById('val-e').textContent = `${state.e_mm} mm`; rebuildEngine3D(); updateFormulasAndHUD(); };
+    document.getElementById('slider-b').oninput = e => { state.b_mm = Number(e.target.value); document.getElementById('val-b').textContent = `${state.b_mm} mm`; rebuildEngine3D(); updateFormulasAndHUD(); };
+    document.getElementById('btn-reset-geo').onclick = () => {
+      state.K = 7.0; state.e_mm = 15.0; state.b_mm = 80.0;
+      document.getElementById('slider-k').value = 7.0; document.getElementById('val-k').textContent = '7.00';
+      document.getElementById('slider-e').value = 15.0; document.getElementById('val-e').textContent = '15 mm';
+      document.getElementById('slider-b').value = 80.0; document.getElementById('val-b').textContent = '80 mm';
+      document.getElementById('k-warning').classList.add('hidden');
+      rebuildEngine3D(); updateFormulasAndHUD();
+    };
+
+    document.querySelectorAll('.housing-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.housing-btn').forEach(x => x.classList.remove('btn-active'));
+      b.classList.add('btn-active'); state.housingMode = b.dataset.housing; applyVisibilityModes();
+    });
+    document.getElementById('select-iso').onchange = e => { state.isolation = e.target.value; applyVisibilityModes(); };
+    document.querySelectorAll('.chamber-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.chamber-btn').forEach(x => x.classList.remove('btn-active'));
+      b.classList.add('btn-active'); state.highlightedChamber = b.dataset.chamber;
+    });
+
+    document.getElementById('chk-thermal').onchange = e => { state.showThermal = e.target.checked; rebuildEngine3D(); };
+    document.getElementById('chk-flow').onchange = e => state.showFlow = e.target.checked;
+    document.getElementById('chk-comb').onchange = e => state.showCombustion = e.target.checked;
+    document.getElementById('chk-cw').onchange = e => { state.showCounterweights = e.target.checked; applyVisibilityModes(); };
+    document.getElementById('chk-obliq').onchange = e => { state.showObliquity = e.target.checked; applyVisibilityModes(); };
+
+    // Tab 2 Thermo
+    document.getElementById('slider-pocket').oninput = e => { state.pocketPct = Number(e.target.value); rebuildEngine3D(); updateFormulasAndHUD(); };
+    document.getElementById('slider-load').oninput = e => { state.loadPct = Number(e.target.value); document.getElementById('val-load').textContent = `${state.loadPct}%`; updateFormulasAndHUD(); };
+    function updateSparkUI() {
+      document.getElementById('val-lead').textContent = `${state.leadAdvance}°`;
+      document.getElementById('val-split').textContent = `${state.trailSplit}°`;
+      const dev = Math.abs(state.trailSplit - 10);
+      const eff = Math.max(78, 96 - dev * 1.1);
+      const el = document.getElementById('val-uhc');
+      el.textContent = dev <= 4 ? `Optimal (${eff.toFixed(0)}% • Low UHC)` : `Sub-optimal (${eff.toFixed(0)}% • High UHC)`;
+      el.className = `font-mono font-semibold ${dev <= 4 ? 'text-emerald-400' : 'text-amber-300'}`;
+      updateFormulasAndHUD();
+    }
+    document.getElementById('slider-lead').oninput = e => { state.leadAdvance = Number(e.target.value); updateSparkUI(); };
+    document.getElementById('slider-split').oninput = e => { state.trailSplit = Number(e.target.value); updateSparkUI(); };
+
+    document.querySelectorAll('.port-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.port-btn').forEach(x => x.classList.remove('btn-active'));
+      b.classList.add('btn-active'); state.portType = b.dataset.port;
+      document.getElementById('val-overlap').textContent = state.portType === 'peripheral' ? 'Overlap: ~35°' : 'Overlap: 0° (Zero)';
+      rebuildEngine3D();
+    });
+    document.getElementById('slider-leak').oninput = e => { state.sealLeakage = Number(e.target.value); document.getElementById('val-leak').textContent = `${state.sealLeakage}%`; updateFormulasAndHUD(); };
+    document.getElementById('slider-omp').oninput = e => { state.ompRate = Number(e.target.value); document.getElementById('val-omp').textContent = `${state.ompRate}%`; applyVisibilityModes(); updateFormulasAndHUD(); };
+
+    // Tabs & Camera
+    document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('btn-active'));
+      b.classList.add('btn-active'); state.activeTab = b.dataset.tab;
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+      document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
+      setTimeout(resizeCanvases, 25);
+    });
+    const camPresets = {
+      iso:   { pos: new THREE.Vector3(5.8, 4.2, 10.2), look: new THREE.Vector3(0, 0, 0) },
+      front: { pos: new THREE.Vector3(0, 0, 11.4),     look: new THREE.Vector3(0, 0, 0) },
+      side:  { pos: new THREE.Vector3(10.5, 1.0, 2.4), look: new THREE.Vector3(0, 0, 0) },
+      spark: { pos: new THREE.Vector3(1.5, 4.5, 5.2),  look: new THREE.Vector3(0, 2.2, 0) }
+    };
+    document.querySelectorAll('.cam-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.cam-btn').forEach(x => x.classList.remove('btn-active'));
+      b.classList.add('btn-active');
+      state.camTargetPos = camPresets[b.dataset.cam].pos.clone();
+      state.camTargetLook = camPresets[b.dataset.cam].look.clone();
+    });
+    document.getElementById('btn-toggle-workspace').onclick = () => {
+      document.getElementById('workspace-panel').classList.toggle('hidden');
+      setTimeout(resizeCanvases, 30);
+    };
+    window.addEventListener('resize', resizeCanvases);
+
+    // =========================================================================
+    // 8. MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTime = performance.now(), uiTick = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (state.playing) {
+        const w = (state.rpm / 2400) * 2.5 * (state.slowMo ? 0.15 : 1.0);
+        state.theta += w * dt;
+      }
+
+      const theta = state.theta;
+      if (shaftInnerGroup) shaftInnerGroup.rotation.z = theta;
+      if (cwInnerGroup) cwInnerGroup.rotation.z = theta;
+
+      let primaryChambers = [];
+      let globalCombGlow = 0;
+
+      rotorUnits.forEach((unit, uIdx) => {
+        const uTheta = theta + unit.phaseOffset;
+        const uPhi = uTheta / 3;
+        const cx = state.e3d * Math.cos(uTheta), cy = state.e3d * Math.sin(uTheta);
+
+        unit.rotorGrp.position.set(cx, cy, unit.zOff); unit.rotorGrp.rotation.z = uPhi;
+        unit.sealGrp.position.set(cx, cy, unit.zOff);  unit.sealGrp.rotation.z = uPhi;
+
+        let maxL = 0, maxT = 0;
+        const chs = [];
+        for (let k = 0; k < 3; k++) {
+          updateChamberGeometry(unit.chamberMeshes[k], k, uTheta);
+          const tel = getChamberTelemetry(k, uTheta);
+          chs.push(tel);
+          if (tel.leadFlash > maxL) maxL = tel.leadFlash;
+          if (tel.trailFlash > maxT) maxT = tel.trailFlash;
+
+          const m = unit.chamberMeshes[k];
+          const dim = uIdx === 0 && state.highlightedChamber !== 'all' && Number(state.highlightedChamber) !== k;
+          m.material.color.setHex(tel.colorHex);
+          m.material.emissive.setHex(tel.colorHex);
+          m.material.opacity = dim ? 0.08 : (0.46 + Math.max(tel.leadFlash, tel.trailFlash) * 0.35);
+          m.material.emissiveIntensity = dim ? 0.05 : (0.32 + (state.showCombustion ? Math.max(tel.leadFlash, tel.trailFlash) * 1.4 : 0));
+        }
+
+        if (uIdx === 0) {
+          primaryChambers = chs;
+          if (obliqNormalLine && obliqRadialLine && state.showObliquity) {
+            const pApex = epitrochoidPoint(uPhi, 0);
+            const zV = unit.zOff + state.b3d / 2 + 0.14;
+            const nArr = obliqNormalLine.geometry.attributes.position.array;
+            nArr[0]=pApex.x; nArr[1]=pApex.y; nArr[2]=zV;
+            nArr[3]=pApex.x + pApex.nx*1.15; nArr[4]=pApex.y + pApex.ny*1.15; nArr[5]=zV;
+            obliqNormalLine.geometry.attributes.position.needsUpdate = true;
+
+            const rArr = obliqRadialLine.geometry.attributes.position.array;
+            rArr[0]=pApex.x; rArr[1]=pApex.y; rArr[2]=zV;
+            rArr[3]=pApex.x + Math.cos(uPhi)*1.15; rArr[4]=pApex.y + Math.sin(uPhi)*1.15; rArr[5]=zV;
+            obliqRadialLine.geometry.attributes.position.needsUpdate = true;
+          }
+        }
+
+        globalCombGlow = Math.max(globalCombGlow, maxL, maxT);
+        unit.sparkLead.material.opacity = state.showCombustion ? maxL : 0;
+        unit.sparkTrail.material.opacity = state.showCombustion ? maxT : 0;
+      });
+      combLight.intensity = state.showCombustion ? globalCombGlow * 4.5 : 0;
+
+      // Particles (anchored to Rotor 1)
+      const z0 = rotorUnits[0] ? rotorUnits[0].zOff : 0;
+      const tSec = now * 0.001;
+      const inB = epitrochoidPoint(1.72 * Math.PI, 0.2), exB = epitrochoidPoint(1.28 * Math.PI, 0.2);
+      const inArr = pIntake.geometry.attributes.position.array;
+      const exArr = pExhaust.geometry.attributes.position.array;
+      const lkArr = pLeak.geometry.attributes.position.array;
+      const omArr = pOmp.geometry.attributes.position.array;
+      const cx0 = state.e3d * Math.cos(theta), cy0 = state.e3d * Math.sin(theta), phi0 = theta / 3;
+
+      for (let i = 0; i < INTAKE_N; i++) {
+        if (!state.showFlow || state.rpm === 0) inArr[i*3] = 999;
+        else {
+          const u = (tSec * 1.4 + i / INTAKE_N) % 1;
+          inArr[i*3] = inB.x + (1-u)*1.4 + Math.sin(i*3)*0.12;
+          inArr[i*3+1] = inB.y - (1-u)*1.4 + Math.cos(i*2)*0.12;
+          inArr[i*3+2] = z0 + Math.sin(i*2 + tSec*3)*0.28;
+        }
+      }
+      pIntake.geometry.attributes.position.needsUpdate = true;
+
+      for (let i = 0; i < EXHAUST_N; i++) {
+        if (!state.showFlow || state.rpm === 0) exArr[i*3] = 999;
+        else {
+          const u = (tSec * 1.7 + i / EXHAUST_N) % 1;
+          if (state.portType === 'peripheral') {
+            exArr[i*3] = exB.x - u*1.5 + Math.sin(i*2)*0.14;
+            exArr[i*3+1] = exB.y - u*1.5 + Math.cos(i*4)*0.14;
+            exArr[i*3+2] = z0 + Math.cos(i*2 + tSec*4)*0.28;
+          } else {
+            exArr[i*3] = exB.x*0.72 + Math.sin(i*3)*0.14;
+            exArr[i*3+1] = exB.y*0.72 + Math.cos(i*3)*0.14;
+            exArr[i*3+2] = z0 - state.b3d/2 - 0.2 - u*1.3;
+          }
+        }
+      }
+      pExhaust.geometry.attributes.position.needsUpdate = true;
+
+      for (let i = 0; i < LEAK_N; i++) {
+        if (state.sealLeakage <= 0) lkArr[i*3] = 999;
+        else {
+          const k = i % 3, a = phi0 + k * TWO_PI / 3;
+          const ax = cx0 + state.R3d*Math.cos(a), ay = cy0 + state.R3d*Math.sin(a);
+          const u = (tSec * 2.5 + i / LEAK_N) % 1, sp = (state.sealLeakage / 50) * 0.65;
+          lkArr[i*3] = ax + Math.sin(a)*u*sp; lkArr[i*3+1] = ay - Math.cos(a)*u*sp;
+          lkArr[i*3+2] = z0 + Math.sin(i*3)*(state.b3d*0.35);
+        }
+      }
+      pLeak.geometry.attributes.position.needsUpdate = true;
+
+      for (let i = 0; i < OMP_N; i++) {
+        if (!state.showFlow || state.ompRate === 0 || state.rpm === 0) omArr[i*3] = 999;
+        else {
+          const u = (tSec * 1.1 + i / OMP_N) % 1;
+          omArr[i*3] = inB.x*0.85 + Math.cos(i*5 + tSec)*0.38*u;
+          omArr[i*3+1] = inB.y*0.85 + Math.sin(i*5 + tSec)*0.38*u;
+          omArr[i*3+2] = z0 + Math.sin(i*4)*(state.b3d*0.32);
+        }
+      }
+      pOmp.geometry.attributes.position.needsUpdate = true;
+
+      if (state.camTargetPos) {
+        camera.position.lerp(state.camTargetPos, 0.08);
+        controls.target.lerp(state.camTargetLook, 0.08);
+        if (camera.position.distanceTo(state.camTargetPos) < 0.05) state.camTargetPos = null;
+      }
+      controls.update();
+
+      uiTick++;
+      if (uiTick % 2 === 0 && primaryChambers.length === 3) {
+        const sDeg = ((theta * 180 / Math.PI) % 1080 + 1080) % 1080;
+        const rDeg = ((phi0 * 180 / Math.PI) % 360 + 360) % 360;
+        document.getElementById('hud-theta').textContent = `${Math.round(sDeg)}°`;
+        document.getElementById('hud-phi').textContent = `${Math.round(rDeg)}°`;
+        document.getElementById('val-angle').textContent = `${Math.round(sDeg)}°`;
+        if (state.playing) document.getElementById('slider-angle').value = Math.round(sDeg);
+
+        document.getElementById('floating-chambers').innerHTML = primaryChambers.map(ch =>
+          `<div class="glass-panel rounded-lg px-2 py-0.5 text-[10px] font-mono flex items-center gap-2">
+            <span class="font-bold text-slate-200">R1 Ch ${ch.name}</span>
+            <span style="color:#${ch.colorHex.toString(16).padStart(6,'0')}">${ch.phase}</span>
+            <span class="text-slate-400">${ch.pressure.toFixed(1)} bar</span>
+          </div>`
+        ).join('');
+
+        if (state.activeTab === 'thermo') drawThermoGraphs(theta, primaryChambers);
+        else if (state.activeTab === 'compare') {
+          drawCompareCanvas(theta);
+          const svRatio = 1.45 + (1 - primaryChambers[0].vNorm) * 0.65;
+          document.getElementById('sv-wankel-val').textContent = `High (${svRatio.toFixed(2)}×)`;
+          document.getElementById('sv-wankel-bar').style.width = `${Math.min(98, svRatio * 42)}%`;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = () => {
+      rebuildEngine3D();
+      updateFormulasAndHUD();
+      renderQuiz();
+      resizeCanvases();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turboprop Engine Simulator &amp; Aircraft Propulsion Laboratory</title>
+<style>
+  :root {
+    --bg-deep: #060a12;
+    --bg-panel: #0d1424;
+    --bg-card: #121c30;
+    --bg-hover: #1a2742;
+    --border: #1e2d4a;
+    --border-bright: #2e4570;
+    --text-main: #e2e8f0;
+    --text-muted: #8b9bb4;
+    --cyan: #38bdf8;
+    --blue: #3b82f6;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --orange: #f97316;
+    --rose: #f43f5e;
+    --purple: #a855f7;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+
+  /* Header */
+  header {
+    background: linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 1.15rem;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #060a12; font-size: 1rem;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  }
+  .brand h1 { font-size: 1rem; font-weight: 700; color: #f8fafc; }
+  .brand span { font-size: 0.68rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.07em; display: block; }
+
+  .presets-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+  .preset-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .btn {
+    background: var(--bg-card); color: var(--text-main);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.34rem 0.62rem; font-size: 0.74rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--cyan); color: #fff; }
+  .btn.active {
+    background: rgba(56, 189, 248, 0.16); border-color: var(--cyan);
+    color: var(--cyan); box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+  }
+  .btn-rose.active, .btn-rose:hover { border-color: var(--rose); color: #fda4af; background: rgba(244, 63, 94, 0.16); }
+  .btn-amber.active, .btn-amber:hover { border-color: var(--amber); color: #fde68a; background: rgba(245, 158, 11, 0.16); }
+  .btn-audio.on { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: var(--emerald); }
+
+  /* Warning Strip */
+  .warn-strip { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .warn-badge {
+    display: none; font-size: 0.69rem; font-family: var(--font-mono); font-weight: 700;
+    padding: 0.2rem 0.5rem; border-radius: 4px;
+    background: rgba(244, 63, 94, 0.2); border: 1px solid var(--rose); color: #fecdd3;
+    animation: pulseWarn 1.2s infinite;
+  }
+  .warn-badge.amber { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: #fde68a; }
+  .warn-badge.show { display: inline-flex; align-items: center; gap: 0.25rem; }
+  @keyframes pulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+  /* Tabs */
+  .nav-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .nav-tab {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid transparent; border-radius: 6px;
+    padding: 0.42rem 0.78rem; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .nav-tab:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.04); }
+  .nav-tab.active {
+    background: var(--bg-card); color: var(--cyan);
+    border-color: var(--border-bright); box-shadow: inset 0 -2px 0 var(--cyan);
+  }
+
+  /* Layout */
+  main { max-width: 1580px; margin: 0 auto; padding: 0.9rem 1.15rem 2.2rem; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .panel {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.9rem;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+  .panel-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.5rem; margin-bottom: 0.7rem; padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title { font-size: 0.89rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 0.45rem; }
+  .badge {
+    font-size: 0.65rem; font-family: var(--font-mono); padding: 0.14rem 0.42rem;
+    border-radius: 4px; background: rgba(56, 189, 248, 0.14);
+    color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .badge-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
+  .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+  .badge-rose { background: rgba(244, 63, 94, 0.15); color: var(--rose); border-color: rgba(244, 63, 94, 0.35); }
+
+  .grid-lab { display: grid; grid-template-columns: 1fr 395px; gap: 0.9rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
+  @media (max-width: 1180px) { .grid-lab { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .canvas-box {
+    position: relative; width: 100%; background: #070c17;
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Stepper & Quick-select */
+  .stepper { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.6rem; align-items: center; }
+  .step-btn {
+    flex: 1 1 92px; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.34rem 0.42rem; color: var(--text-muted);
+    font-size: 0.71rem; font-weight: 600; cursor: pointer; text-align: left; transition: all 0.15s;
+  }
+  .step-btn:hover { border-color: var(--border-bright); color: var(--text-main); }
+  .step-btn.active { background: rgba(56, 189, 248, 0.14); border-color: var(--cyan); color: #fff; }
+  .step-num {
+    display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center;
+    border-radius: 50%; background: var(--border); color: var(--text-main); font-size: 0.64rem; margin-right: 0.25rem;
+  }
+  .step-btn.active .step-num { background: var(--cyan); color: #060a12; }
+
+  .quick-comp-bar { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.55rem; }
+  .qc-btn {
+    background: var(--bg-deep); border: 1px solid var(--border); border-radius: 5px;
+    padding: 0.23rem 0.48rem; font-size: 0.69rem; color: var(--text-muted); cursor: pointer;
+  }
+  .qc-btn:hover, .qc-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 189, 248, 0.1); }
+
+  /* Info Banner */
+  .info-banner {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-bright);
+    border-left: 3px solid var(--cyan); border-radius: 6px;
+    padding: 0.6rem 0.8rem; margin-top: 0.65rem; font-size: 0.79rem;
+  }
+  .info-banner strong { color: var(--cyan); }
+  .info-banner code { font-family: var(--font-mono); color: var(--amber); background: rgba(255,255,255,0.05); padding: 0.06rem 0.26rem; border-radius: 3px; }
+
+  .inspector-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.45rem; margin-top: 0.5rem;
+  }
+  .insp-stat {
+    background: var(--bg-deep); border: 1px solid var(--border);
+    border-radius: 5px; padding: 0.32rem 0.48rem; font-family: var(--font-mono); font-size: 0.73rem;
+  }
+  .insp-stat span { display: block; font-size: 0.63rem; color: var(--text-muted); font-family: var(--font-sans); }
+
+  /* Alpha / Beta Power Lever Quadrant */
+  .quadrant-box {
+    background: var(--bg-deep); border: 1px solid var(--border-bright);
+    border-radius: 8px; padding: 0.65rem; margin-bottom: 0.75rem;
+  }
+  .quadrant-zones {
+    display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 0.35rem;
+  }
+  .qz-rev { width: 22%; background: linear-gradient(90deg, #f43f5e, #f97316); }
+  .qz-beta { width: 18%; background: linear-gradient(90deg, #f59e0b, #eab308); }
+  .qz-alpha { width: 60%; background: linear-gradient(90deg, #0284c7, #10b981); }
+  .quadrant-labels {
+    display: flex; justify-content: space-between; font-size: 0.64rem;
+    font-family: var(--font-mono); color: var(--text-muted); margin-top: 0.25rem;
+  }
+  .quadrant-detents {
+    display: flex; flex-wrap: wrap; gap: 0.28rem; margin-top: 0.45rem;
+  }
+  .quadrant-detents .btn { padding: 0.22rem 0.45rem; font-size: 0.68rem; }
+
+  /* Controls */
+  .control-group { margin-bottom: 0.62rem; }
+  .control-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; margin-bottom: 0.18rem; }
+  .control-label { color: var(--text-muted); font-weight: 600; }
+  .control-val { font-family: var(--font-mono); color: var(--cyan); font-weight: 700; }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    background: #1e293b; border-radius: 3px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--cyan); cursor: pointer;
+    border: 2px solid #060a12; box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+  }
+  input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .toggle-row { display: flex; gap: 0.35rem; margin-bottom: 0.6rem; }
+  .toggle-row .btn { flex: 1; justify-content: center; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 0.42rem; margin-top: 0.7rem;
+  }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 7px; padding: 0.45rem 0.55rem;
+  }
+  .kpi-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .kpi-val { font-family: var(--font-mono); font-size: 0.92rem; font-weight: 700; color: #f8fafc; margin-top: 0.08rem; }
+  .kpi-sub { font-family: var(--font-mono); font-size: 0.63rem; color: var(--text-muted); }
+
+  /* Tables */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 0.4rem; }
+  .data-table th, .data-table td { border: 1px solid var(--border); padding: 0.38rem 0.5rem; text-align: left; }
+  .data-table th { background: var(--bg-card); color: var(--cyan); font-weight: 600; }
+  .data-table td.mono { font-family: var(--font-mono); }
+
+  /* Formula Box */
+  .formula-box {
+    background: var(--bg-deep); border: 1px solid var(--border-bright);
+    border-radius: 6px; padding: 0.55rem 0.75rem; font-family: var(--font-mono);
+    font-size: 0.74rem; color: #e2e8f0; margin-bottom: 0.5rem;
+  }
+  .formula-box .hl { color: var(--emerald); font-weight: 700; }
+  .formula-box .hl-a { color: var(--amber); font-weight: 700; }
+
+  /* Quiz */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.85rem; }
+  .quiz-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.8rem; margin-bottom: 0.7rem;
+  }
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
+  .quiz-q { font-weight: 600; font-size: 0.84rem; margin-bottom: 0.5rem; color: #f8fafc; }
+  .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.4rem; }
+  .quiz-opt {
+    background: var(--bg-deep); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.45rem 0.65rem; color: var(--text-main); font-size: 0.77rem;
+    text-align: left; cursor: pointer; transition: all 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); }
+  .quiz-opt.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #a7f3d0; }
+  .quiz-opt.wrong { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3; }
+  .quiz-sol-btn {
+    margin-top: 0.5rem; background: transparent; border: 1px solid var(--border-bright);
+    color: var(--cyan); border-radius: 5px; padding: 0.25rem 0.55rem; font-size: 0.71rem; cursor: pointer;
+  }
+  .quiz-sol {
+    display: none; margin-top: 0.5rem; padding: 0.6rem; border-radius: 6px;
+    background: var(--bg-deep); border-left: 3px solid var(--emerald);
+    font-size: 0.76rem; color: #cbd5e1; font-family: var(--font-sans);
+  }
+  .quiz-sol.show { display: block; }
+  .quiz-sol code { font-family: var(--font-mono); color: var(--amber); background: rgba(255,255,255,0.05); padding: 0.08rem 0.28rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-icon">TP</div>
+      <div>
+        <h1>Turboprop Engine Simulator &amp; Aircraft Propulsion Laboratory</h1>
+        <span>Analytical Propulsion Lab &amp; Technical Mastery Workbench</span>
+      </div>
+    </div>
+
+    <div class="presets-bar">
+      <span class="preset-label">Regime:</span>
+      <button class="btn active" data-preset="takeoff">Takeoff</button>
+      <button class="btn" data-preset="climb">Climb</button>
+      <button class="btn" data-preset="cruise">Cruise</button>
+      <button class="btn" data-preset="approach">Approach</button>
+      <button class="btn btn-amber" data-preset="reverse">Reverse/Beta</button>
+      <button class="btn" data-preset="feather">Feather</button>
+      <button class="btn btn-audio" id="btnAudio">🔇 Sound Off</button>
+    </div>
+  </div>
+
+  <div class="header-row" style="margin-bottom:0;">
+    <nav class="nav-tabs" id="mainTabs">
+      <button class="nav-tab active" data-tab="tab-1">1. Cutaway, Alpha/Beta &amp; Blade Lab</button>
+      <button class="nav-tab" data-tab="tab-2">2. Brayton (T-s), Real-Gas &amp; Losses</button>
+      <button class="nav-tab" data-tab="tab-3">3. Propeller Theory, Optimization &amp; Envelope</button>
+      <button class="nav-tab" data-tab="tab-4">4. Faults, Choked Matching &amp; Multi-Engine</button>
+      <button class="nav-tab" data-tab="tab-5">5. 25-Q Technical Mastery Bank</button>
+    </nav>
+
+    <div class="warn-strip">
+      <span class="warn-badge" id="wTipMach">⚠ TIP MACH &gt; 0.85</span>
+      <span class="warn-badge" id="wItt">🔥 ITT OVER-TEMP</span>
+      <span class="warn-badge amber" id="wSurge">⚡ COMPRESSOR SURGE</span>
+      <span class="warn-badge amber" id="wWindmill">🌀 WINDMILLING DRAG</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: CUTAWAY, ALPHA/BETA QUADRANT & BLADE LAB ==================== -->
+  <section id="tab-1" class="tab-panel active">
+    <div class="grid-lab">
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              Free-Turbine Turboprop Cutaway (9 Components)
+              <span class="badge">CLICK COMPONENT OR USE STEPPER</span>
+            </div>
+            <div style="display:flex;gap:0.35rem;align-items:center;">
+              <button class="btn" id="btnStepPrev">◀ Prev</button>
+              <button class="btn" id="btnStepPlay">▶ Auto-Play</button>
+              <button class="btn" id="btnStepNext">Next ▶</button>
+            </div>
+          </div>
+
+          <div class="stepper" id="stageStepper">
+            <button class="step-btn active" data-stage="0"><span class="step-num">1</span>Intake</button>
+            <button class="step-btn" data-stage="1"><span class="step-num">2</span>Compress</button>
+            <button class="step-btn" data-stage="2"><span class="step-num">3</span>Combust</button>
+            <button class="step-btn" data-stage="3"><span class="step-num">4</span>GG Turb</button>
+            <button class="step-btn" data-stage="4"><span class="step-num">5</span>Pwr Turb</button>
+            <button class="step-btn" data-stage="5"><span class="step-num">6</span>Gearbox</button>
+            <button class="step-btn" data-stage="6"><span class="step-num">7</span>Propeller</button>
+          </div>
+
+          <div class="canvas-box" style="height:365px;">
+            <canvas id="engineCanvas"></canvas>
+          </div>
+
+          <div class="quick-comp-bar" id="quickCompBar"></div>
+
+          <div class="info-banner" id="inspectorBanner">
+            <strong id="inspTitle">Stage 1: Air Intake</strong>
+            <div id="inspDesc" style="margin-top:0.2rem;"></div>
+            <div class="inspector-grid" id="inspStats"></div>
+          </div>
+
+          <!-- Live Telemetry KPI Bar -->
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Core Speed (Ng)</div><div class="kpi-val" style="color:var(--cyan);" id="kNg">98.0%</div><div class="kpi-sub" id="kNgRpm">35,280 RPM</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pwr Turb (Npt)</div><div class="kpi-val" style="color:var(--amber);" id="kNpt">25,000</div><div class="kpi-sub" id="kRatio">Gear 15.0:1</div></div>
+            <div class="kpi-card"><div class="kpi-label">Prop Speed (Np)</div><div class="kpi-val" style="color:var(--emerald);" id="kNp">1,667</div><div class="kpi-sub" id="kTipM">Tip M: 0.72</div></div>
+            <div class="kpi-card"><div class="kpi-label">Shaft Power</div><div class="kpi-val" style="color:var(--cyan);" id="kShp">1,450 SHP</div><div class="kpi-sub" id="kKw">1,081 kW</div></div>
+            <div class="kpi-card"><div class="kpi-label">Equiv. Power</div><div class="kpi-val" id="kEshp">1,540 ESHP</div><div class="kpi-sub" id="kTorque">4,560 ft-lb</div></div>
+            <div class="kpi-card"><div class="kpi-label">Prop Thrust</div><div class="kpi-val" style="color:var(--emerald);" id="kFprop">18.2 kN</div><div class="kpi-sub" id="kFjet">Jet: 1.8 kN</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Thrust</div><div class="kpi-val" id="kFtot">20.0 kN</div><div class="kpi-sub" id="kAirflow">Air: 5.8 kg/s</div></div>
+            <div class="kpi-card"><div class="kpi-label">ITT (°C)</div><div class="kpi-val" style="color:var(--orange);" id="kItt">740 °C</div><div class="kpi-sub" id="kSfc">BSFC / ESFC</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Alpha/Beta Quadrant + Controls + Blade Twist -->
+      <div style="display:flex;flex-direction:column;gap:0.9rem;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Alpha / Beta Power Lever Quadrant</div>
+            <span class="badge badge-emerald" id="quadBadge">ALPHA (FLIGHT)</span>
+          </div>
+
+          <div class="quadrant-box">
+            <div class="quadrant-zones">
+              <div class="qz-rev" title="Reverse Thrust"></div>
+              <div class="qz-beta" title="Beta / Ground Taxi"></div>
+              <div class="qz-alpha" title="Alpha / In-Flight CSU"></div>
+            </div>
+            <input type="range" id="slPowerLever" min="-40" max="100" step="1" value="95">
+            <div class="quadrant-labels">
+              <span style="color:var(--rose);">MAX REV (-40)</span>
+              <span style="color:var(--amber);">GND IDLE (-10)</span>
+              <span style="color:var(--cyan);">FLT IDLE (0)</span>
+              <span style="color:var(--emerald);">MAX T/O (100)</span>
+            </div>
+            <div class="quadrant-detents">
+              <button class="btn btn-rose" data-lever="-38">Max Rev</button>
+              <button class="btn btn-amber" data-lever="-12">Beta Taxi</button>
+              <button class="btn" data-lever="0">Flight Idle</button>
+              <button class="btn" data-lever="75">Cruise</button>
+              <button class="btn" data-lever="100">Max T/O</button>
+            </div>
+          </div>
+
+          <div class="control-header"><span class="control-label">CSU Flyweight Governor Mode</span><span class="badge" id="csuBadge">ON-SPEED</span></div>
+          <div class="toggle-row">
+            <button class="btn active" id="btnCsuAuto">Auto Constant-Speed</button>
+            <button class="btn" id="btnCsuManual">Manual Pitch Override</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header"><span class="control-label">Target Prop RPM (Np)</span><span class="control-val" id="vTargetNp">1,667 RPM</span></div>
+            <input type="range" id="slTargetNp" min="1100" max="2100" step="10" value="1667">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span class="control-label">Gearbox Ratio (R)</span><span class="control-val" id="vGear">15.0 : 1</span></div>
+            <input type="range" id="slGear" min="8" max="20" step="0.5" value="15">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span class="control-label">Airspeed (KTAS)</span><span class="control-val" id="vTas">90 kt</span></div>
+            <input type="range" id="slTas" min="0" max="450" step="5" value="90">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span class="control-label">Altitude (ft) / OAT Dev</span><span class="control-val" id="vAltOat">0 ft | ISA+0°C</span></div>
+            <div style="display:flex;gap:0.4rem;">
+              <input type="range" id="slAlt" min="0" max="30000" step="500" value="0">
+              <input type="range" id="slOat" min="-15" max="30" step="1" value="0">
+            </div>
+          </div>
+          <div class="control-group" style="margin-bottom:0;">
+            <div class="control-header"><span class="control-label">Propeller Pitch Angle (β at 75% R)</span><span class="control-val" id="vPitch">22.0°</span></div>
+            <input type="range" id="slPitch" min="-15" max="85" step="0.5" value="22">
+          </div>
+        </div>
+
+        <!-- Blade Twist (Washout) & Velocity Triangle Inset -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Blade Twist (Washout) &amp; Velocity Triangle</div>
+            <span class="badge" id="vStationBadge">r/R = 75%</span>
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span class="control-label">Radial Station (20% Root → 100% Tip)</span><span class="control-val" id="vStation">75% R</span></div>
+            <input type="range" id="slStation" min="20" max="100" step="5" value="75">
+          </div>
+          <div class="canvas-box" style="height:195px;">
+            <canvas id="bladeCanvas"></canvas>
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem;display:flex;justify-content:space-between;font-family:var(--font-mono);">
+            <span id="bGeom">Geom: 2.1m</span>
+            <span id="bEff">Eff: 1.7m</span>
+            <span id="bSlip" style="color:var(--amber);">Slip: 19%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: BRAYTON (T-s), REAL-GAS & INSTALLATION LOSSES ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <div class="grid-2" style="margin-bottom:0.9rem;">
+      <!-- T-s Diagram + Real-Gas Toggle + Efficiencies -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Non-Ideal Brayton Cycle (T-s Diagram)</div>
+          <span class="badge">DASHED: IDEAL • SOLID: ACTUAL</span>
+        </div>
+
+        <div class="toggle-row">
+          <button class="btn active" id="btnRealGas">Real-Gas Variable γ, cp (γc=1.4, γt=1.33, +f)</button>
+          <button class="btn" id="btnColdAir">Cold-Air Standard (γ=1.4, cp=1005)</button>
+        </div>
+
+        <div class="canvas-box" style="height:265px;">
+          <canvas id="tsCanvas"></canvas>
+        </div>
+
+        <div class="inspector-grid" id="gasDeltaStats" style="margin-bottom:0.65rem;"></div>
+
+        <div class="grid-2" style="gap:0.55rem;">
+          <div class="control-group" style="margin:0;">
+            <div class="control-header"><span class="control-label">Pressure Ratio (πc)</span><span class="control-val" id="vPrc">12.0</span></div>
+            <input type="range" id="slPrc" min="6" max="18" step="0.5" value="12">
+          </div>
+          <div class="control-group" style="margin:0;">
+            <div class="control-header"><span class="control-label">Combustor ΔPb (%)</span><span class="control-val" id="vDpb">4.0%</span></div>
+            <input type="range" id="slDpb" min="0" max="8" step="0.5" value="4">
+          </div>
+          <div class="control-group" style="margin:0;">
+            <div class="control-header"><span class="control-label">Compressor ηc</span><span class="control-val" id="vEtaC">0.84</span></div>
+            <input type="range" id="slEtaC" min="0.70" max="0.92" step="0.01" value="0.84">
+          </div>
+          <div class="control-group" style="margin:0;">
+            <div class="control-header"><span class="control-label">Turbine ηt</span><span class="control-val" id="vEtaT">0.87</span></div>
+            <input type="range" id="slEtaT" min="0.75" max="0.94" step="0.01" value="0.87">
+          </div>
+          <div class="control-group" style="margin:0;grid-column:1 / -1;">
+            <div class="control-header"><span class="control-label">Gearbox Mechanical Efficiency (ηg)</span><span class="control-val" id="vEtaG">0.980</span></div>
+            <input type="range" id="slEtaG" min="0.94" max="0.995" step="0.005" value="0.98">
+          </div>
+        </div>
+      </div>
+
+      <!-- Installation Losses + Station Table + ESHP -->
+      <div style="display:flex;flex-direction:column;gap:0.9rem;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Installation Losses (Ram Recovery, Bleed Air &amp; IPS)</div>
+            <span class="badge badge-amber" id="instPenBadge">SHP Penalty: -0%</span>
+          </div>
+          <div class="grid-2" style="gap:0.6rem;">
+            <div class="control-group" style="margin:0;">
+              <div class="control-header"><span class="control-label">Intake Ram Recovery (ηd)</span><span class="control-val" id="vEtaD">0.98</span></div>
+              <input type="range" id="slEtaD" min="0.85" max="1.00" step="0.01" value="0.98">
+            </div>
+            <div class="control-group" style="margin:0;">
+              <div class="control-header"><span class="control-label">Cabin/Anti-Ice Bleed Air (%)</span><span class="control-val" id="vBleed">0.0%</span></div>
+              <input type="range" id="slBleed" min="0" max="12" step="0.5" value="0">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.55rem;gap:0.5rem;">
+            <button class="btn" id="btnIps">Inertial Particle Separator (IPS): OFF</button>
+            <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--orange);" id="vIttPen">ITT Rise: +0 °C</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Station-by-Station Thermodynamic State (0 → 5)</div>
+            <span class="badge">LIVE CYCLE</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Station</th><th>T0 (K)</th><th>T0 (°C)</th><th>P0 (kPa)</th><th>Vel (m/s)</th></tr>
+            </thead>
+            <tbody id="stationTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">ESHP, BSFC &amp; ESFC Analytical Formulas</div>
+            <span class="badge badge-emerald">LIVE DERIVATION</span>
+          </div>
+          <div class="formula-box">
+            <div>In-Flight: ESHP = SHP + (Fj·V0) / (550·ηp) = <span class="hl" id="fEshpFlight">1,540 ESHP</span></div>
+            <div style="margin-top:0.2rem;">Static (SL): ESHP ≈ SHP + Fj(lbf) / 2.5 = <span class="hl" id="fEshpStatic">1,612 ESHP</span></div>
+            <div style="margin-top:0.2rem;">BSFC = mf / SHP = <span class="hl-a" id="fBsfc">0.235 kg/SHP·h</span> &nbsp;|&nbsp; ESFC = mf / ESHP = <span class="hl" id="fEsfc">0.221 kg/ESHP·h</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Real-Time Telemetry Strip Chart</div>
+          <span class="badge">LIVE SCROLLING</span>
+        </div>
+        <div class="canvas-box" style="height:230px;"><canvas id="telemetryCanvas"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Sankey Energy Conversion Flow (100% Fuel Energy)</div>
+          <span class="badge">THERMODYNAMIC BALANCE</span>
+        </div>
+        <div class="canvas-box" style="height:230px;"><canvas id="sankeyCanvas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: PROPELLER THEORY, OPTIMIZATION & FLIGHT ENVELOPE ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <!-- Actuator Disk Theory & CT/CP Lab -->
+    <div class="panel" style="margin-bottom:0.9rem;">
+      <div class="panel-header">
+        <div class="panel-title">Actuator Disk (Momentum) Theory &amp; Dimensionless Coefficients (CT, CP) Lab</div>
+        <span class="badge badge-emerald" id="adEtaBadge">ηp_ideal = 88.9%</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="canvas-box" style="height:245px;"><canvas id="actuatorCanvas"></canvas></div>
+          <div class="formula-box" style="margin-top:0.55rem;margin-bottom:0;">
+            <div>ηp_ideal = 2 / (1 + Ve/V0) &nbsp;|&nbsp; T = CT·ρ·n²·D⁴ &nbsp;|&nbsp; P = CP·ρ·n³·D⁵ &nbsp;|&nbsp; ηp = J·(CT / CP)</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="grid-2" style="gap:0.55rem;">
+            <div class="control-group" style="margin:0;">
+              <div class="control-header"><span class="control-label">Forward Speed V0 (m/s)</span><span class="control-val" id="vAdV0">120 m/s</span></div>
+              <input type="range" id="slAdV0" min="20" max="220" step="5" value="120">
+            </div>
+            <div class="control-group" style="margin:0;">
+              <div class="control-header"><span class="control-label">Slipstream Ratio (Ve / V0)</span><span class="control-val" id="vAdRatio">1.25</span></div>
+              <input type="range" id="slAdRatio" min="1.05" max="2.50" step="0.05" value="1.25">
+            </div>
+            <div class="control-group" style="margin:0;">
+              <div class="control-header"><span class="control-label">Propeller Diameter D (m)</span><span class="control-val" id="vAdD">2.80 m</span></div>
+              <input type="range" id="slAdD" min="1.6" max="4.2" step="0.1" value="2.8">
+            </div>
+            <div class="control-group" style="margin:0;">
+              <div class="control-header"><span class="control-label">Air Density ρ (kg/m³)</span><span class="control-val" id="vAdRho">1.225</span></div>
+              <input type="range" id="slAdRho" min="0.45" max="1.225" step="0.025" value="1.225">
+            </div>
+            <div class="control-group" style="margin:0;grid-column:1 / -1;">
+              <div class="control-header"><span class="control-label">Rotational Speed n (rev/s)</span><span class="control-val" id="vAdN">26.0 rev/s (1,560 RPM)</span></div>
+              <input type="range" id="slAdN" min="15" max="40" step="0.5" value="26">
+            </div>
+          </div>
+
+          <div class="inspector-grid" style="margin-top:0.65rem;" id="adReadouts"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:0.9rem;">
+      <!-- Optimum Work Split Lab -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Optimum Energy Split Lab (Propeller vs. Exhaust Jet)</div>
+          <span class="badge badge-emerald" id="optBadge">Ve_opt = 148 m/s</span>
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-label">Power Turbine Work Split α (0% Turbojet → 100% Pure Shaft)</span>
+            <span class="control-val" id="vAlpha">85%</span>
+          </div>
+          <input type="range" id="slAlpha" min="0" max="100" step="1" value="85">
+        </div>
+        <div class="canvas-box" style="height:235px;"><canvas id="workSplitCanvas"></canvas></div>
+        <div class="info-banner" style="margin-top:0.55rem;">
+          <strong>Analytical Optimum:</strong> Maximum total thrust occurs when exhaust velocity <code>Ve = V0 / (ηp · ηt · ηg)</code>. Extracting 100% energy drops Ve below V0 (causing ram drag).
+        </div>
+      </div>
+
+      <!-- Flat-Rating Flight Envelope -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Flat-Rating Flight Envelope (Torque vs. ITT Limited)</div>
+          <span class="badge badge-amber" id="flatBadge">TORQUE-LIMITED</span>
+        </div>
+        <div class="canvas-box" style="height:275px;"><canvas id="flatRateCanvas"></canvas></div>
+        <div class="info-banner" style="margin-top:0.55rem;">
+          <strong>Flat-Rating Physics:</strong> Below Critical Altitude, gearbox torque caps max SHP. Above the critical corner point—or on hot days—lower density forces fuel reduction to respect the <strong>ITT Redline</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Propulsive Efficiency: Turboprop vs. Turbofan vs. Turbojet</div>
+          <span class="badge" id="machCompBadge">Live Mach: 0.14</span>
+        </div>
+        <div class="canvas-box" style="height:245px;"><canvas id="machCompCanvas"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Fixed-Pitch vs. Variable-Pitch Propeller (ηp vs. J)</div>
+          <div style="display:flex;gap:0.3rem;">
+            <button class="btn" id="btnCompFeather">Test Feather</button>
+            <button class="btn" id="btnCompReverse">Test Reverse</button>
+          </div>
+        </div>
+        <div class="canvas-box" style="height:245px;"><canvas id="jCurveCanvas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: FAULTS, CHOKED MATCHING, MULTI-ENGINE & GEARBOX ==================== -->
+  <section id="tab-4" class="tab-panel">
+    <!-- In-Flight Fault Simulator -->
+    <div class="panel" style="margin-bottom:0.9rem;">
+      <div class="panel-header">
+        <div class="panel-title">In-Flight Fault &amp; Safety Mode Simulator</div>
+        <span class="badge badge-emerald" id="faultStatusBadge">NORMAL OPERATION</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.7rem;">
+        <button class="btn active" data-fault="normal">1. Normal Operation</button>
+        <button class="btn btn-rose" data-fault="windmill">2. Flameout — Unfeathered (Windmilling)</button>
+        <button class="btn" data-fault="autofeather">3. Auto-Feather &amp; NTS Active</button>
+        <button class="btn btn-rose" data-fault="surge">4. Compressor Surge / Stall</button>
+        <button class="btn btn-rose" data-fault="hotstart">5. Hot Start / ITT Over-Temp</button>
+      </div>
+      <div class="grid-2">
+        <div class="canvas-box" style="height:210px;"><canvas id="faultCanvas"></canvas></div>
+        <div>
+          <div class="info-banner" id="faultInfoBox" style="margin-top:0;"></div>
+          <div class="inspector-grid" style="margin-top:0.6rem;" id="faultMetrics"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:0.9rem;">
+      <!-- Choked Nozzle Matching Visualizer -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Gas Generator–Power Turbine Matching (Choked Nozzle)</div>
+          <span class="badge badge-emerald" id="chokeBadge">CHOKED (M_NGV = 1.00)</span>
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-label">Power Turbine Expansion Ratio (P04 / P05)</span>
+            <span class="control-val" id="vPtPr">2.40 (Critical ≈ 1.85)</span>
+          </div>
+          <input type="range" id="slPtPr" min="1.10" max="3.50" step="0.05" value="2.40">
+        </div>
+        <div class="canvas-box" style="height:225px;"><canvas id="chokeCanvas"></canvas></div>
+        <div class="info-banner" style="margin-top:0.55rem;">
+          <strong>Aerodynamic Decoupling:</strong> Once <code>M_NGV = 1.0</code> (choked), pressure waves from downstream propeller pitch/load changes cannot propagate upstream at sonic speed, locking and stabilizing the gas generator operating line.
+        </div>
+      </div>
+
+      <!-- Multi-Engine Critical Engine & VMC Visualizer -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Multi-Engine Critical Engine, VMC &amp; Left-Turning Tendencies</div>
+          <span class="badge badge-amber" id="critBadge">LEFT ENGINE CRITICAL</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.55rem;">
+          <button class="btn active" id="btnMeConv">Conventional (Both CW)</button>
+          <button class="btn" id="btnMeCounter">Counter-Rotating</button>
+          <button class="btn active" id="btnMeAoa">High AoA (P-Factor ON)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.55rem;">
+          <button class="btn active" data-engout="both">Both Running</button>
+          <button class="btn btn-rose" data-engout="left">Left Engine Failed</button>
+          <button class="btn btn-amber" data-engout="right">Right Engine Failed</button>
+        </div>
+        <div class="canvas-box" style="height:225px;"><canvas id="multiEngCanvas"></canvas></div>
+        <div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.5rem;">
+          <strong>4 Left-Turning Tendencies:</strong> (1) <em>P-Factor</em> (descending blade higher AoA), (2) <em>Spiraling Slipstream</em> (hits left vertical fin), (3) <em>Torque Reaction</em> (equal/opposite roll), (4) <em>Gyroscopic Precession</em> (90° phase lag during pitch).
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Planetary Reduction Gearbox -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Planetary Reduction Gearbox Visualizer</div>
+          <span class="badge" id="gbRatioBadge">15.0 : 1</span>
+        </div>
+        <div class="canvas-box" style="height:255px;"><canvas id="gearboxCanvas"></canvas></div>
+      </div>
+
+      <!-- Free Power Turbine vs Single-Shaft -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Free Power Turbine vs. Single-Shaft (Direct-Drive)</div>
+          <span class="badge">ARCHITECTURE COMPARISON</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Criterion</th><th>Free Power Turbine</th><th>Single-Shaft (Direct-Drive)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Shaft Coupling</td><td>Aerodynamic only (2 independent shafts)</td><td>Rigid mechanical shaft + gearbox</td></tr>
+            <tr><td>Starting Load</td><td style="color:var(--emerald);">Low (starter cranks gas generator only)</td><td style="color:var(--amber);">High (cranks core + gearbox + prop)</td></tr>
+            <tr><td>Windmilling Drag</td><td style="color:var(--emerald);">Lower (core doesn't resist prop)</td><td style="color:var(--rose);">Severe (prop cranks compressor)</td></tr>
+            <tr><td>Throttle Response</td><td>Slight spool-up lag (core inertia)</td><td style="color:var(--emerald);">Instantaneous power response</td></tr>
+            <tr><td>Beta-Range Braking</td><td>Good (requires spool-up for full rev)</td><td style="color:var(--emerald);">Immediate, crisp ground braking</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: 25-QUESTION TECHNICAL MASTERY BANK ==================== -->
+  <section id="tab-5" class="tab-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">25-Question Technical Mastery &amp; Propulsion Problem Bank</div>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <span class="badge badge-emerald" id="quizScoreBadge">Score: 0 / 25</span>
+          <button class="btn" id="btnResetQuiz">Reset Bank</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="quizFilters">
+        <button class="btn active" data-cat="all">All (25)</button>
+        <button class="btn" data-cat="thermo">1. Thermo &amp; Real-Gas (5)</button>
+        <button class="btn" data-cat="aero">2. Propeller &amp; Actuator Disk (5)</button>
+        <button class="btn" data-cat="ctrl">3. Alpha/Beta &amp; CSU (5)</button>
+        <button class="btn" data-cat="opt">4. Optimization &amp; Flat-Rating (5)</button>
+        <button class="btn" data-cat="sys">5. Faults, Matching &amp; Multi-Engine (5)</button>
+      </div>
+
+      <div id="quizContainer"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. SIMULATION STATE & THERMODYNAMIC / AERODYNAMIC PHYSICS ENGINE
+     ========================================================================= */
+  const sim = {
+    powerLever: 95,     // -40 (Max Rev) to 0 (Flt Idle) to 100 (Max T/O)
+    targetNp: 1667,     // Target Prop RPM
+    gearRatio: 15.0,    // 8 - 20
+    tasKt: 90,          // 0 - 450
+    altFt: 0,           // 0 - 30000
+    oatDev: 0,          // -15 to +30 C
+    csuMode: 'auto',    // 'auto' | 'manual'
+    pitchDeg: 22.0,     // -15 to 85 deg
+    radialPct: 75,      // 20 to 100 % R
+    propDiam: 2.8,      // m
+
+    // Tab 2: Real-Gas & Installation Losses
+    realGas: true,
+    etaC: 0.84, etaT: 0.87, etaG: 0.98, dpbPct: 4.0, prcDesign: 12.0,
+    etaD: 0.98, bleedPct: 0.0, ipsOn: false,
+
+    // Tab 3: Actuator Disk & Work Split
+    adV0: 120, adRatio: 1.25, adD: 2.8, adRho: 1.225, adN: 26.0,
+    workSplitAlpha: 85,
+
+    // Tab 4: Faults, Choked Matching, Multi-Engine
+    fault: 'normal',
+    ptPr: 2.40,
+    meCounter: false, meHighAoa: true, meEngOut: 'both',
+
+    // Stepper & Inspector
+    activeStage: 0, selectedComp: null, autoPlay: false, autoPlayTimer: 0,
+
+    // Computed Outputs
+    rho: 1.225, a0: 340.3, V0: 46.3, mach: 0.136,
+    ngPct: 98, ngRpm: 35280, nptRpm: 25000, npRpm: 1667,
+    csuState: 'ON-SPEED', quadRange: 'ALPHA (FLIGHT)',
+    ma: 5.8, mfKgS: 0.095, mfKgH: 342,
+    shaftKw: 1080, shaftShp: 1448, eshpFlight: 1540, eshpStatic: 1610,
+    bsfc: 0.236, esfc: 0.222,
+    torquePct: 92, torqueFtLb: 4560, torqueNm: 6180,
+    ittC: 740,
+    fPropKn: 18.2, fJetKn: 1.8, fTotKn: 20.0,
+    etaProp: 0.80, tipMach: 0.72, aoaDeg: 7.2, J: 0.59,
+    realVsCold: { dShp: 0, dEta: 0, dItt: 0 },
+    instPenalty: { shpPct: 0, ittRise: 0 },
+    stations: [],
+    energy: { propThrust: 28, jetThrust: 4, gbLoss: 1, propLoss: 7, thermLoss: 60 },
+    history: { np: [], ng: [], kw: [], fTot: [], mf: [] }
+  };
+
+  function runCycle(useRealGas, etaD_in, bleed_in, ips_in) {
+    const altM = sim.altFt * 0.3048;
+    const T_isa = Math.max(216.65, 288.15 - 0.0065 * altM);
+    const T0 = T_isa + sim.oatDev;
+    const P0_kPa = 101.325 * Math.pow(T_isa / 288.15, 5.2559);
+    const rho = (P0_kPa * 1000) / (287.05 * T0);
+    const a0 = Math.sqrt(1.4 * 287.05 * T0);
+    const V0 = sim.tasKt * 0.514444;
+    const mach = V0 / a0;
+
+    // Power lever to effective throttle (0.25 to 1.05)
+    let thrFrac = sim.powerLever >= 0
+      ? 0.35 + (sim.powerLever / 100) * 0.65
+      : 0.35 + (Math.abs(sim.powerLever) / 40) * 0.45; // Reverse adds power!
+
+    let ngPct = 52 + 48 * Math.pow(thrFrac, 0.85);
+    if (sim.fault === 'windmill' || sim.fault === 'autofeather') ngPct = 12;
+    else if (sim.fault === 'hotstart') ngPct = 34;
+    else if (sim.fault === 'surge') ngPct = Math.max(60, ngPct - 12);
+
+    const cpC = 1005, gamC = 1.4, kC = (gamC - 1) / gamC;
+    const cpH = useRealGas ? 1148 : 1005;
+    const gamH = useRealGas ? 1.333 : 1.4;
+    const kH = (gamH - 1) / gamH;
+
+    // Station 1: Intake (Ram recovery + IPS penalty)
+    const effEtaD = Math.max(0.80, etaD_in - (ips_in ? 0.035 : 0));
+    const T01 = T0 * (1 + 0.2 * mach * mach);
+    const P01 = P0_kPa * Math.pow(1 + 0.2 * effEtaD * mach * mach, 3.5) * (ips_in ? 0.965 : 0.99);
+    const V1 = Math.max(18, V0 * 0.85);
+
+    // Station 2: Compressor
+    const prc = Math.max(1.2, 1 + (sim.prcDesign - 1) * Math.pow(ngPct / 100, 2.0));
+    const P02 = P01 * prc;
+    const T02s = T01 * Math.pow(prc, kC);
+    const T02 = T01 + (T02s - T01) / sim.etaC;
+    const V2 = 85 + 35 * (ngPct / 100);
+
+    // Mass Airflow
+    let ma = 5.8 * (rho / 1.225) * Math.pow(ngPct / 100, 1.3) * (1 + 0.14 * mach) * (ips_in ? 0.97 : 1.0);
+    if (sim.fault === 'surge') ma *= 0.65;
+    if (sim.fault === 'windmill' || sim.fault === 'autofeather') ma = 0.8 * (rho / 1.225);
+    ma = Math.max(0.3, ma);
+
+    // Bleed Air Extraction (mass flow lost before combustor)
+    const maCore = ma * (1 - bleed_in / 100);
+
+    // Station 3: Combustor
+    const P03 = P02 * (1 - sim.dpbPct / 100);
+    let T03 = T02 + (540 + 520 * thrFrac) + bleed_in * 5.5 + (ips_in ? 18 : 0);
+    if (sim.fault === 'windmill' || sim.fault === 'autofeather') T03 = T02 + 5;
+    else if (sim.fault === 'hotstart') T03 = 1480;
+    else if (sim.fault === 'surge') T03 = Math.min(1560, T03 + 180);
+
+    const Lhv = 43.0e6;
+    const f = (sim.fault === 'windmill' || sim.fault === 'autofeather')
+      ? 0
+      : Math.max(0.002, (cpH * (T03 - T02)) / (Lhv * 0.97));
+    const mfKgS = maCore * f;
+    const maHot = useRealGas ? maCore * (1 + f) : maCore;
+    const V3 = 125 + 25 * (ngPct / 100);
+
+    // Station 4: Gas Generator Turbine Exit (ITT)
+    const wCompTotal = ma * cpC * (T02 - T01);
+    const T04 = Math.max(T02 + 20, T03 - wCompTotal / (maHot * cpH));
+    const T04s = T03 - (T03 - T04) / sim.etaT;
+    const prGGT = Math.pow(Math.max(1.01, T03 / Math.max(250, T04s)), 1 / kH);
+    const P04 = Math.max(P0_kPa * 1.08, P03 / prGGT);
+    const V4 = 195;
+
+    // Station 4.5: Power Turbine Exit & Station 5: Exhaust Nozzle
+    const availPR = Math.max(1.02, P04 / (P0_kPa * 1.02));
+    const T05s = T04 / Math.pow(availPR, kH);
+    const availWork = Math.max(0, cpH * (T04 - T05s) * sim.etaT);
+    const alpha = sim.workSplitAlpha / 100;
+    const wPT = (sim.fault === 'windmill' || sim.fault === 'autofeather') ? 0 : availWork * alpha;
+    const T045 = Math.max(T0 + 35, T04 - wPT / cpH);
+    const P045 = Math.max(P0_kPa * 1.01, P04 / Math.pow(availPR, alpha));
+    const T05 = T045;
+    const P05 = P0_kPa;
+    const remWork = Math.max(0, availWork * (1 - alpha));
+    const Ve = (sim.fault === 'windmill' || sim.fault === 'autofeather')
+      ? V0 * 0.9
+      : Math.max(V0 + 10, Math.sqrt(2 * remWork + V0 * V0 * 0.25));
+
+    const rawShaftW = maHot * wPT * sim.etaG;
+    const fuelW = Math.max(1, mfKgS * Lhv);
+    const etaTh = (rawShaftW / fuelW) * 100;
+
+    return {
+      T0, P0_kPa, rho, a0, V0, mach, ngPct, ma, mfKgS, rawShaftW, etaTh,
+      ittC: T04 - 273.15, Ve,
+      stations: [
+        { name: '0: Ambient',     T: T0,   Ts: T0,   P: P0_kPa, V: V0 },
+        { name: '1: Intake',      T: T01,  Ts: T01,  P: P01,    V: V1 },
+        { name: '2: Comp Exit',   T: T02,  Ts: T02s, P: P02,    V: V2 },
+        { name: '3: Comb (TIT)',  T: T03,  Ts: T03,  P: P03,    V: V3 },
+        { name: '4: GGT (ITT)',   T: T04,  Ts: T04s, P: P04,    V: V4 },
+        { name: '4.5: PT Exit',   T: T045, Ts: T05s, P: P045,   V: 140 },
+        { name: '5: Exhaust',     T: T05,  Ts: T05s, P: P05,    V: Ve }
+      ]
+    };
+  }
+
+  function updatePhysics() {
+    const cur = runCycle(sim.realGas, sim.etaD, sim.bleedPct, sim.ipsOn);
+    const cold = runCycle(false, sim.etaD, sim.bleedPct, sim.ipsOn);
+    const clean = runCycle(sim.realGas, 1.0, 0, false);
+
+    sim.rho = cur.rho; sim.a0 = cur.a0; sim.V0 = cur.V0; sim.mach = cur.mach;
+    sim.ngPct = cur.ngPct; sim.ngRpm = cur.ngPct * 360;
+    sim.ma = cur.ma; sim.mfKgS = cur.mfKgS; sim.mfKgH = cur.mfKgS * 3600;
+    sim.ittC = cur.ittC; sim.stations = cur.stations;
+
+    const maxFlatW = 1500 * 745.7;
+    const shaftW = Math.min(maxFlatW, Math.max(0, cur.rawShaftW));
+    sim.shaftKw = shaftW / 1000;
+    sim.shaftShp = shaftW / 745.7;
+
+    // Real-Gas vs Cold-Air Deltas
+    sim.realVsCold = {
+      dShp: (cur.rawShaftW - cold.rawShaftW) / 745.7,
+      dEta: cur.etaTh - cold.etaTh,
+      dItt: cur.ittC - cold.ittC
+    };
+    sim.instPenalty = {
+      shpPct: clean.rawShaftW > 100 ? ((cur.rawShaftW - clean.rawShaftW) / clean.rawShaftW) * 100 : 0,
+      ittRise: cur.ittC - clean.ittC
+    };
+
+    // Alpha vs Beta Range & CSU Logic
+    const inBeta = sim.powerLever < 0;
+    sim.quadRange = sim.powerLever < -18 ? 'REVERSE (BETA)' : (inBeta ? 'BETA (GROUND)' : 'ALPHA (FLIGHT)');
+
+    const targetNpt = sim.targetNp * sim.gearRatio;
+    if (sim.fault === 'windmill') {
+      sim.nptRpm = Math.max(4000, sim.V0 * 165);
+      sim.pitchDeg = 16;
+      sim.csuState = 'UNDERSPEED';
+    } else if (sim.fault === 'autofeather') {
+      sim.nptRpm = 600;
+      sim.pitchDeg = 85;
+      sim.csuState = 'FEATHERED';
+    } else if (inBeta) {
+      // Beta range: Power lever directly commands blade pitch (-15 to +10 deg)
+      sim.pitchDeg = 10 + (sim.powerLever / 40) * 25;
+      sim.nptRpm = targetNpt * (0.72 + (Math.abs(sim.powerLever) / 40) * 0.25);
+      sim.csuState = 'BETA DIRECT PITCH';
+    } else if (sim.csuMode === 'auto') {
+      sim.nptRpm = targetNpt;
+      const phiDeg = Math.atan2(sim.V0, Math.max(1, 0.75 * Math.PI * sim.propDiam * (sim.targetNp / 60))) * 180 / Math.PI;
+      const desiredPitch = Math.max(10, Math.min(62, phiDeg + 7.2));
+      const diff = desiredPitch - sim.pitchDeg;
+      sim.csuState = Math.abs(diff) < 0.8 ? 'ON-SPEED' : (diff > 0 ? 'OVERSPEED (Coarsen)' : 'UNDERSPEED (Fine)');
+      sim.pitchDeg = desiredPitch;
+    } else {
+      const load = Math.max(0.45, Math.min(1.4, (sim.pitchDeg + 18) / 40));
+      sim.nptRpm = Math.max(5000, Math.min(32000, targetNpt * ((0.35 + sim.powerLever * 0.0065) / load) * (1 + sim.V0 / 600)));
+      sim.csuState = 'MANUAL OVERRIDE';
+    }
+
+    sim.npRpm = sim.nptRpm / sim.gearRatio;
+    const n = sim.npRpm / 60;
+    const omegaP = 2 * Math.PI * n;
+    sim.torqueNm = omegaP > 1 ? shaftW / omegaP : 0;
+    sim.torqueFtLb = sim.torqueNm * 0.737562;
+    sim.torquePct = (sim.shaftShp / 1500) * 100;
+
+    // Propeller Aerodynamics
+    const D = sim.propDiam;
+    const VtipRot = Math.PI * D * n;
+    sim.tipMach = Math.sqrt(VtipRot * VtipRot + sim.V0 * sim.V0) / sim.a0;
+    sim.J = n > 0.1 ? sim.V0 / (n * D) : 0;
+    const phiDeg = Math.atan2(sim.V0, Math.max(1, 0.75 * Math.PI * D * n)) * 180 / Math.PI;
+    sim.aoaDeg = sim.pitchDeg - phiDeg;
+
+    const compPen = sim.tipMach > 0.85 ? Math.max(0.45, 1 - 1.8 * (sim.tipMach - 0.85)) : 1.0;
+    let etaP = 0.05, fPropN = 0;
+
+    if (sim.fault === 'windmill') {
+      etaP = 0; fPropN = -0.55 * sim.rho * sim.V0 * sim.V0 * (Math.PI * D * D * 0.12);
+    } else if (sim.pitchDeg > 75 || sim.fault === 'autofeather') {
+      etaP = 0.02; fPropN = -0.05 * sim.rho * sim.V0 * sim.V0 * 0.15;
+    } else if (sim.pitchDeg < 0) {
+      etaP = 0.35; fPropN = -(shaftW * 0.42) / Math.max(18, sim.V0 + 25);
+    } else {
+      const aoaEff = Math.exp(-Math.pow((sim.aoaDeg - 7.5) / 14, 2));
+      const baseEta = sim.V0 < 5 ? 0.58 : Math.min(0.87, 0.44 + 0.48 * Math.sin(Math.min(Math.PI / 2, sim.J * 0.95)));
+      etaP = Math.max(0.05, Math.min(0.87, baseEta * aoaEff * compPen));
+      const fStatic = Math.pow(2 * sim.rho * (Math.PI * D * D / 4) * Math.pow(shaftW * 0.65, 2), 1 / 3);
+      const fDyn = (shaftW * etaP) / Math.max(22, sim.V0);
+      const blend = Math.min(1, sim.V0 / 45);
+      fPropN = (fStatic * (1 - blend) + fDyn * blend) * aoaEff * compPen;
+    }
+
+    const fJetN = (sim.fault === 'windmill' || sim.fault === 'autofeather') ? 0 : Math.max(0, sim.ma * (cur.Ve - sim.V0));
+    sim.etaProp = etaP;
+    sim.fPropKn = fPropN / 1000;
+    sim.fJetKn = fJetN / 1000;
+    sim.fTotKn = sim.fPropKn + sim.fJetKn;
+
+    // ESHP, BSFC, ESFC
+    const fJetLbf = fJetN * 0.224809;
+    const v0Fps = sim.V0 * 3.28084;
+    sim.eshpStatic = sim.shaftShp + fJetLbf / 2.5;
+    sim.eshpFlight = sim.shaftShp + (fJetLbf * Math.max(50, v0Fps)) / (550 * Math.max(0.25, etaP));
+    sim.bsfc = sim.shaftShp > 10 ? sim.mfKgH / sim.shaftShp : 0;
+    sim.esfc = sim.eshpFlight > 10 ? sim.mfKgH / sim.eshpFlight : 0;
+
+    // Energy Breakdown
+    const fuelW = Math.max(1, sim.mfKgS * 43.0e6);
+    const pProp = Math.min(44, (Math.max(0, fPropN * Math.max(30, sim.V0)) / fuelW) * 100);
+    const pJet = Math.min(14, (Math.max(0, fJetN * Math.max(30, sim.V0)) / fuelW) * 100);
+    const pGb = Math.max(0.5, ((cur.rawShaftW / sim.etaG) * (1 - sim.etaG) / fuelW) * 100);
+    const pPropLoss = Math.min(24, (Math.max(0, shaftW - Math.max(0, fPropN * Math.max(30, sim.V0))) / fuelW) * 100);
+    sim.energy = { propThrust: pProp, jetThrust: pJet, gbLoss: pGb, propLoss: pPropLoss, thermLoss: Math.max(25, 100 - pProp - pJet - pGb - pPropLoss) };
+  }
+
+  /* =========================================================================
+     2. WEB AUDIO SYNTHESIZER
+     ========================================================================= */
+  let audioCtx = null, audioOn = false, oscTurb = null, oscProp = null, gainM = null;
+  function toggleAudio() {
+    const btn = document.getElementById('btnAudio');
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      gainM = audioCtx.createGain(); gainM.gain.value = 0; gainM.connect(audioCtx.destination);
+      oscTurb = audioCtx.createOscillator(); oscTurb.type = 'sine';
+      const gT = audioCtx.createGain(); gT.gain.value = 0.07;
+      oscTurb.connect(gT).connect(gainM); oscTurb.start();
+      oscProp = audioCtx.createOscillator(); oscProp.type = 'sawtooth';
+      const filt = audioCtx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 220;
+      const gP = audioCtx.createGain(); gP.gain.value = 0.15;
+      oscProp.connect(filt).connect(gP).connect(gainM); oscProp.start();
+    }
+    audioOn = !audioOn;
+    if (audioOn) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      gainM.gain.setTargetAtTime(0.32, audioCtx.currentTime, 0.1);
+      btn.textContent = '🔊 Sound On'; btn.classList.add('on');
+    } else {
+      gainM.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+      btn.textContent = '🔇 Sound Off'; btn.classList.remove('on');
+    }
+  }
+  function updateAudio() {
+    if (!audioOn || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    oscProp.frequency.setTargetAtTime(Math.max(25, (sim.npRpm / 60) * 4), t, 0.05);
+    oscTurb.frequency.setTargetAtTime(280 + sim.ngPct * 12, t, 0.05);
+  }
+
+  /* =========================================================================
+     3. METADATA, PRESETS & UI SYNC
+     ========================================================================= */
+  const compMeta = {
+    intake:     { name: 'Air Intake Diffuser', st: 1, mat: 'Al-Li / Composite + Anti-Ice', desc: 'Decelerates ambient air to convert dynamic ram pressure into static pressure with minimal loss.', note: 'Ram recovery (ηd) increases P01 at higher airspeeds; IPS deflectors protect against FOD/ice at a small pressure penalty.' },
+    compressor: { name: 'Axial-Centrifugal Compressor', st: 2, mat: 'Titanium Alloys (Ti-6Al-4V)', desc: 'Compresses intake air across axial + centrifugal stages (πc ≈ 8–16), raising pressure and temperature.', note: 'Driven by the Gas Generator Turbine; protected from surge at low RPM by Bleed Valves & VIGVs.' },
+    combustor:  { name: 'Annular Combustion Chamber', st: 3, mat: 'Nickel Superalloy + TBC', desc: 'Continuously burns atomized aviation fuel at near-constant pressure (4–5% ΔPb loss).', note: 'Only ~25% of airflow participates in primary combustion; ~75% dilutes and cools the liner.' },
+    ggturbine:  { name: 'Gas Generator Turbine (HPT)', st: 4, mat: 'Single-Crystal Ni Superalloy', desc: 'Expands hot gas to extract exact work required to drive the compressor via the Cyan inner shaft.', note: 'Exit temperature is measured as ITT (Inter-Turbine Temperature), the primary thermal limit.' },
+    pturbine:   { name: 'Free Power Turbine (LPT)', st: 5, mat: 'Directionally Solidified Ni Alloy', desc: 'Aerodynamically driven, mechanically decoupled turbine extracting ~85% of remaining gas energy.', note: 'Choked NGVs (M=1.0) decouple the gas generator from downstream propeller load changes.' },
+    gearbox:    { name: 'Planetary Reduction Gearbox', st: 5, mat: 'Case-Hardened Carburized Steel', desc: 'Steps down high turbine RPM (~25,000) by 10:1–20:1 to safe propeller RPM (~1,600) while multiplying torque.', note: 'Gearbox structural torque limit defines the Flat-Rated SHP ceiling at sea level.' },
+    propeller:  { name: 'Variable-Pitch Propeller', st: 0, mat: 'Composite / Forged Aluminum', desc: 'Twisted airfoil blades accelerate a massive airflow by a small ΔV, producing 85–90% of total thrust.', note: 'Tip Mach must stay < 0.85 to avoid shockwave drag; CSU holds constant RPM in Alpha range.' },
+    exhaust:    { name: 'Exhaust Outlet Nozzle', st: 6, mat: 'Inconel / Stainless Steel', desc: 'Expels spent gases rearward, contributing ~10–15% residual jet thrust.', note: 'Optimal exhaust velocity for max total thrust: Ve = V0 / (ηp · ηt · ηg).' },
+    shafts:     { name: 'Concentric Engine Shafts', st: 4, mat: 'High-Strength Maraging Steel', desc: 'Cyan Gas Generator Shaft links Compressor & HPT; Amber Free Power Shaft links LPT to Gearbox.', note: 'Concentric dual-spool architecture eliminates mechanical coupling between core and propeller.' }
+  };
+
+  const stagesInfo = [
+    { comp: 'intake', title: '1. Air Intake', desc: 'Ambient air enters the diffuser, converting kinetic ram energy into static pressure.' },
+    { comp: 'compressor', title: '2. Air Compression', desc: 'Axial-centrifugal stages compress air to ~12:1 pressure ratio, raising temperature.' },
+    { comp: 'combustor', title: '3. Fuel Combustion', desc: 'Fuel burns continuously at near-constant pressure, spiking temperature to TIT (~1,300 K).' },
+    { comp: 'ggturbine', title: '4. Gas Generator Expansion', desc: 'Hot gas expands through the Gas Generator Turbine to drive the compressor.' },
+    { comp: 'pturbine', title: '5. Free Turbine Power Extraction', desc: 'Remaining gas expands across the Free Power Turbine, converting thermal energy to shaft work.' },
+    { comp: 'gearbox', title: '6. Reduction Gearbox', desc: 'Planetary gears reduce ~25,000 RPM to ~1,667 RPM while multiplying shaft torque by ~14.7×.' },
+    { comp: 'propeller', title: '7. Propeller Thrust Production', desc: 'Variable-pitch blades accelerate a huge mass of air rearward for 85–90% of total thrust.' }
+  ];
+
+  const presets = {
+    takeoff:  { pl: 100, np: 1667, gear: 15, tas: 90,  alt: 0,     oat: 0, csu: 'auto',   pitch: 22 },
+    climb:    { pl: 90,  np: 1600, gear: 15, tas: 170, alt: 10000, oat: 0, csu: 'auto',   pitch: 28 },
+    cruise:   { pl: 78,  np: 1450, gear: 15, tas: 280, alt: 24000, oat: 0, csu: 'auto',   pitch: 38 },
+    approach: { pl: 18,  np: 1667, gear: 15, tas: 95,  alt: 1000,  oat: 0, csu: 'auto',   pitch: 15 },
+    reverse:  { pl: -36, np: 1600, gear: 15, tas: 55,  alt: 0,     oat: 0, csu: 'manual', pitch: -12 },
+    feather:  { pl: 0,   np: 1200, gear: 15, tas: 140, alt: 10000, oat: 0, csu: 'manual', pitch: 84 }
+  };
+
+  function applyPreset(key) {
+    const p = presets[key]; if (!p) return;
+    sim.fault = 'normal';
+    sim.powerLever = p.pl; sim.targetNp = p.np; sim.gearRatio = p.gear;
+    sim.tasKt = p.tas; sim.altFt = p.alt; sim.oatDev = p.oat;
+    sim.csuMode = p.csu; sim.pitchDeg = p.pitch;
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+    document.querySelectorAll('[data-fault]').forEach(b => b.classList.toggle('active', b.dataset.fault === 'normal'));
+    syncControls(); updatePhysics(); updateUI();
+  }
+
+  function syncControls() {
+    document.getElementById('slPowerLever').value = sim.powerLever;
+    document.getElementById('slTargetNp').value = sim.targetNp;
+    document.getElementById('slGear').value = sim.gearRatio;
+    document.getElementById('slTas').value = sim.tasKt;
+    document.getElementById('slAlt').value = sim.altFt;
+    document.getElementById('slOat').value = sim.oatDev;
+    document.getElementById('slPitch').value = sim.pitchDeg;
+    document.getElementById('slPitch').disabled = (sim.csuMode === 'auto' && sim.powerLever >= 0);
+    document.getElementById('btnCsuAuto').classList.toggle('active', sim.csuMode === 'auto');
+    document.getElementById('btnCsuManual').classList.toggle('active', sim.csuMode === 'manual');
+  }
+
+  function updateUI() {
+    // Quadrant & Sliders
+    const qb = document.getElementById('quadBadge');
+    qb.textContent = sim.quadRange;
+    qb.className = 'badge ' + (sim.powerLever < -18 ? 'badge-rose' : (sim.powerLever < 0 ? 'badge-amber' : 'badge-emerald'));
+    document.getElementById('csuBadge').textContent = sim.csuState;
+    document.getElementById('vTargetNp').textContent = Math.round(sim.targetNp).toLocaleString() + ' RPM';
+    document.getElementById('vGear').textContent = sim.gearRatio.toFixed(1) + ' : 1';
+    document.getElementById('vTas').textContent = sim.tasKt + ' kt';
+    document.getElementById('vAltOat').textContent = `${sim.altFt.toLocaleString()} ft | ISA${sim.oatDev >= 0 ? '+' : ''}${sim.oatDev}°C`;
+    document.getElementById('vPitch').textContent = sim.pitchDeg.toFixed(1) + '°';
+    if (sim.csuMode === 'auto' || sim.powerLever < 0) document.getElementById('slPitch').value = sim.pitchDeg;
+    document.getElementById('slPitch').disabled = (sim.csuMode === 'auto' && sim.powerLever >= 0);
+
+    // Warnings
+    document.getElementById('wTipMach').classList.toggle('show', sim.tipMach > 0.85);
+    document.getElementById('wItt').classList.toggle('show', sim.ittC > 850);
+    document.getElementById('wSurge').classList.toggle('show', sim.fault === 'surge');
+    document.getElementById('wWindmill').classList.toggle('show', sim.fault === 'windmill');
+
+    // KPIs
+    document.getElementById('kNg').textContent = sim.ngPct.toFixed(1) + '%';
+    document.getElementById('kNgRpm').textContent = Math.round(sim.ngRpm).toLocaleString() + ' RPM';
+    document.getElementById('kNpt').textContent = Math.round(sim.nptRpm).toLocaleString();
+    document.getElementById('kRatio').textContent = 'Gear ' + sim.gearRatio.toFixed(1) + ':1';
+    document.getElementById('kNp').textContent = Math.round(sim.npRpm).toLocaleString();
+    document.getElementById('kTipM').textContent = 'Tip M: ' + sim.tipMach.toFixed(2);
+    document.getElementById('kShp').textContent = Math.round(sim.shaftShp).toLocaleString() + ' SHP';
+    document.getElementById('kKw').textContent = Math.round(sim.shaftKw).toLocaleString() + ' kW';
+    document.getElementById('kEshp').textContent = Math.round(sim.eshpFlight).toLocaleString() + ' ESHP';
+    document.getElementById('kTorque').textContent = Math.round(sim.torqueFtLb).toLocaleString() + ' ft-lb';
+    document.getElementById('kFprop').textContent = sim.fPropKn.toFixed(1) + ' kN';
+    document.getElementById('kFjet').textContent = `Jet: ${sim.fJetKn.toFixed(1)} kN`;
+    document.getElementById('kFtot').textContent = sim.fTotKn.toFixed(1) + ' kN';
+    document.getElementById('kAirflow').textContent = 'Air: ' + sim.ma.toFixed(2) + ' kg/s';
+    document.getElementById('kItt').textContent = Math.round(sim.ittC) + ' °C';
+    document.getElementById('kSfc').textContent = `ESFC: ${sim.esfc.toFixed(3)}`;
+
+    // Tab 2: Real-Gas Deltas, Installation Losses, Station Table & Formulas
+    document.getElementById('gasDeltaStats').innerHTML = `
+      <div class="insp-stat"><span>Real vs Cold ΔSHP</span>${sim.realVsCold.dShp >= 0 ? '+' : ''}${Math.round(sim.realVsCold.dShp)} SHP</div>
+      <div class="insp-stat"><span>Real vs Cold Δη_th</span>${sim.realVsCold.dEta >= 0 ? '+' : ''}${sim.realVsCold.dEta.toFixed(1)}%</div>
+      <div class="insp-stat"><span>Real vs Cold ΔITT</span>${sim.realVsCold.dItt >= 0 ? '+' : ''}${Math.round(sim.realVsCold.dItt)} °C</div>
+    `;
+    document.getElementById('instPenBadge').textContent = `SHP Penalty: ${sim.instPenalty.shpPct.toFixed(1)}%`;
+    document.getElementById('vIttPen').textContent = `ITT Rise: +${Math.max(0, Math.round(sim.instPenalty.ittRise))} °C`;
+
+    document.getElementById('stationTableBody').innerHTML = sim.stations.map(s =>
+      `<tr><td>${s.name}</td><td class="mono">${Math.round(s.T)}</td><td class="mono">${Math.round(s.T - 273.15)}</td><td class="mono">${s.P.toFixed(1)}</td><td class="mono">${Math.round(s.V)}</td></tr>`
+    ).join('');
+    document.getElementById('fEshpFlight').textContent = Math.round(sim.eshpFlight).toLocaleString() + ' ESHP';
+    document.getElementById('fEshpStatic').textContent = Math.round(sim.eshpStatic).toLocaleString() + ' ESHP';
+    document.getElementById('fBsfc').textContent = sim.bsfc.toFixed(3) + ' kg/SHP·h';
+    document.getElementById('fEsfc').textContent = sim.esfc.toFixed(3) + ' kg/ESHP·h';
+
+    // Tab 3 & 4 Badges
+    document.getElementById('machCompBadge').textContent = 'Live Mach: ' + sim.mach.toFixed(2);
+    document.getElementById('gbRatioBadge').textContent = sim.gearRatio.toFixed(1) + ' : 1';
+    const veOpt = sim.V0 / Math.max(0.25, sim.etaProp * sim.etaT * sim.etaG);
+    document.getElementById('optBadge').textContent = `Ve_opt = ${Math.round(veOpt)} m/s`;
+
+    // Inspector
+    const cKey = sim.selectedComp || stagesInfo[sim.activeStage].comp;
+    const meta = compMeta[cKey];
+    const st = sim.stations[meta.st];
+    document.getElementById('inspTitle').textContent = sim.selectedComp ? `Inspector: ${meta.name}` : stagesInfo[sim.activeStage].title;
+    document.getElementById('inspDesc').innerHTML = `${meta.desc} <br><span style="color:var(--amber);">Engineering Note:</span> ${meta.note}`;
+    document.getElementById('inspStats').innerHTML = `
+      <div class="insp-stat"><span>Material</span>${meta.mat}</div>
+      <div class="insp-stat"><span>Local T0</span>${Math.round(st.T)} K (${Math.round(st.T - 273.15)}°C)</div>
+      <div class="insp-stat"><span>Local P0</span>${st.P.toFixed(1)} kPa</div>
+      <div class="insp-stat"><span>Flow Vel</span>${Math.round(st.V)} m/s</div>
+    `;
+    document.querySelectorAll('.qc-btn').forEach(b => b.classList.toggle('active', b.dataset.comp === cKey));
+    updateFaultPanel();
+    updateActuatorReadouts();
+  }
+
+  /* =========================================================================
+     4. CANVAS HELPER
+     ========================================================================= */
+  function prepCanvas(id) {
+    const c = document.getElementById(id);
+    if (!c) return null;
+    const r = c.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return null;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+
+  /* =========================================================================
+     5. TAB 1 CANVASES: ENGINE CUTAWAY & BLADE TWIST INSET
+     ========================================================================= */
+  const particles = Array.from({ length: 78 }, () => ({
+    x: Math.random(), y: (Math.random() - 0.5) * 0.85, sp: 0.7 + Math.random() * 0.6, ext: Math.random() < 0.36
+  }));
+  let phase = { ng: 0, npt: 0, np: 0, t: 0 };
+  let hitboxes = [];
+
+  function drawEngineCutaway(dt) {
+    const res = prepCanvas('engineCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+
+    phase.t += dt;
+    phase.ng += dt * (sim.ngRpm / 60) * 0.08;
+    phase.npt += dt * (sim.nptRpm / 60) * 0.08;
+    phase.np += dt * (sim.npRpm / 60) * 0.45;
+
+    const cy = h * 0.5;
+    const activeComp = sim.selectedComp || stagesInfo[sim.activeStage].comp;
+    const isHL = id => activeComp === id;
+
+    const xP = w * 0.10, xGb1 = w * 0.14, xGb2 = w * 0.26, xIn1 = w * 0.26, xIn2 = w * 0.34;
+    const xC1 = w * 0.34, xC2 = w * 0.49, xCb1 = w * 0.49, xCb2 = w * 0.63;
+    const xG1 = w * 0.63, xG2 = w * 0.71, xPt1 = w * 0.72, xPt2 = w * 0.81, xEx1 = w * 0.81, xEx2 = w * 0.93;
+
+    hitboxes = [
+      { id: 'propeller', x: xP - 32, y: cy - 120, w: 56, h: 240 },
+      { id: 'gearbox', x: xGb1, y: cy - 48, w: xGb2 - xGb1, h: 96 },
+      { id: 'intake', x: xIn1, y: cy - 62, w: xIn2 - xIn1, h: 124 },
+      { id: 'compressor', x: xC1, y: cy - 56, w: xC2 - xC1, h: 112 },
+      { id: 'combustor', x: xCb1, y: cy - 60, w: xCb2 - xCb1, h: 120 },
+      { id: 'ggturbine', x: xG1, y: cy - 56, w: xG2 - xG1, h: 112 },
+      { id: 'pturbine', x: xPt1, y: cy - 60, w: xPt2 - xPt1, h: 120 },
+      { id: 'exhaust', x: xEx1, y: cy - 52, w: xEx2 - xEx1, h: 104 },
+      { id: 'shafts', x: xGb2, y: cy - 11, w: xPt2 - xGb2, h: 22 }
+    ];
+
+    ctx.strokeStyle = 'rgba(30,45,74,0.32)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    // Nacelle
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xGb1, cy - 40); ctx.lineTo(xIn1, cy - 50); ctx.lineTo(xIn2, cy - 62);
+    ctx.lineTo(xCb1, cy - 52); ctx.lineTo(xCb2, cy - 60); ctx.lineTo(xPt2, cy - 60);
+    ctx.lineTo(xEx2, cy - 34); ctx.lineTo(xEx2, cy + 34); ctx.lineTo(xPt2, cy + 60);
+    ctx.lineTo(xCb2, cy + 60); ctx.lineTo(xCb1, cy + 52); ctx.lineTo(xIn2, cy + 62);
+    ctx.lineTo(xIn1, cy + 50); ctx.lineTo(xGb1, cy + 40); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Gas Path Gradient
+    const gg = ctx.createLinearGradient(xIn1, 0, xEx2, 0);
+    gg.addColorStop(0, 'rgba(56,189,248,0.14)');
+    gg.addColorStop(0.3, 'rgba(14,165,233,0.22)');
+    gg.addColorStop(0.5, sim.fault === 'windmill' || sim.fault === 'autofeather' ? 'rgba(56,189,248,0.16)' : 'rgba(249,115,22,0.38)');
+    gg.addColorStop(1, 'rgba(244,63,94,0.14)');
+    ctx.fillStyle = gg; ctx.fillRect(xIn1, cy - 46, xEx2 - xIn1, 92);
+
+    // Airflow Particles
+    const surgeDir = (sim.fault === 'surge' && Math.sin(phase.t * 14) > 0.35) ? -1.2 : 1;
+    particles.forEach(p => {
+      const fSp = p.ext
+        ? (0.16 + (sim.tasKt / 450) * 0.45 + Math.max(0, sim.fPropKn) * 0.01) * (sim.pitchDeg < 0 ? -0.6 : 1)
+        : (0.24 + (sim.ngPct / 100) * 0.42) * surgeDir;
+      p.x += dt * fSp * p.sp;
+      if (p.x > 1.02) p.x = 0; if (p.x < -0.02) p.x = 1;
+      if (p.ext) {
+        const px = p.x * w, py = cy + (p.y > 0 ? 74 + p.y * 78 : -74 + p.y * 78);
+        ctx.strokeStyle = sim.pitchDeg < 0 ? 'rgba(245,158,11,0.45)' : 'rgba(56,189,248,0.4)';
+        ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 16 * (sim.pitchDeg < 0 ? -1 : 1), py); ctx.stroke();
+      } else {
+        const px = xIn1 + p.x * (xEx2 - xIn1 + 40), py = cy + p.y * 35;
+        if (Math.abs(py - cy) < 11) return;
+        let col = '#38bdf8';
+        if (sim.fault !== 'windmill' && sim.fault !== 'autofeather') {
+          if (px > xC1 && px < xCb1) col = '#67e8f9';
+          else if (px >= xCb1 && px < xG1) col = '#f97316';
+          else if (px >= xG1 && px < xEx1) col = '#f59e0b';
+          else if (px >= xEx1) col = '#f43f5e';
+        }
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 2.1, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+
+    // Compressor
+    ctx.save(); if (isHL('compressor')) { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; }
+    for (let s = 0; s < 4; s++) {
+      const sx = xC1 + 10 + s * ((xC2 - xC1 - 20) / 3), bh = 42 - s * 4, off = Math.sin(phase.ng + s * 1.4) * 4;
+      ctx.fillStyle = sim.fault === 'surge' ? '#f59e0b' : '#38bdf8';
+      ctx.fillRect(sx - 3, cy - bh + off * 0.3, 6, bh - 11);
+      ctx.fillRect(sx - 3, cy + 11 - off * 0.3, 6, bh - 11);
+    }
+    ctx.restore();
+
+    // Combustor + Flame
+    ctx.save(); if (isHL('combustor')) { ctx.shadowColor = '#f97316'; ctx.shadowBlur = 16; }
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8;
+    ctx.strokeRect(xCb1 + 5, cy - 45, xCb2 - xCb1 - 10, 28);
+    ctx.strokeRect(xCb1 + 5, cy + 17, xCb2 - xCb1 - 10, 28);
+    if (sim.fault !== 'windmill' && sim.fault !== 'autofeather') {
+      const fi = Math.min(1, Math.max(0.35, (sim.powerLever + 40) / 140));
+      const drawFlame = yMid => {
+        const fg = ctx.createRadialGradient((xCb1 + xCb2) / 2, yMid, 3, (xCb1 + xCb2) / 2, yMid, 34);
+        fg.addColorStop(0, `rgba(255,250,200,${0.95 * fi})`);
+        fg.addColorStop(0.5, sim.fault === 'hotstart' ? 'rgba(244,63,94,0.95)' : `rgba(249,115,22,${0.85 * fi})`);
+        fg.addColorStop(1, 'rgba(244,63,94,0)');
+        ctx.fillStyle = fg; ctx.fillRect(xCb1 + 7, yMid - 12, xCb2 - xCb1 - 14, 24);
+      };
+      drawFlame(cy - 31); drawFlame(cy + 31);
+    }
+    ctx.restore();
+
+    // Turbines
+    const drawTurb = (x1, x2, col, ph, id) => {
+      ctx.save(); if (isHL(id)) { ctx.shadowColor = col; ctx.shadowBlur = 14; }
+      for (let s = 0; s < 2; s++) {
+        const sx = x1 + 12 + s * (x2 - x1 - 24), off = Math.sin(ph + s * 2) * 4;
+        ctx.fillStyle = col;
+        ctx.fillRect(sx - 4, cy - 44 + off * 0.3, 8, 33);
+        ctx.fillRect(sx - 4, cy + 11 - off * 0.3, 8, 33);
+      }
+      ctx.restore();
+    };
+    drawTurb(xG1, xG2, '#fb923c', phase.ng, 'ggturbine');
+    drawTurb(xPt1, xPt2, '#f59e0b', phase.npt, 'pturbine');
+
+    // Concentric Shafts
+    ctx.save(); if (isHL('shafts')) { ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; }
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(xC1, cy - 9, xG2 - xC1, 18);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4; ctx.strokeRect(xC1, cy - 9, xG2 - xC1, 18);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(xGb2 - 4, cy - 4, xPt2 - xGb2 + 4, 8);
+    ctx.fillStyle = '#10b981'; ctx.fillRect(xP, cy - 5.5, xGb1 - xP + 6, 11);
+    ctx.restore();
+
+    // Gearbox
+    ctx.save(); if (isHL('gearbox')) { ctx.shadowColor = '#10b981'; ctx.shadowBlur = 14; }
+    ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = isHL('gearbox') ? '#10b981' : '#64748b'; ctx.lineWidth = 2;
+    ctx.fillRect(xGb1, cy - 40, xGb2 - xGb1, 80); ctx.strokeRect(xGb1, cy - 40, xGb2 - xGb1, 80);
+    const drawMiniGear = (gx, gy, r, teeth, ang, col) => {
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(ang); ctx.fillStyle = col; ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const rad = i % 2 === 0 ? r : r - 3.5, a = (i * Math.PI) / teeth;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath(); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    };
+    drawMiniGear(xGb2 - (xGb2 - xGb1) * 0.3, cy, 12, 8, phase.npt * 2.2, '#f59e0b');
+    drawMiniGear(xGb1 + (xGb2 - xGb1) * 0.35, cy - 16, 18, 12, -phase.np * 2.2, '#10b981');
+    drawMiniGear(xGb1 + (xGb2 - xGb1) * 0.35, cy + 16, 18, 12, -phase.np * 2.2, '#10b981');
+    ctx.restore();
+
+    // Propeller
+    ctx.save(); if (isHL('propeller')) { ctx.shadowColor = '#10b981'; ctx.shadowBlur = 16; }
+    const bLen = Math.min(112, h * 0.31), bW = 9 + Math.abs(Math.sin(sim.pitchDeg * Math.PI / 180)) * 8;
+    const drawBlade = f => {
+      const l = bLen * f;
+      ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.ellipse(xP, cy - l * 0.5, bW * 0.45, Math.abs(l * 0.5) + 2, 0, 0, Math.PI * 2); ctx.fill();
+      if (Math.abs(l) > 32) { ctx.fillStyle = '#facc15'; ctx.fillRect(xP - bW * 0.3, cy - l + (l > 0 ? 4 : -9), bW * 0.6, 5); }
+    };
+    const s1 = Math.sin(phase.np), s2 = Math.sin(phase.np + Math.PI / 2);
+    drawBlade(s1); drawBlade(-s1); drawBlade(s2 * 0.85); drawBlade(-s2 * 0.85);
+    ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(xP - 24, cy);
+    ctx.quadraticCurveTo(xP - 6, cy - 20, xP + 10, cy - 18); ctx.lineTo(xP + 10, cy + 18);
+    ctx.quadraticCurveTo(xP - 6, cy + 20, xP - 24, cy); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Labels
+    ctx.font = '600 10px system-ui'; ctx.textAlign = 'center';
+    [
+      { id: 'propeller', x: xP, y: 18, t: 'Propeller' },
+      { id: 'gearbox', x: (xGb1 + xGb2) / 2, y: h - 12, t: `Gearbox (${sim.gearRatio.toFixed(0)}:1)` },
+      { id: 'intake', x: (xIn1 + xIn2) / 2, y: 18, t: 'Intake' },
+      { id: 'compressor', x: (xC1 + xC2) / 2, y: h - 12, t: 'Compressor' },
+      { id: 'combustor', x: (xCb1 + xCb2) / 2, y: 18, t: 'Combustor' },
+      { id: 'ggturbine', x: (xG1 + xG2) / 2, y: h - 12, t: 'GG Turb' },
+      { id: 'pturbine', x: (xPt1 + xPt2) / 2, y: 18, t: 'Free Pwr Turb' },
+      { id: 'exhaust', x: (xEx1 + xEx2) / 2, y: h - 12, t: 'Exhaust' }
+    ].forEach(l => { ctx.fillStyle = isHL(l.id) ? '#38bdf8' : '#94a3b8'; ctx.fillText(l.t, l.x, l.y); });
+  }
+
+  function drawBladeTwist() {
+    const res = prepCanvas('bladeCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+
+    const rFrac = sim.radialPct / 100, n = sim.npRpm / 60, r = (sim.propDiam / 2) * rFrac;
+    const vRot = Math.max(5, 2 * Math.PI * r * n), vFwd = Math.max(2, sim.V0);
+    const phiDeg = Math.atan2(vFwd, vRot) * 180 / Math.PI;
+    const phi75 = Math.atan2(vFwd, Math.max(5, 2 * Math.PI * (sim.propDiam * 0.375) * n)) * 180 / Math.PI;
+    const betaLocal = Math.max(-15, Math.min(85, sim.pitchDeg + (phiDeg - phi75)));
+    const aoaLocal = betaLocal - phiDeg;
+
+    const geomPitch = 2 * Math.PI * r * Math.tan(Math.max(0.05, Math.min(1.4, betaLocal * Math.PI / 180)));
+    const effPitch = n > 0.1 ? vFwd / n : 0;
+    const slip = geomPitch > 0.05 ? Math.max(0, Math.min(100, ((geomPitch - effPitch) / geomPitch) * 100)) : 0;
+    document.getElementById('bGeom').textContent = `Geom: ${geomPitch.toFixed(2)}m`;
+    document.getElementById('bEff').textContent = `Eff: ${effPitch.toFixed(2)}m`;
+    document.getElementById('bSlip').textContent = `Slip: ${slip.toFixed(0)}%`;
+
+    const cx = w * 0.58, cy = h * 0.54, scale = 64 / Math.max(vRot, vFwd, 60);
+    ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, 12); ctx.lineTo(cx, h - 12); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-betaLocal * Math.PI / 180);
+    ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(0, 0, 42, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const dyRot = Math.min(66, vRot * scale), dxFwd = Math.min(66, vFwd * scale);
+    const drawVec = (x1, y1, x2, y2, col, lbl) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = '700 9.5px monospace'; ctx.fillText(lbl, (x1 + x2) / 2 - 16, (y1 + y2) / 2 - 4);
+    };
+    drawVec(cx, cy + dyRot, cx, cy, '#f59e0b', `ωr=${Math.round(vRot)}`);
+    drawVec(cx - dxFwd, cy + dyRot, cx, cy + dyRot, '#38bdf8', `V0=${Math.round(vFwd)}`);
+    drawVec(cx - dxFwd, cy + dyRot, cx, cy, '#10b981', 'W_rel');
+
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10px monospace';
+    ctx.fillText(`β(r): ${betaLocal.toFixed(1)}°`, 10, 20);
+    ctx.fillText(`φ(r): ${phiDeg.toFixed(1)}°`, 10, 35);
+    ctx.fillStyle = '#10b981'; ctx.fillText(`α(r): ${aoaLocal.toFixed(1)}°`, 10, 50);
+  }
+
+  /* =========================================================================
+     6. TAB 2 CANVASES: BRAYTON (T-s), TELEMETRY & SANKEY
+     ========================================================================= */
+  function drawTsDiagram() {
+    const res = prepCanvas('tsCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 44, padR = 22, padT = 22, padB = 28, cw = w - padL - padR, ch = h - padT - padB;
+    const sts = sim.stations; if (sts.length < 7) return;
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ch); ctx.lineTo(w - padR, padT + ch); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+    ctx.fillText('T (K)', 6, padT + 6); ctx.fillText('Entropy s →', padL + cw / 2 - 30, h - 8);
+
+    const yT = T => padT + ch - Math.min(1, Math.max(0, (T - 200) / 1450)) * ch;
+    const s1 = 0.10, s2 = 0.10 + (1 - sim.etaC) * 0.44;
+    const s3 = 0.60 + (sim.dpbPct / 100) * 0.22;
+    const s4 = s3 + (1 - sim.etaT) * 0.36;
+    const s5 = s4 + (1 - sim.etaT) * 0.40;
+    const xS = s => padL + Math.min(0.95, s) * cw;
+
+    // Ideal Dashed
+    ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xS(s1), yT(sts[1].T)); ctx.lineTo(xS(s1), yT(sts[2].Ts));
+    ctx.moveTo(xS(s3), yT(sts[3].T)); ctx.lineTo(xS(s3), yT(sts[4].Ts)); ctx.lineTo(xS(s3), yT(sts[6].Ts));
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Actual Solid
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(xS(s1), yT(sts[1].T)); ctx.lineTo(xS(s2), yT(sts[2].T)); ctx.stroke();
+    ctx.strokeStyle = '#f97316';
+    ctx.beginPath(); ctx.moveTo(xS(s2), yT(sts[2].T)); ctx.quadraticCurveTo(xS((s2 + s3) / 2), yT((sts[2].T + sts[3].T) * 0.46), xS(s3), yT(sts[3].T)); ctx.stroke();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.beginPath(); ctx.moveTo(xS(s3), yT(sts[3].T)); ctx.lineTo(xS(s4), yT(sts[4].T)); ctx.lineTo(xS(s5), yT(sts[6].T)); ctx.stroke();
+
+    [
+      { x: xS(s1), y: yT(sts[1].T), l: '1', c: '#38bdf8' },
+      { x: xS(s2), y: yT(sts[2].T), l: '2', c: '#38bdf8' },
+      { x: xS(s3), y: yT(sts[3].T), l: '3(TIT)', c: '#f97316' },
+      { x: xS(s4), y: yT(sts[4].T), l: '4(ITT)', c: '#f59e0b' },
+      { x: xS(s5), y: yT(sts[6].T), l: '5(Exh)', c: '#f43f5e' }
+    ].forEach(p => {
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 9.5px monospace'; ctx.fillText(p.l, p.x + 5, p.y - 4);
+    });
+  }
+
+  let histT = 0;
+  function recordHistory(dt) {
+    histT += dt; if (histT < 0.14) return; histT = 0;
+    const push = (a, v) => { a.push(v); if (a.length > 85) a.shift(); };
+    push(sim.history.np, sim.npRpm); push(sim.history.ng, sim.ngRpm);
+    push(sim.history.kw, sim.shaftKw); push(sim.history.fTot, sim.fTotKn); push(sim.history.mf, sim.mfKgS * 1000);
+  }
+
+  function drawTelemetry() {
+    const res = prepCanvas('telemetryCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 28, padR = 12, padT = 24, padB = 12, cw = w - padL - padR, ch = h - padT - padB;
+    const series = [
+      { l: 'Prop RPM', d: sim.history.np, max: 2500, c: '#10b981' },
+      { l: 'Core RPM', d: sim.history.ng, max: 40000, c: '#38bdf8' },
+      { l: 'Power kW', d: sim.history.kw, max: 1400, c: '#a855f7' },
+      { l: 'Thrust kN', d: sim.history.fTot, max: 28, c: '#f59e0b' },
+      { l: 'Fuel g/s', d: sim.history.mf, max: 140, c: '#f43f5e' }
+    ];
+    let lx = 10; ctx.font = '9.5px monospace';
+    series.forEach(s => {
+      ctx.fillStyle = s.c; ctx.fillRect(lx, 7, 8, 4);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText(s.l, lx + 11, 12);
+      lx += ctx.measureText(s.l).width + 18;
+    });
+    series.forEach(s => {
+      if (s.d.length < 2) return;
+      ctx.strokeStyle = s.c; ctx.lineWidth = 2; ctx.beginPath();
+      s.d.forEach((v, i) => {
+        const x = padL + (i / (s.d.length - 1)) * cw, y = padT + ch - Math.max(0, Math.min(1, v / s.max)) * ch;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    });
+  }
+
+  function drawSankey() {
+    const res = prepCanvas('sankeyCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const e = sim.energy, totalH = h - 40, y0 = 22, x0 = 14, x1 = w * 0.34, x2 = w * 0.65;
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(x0, y0, 15, totalH);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '700 10px system-ui'; ctx.fillText('100% Fuel', x0, y0 - 6);
+    const flows = [
+      { l: `Prop Thrust (${e.propThrust.toFixed(1)}%)`, p: e.propThrust, c: '#10b981' },
+      { l: `Prop Slip Loss (${e.propLoss.toFixed(1)}%)`, p: e.propLoss, c: '#38bdf8' },
+      { l: `Gearbox Loss (${e.gbLoss.toFixed(1)}%)`, p: e.gbLoss, c: '#a855f7' },
+      { l: `Residual Jet (${e.jetThrust.toFixed(1)}%)`, p: e.jetThrust, c: '#f97316' },
+      { l: `Exhaust Heat (${e.thermLoss.toFixed(1)}%)`, p: e.thermLoss, c: '#f43f5e' }
+    ];
+    let cY = y0, oY = y0, gap = 6, uH = totalH - gap * (flows.length - 1);
+    flows.forEach(f => {
+      const hI = (f.p / 100) * totalH, hO = Math.max(9, (f.p / 100) * uH);
+      ctx.fillStyle = f.c + '44'; ctx.beginPath();
+      ctx.moveTo(x0 + 15, cY); ctx.bezierCurveTo(x1, cY, x1, oY, x2, oY);
+      ctx.lineTo(x2, oY + hO); ctx.bezierCurveTo(x1, oY + hO, x1, cY + hI, x0 + 15, cY + hI);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = f.c; ctx.fillRect(x2, oY, 10, hO);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '600 10px system-ui'; ctx.fillText(f.l, x2 + 14, oY + hO / 2 + 4);
+      cY += hI; oY += hO + gap;
+    });
+  }
+
+  /* =========================================================================
+     7. TAB 3 CANVASES: ACTUATOR DISK, WORK SPLIT, FLAT-RATING & COMPARISONS
+     ========================================================================= */
+  function updateActuatorReadouts() {
+    const V0 = sim.adV0, Ve = V0 * sim.adRatio, Vd = 0.5 * (V0 + Ve);
+    const A = Math.PI * sim.adD * sim.adD / 4;
+    const mdot = sim.adRho * A * Vd;
+    const T = mdot * (Ve - V0);
+    const P = T * Vd; // Ideal power required
+    const etaIdeal = 2 / (1 + sim.adRatio);
+    const dl = T / A;
+    const J = V0 / (sim.adN * sim.adD);
+    const CT = T / (sim.adRho * Math.pow(sim.adN, 2) * Math.pow(sim.adD, 4));
+    const CP = P / (sim.adRho * Math.pow(sim.adN, 3) * Math.pow(sim.adD, 5));
+
+    document.getElementById('adEtaBadge').textContent = `ηp_ideal = ${(etaIdeal * 100).toFixed(1)}%`;
+    document.getElementById('adReadouts').innerHTML = `
+      <div class="insp-stat"><span>Thrust (T)</span>${(T / 1000).toFixed(2)} kN</div>
+      <div class="insp-stat"><span>Ideal Power (P)</span>${(P / 1000).toFixed(0)} kW</div>
+      <div class="insp-stat"><span>Disk Loading (T/A)</span>${Math.round(dl)} N/m²</div>
+      <div class="insp-stat"><span>Advance Ratio (J)</span>${J.toFixed(2)}</div>
+      <div class="insp-stat"><span>Thrust Coeff (CT)</span>${CT.toFixed(4)}</div>
+      <div class="insp-stat"><span>Power Coeff (CP)</span>${CP.toFixed(4)}</div>
+    `;
+  }
+
+  function drawActuatorDisk() {
+    const res = prepCanvas('actuatorCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+
+    const cy = h * 0.44, x0 = w * 0.12, xd = w * 0.50, xe = w * 0.88;
+    const rD = Math.min(54, h * 0.24);
+    const r0 = rD * Math.sqrt((1 + sim.adRatio) / 2);
+    const re = rD * Math.sqrt((1 + sim.adRatio) / (2 * sim.adRatio));
+
+    // Contracting Streamtube
+    ctx.fillStyle = 'rgba(56,189,248,0.12)';
+    ctx.beginPath();
+    ctx.moveTo(x0, cy - r0); ctx.quadraticCurveTo(xd - 30, cy - rD, xd, cy - rD);
+    ctx.quadraticCurveTo(xd + 30, cy - rD, xe, cy - re);
+    ctx.lineTo(xe, cy + re); ctx.quadraticCurveTo(xd + 30, cy + rD, xd, cy + rD);
+    ctx.quadraticCurveTo(xd - 30, cy + rD, x0, cy + r0); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Actuator Disk
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(xd, cy - rD); ctx.lineTo(xd, cy + rD); ctx.stroke();
+
+    // Static Pressure Jump Curve at Bottom
+    const pyBase = h * 0.86;
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(x0, pyBase); ctx.quadraticCurveTo(xd - 15, pyBase + 14, xd - 2, pyBase + 16);
+    ctx.lineTo(xd + 2, pyBase - 22); ctx.quadraticCurveTo(xd + 18, pyBase - 14, xe, pyBase);
+    ctx.stroke();
+
+    ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8'; ctx.fillText(`V0=${sim.adV0} m/s`, x0 + 18, 18);
+    ctx.fillStyle = '#10b981'; ctx.fillText(`Vd=${Math.round(sim.adV0 * (1 + sim.adRatio) / 2)} m/s`, xd, 18);
+    ctx.fillStyle = '#f97316'; ctx.fillText(`Ve=${Math.round(sim.adV0 * sim.adRatio)} m/s`, xe - 18, 18);
+    ctx.fillStyle = '#f59e0b'; ctx.fillText('Static Pressure Jump (ΔP across disk)', xd, h - 5);
+  }
+
+  function drawWorkSplit() {
+    const res = prepCanvas('workSplitCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 38, padR = 14, padT = 24, padB = 26, cw = w - padL - padR, ch = h - padT - padB;
+    const V0 = Math.max(40, sim.V0), availE = 240000, etaComb = sim.etaProp * sim.etaT * sim.etaG;
+    const calc = a => {
+      const fp = (sim.ma * availE * a * etaComb) / V0 / 1000;
+      const ve = Math.sqrt(2 * availE * (1 - a) + V0 * V0 * 0.2);
+      const fj = (sim.ma * (ve - V0)) / 1000;
+      return { fp, fj, ft: fp + fj };
+    };
+    let maxF = 1, optA = 0.85, maxVal = -999;
+    for (let i = 0; i <= 100; i += 2) {
+      const r = calc(i / 100);
+      if (r.ft > maxVal) { maxVal = r.ft; optA = i / 100; }
+      if (r.ft > maxF) maxF = r.ft;
+    }
+    maxF *= 1.15;
+    const plot = (key, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i <= 100; i += 2) {
+        const x = padL + (i / 100) * cw, y = padT + ch - Math.max(0, calc(i / 100)[key] / maxF) * ch;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    plot('fp', '#10b981'); plot('fj', '#f97316'); plot('ft', '#38bdf8');
+    const ox = padL + optA * cw, oy = padT + ch - (maxVal / maxF) * ch;
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '700 10px monospace'; ctx.fillText(`Opt α=${Math.round(optA * 100)}%`, ox - 36, oy - 8);
+    const ux = padL + (sim.workSplitAlpha / 100) * cw;
+    ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(ux, padT); ctx.lineTo(ux, padT + ch); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('■ Total', padL, 14);
+    ctx.fillStyle = '#10b981'; ctx.fillText('■ Prop', padL + 68, 14);
+    ctx.fillStyle = '#f97316'; ctx.fillText('■ Jet', padL + 128, 14);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('Work Split α (0% → 100%)', padL + cw / 2 - 68, h - 7);
+  }
+
+  function drawFlatRating() {
+    const res = prepCanvas('flatRateCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 42, padR = 14, padT = 24, padB = 26, cw = w - padL - padR, ch = h - padT - padB;
+    const flatCap = 1500;
+    const availShp = (altFt, oatD) => {
+      const T_isa = Math.max(216.65, 288.15 - 0.0065 * altFt * 0.3048);
+      const rho = (101325 * Math.pow(T_isa / 288.15, 5.2559)) / (287.05 * (T_isa + oatD));
+      return Math.min(flatCap, 2150 * Math.pow(rho / 1.225, 0.85));
+    };
+    ctx.fillStyle = 'rgba(16,185,129,0.08)'; ctx.fillRect(padL, padT, cw * 0.42, ch);
+    ctx.fillStyle = 'rgba(244,63,94,0.08)'; ctx.fillRect(padL + cw * 0.42, padT, cw * 0.58, ch);
+    [{ oat: 0, col: '#10b981' }, { oat: 15, col: '#f59e0b' }, { oat: 30, col: '#f43f5e' }].forEach(c => {
+      ctx.strokeStyle = c.col; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let a = 0; a <= 30000; a += 1000) {
+        const x = padL + (a / 30000) * cw, y = padT + ch - (availShp(a, c.oat) / 1700) * ch;
+        if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+    const liveAvail = availShp(sim.altFt, sim.oatDev);
+    const lx = padL + (sim.altFt / 30000) * cw, ly = padT + ch - (liveAvail / 1700) * ch;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+    const fb = document.getElementById('flatBadge');
+    fb.textContent = liveAvail >= flatCap - 5 ? 'TORQUE-LIMITED (FLAT-RATED)' : 'ITT-LIMITED (DENSITY LAPSE)';
+    fb.className = 'badge ' + (liveAvail >= flatCap - 5 ? 'badge-emerald' : 'badge-rose');
+    ctx.font = '10px monospace';
+    ctx.fillStyle = '#10b981'; ctx.fillText('■ ISA', padL, 14);
+    ctx.fillStyle = '#f59e0b'; ctx.fillText('■ ISA+15°C', padL + 48, 14);
+    ctx.fillStyle = '#f43f5e'; ctx.fillText('■ ISA+30°C', padL + 124, 14);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('Altitude (0 → 30,000 ft)', padL + cw / 2 - 65, h - 7);
+  }
+
+  function drawMachComp() {
+    const res = prepCanvas('machCompCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 36, padR = 14, padT = 24, padB = 26, cw = w - padL - padR, ch = h - padT - padB;
+    const etaTP = m => m < 0.6 ? Math.min(0.86, 0.34 + m * 1.1) : Math.max(0.24, 0.86 - (m - 0.6) * 1.9);
+    const etaTF = m => Math.min(0.76, 0.22 + m * 0.74) * (m > 0.85 ? 0.92 : 1);
+    const etaTJ = m => Math.min(0.62, 0.10 + m * 0.54);
+    const plot = (fn, c) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 2.3; ctx.beginPath();
+      for (let m = 0.05; m <= 0.95; m += 0.02) {
+        const x = padL + ((m - 0.05) / 0.90) * cw, y = padT + ch - fn(m) * ch;
+        if (m === 0.05) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    plot(etaTP, '#10b981'); plot(etaTF, '#38bdf8'); plot(etaTJ, '#f97316');
+    const mx = padL + Math.max(0, Math.min(1, (sim.mach - 0.05) / 0.90)) * cw;
+    ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, padT + ch); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '10px monospace';
+    ctx.fillStyle = '#10b981'; ctx.fillText('■ Turboprop', padL, 14);
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('■ Turbofan', padL + 84, 14);
+    ctx.fillStyle = '#f97316'; ctx.fillText('■ Turbojet', padL + 162, 14);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('Flight Mach (0.05 → 0.95)', padL + cw / 2 - 65, h - 7);
+  }
+
+  function drawJCurves() {
+    const res = prepCanvas('jCurveCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 36, padR = 14, padT = 22, padB = 26, cw = w - padL - padR, ch = h - padT - padB;
+    const pitches = [15, 25, 35, 45, 55], cols = ['#38bdf8', '#10b981', '#a855f7', '#f59e0b', '#f97316'];
+    pitches.forEach((b, idx) => {
+      const jp = 0.35 + (b - 15) * 0.045, ep = 0.78 + (b - 15) * 0.002;
+      ctx.strokeStyle = cols[idx]; ctx.lineWidth = 2; ctx.beginPath();
+      let st = false;
+      for (let j = 0; j <= 3.0; j += 0.05) {
+        const e = ep * Math.exp(-Math.pow((j - jp) / (0.45 + b * 0.008), 2));
+        if (e < 0.04) continue;
+        const x = padL + (j / 3.0) * cw, y = padT + ch - e * ch;
+        if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = cols[idx]; ctx.font = '10px monospace';
+      ctx.fillText(b + '°', padL + (jp / 3.0) * cw - 8, padT + ch - ep * ch - 5);
+    });
+    const ox = padL + Math.min(1, sim.J / 3.0) * cw, oy = padT + ch - Math.min(1, sim.etaProp) * ch;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.fillText('Advance Ratio J = V / (n·D) [0 → 3.0]', padL + cw / 2 - 95, h - 7);
+  }
+
+  /* =========================================================================
+     8. TAB 4: FAULTS, CHOKED MATCHING, MULTI-ENGINE & GEARBOX
+     ========================================================================= */
+  const faultDesc = {
+    normal:      { badge: 'NORMAL OPERATION', cls: 'badge-emerald', txt: '<strong>Normal Operation:</strong> Positive shaft torque drives the propeller; compressor operates with healthy surge margin and ITT within green arc.' },
+    windmill:    { badge: 'WINDMILLING DRAG', cls: 'badge-rose', txt: '<strong>In-Flight Flameout (Unfeathered):</strong> Fuel combustion ceases. Oncoming airflow drives the flat-pitched propeller like a windmill, generating <em>severe asymmetric drag</em>. <strong>Action:</strong> Immediately Feather Propeller.' },
+    autofeather: { badge: 'AUTO-FEATHER / NTS', cls: 'badge-amber', txt: '<strong>Auto-Feather &amp; Negative Torque Sensing (NTS):</strong> NTS detects negative shaft torque and automatically drives blades to ~85° feather, aligning blades edge-on to airflow and slashing drag by &gt;85%.' },
+    surge:       { badge: 'COMPRESSOR SURGE', cls: 'badge-rose', txt: '<strong>Compressor Surge / Stall:</strong> Excessive back-pressure causes violent airflow reversal pulses and rapid ITT spike. <strong>Action:</strong> Retard power lever, open Bleed Valves &amp; adjust VIGVs.' },
+    hotstart:    { badge: 'HOT START / ITT', cls: 'badge-rose', txt: '<strong>Hot Start / ITT Over-Temperature:</strong> Excessive fuel at low core RPM (Ng) causes insufficient cooling airflow and rapid ITT excursion past redline. <strong>Action:</strong> Fuel Condition Lever to CUTOFF, continue motoring starter.' }
+  };
+
+  function updateFaultPanel() {
+    const f = faultDesc[sim.fault];
+    const b = document.getElementById('faultStatusBadge');
+    b.textContent = f.badge; b.className = 'badge ' + f.cls;
+    document.getElementById('faultInfoBox').innerHTML = f.txt;
+    document.getElementById('faultMetrics').innerHTML = `
+      <div class="insp-stat"><span>Prop Thrust / Drag</span>${sim.fPropKn.toFixed(1)} kN</div>
+      <div class="insp-stat"><span>ITT Temp</span>${Math.round(sim.ittC)} °C</div>
+      <div class="insp-stat"><span>Prop Pitch β</span>${sim.pitchDeg.toFixed(1)}°</div>
+      <div class="insp-stat"><span>Core Ng</span>${sim.ngPct.toFixed(1)}%</div>
+    `;
+  }
+
+  function drawFaultCanvas() {
+    const res = prepCanvas('faultCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const cy = h * 0.5, cx = w * 0.5, barW = Math.min(w * 0.38, Math.abs(sim.fPropKn / 24) * (w * 0.38)), isDrag = sim.fPropKn < 0;
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, 22); ctx.lineTo(cx, h - 22); ctx.stroke();
+    ctx.fillStyle = isDrag ? '#f43f5e' : '#10b981';
+    ctx.fillRect(isDrag ? cx - barW : cx, cy - 20, barW, 40);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '700 11.5px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(isDrag ? `DRAG: ${sim.fPropKn.toFixed(1)} kN` : `THRUST: +${sim.fPropKn.toFixed(1)} kN`, cx, 18);
+    if (sim.fault === 'surge') {
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let x = 20; x < w - 20; x += 6) {
+        const y = h - 28 + Math.sin(x * 0.15 + phase.t * 18) * 12;
+        if (x === 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#f59e0b'; ctx.fillText('PRESSURE OSCILLATION / FLOW REVERSAL', cx, h - 6);
+    } else if (sim.fault === 'hotstart') {
+      ctx.fillStyle = 'rgba(244,63,94,0.28)'; ctx.fillRect(16, h - 36, w - 32, 24);
+      ctx.fillStyle = '#fecdd3'; ctx.fillText(`ITT REDLINE EXCEEDED: ${Math.round(sim.ittC)} °C`, cx, h - 20);
+    }
+  }
+
+  function drawChokeCanvas() {
+    const res = prepCanvas('chokeCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+
+    // Critical PR for gamma = 1.333 is ((g+1)/2)^(g/(g-1)) ≈ 1.85
+    const prCrit = 1.85;
+    const choked = sim.ptPr >= prCrit;
+    const mNgv = choked ? 1.0 : Math.sqrt(Math.max(0, (2 / 0.333) * (Math.pow(sim.ptPr, 0.333 / 1.333) - 1)));
+
+    const cb = document.getElementById('chokeBadge');
+    cb.textContent = choked ? 'CHOKED (M_NGV = 1.00)' : `UNCHOKED (M_NGV = ${mNgv.toFixed(2)})`;
+    cb.className = 'badge ' + (choked ? 'badge-emerald' : 'badge-amber');
+
+    const cy = h * 0.5, xL = w * 0.12, xT = w * 0.52, xR = w * 0.88;
+    // Converging NGV duct
+    ctx.fillStyle = 'rgba(56,189,248,0.12)';
+    ctx.beginPath();
+    ctx.moveTo(xL, cy - 52); ctx.lineTo(xT, cy - 22); ctx.lineTo(xR, cy - 38);
+    ctx.lineTo(xR, cy + 38); ctx.lineTo(xT, cy + 22); ctx.lineTo(xL, cy + 52);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Sonic Barrier at Throat
+    ctx.strokeStyle = choked ? '#10b981' : '#f59e0b'; ctx.lineWidth = choked ? 4 : 2;
+    ctx.setLineDash(choked ? [] : [5, 5]);
+    ctx.beginPath(); ctx.moveTo(xT, cy - 22); ctx.lineTo(xT, cy + 22); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Upstream-traveling pressure wave from Prop/PT
+    const waveX = choked ? xT + 14 + Math.abs(Math.sin(phase.t * 4)) * (xR - xT - 26) : xR - ((phase.t * 95) % (xR - xL));
+    ctx.strokeStyle = choked ? '#f43f5e' : '#f59e0b'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(waveX, cy, 12, Math.PI * 0.65, Math.PI * 1.35); ctx.stroke();
+
+    ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('GAS GENERATOR (UPSTREAM)', (xL + xT) / 2, 20);
+    ctx.fillStyle = '#f59e0b'; ctx.fillText('POWER TURBINE / PROP', (xT + xR) / 2, 20);
+    ctx.fillStyle = choked ? '#10b981' : '#f59e0b';
+    ctx.fillText(choked ? 'SONIC BARRIER BLOCKS DOWNSTREAM LOAD WAVES' : 'PRESSURE WAVES TRAVEL UPSTREAM TO CORE', w / 2, h - 10);
+  }
+
+  function drawMultiEngine() {
+    const res = prepCanvas('multiEngCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5, cy = h * 0.54;
+    // Aircraft Top-Down Silhouette
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+    // Fuselage
+    ctx.beginPath(); ctx.ellipse(cx, cy, 14, 72, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Wings
+    ctx.fillRect(cx - 115, cy - 12, 230, 26); ctx.strokeRect(cx - 115, cy - 12, 230, 26);
+    // Tail
+    ctx.fillRect(cx - 38, cy + 54, 76, 12);
+
+    const xL = cx - 64, xR = cx + 64, yEng = cy - 22;
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(xL - 9, yEng, 18, 30); ctx.fillRect(xR - 9, yEng, 18, 30);
+
+    // P-Factor Thrust Center Offset
+    const pOff = sim.meHighAoa ? 14 : 0;
+    const thrustXL = xL + pOff; // CW prop descending blade is on RIGHT side (+pOff)
+    const thrustXR = sim.meCounter ? (xR - pOff) : (xR + pOff);
+
+    const leftRun = sim.meEngOut !== 'left', rightRun = sim.meEngOut !== 'right';
+    const drawThrust = (x, active) => {
+      if (!active) {
+        ctx.fillStyle = '#f43f5e'; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('FAILED', x, yEng - 8); return;
+      }
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x, yEng); ctx.lineTo(x, yEng - 44); ctx.stroke();
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.moveTo(x, yEng - 50); ctx.lineTo(x - 6, yEng - 40); ctx.lineTo(x + 6, yEng - 40); ctx.closePath(); ctx.fill();
+    };
+    drawThrust(thrustXL, leftRun);
+    drawThrust(thrustXR, rightRun);
+
+    // Moment Arm & Yaw Torque
+    let yawTxt = 'SYMMETRIC THRUST (ZERO YAW)';
+    if (!leftRun && rightRun) {
+      const arm = Math.abs(thrustXR - cx);
+      ctx.strokeStyle = '#f43f5e'; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, yEng - 20); ctx.lineTo(thrustXR, yEng - 20); ctx.stroke(); ctx.setLineDash([]);
+      yawTxt = `LEFT YAW MOMENT (Arm: ${Math.round(arm)}px) → RIGHT RUDDER REQ`;
+    } else if (leftRun && !rightRun) {
+      const arm = Math.abs(cx - thrustXL);
+      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, yEng - 20); ctx.lineTo(thrustXL, yEng - 20); ctx.stroke(); ctx.setLineDash([]);
+      yawTxt = `RIGHT YAW MOMENT (Arm: ${Math.round(arm)}px) → LEFT RUDDER REQ`;
+    }
+
+    const cb = document.getElementById('critBadge');
+    cb.textContent = sim.meCounter ? 'NO CRITICAL ENGINE (SYMMETRIC)' : 'LEFT ENGINE CRITICAL';
+    cb.className = 'badge ' + (sim.meCounter ? 'badge-emerald' : 'badge-amber');
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(yawTxt, cx, h - 8);
+  }
+
+  let gbSun = 0;
+  function drawGearbox(dt) {
+    const res = prepCanvas('gearboxCanvas'); if (!res) return;
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * 0.36, cy = h * 0.5, rRing = Math.min(w * 0.30, h * 0.40);
+    const rSun = rRing * 0.27, rPlan = (rRing - rSun) / 2;
+    gbSun += dt * 4.5;
+    const gbCar = gbSun / sim.gearRatio;
+
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(cx, cy, rRing, 0, Math.PI * 2); ctx.stroke();
+
+    const drawG = (x, y, r, teeth, ang, col) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = col; ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const rad = i % 2 === 0 ? r : r - 4, a = (i * Math.PI) / teeth;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath(); ctx.fill(); ctx.fillStyle = '#070c17'; ctx.beginPath(); ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    };
+    const orb = rSun + rPlan;
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = gbCar + (i * Math.PI * 2) / 3, px = cx + Math.cos(a) * orb, py = cy + Math.sin(a) * orb;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const a = gbCar + (i * Math.PI * 2) / 3;
+      drawG(cx + Math.cos(a) * orb, cy + Math.sin(a) * orb, rPlan - 3, 12, -gbSun * 0.6, '#10b981');
+    }
+    drawG(cx, cy, rSun, 10, gbSun, '#f59e0b');
+
+    const tx = w * 0.68; ctx.font = '700 10.5px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#f59e0b'; ctx.fillText('SUN (TURBINE)', tx, 40);
+    ctx.fillStyle = '#e2e8f0'; ctx.fillText(`${Math.round(sim.nptRpm).toLocaleString()} RPM`, tx, 56);
+    ctx.fillStyle = '#10b981'; ctx.fillText('CARRIER (PROP)', tx, 95);
+    ctx.fillStyle = '#e2e8f0'; ctx.fillText(`${Math.round(sim.npRpm).toLocaleString()} RPM`, tx, 111);
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('TORQUE MULT', tx, 150);
+    ctx.fillStyle = '#e2e8f0'; ctx.fillText(`${(sim.gearRatio * sim.etaG).toFixed(2)}×`, tx, 166);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText(`${Math.round(sim.torqueFtLb).toLocaleString()} ft-lb`, tx, 200);
+  }
+
+  /* =========================================================================
+     9. TAB 5: 25-QUESTION TECHNICAL MASTERY & PROBLEM BANK
+     ========================================================================= */
+  const quizBank = [
+    // 1. Thermodynamics & Real-Gas (5)
+    { cat: 'thermo', q: '1. [Static ESHP] A turboprop delivers 2,000 SHP and 500 lbf of residual jet thrust at ISA sea-level static conditions. What is its ESHP?', opts: ['2,100 ESHP', '2,200 ESHP', '2,500 ESHP', '1,800 ESHP'], ans: 1, sol: 'Using the sea-level static approximation: <code>ESHP = SHP + Fj(lbf) / 2.5 = 2000 + 500 / 2.5 = 2,200 ESHP</code>.' },
+    { cat: 'thermo', q: '2. [Non-Ideal Compressor] Air enters at T01 = 300 K. For isentropic exit T02s = 540 K and ηc = 0.80, what is the actual exit temperature T02?', opts: ['492 K', '600 K', '580 K', '620 K'], ans: 1, sol: '<code>T02 = T01 + (T02s - T01) / ηc = 300 + (540 - 300) / 0.80 = 600 K</code>.' },
+    { cat: 'thermo', q: '3. [Real-Gas Cycle] Why does a real-gas hot-section model use γt ≈ 1.33 and cpt ≈ 1148 J/kg·K instead of cold-air standard values (γ = 1.4, cp = 1005)?', opts: ['Air becomes incompressible at high temperature', 'High-temperature vibrational modes and combustion products increase specific heat cp and lower γ', 'Fuel reduces the mass flow through the turbine', 'It simplifies hand calculations'], ans: 1, sol: 'At turbine temperatures (>1,000 K), polyatomic combustion gases (CO2, H2O) and vibrational energy storage raise <code>cp</code> and lower <code>γ = cp/cv</code>.' },
+    { cat: 'thermo', q: '4. [Installation Losses] How does extracting 6% compressor bleed air for cabin pressurization and anti-ice affect a turboprop?', opts: ['Increases SHP and lowers ITT', 'Reduces available SHP and raises ITT (less mass flow available for turbine work/cooling)', 'Has zero effect on turbine temperature', 'Increases propeller RPM'], ans: 1, sol: 'Bleed air was compressed using turbine work but bypasses the combustor/turbine, reducing net shaft power and forcing higher fuel/air ratios (higher ITT) to maintain power.' },
+    { cat: 'thermo', q: '5. [ESFC vs BSFC] For a turboprop producing positive residual jet thrust, how does ESFC compare to BSFC?', opts: ['ESFC > BSFC', 'ESFC < BSFC', 'ESFC = BSFC always', 'ESFC is negative'], ans: 1, sol: 'Because <code>ESHP = SHP + Jet_Equiv_HP > SHP</code>, dividing the same fuel flow by a larger denominator yields <code>ESFC < BSFC</code>.' },
+
+    // 2. Propeller & Actuator Disk Theory (5)
+    { cat: 'aero', q: '6. [Actuator Disk] A propeller flies at V0 = 100 m/s and accelerates its slipstream to Ve = 125 m/s. What is its ideal propulsive efficiency ηp_ideal?', opts: ['80.0%', '88.9%', '75.0%', '95.0%'], ans: 1, sol: '<code>ηp_ideal = 2 / (1 + Ve/V0) = 2 / (1 + 1.25) = 2 / 2.25 = 88.9%</code>.' },
+    { cat: 'aero', q: '7. [Dimensionless Scaling] Using T = CT·ρ·n²·D⁴ and P = CP·ρ·n³·D⁵, how does propeller efficiency ηp relate to Advance Ratio J, CT, and CP?', opts: ['ηp = (CT · CP) / J', 'ηp = J · (CT / CP)', 'ηp = J² · (CP / CT)', 'ηp = CT / (J · CP)'], ans: 1, sol: '<code>ηp = (T · V0) / P = (CT·ρ·n²·D⁴ · V0) / (CP·ρ·n³·D⁵) = (V0 / nD) · (CT / CP) = J · (CT / CP)</code>.' },
+    { cat: 'aero', q: '8. [Advance Ratio] An aircraft flies at V = 140 m/s with a 2.8 m diameter propeller spinning at 1,500 RPM (n = 25 rev/s). Calculate J.', opts: ['J = 1.0', 'J = 2.0', 'J = 2.5', 'J = 0.5'], ans: 1, sol: '<code>J = V / (n · D) = 140 / (25 × 2.8) = 2.0</code>.' },
+    { cat: 'aero', q: '9. [Blade Twist / Washout] Why do propeller blades twist from a high pitch angle at the root to a low pitch angle at the tip?', opts: ['To reduce manufacturing cost', 'Because tangential speed (ωr) increases with radius, requiring lower pitch to maintain a uniform Angle of Attack (α)', 'To create supersonic tip flow', 'To reverse flow near the spinner'], ans: 1, sol: 'Relative wind angle <code>φ = atan(V0 / ωr)</code> decreases from root to tip. Blade washout keeps <code>α = β - φ</code> near optimal across the entire span.' },
+    { cat: 'aero', q: '10. [Propeller Slip] What is "Propeller Slip" in blade-element aerodynamics?', opts: ['Gearbox clutch slippage', 'The difference between Geometric Pitch and Effective Pitch (actual forward advance per revolution)', 'Blade tip flexing', 'Compressor blade stall'], ans: 1, sol: '<code>Slip = Geometric Pitch - Effective Pitch</code>. Because air is a fluid, positive slip is required to generate a positive Angle of Attack and thrust.' },
+
+    // 3. Alpha/Beta Control & CSU (5)
+    { cat: 'ctrl', q: '11. [Alpha vs Beta Range] What distinguishes the Alpha range from the Beta range on a turboprop power lever quadrant?', opts: ['Alpha is ground/reverse; Beta is cruise', 'Alpha is in-flight governing (CSU holds constant RPM via pitch); Beta is ground/reverse where the lever directly commands blade pitch', 'Alpha controls fuel only; Beta controls altitude', 'There is no operational difference'], ans: 1, sol: 'In the <strong>Alpha range</strong>, the CSU automatically varies pitch to hold RPM. In the <strong>Beta range</strong>, the pilot directly controls blade pitch down to flat or negative reverse angles.' },
+    { cat: 'ctrl', q: '12. [CSU Underspeed] When an aircraft pitches up into a climb and propeller RPM begins to drop (underspeed), how does the CSU flyweight governor respond?', opts: ['Flyweights move outward, increasing blade pitch (coarsening)', 'Flyweights move inward, decreasing blade pitch (fining) to reduce load and restore target RPM', 'It cuts fuel flow to the combustor', 'It engages the feather lock'], ans: 1, sol: 'Lower centrifugal force allows the speeder spring to push flyweights inward, porting oil to <strong>decrease blade pitch (fine pitch)</strong> so RPM returns to on-speed.' },
+    { cat: 'ctrl', q: '13. [Reverse Thrust] How does a turboprop produce reverse thrust during landing rollout?', opts: ['By reversing the rotation direction of the power turbine shaft', 'By rotating blades to a negative pitch angle (-10° to -15°) while maintaining normal shaft rotation and adding power', 'By deploying exhaust clam-shell doors', 'By feathering the blades to 85°'], ans: 1, sol: 'The shaft never reverses rotation. Negative blade pitch pushes air forward, generating powerful aerodynamic braking.' },
+    { cat: 'ctrl', q: '14. [Reduction Gearbox] A power turbine spins at 30,000 RPM producing 400 Nm of torque. Through a 15:1 gearbox (ηg = 0.98), what are Prop RPM and Prop Torque?', opts: ['2,000 RPM & 5,880 Nm', '2,000 RPM & 6,000 Nm', '450,000 RPM & 26.7 Nm', '1,500 RPM & 4,000 Nm'], ans: 0, sol: '<code>Np = 30,000 / 15 = 2,000 RPM</code>; <code>T_prop = 400 × 15 × 0.98 = 5,880 Nm</code>.' },
+    { cat: 'ctrl', q: '15. [Variable vs Fixed Pitch] Why does a variable-pitch propeller outperform a fixed-pitch propeller across the flight envelope?', opts: ['It has fewer moving parts', 'It adjusts blade pitch β to keep Angle of Attack optimal across a wide range of Advance Ratios (J)', 'It eliminates the need for a gearbox', 'It allows supersonic tip speeds'], ans: 1, sol: 'A fixed-pitch blade peaks only at one design J; a variable-pitch blade shifts its efficiency curve continuously to maintain high ηp from takeoff to high-speed cruise.' },
+
+    // 4. Optimization & Flat-Rating (5)
+    { cat: 'opt', q: '16. [Optimum Work Split] For maximum total thrust at flight speed V0, what is the analytically optimal exhaust jet velocity Ve?', opts: ['Ve = V0 · ηp · ηt · ηg', 'Ve = V0 / (ηp · ηt · ηg)', 'Ve = 0 (100% energy to shaft)', 'Ve = 2 · V0'], ans: 1, sol: 'Differentiating total thrust with respect to exhaust velocity yields <code>Ve_opt = V0 / (ηp · ηt · ηg)</code>.' },
+    { cat: 'opt', q: '17. [Flat-Rating] Why is a modern turboprop "flat-rated" at sea level?', opts: ['The compressor cannot produce enough pressure at sea level', 'An oversized core is capped by the gearbox torque limit at low altitude, holding constant rated takeoff SHP up to a critical altitude/OAT', 'To prevent feathering', 'To increase BSFC'], ans: 1, sol: 'Flat-rating maintains full rated takeoff power on hot days and high-elevation airports until air density drops enough for the ITT redline to become limiting.' },
+    { cat: 'opt', q: '18. [Mach Regime] Why does turboprop propulsive efficiency drop sharply above Mach 0.60–0.65?', opts: ['Combustor flameout', 'Helical blade tip speeds exceed local Mach 1, causing severe compressibility shockwave drag', 'Air density becomes too high', 'Gearbox efficiency drops to zero'], ans: 1, sol: 'Helical tip speed <code>V_tip = √((ωR)² + V0²)</code> approaches/exceeds sonic speed above flight Mach ~0.6, causing rapid wave-drag rise.' },
+    { cat: 'opt', q: '19. [Hot & High Lapse] On an ISA+30°C hot day, what happens to the Critical Altitude (knee) of a flat-rated turboprop?', opts: ['It increases to a higher altitude', 'It decreases to a lower altitude because lower air density reaches the ITT limit sooner', 'It remains unchanged', 'Torque limit disappears'], ans: 1, sol: 'Higher ambient temperature reduces air density ρ, causing the engine to hit its ITT thermal limit at a much lower altitude.' },
+    { cat: 'opt', q: '20. [Energy Split] Why do designers leave ~10–15% of available gas energy in the exhaust jet rather than extracting 100% in the power turbine?', opts: ['It is impossible to add turbine stages', 'Extracting 100% would drop Ve below V0 (creating ram drag) and add excessive turbine weight/losses', 'The propeller would spin backwards', 'To keep the exhaust nozzle noisy'], ans: 1, sol: 'Leaving ~10–15% energy keeps <code>Ve ≈ V0 / (ηp·ηt·ηg)</code>, maximizing net thrust without exhaust ram drag.' },
+
+    // 5. Faults, Choked Matching & Multi-Engine (5)
+    { cat: 'sys', q: '21. [Choked Nozzle Matching] What happens once the Power Turbine Nozzle Guide Vanes (NGVs) reach Mach 1.0 (choked)?', opts: ['The engine flames out', 'Downstream propeller load/pitch changes cannot propagate upstream, decoupling and stabilizing the gas generator operating line', 'Compressor surge immediately occurs', 'Gearbox ratio changes'], ans: 1, sol: 'Pressure disturbances travel at the speed of sound. A sonic (M=1.0) throat blocks downstream perturbations from affecting the gas generator.' },
+    { cat: 'sys', q: '22. [NTS & Auto-Feather] What is the primary role of Negative Torque Sensing (NTS) during an in-flight engine failure?', opts: ['Increase reverse thrust', 'Detect windmilling (negative shaft torque) and automatically coarsen/feather blades to prevent severe asymmetric drag', 'Measure fuel flow', 'Open compressor bleed valves'], ans: 1, sol: 'When an engine flames out, oncoming air drives the flat-pitched propeller, creating massive drag and negative torque. NTS senses this and initiates feathering.' },
+    { cat: 'sys', q: '23. [Critical Engine] On a conventional twin-turboprop (both propellers rotating clockwise from cockpit), which engine is the Critical Engine at high AoA, and why?', opts: ['Right engine, because its thrust arm is longer', 'Left engine, because P-factor shifts the surviving right engine’s thrust center further outboard, creating a larger yawing moment', 'Neither engine is critical', 'Left engine, because it spins faster'], ans: 1, sol: 'At high AoA, the descending right-hand blade of each CW prop produces more thrust. Thus the right engine has a longer moment arm from the centerline; losing the left engine creates the worst yawing moment.' },
+    { cat: 'sys', q: '24. [Compressor Surge] How is compressor surge mitigated during low-RPM acceleration or off-design operation?', opts: ['By adding excess fuel', 'By opening mid-stage Bleed Valves and adjusting Variable Inlet Guide Vanes (VIGVs) to keep axial flow velocity high', 'By feathering the propeller', 'By shutting off the oil pump'], ans: 1, sol: 'Bleed valves dump excess mid-stage air at low RPM so front stages do not choke and stall.' },
+    { cat: 'sys', q: '25. [Hot Start] What is the immediate corrective action for a Hot Start (rapid ITT excursion at low Ng)?', opts: ['Advance power lever to Max Takeoff', 'Move Fuel Condition Lever to CUTOFF immediately while continuing to motor the starter to flush hot gases', 'Feather the propeller', 'Turn off the battery'], ans: 1, sol: 'Cutting fuel stops combustion immediately; continued starter motoring pumps cool ambient air through the hot section.' }
+  ];
+
+  let quizScore = 0, answeredSet = new Set();
+  function renderQuiz(filterCat = 'all') {
+    const cont = document.getElementById('quizContainer');
+    cont.innerHTML = '';
+    const catNames = { thermo: 'THERMO & REAL-GAS', aero: 'PROPELLER & ACTUATOR DISK', ctrl: 'ALPHA/BETA & CSU', opt: 'OPTIMIZATION & ENVELOPE', sys: 'FAULTS, MATCHING & MULTI-ENG' };
+    quizBank.forEach((item, idx) => {
+      if (filterCat !== 'all' && item.cat !== filterCat) return;
+      const div = document.createElement('div');
+      div.className = 'quiz-item';
+      div.innerHTML = `
+        <div class="quiz-meta"><span class="badge">${catNames[item.cat]}</span></div>
+        <div class="quiz-q">${item.q}</div>
+        <div class="quiz-opts"></div>
+        <button class="quiz-sol-btn">Show Step-by-Step Solution</button>
+        <div class="quiz-sol">${item.sol}</div>
+      `;
+      const optsEl = div.querySelector('.quiz-opts'), solEl = div.querySelector('.quiz-sol');
+      div.querySelector('.quiz-sol-btn').addEventListener('click', () => solEl.classList.toggle('show'));
+      item.opts.forEach((opt, oi) => {
+        const b = document.createElement('button');
+        b.className = 'quiz-opt'; b.textContent = opt;
+        b.addEventListener('click', () => {
+          if (answeredSet.has(idx)) return;
+          answeredSet.add(idx);
+          if (oi === item.ans) {
+            b.classList.add('correct'); quizScore++;
+            document.getElementById('quizScoreBadge').textContent = `Score: ${quizScore} / 25`;
+          } else {
+            b.classList.add('wrong'); optsEl.children[item.ans].classList.add('correct');
+          }
+          solEl.classList.add('show');
+        });
+        optsEl.appendChild(b);
+      });
+      cont.appendChild(div);
+    });
+  }
+
+  /* =========================================================================
+     10. EVENT LISTENERS & MAIN ANIMATION LOOP
+     ========================================================================= */
+  const qcBar = document.getElementById('quickCompBar');
+  Object.keys(compMeta).forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'qc-btn'; b.dataset.comp = k; b.textContent = compMeta[k].name.split(' ')[0];
+    b.addEventListener('click', () => { sim.selectedComp = k; updateUI(); });
+    qcBar.appendChild(b);
+  });
+
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active'); document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  document.getElementById('btnAudio').addEventListener('click', toggleAudio);
+
+  // Power Lever Detents
+  document.querySelectorAll('[data-lever]').forEach(b => {
+    b.addEventListener('click', () => {
+      sim.powerLever = parseInt(b.dataset.lever, 10);
+      document.getElementById('slPowerLever').value = sim.powerLever;
+      updatePhysics(); updateUI();
+    });
+  });
+
+  const setStage = s => {
+    sim.activeStage = (s + 7) % 7; sim.selectedComp = null;
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.stage, 10) === sim.activeStage));
+    updateUI();
+  };
+  document.querySelectorAll('.step-btn').forEach(b => b.addEventListener('click', () => setStage(parseInt(b.dataset.stage, 10))));
+  document.getElementById('btnStepPrev').addEventListener('click', () => setStage(sim.activeStage - 1));
+  document.getElementById('btnStepNext').addEventListener('click', () => setStage(sim.activeStage + 1));
+  document.getElementById('btnStepPlay').addEventListener('click', e => {
+    sim.autoPlay = !sim.autoPlay;
+    e.target.textContent = sim.autoPlay ? '⏸ Pause' : '▶ Auto-Play';
+    e.target.classList.toggle('active', sim.autoPlay);
+  });
+
+  document.getElementById('engineCanvas').addEventListener('click', e => {
+    const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const hit = hitboxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+    if (hit) { sim.selectedComp = hit.id; updateUI(); }
+  });
+
+  const bind = (id, prop, parse = parseFloat, outId = null, fmt = null) => {
+    document.getElementById(id).addEventListener('input', e => {
+      sim[prop] = parse(e.target.value);
+      if (outId && fmt) document.getElementById(outId).textContent = fmt(sim[prop]);
+      updatePhysics(); updateUI();
+    });
+  };
+  bind('slPowerLever', 'powerLever', v => parseInt(v, 10));
+  bind('slTargetNp', 'targetNp', v => parseInt(v, 10));
+  bind('slGear', 'gearRatio');
+  bind('slTas', 'tasKt', v => parseInt(v, 10));
+  bind('slAlt', 'altFt', v => parseInt(v, 10));
+  bind('slOat', 'oatDev', v => parseInt(v, 10));
+  bind('slPitch', 'pitchDeg');
+  bind('slStation', 'radialPct', v => parseInt(v, 10), 'vStation', v => { document.getElementById('vStationBadge').textContent = `r/R = ${v}%`; return `${v}% R`; });
+
+  // Tab 2 Controls
+  document.getElementById('btnRealGas').addEventListener('click', () => {
+    sim.realGas = true; document.getElementById('btnRealGas').classList.add('active'); document.getElementById('btnColdAir').classList.remove('active');
+    updatePhysics(); updateUI();
+  });
+  document.getElementById('btnColdAir').addEventListener('click', () => {
+    sim.realGas = false; document.getElementById('btnColdAir').classList.add('active'); document.getElementById('btnRealGas').classList.remove('active');
+    updatePhysics(); updateUI();
+  });
+  bind('slPrc', 'prcDesign', parseFloat, 'vPrc', v => v.toFixed(1));
+  bind('slDpb', 'dpbPct', parseFloat, 'vDpb', v => v.toFixed(1) + '%');
+  bind('slEtaC', 'etaC', parseFloat, 'vEtaC', v => v.toFixed(2));
+  bind('slEtaT', 'etaT', parseFloat, 'vEtaT', v => v.toFixed(2));
+  bind('slEtaG', 'etaG', parseFloat, 'vEtaG', v => v.toFixed(3));
+  bind('slEtaD', 'etaD', parseFloat, 'vEtaD', v => v.toFixed(2));
+  bind('slBleed', 'bleedPct', parseFloat, 'vBleed', v => v.toFixed(1) + '%');
+  document.getElementById('btnIps').addEventListener('click', e => {
+    sim.ipsOn = !sim.ipsOn;
+    e.target.textContent = `Inertial Particle Separator (IPS): ${sim.ipsOn ? 'ON' : 'OFF'}`;
+    e.target.classList.toggle('active', sim.ipsOn);
+    updatePhysics(); updateUI();
+  });
+
+  // Tab 3 Controls
+  bind('slAdV0', 'adV0', v => parseInt(v, 10), 'vAdV0', v => v + ' m/s');
+  bind('slAdRatio', 'adRatio', parseFloat, 'vAdRatio', v => v.toFixed(2));
+  bind('slAdD', 'adD', parseFloat, 'vAdD', v => v.toFixed(2) + ' m');
+  bind('slAdRho', 'adRho', parseFloat, 'vAdRho', v => v.toFixed(3));
+  bind('slAdN', 'adN', parseFloat, 'vAdN', v => `${v.toFixed(1)} rev/s (${Math.round(v * 60).toLocaleString()} RPM)`);
+  bind('slAlpha', 'workSplitAlpha', v => parseInt(v, 10), 'vAlpha', v => v + '%');
+  document.getElementById('btnCompFeather').addEventListener('click', () => applyPreset('feather'));
+  document.getElementById('btnCompReverse').addEventListener('click', () => applyPreset('reverse'));
+
+  // Tab 1 CSU Toggle
+  document.getElementById('btnCsuAuto').addEventListener('click', () => { sim.csuMode = 'auto'; syncControls(); updatePhysics(); updateUI(); });
+  document.getElementById('btnCsuManual').addEventListener('click', () => { sim.csuMode = 'manual'; syncControls(); updatePhysics(); updateUI(); });
+
+  // Tab 4 Controls
+  document.querySelectorAll('[data-fault]').forEach(b => {
+    b.addEventListener('click', () => {
+      sim.fault = b.dataset.fault;
+      document.querySelectorAll('[data-fault]').forEach(x => x.classList.toggle('active', x === b));
+      updatePhysics(); updateUI();
+    });
+  });
+  bind('slPtPr', 'ptPr', parseFloat, 'vPtPr', v => `${v.toFixed(2)} (Critical ≈ 1.85)`);
+  document.getElementById('btnMeConv').addEventListener('click', () => {
+    sim.meCounter = false; document.getElementById('btnMeConv').classList.add('active'); document.getElementById('btnMeCounter').classList.remove('active');
+  });
+  document.getElementById('btnMeCounter').addEventListener('click', () => {
+    sim.meCounter = true; document.getElementById('btnMeCounter').classList.add('active'); document.getElementById('btnMeConv').classList.remove('active');
+  });
+  document.getElementById('btnMeAoa').addEventListener('click', e => {
+    sim.meHighAoa = !sim.meHighAoa; e.target.classList.toggle('active', sim.meHighAoa);
+    e.target.textContent = `High AoA (P-Factor ${sim.meHighAoa ? 'ON' : 'OFF'})`;
+  });
+  document.querySelectorAll('[data-engout]').forEach(b => {
+    b.addEventListener('click', () => {
+      sim.meEngOut = b.dataset.engout;
+      document.querySelectorAll('[data-engout]').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+
+  // Tab 5 Quiz Filters & Reset
+  document.querySelectorAll('#quizFilters .btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#quizFilters .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); renderQuiz(b.dataset.cat);
+    });
+  });
+  document.getElementById('btnResetQuiz').addEventListener('click', () => {
+    quizScore = 0; answeredSet.clear();
+    document.getElementById('quizScoreBadge').textContent = 'Score: 0 / 25';
+    renderQuiz('all');
+  });
+
+  // Main Animation Loop
+  let lastT = performance.now();
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (sim.autoPlay) {
+      sim.autoPlayTimer += dt;
+      if (sim.autoPlayTimer > 2.4) { sim.autoPlayTimer = 0; setStage(sim.activeStage + 1); }
+    }
+    recordHistory(dt);
+    updateAudio();
+
+    if (document.getElementById('tab-1').classList.contains('active')) {
+      drawEngineCutaway(dt); drawBladeTwist();
+    } else if (document.getElementById('tab-2').classList.contains('active')) {
+      drawTsDiagram(); drawTelemetry(); drawSankey();
+    } else if (document.getElementById('tab-3').classList.contains('active')) {
+      drawActuatorDisk(); drawWorkSplit(); drawFlatRating(); drawMachComp(); drawJCurves();
+    } else if (document.getElementById('tab-4').classList.contains('active')) {
+      drawFaultCanvas(); drawChokeCanvas(); drawMultiEngine(); drawGearbox(dt);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  window.onload = () => {
+    renderQuiz('all');
+    applyPreset('takeoff');
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>

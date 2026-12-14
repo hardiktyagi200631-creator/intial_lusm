@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adder Master Lab — Digital Logic, VLSI &amp; GATE Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --wire-low: #94a3b8;
+      --wire-high: #06b6d4;
+      --wire-glow: rgba(6, 182, 212, 0.55);
+      --wire-amber: #f59e0b;
+      --wire-rose: #f43f5e;
+      --gate-fill: #ffffff;
+      --gate-stroke: #334155;
+      --gate-text: #0f172a;
+      --grid-dot: rgba(100, 116, 139, 0.16);
+    }
+    .dark {
+      --wire-low: #475569;
+      --wire-high: #22d3ee;
+      --wire-glow: rgba(34, 211, 238, 0.65);
+      --wire-amber: #fbbf24;
+      --wire-rose: #fb7185;
+      --gate-fill: #1e293b;
+      --gate-stroke: #94a3b8;
+      --gate-text: #f8fafc;
+      --grid-dot: rgba(148, 163, 184, 0.13);
+    }
+    .circuit-grid {
+      background-image: radial-gradient(var(--grid-dot) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+    }
+    .wire-base {
+      fill: none;
+      stroke: var(--wire-low);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.2s ease, filter 0.2s ease;
+    }
+    .wire-high {
+      stroke: var(--wire-high);
+      filter: drop-shadow(0 0 4px var(--wire-glow));
+    }
+    .wire-amber {
+      stroke: var(--wire-amber);
+      filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.6));
+    }
+    .wire-rose {
+      stroke: var(--wire-rose);
+      stroke-dasharray: 5 3;
+      filter: drop-shadow(0 0 5px rgba(244, 63, 94, 0.8));
+    }
+    .wire-flow {
+      fill: none;
+      stroke: #ecfeff;
+      stroke-width: 1.7;
+      stroke-dasharray: 4 14;
+      stroke-linecap: round;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wire-flow.active {
+      opacity: 0.9;
+      animation: flowDash 0.85s linear infinite;
+    }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 18; }
+      to { stroke-dashoffset: 0; }
+    }
+    .gate-body {
+      fill: var(--gate-fill);
+      stroke: var(--gate-stroke);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      transition: stroke 0.18s ease, filter 0.18s ease;
+    }
+    .gate-group { cursor: pointer; }
+    .gate-group:hover .gate-body {
+      stroke: #22d3ee;
+      filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.45));
+    }
+    .gate-selected .gate-body {
+      stroke: #f59e0b !important;
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6));
+    }
+    .gate-label {
+      fill: var(--gate-text);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-weight: 700;
+      font-size: 10px;
+      pointer-events: none;
+      user-select: none;
+    }
+    .led-off { fill: #334155; stroke: #64748b; stroke-width: 2; transition: all 0.2s ease; }
+    .led-on-sum { fill: #10b981; stroke: #a7f3d0; stroke-width: 2.4; filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.85)); transition: all 0.2s ease; }
+    .led-on-carry { fill: #f59e0b; stroke: #fde68a; stroke-width: 2.4; filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.85)); transition: all 0.2s ease; }
+    .led-on-alert { fill: #f43f5e; stroke: #fecdd3; stroke-width: 2.4; filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.9)); transition: all 0.2s ease; }
+    .svg-switch { cursor: pointer; }
+    .svg-switch:hover rect.switch-bg { stroke: #22d3ee; }
+    .pin-dot { cursor: crosshair; transition: r 0.15s ease; }
+    .pin-dot:hover { r: 7; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 font-sans antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white border border-cyan-500/40 shadow-2xl text-xs font-semibold flex items-center gap-2">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-md text-slate-950 font-mono font-black text-lg">
+          Σ
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Adder Master Lab</h1>
+            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">
+              GATE · VLSI · Interview
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Keys: 1–7 Tabs · A/B/C Inputs · Space Step</p>
+        </div>
+      </div>
+
+      <!-- 7-Tab Navigation -->
+      <nav class="flex flex-wrap items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700/70 gap-0.5" role="tablist">
+        <button id="tab-1" onclick="setTab(1)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">1. HA/FA + DFT</button>
+        <button id="tab-2" onclick="setTab(2)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">2. 4-Bit Adders</button>
+        <button id="tab-3" onclick="setTab(3)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">3. Sandbox</button>
+        <button id="tab-4" onclick="setTab(4)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">4. Timing</button>
+        <button id="tab-5" onclick="setTab(5)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">5. HDL &amp; Code</button>
+        <button id="tab-6" onclick="setTab(6)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">6. Delay &amp; CMOS</button>
+        <button id="tab-7" onclick="setTab(7)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">7. Missions &amp; Quiz</button>
+      </nav>
+
+      <!-- Right Controls: Missions Pill, Mute, Theme -->
+      <div class="flex items-center gap-2">
+        <button onclick="setTab(7)" title="View Lab Missions" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-bold hover:bg-emerald-500/25 transition-colors">
+          🏆 <span id="hdr-mission-count">0/6</span>
+        </button>
+        <button id="audio-toggle" onclick="toggleAudio()" title="Toggle Sound Effects" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">
+          🔊
+        </button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">
+          ☀️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: HALF & FULL ADDER LAB + STUCK-AT FAULT (DFT)                 -->
+    <!-- =================================================================== -->
+    <section id="view-1" class="space-y-4">
+      <!-- Top Control Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- HA / FA Toggle -->
+          <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button id="t1-mode-ha" onclick="setT1Mode('ha')" class="px-3 py-1 text-xs font-bold rounded-lg transition-all">Half Adder</button>
+            <button id="t1-mode-fa" onclick="setT1Mode('fa')" class="px-3 py-1 text-xs font-bold rounded-lg transition-all">Full Adder</button>
+          </div>
+          <!-- Architecture Selector -->
+          <div id="t1-arch-bar" class="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-selfdual" onclick="invertAllFaInputs()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-600/25">
+            ⇄ Invert All (A',B',C')
+          </button>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+            <input id="t1-delay-toggle" type="checkbox" class="accent-cyan-500" onchange="onT1DelayToggle()" />
+            <span>Step Flow</span>
+          </label>
+          <button id="t1-autocycle-btn" onclick="toggleT1AutoCycle()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+            ▶ Auto-Cycle
+          </button>
+          <div id="t1-arith-badge" class="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 font-mono text-xs font-bold text-cyan-600 dark:text-cyan-300"></div>
+        </div>
+      </div>
+
+      <!-- DFT Stuck-at Fault Injection Bar + FA Properties -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-sm text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-rose-500 uppercase tracking-wider text-[11px]">🔬 VLSI DFT Fault Injection:</span>
+          <select id="dft-node" onchange="onDftChange()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">
+            <option value="none">No Fault (Golden)</option>
+            <option value="HA1_Sum">Node: HA1_Sum (A⊕B)</option>
+            <option value="HA1_Carry">Node: HA1_Carry (A·B)</option>
+            <option value="Cout">Node: Final Carry (Cout)</option>
+          </select>
+          <select id="dft-type" onchange="onDftChange()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">
+            <option value="SA0">Stuck-at-0 (SA0)</option>
+            <option value="SA1">Stuck-at-1 (SA1)</option>
+          </select>
+          <span id="dft-status-badge" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Golden Circuit Active</span>
+        </div>
+        <div id="t1-fa-badges" class="hidden flex-wrap items-center gap-2">
+          <span id="badge-parity" class="px-2 py-0.5 rounded-md font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"></span>
+          <span id="badge-majority" class="px-2 py-0.5 rounded-md font-mono font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400"></span>
+        </div>
+      </div>
+
+      <!-- Main Grid: SVG Canvas + Right Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/60">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse"></span>
+              <h2 id="t1-canvas-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider">Half Adder Schematic</h2>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono text-slate-500">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>1</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span>0</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Fault</span>
+            </div>
+          </div>
+          <div class="relative flex-1 circuit-grid p-2 sm:p-4 flex items-center justify-center min-h-[350px]">
+            <svg id="t1-svg" viewBox="0 0 760 375" class="w-full h-auto max-h-[430px] select-none"></svg>
+            <div id="t1-tooltip" class="hidden pointer-events-none absolute z-20 max-w-xs px-3 py-2 rounded-xl bg-slate-900/95 text-white border border-slate-700 shadow-xl text-xs">
+              <div id="tt-title" class="font-bold text-cyan-400 mb-0.5"></div>
+              <div id="tt-expr" class="font-mono text-slate-200 mb-1"></div>
+              <div id="tt-state" class="font-mono text-[11px] text-emerald-400"></div>
+            </div>
+          </div>
+          <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-start gap-2.5">
+            <span>💡</span>
+            <p id="t1-narration" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Right Side Panel -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <div class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1 bg-slate-50/70 dark:bg-slate-900/60">
+            <button id="t1-side-tt" onclick="setT1Side('tt')" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition-all">Truth Table / DFT</button>
+            <button id="t1-side-km" onclick="setT1Side('km')" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition-all">Boolean &amp; K-Map</button>
+          </div>
+          <div id="t1-side-content" class="p-3.5 overflow-y-auto flex-1 max-h-[520px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: MULTI-BIT & HIGH-SPEED ADDERS (4-BIT)                        -->
+    <!-- =================================================================== -->
+    <section id="view-2" class="hidden space-y-4">
+      <!-- Architecture Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
+        <div id="t2-arch-bar" class="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700"></div>
+        <div class="flex items-center gap-2">
+          <button onclick="randomizeT2()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700">🎲 Random</button>
+          <button onclick="resetT2()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Bit Controls Bar -->
+      <div id="t2-controls" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3"></div>
+
+      <!-- ALU Flags & Overflow Banner (Visible in Add/Sub) -->
+      <div id="t2-alu-bar" class="hidden flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"></div>
+
+      <!-- Main 4-Bit Visualization + Info -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/60">
+            <h2 id="t2-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider">4-Bit Ripple Carry Adder</h2>
+            <span id="t2-result-badge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"></span>
+          </div>
+          <div class="circuit-grid p-3 flex items-center justify-center min-h-[350px]">
+            <svg id="t2-svg" viewBox="0 0 760 360" class="w-full h-auto max-h-[430px] select-none"></svg>
+          </div>
+          <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 text-xs sm:text-sm text-slate-700 dark:text-slate-300" id="t2-narration"></div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 overflow-y-auto max-h-[510px] space-y-3" id="t2-side"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: BUILD & VERIFY SANDBOX                                       -->
+    <!-- =================================================================== -->
+    <section id="view-3" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase text-cyan-500">Challenge:</span>
+          <select id="sb-challenge" onchange="changeSbChallenge()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+            <option value="ha_any">1. Build Half Adder (Any Gates)</option>
+            <option value="ha_nand5">2. Build Half Adder (≤5 NAND Only)</option>
+            <option value="ha_nor5">3. Build Half Adder (≤5 NOR Only)</option>
+            <option value="fa_any">4. Build Full Adder (Any Gates)</option>
+            <option value="fa_nand9">5. Build Full Adder (≤9 NAND Only)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="sbLoadTemplate()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25">📐 Load Working Template</button>
+          <button onclick="sbDeleteSelected()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25">🗑 Delete Selected</button>
+          <button onclick="sbClear()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">↺ Clear</button>
+          <button onclick="sbVerify()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">✅ Verify Circuit</button>
+        </div>
+      </div>
+
+      <!-- Palette + Canvas + Verifier -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <!-- Gate Palette -->
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold uppercase text-slate-500 mr-1">Spawn Gate:</span>
+              <button onclick="sbSpawnGate('XOR')" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700">+ XOR</button>
+              <button onclick="sbSpawnGate('AND')" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700">+ AND</button>
+              <button onclick="sbSpawnGate('OR')" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700">+ OR</button>
+              <button onclick="sbSpawnGate('NAND')" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700">+ NAND</button>
+              <button onclick="sbSpawnGate('NOR')" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700">+ NOR</button>
+              <button onclick="sbSpawnGate('NOT')" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700">+ NOT</button>
+            </div>
+            <span id="sb-hint" class="text-[11px] text-slate-500 font-mono">Drag gates · Click cyan out-pin → amber in-pin · Click wire to delete</span>
+          </div>
+          <div class="circuit-grid relative min-h-[410px]">
+            <svg id="sb-svg" viewBox="0 0 760 410" class="w-full h-[410px] select-none"></svg>
+          </div>
+        </div>
+
+        <!-- Verification Results Panel -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 flex flex-col gap-3 max-h-[470px] overflow-y-auto">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Auto-Verifier &amp; Truth Table</h3>
+          <div id="sb-verify-status" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300">
+            Wire your circuit (or click <strong>Load Working Template</strong>) and press <strong>Verify Circuit</strong> to test all input vectors.
+          </div>
+          <div id="sb-verify-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: TIMING WAVEFORM & GLITCH LAB                                 -->
+    <!-- =================================================================== -->
+    <section id="view-4" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase text-cyan-500">Scenario:</span>
+            <select id="wf-preset" onchange="onWfPresetChange()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              <option value="ripple">Worst-Case 4-Bit Ripple (0111 + 0001) — Glitches!</option>
+              <option value="hazard">Half Adder Static Hazard / Skew Demo</option>
+              <option value="race">4-Bit RCA vs. CLA Side-by-Side Race</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="wf-play-btn" onclick="toggleWfPlay()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white">▶ Play</button>
+            <button onclick="resetWfTime()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">↺ Restart</button>
+            <span id="wf-time-readout" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">t = 0.0 ns</span>
+          </div>
+        </div>
+
+        <!-- Gate Delay Sliders -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between mb-1"><span>t_XOR</span><strong id="wf-v-xor" class="text-cyan-500">4 ns</strong></div>
+            <input type="range" min="1" max="10" step="1" value="4" oninput="updateWfDelay('xor', this.value)" class="w-full accent-cyan-500" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between mb-1"><span>t_AND</span><strong id="wf-v-and" class="text-cyan-500">2 ns</strong></div>
+            <input type="range" min="1" max="10" step="1" value="2" oninput="updateWfDelay('and', this.value)" class="w-full accent-cyan-500" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between mb-1"><span>t_OR</span><strong id="wf-v-or" class="text-cyan-500">2 ns</strong></div>
+            <input type="range" min="1" max="10" step="1" value="2" oninput="updateWfDelay('or', this.value)" class="w-full accent-cyan-500" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between mb-1"><span>Time Scrub</span><strong id="wf-v-scrub" class="text-amber-500">100%</strong></div>
+            <input id="wf-scrubber" type="range" min="0" max="100" step="1" value="100" oninput="onWfScrub(this.value)" class="w-full accent-amber-500" />
+          </div>
+        </div>
+
+        <!-- Digital Oscilloscope Canvas -->
+        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 p-2">
+          <canvas id="wf-canvas" class="w-full block" style="height: 350px;"></canvas>
+        </div>
+
+        <div id="wf-summary" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-700 dark:text-amber-300"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: CODE, HDL & BITWISE TRACER                                   -->
+    <!-- =================================================================== -->
+    <section id="view-5" class="hidden space-y-4">
+      <div class="flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl w-fit shadow-sm gap-1">
+        <button id="t5-sub-hdl" onclick="setT5Sub('hdl')" class="px-4 py-1.5 text-xs font-bold rounded-xl transition-all">Verilog / SystemVerilog HDL</button>
+        <button id="t5-sub-bit" onclick="setT5Sub('bit')" class="px-4 py-1.5 text-xs font-bold rounded-xl transition-all">Bitwise Tracer (LeetCode 371)</button>
+      </div>
+
+      <!-- Verilog Sub-View -->
+      <div id="t5-hdl-view" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="hdl-module" onchange="renderHdl()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              <option value="ha">Half Adder</option>
+              <option value="fa">Full Adder</option>
+              <option value="rca4">4-Bit Ripple Carry Adder</option>
+              <option value="cla4">4-Bit Carry Lookahead Adder</option>
+            </select>
+            <select id="hdl-style" onchange="renderHdl()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              <option value="dataflow">Dataflow (assign)</option>
+              <option value="structural">Gate-Level Structural</option>
+              <option value="behavioral">Behavioral (always @*)</option>
+              <option value="tb">Self-Checking Testbench</option>
+            </select>
+          </div>
+          <button onclick="copyHdl()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white">📋 Copy Verilog</button>
+        </div>
+        <pre id="hdl-code" class="p-4 rounded-xl bg-slate-950 text-cyan-300 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800"></pre>
+      </div>
+
+      <!-- Bitwise Tracer Sub-View -->
+      <div id="t5-bit-view" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">LeetCode 371: Sum of Two Integers Without '+' or '-'</h3>
+            <p class="text-xs text-slate-500 font-mono">while (b != 0) { carry = (a &amp; b) &lt;&lt; 1; a = a ^ b; b = carry; }</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="font-mono">a: <input id="bw-a" type="number" value="7" min="-64" max="63" onchange="initBitwise()" class="w-16 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono" /></label>
+            <label class="font-mono">b: <input id="bw-b" type="number" value="5" min="-64" max="63" onchange="initBitwise()" class="w-16 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono" /></label>
+            <button onclick="setBwPreset(7,1)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">7+1</button>
+            <button onclick="setBwPreset(-5,3)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">-5+3</button>
+            <button onclick="stepBitwise()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Step Iteration →</button>
+          </div>
+        </div>
+        <div id="bw-steps" class="space-y-2.5 font-mono text-xs"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 6: DELAY, CMOS & EXAM CHEAT SHEET                               -->
+    <!-- =================================================================== -->
+    <section id="view-6" class="hidden space-y-4">
+      <!-- Delay & Area Calculator -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base font-bold">Quantitative Delay &amp; Area Trade-off Calculator</h2>
+            <p class="text-xs text-slate-500">Compare Worst-Case Delay (ns) and Transistor Count across 5 standard adder families.</p>
+          </div>
+          <div id="t6-n-btns" class="flex gap-1"></div>
+        </div>
+        <div id="t6-sliders" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="t6-bars" class="space-y-3 pt-2"></div>
+      </div>
+
+      <!-- CMOS 28T & Dynamic Power -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-2">
+          <h3 class="text-sm font-bold text-cyan-500 uppercase tracking-wider">CMOS 28-Transistor Mirror Full Adder</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            In standard static CMOS VLSI design, a Full Adder is implemented using <strong>28 transistors</strong> (14 PMOS + 14 NMOS) via the <strong>Mirror Adder</strong> topology rather than separate XOR/AND/OR gates (which would take 40+ transistors).
+          </p>
+          <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1 list-disc pl-4">
+            <li><strong>Self-Duality Advantage:</strong> Identical pull-up (PMOS) and pull-down (NMOS) network topologies for <code>Cout'</code>.</li>
+            <li><strong>Critical Path:</strong> <code>Cout'</code> is generated first (2 transistors in series), then fed into the <code>Sum'</code> stage to minimize carry ripple delay.</li>
+            <li><strong>Transmission Gate FA:</strong> Uses only 20–24 transistors, lower power, but requires buffering in long chains.</li>
+          </ul>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-500 uppercase tracking-wider">Dynamic Power Estimator</h3>
+            <span id="pwr-readout" class="font-mono text-sm font-extrabold text-emerald-500">0.00 mW</span>
+          </div>
+          <div class="font-mono text-[11px] text-slate-500">P_dyn = α · C_load · V_dd² · f</div>
+          <div class="grid grid-cols-3 gap-2 text-xs font-mono">
+            <div>
+              <div class="flex justify-between"><span>α</span><strong id="p-a-v">0.25</strong></div>
+              <input type="range" min="0.05" max="1" step="0.05" value="0.25" oninput="updatePower('a', this.value)" class="w-full accent-amber-500" />
+            </div>
+            <div>
+              <div class="flex justify-between"><span>Vdd(V)</span><strong id="p-v-v">1.0</strong></div>
+              <input type="range" min="0.5" max="3.3" step="0.1" value="1.0" oninput="updatePower('v', this.value)" class="w-full accent-amber-500" />
+            </div>
+            <div>
+              <div class="flex justify-between"><span>f(GHz)</span><strong id="p-f-v">2.0</strong></div>
+              <input type="range" min="0.2" max="5.0" step="0.2" value="2.0" oninput="updatePower('f', this.value)" class="w-full accent-amber-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cheat Sheet Matrix -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
+        <h3 class="text-sm font-bold mb-3">GATE / ESE / VLSI Interview Cheat Sheet</h3>
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 font-mono text-slate-500">
+              <th class="py-2 px-3">Topic</th><th class="py-2 px-3">Half Adder</th><th class="py-2 px-3">Full Adder</th><th class="py-2 px-3">Exam / Interview Key</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tr><td class="py-2 px-3 font-semibold">Min 2-in NAND / NOR</td><td class="py-2 px-3 font-mono font-bold text-cyan-500">5 / 5</td><td class="py-2 px-3 font-mono font-bold text-cyan-500">9 / 9</td><td class="py-2 px-3 text-slate-500">Exact dual topologies</td></tr>
+            <tr><td class="py-2 px-3 font-semibold">MUX / Decoder</td><td class="py-2 px-3 font-mono">Two 2:1 MUX</td><td class="py-2 px-3 font-mono">Two 4:1 MUX / One 3:8 Dec</td><td class="py-2 px-3 text-slate-500">S=Σm(1,2,4,7), Cout=Σm(3,5,6,7)</td></tr>
+            <tr><td class="py-2 px-3 font-semibold">Special Properties</td><td class="py-2 px-3 font-mono">S=XOR, C=AND</td><td class="py-2 px-3 font-mono">Odd Parity &amp; Majority</td><td class="py-2 px-3 text-slate-500">Both S and Cout are Self-Dual</td></tr>
+            <tr><td class="py-2 px-3 font-semibold">2's Comp Overflow</td><td class="py-2 px-3 font-mono">—</td><td class="py-2 px-3 font-mono text-rose-500 font-bold">V = C_n ⊕ C_{n-1}</td><td class="py-2 px-3 text-slate-500">Checked on MSB carry-in vs carry-out</td></tr>
+            <tr><td class="py-2 px-3 font-semibold">BCD +6 Correction</td><td class="py-2 px-3 font-mono">—</td><td class="py-2 px-3 font-mono text-amber-500">K = Cout + S3S2 + S3S1</td><td class="py-2 px-3 text-slate-500">Adds 0110 when binary sum &gt; 9</td></tr>
+            <tr><td class="py-2 px-3 font-semibold">Delay Big-O</td><td class="py-2 px-3 font-mono">O(1)</td><td class="py-2 px-3 font-mono">RCA O(N), CSLA O(√N), CLA O(log N)</td><td class="py-2 px-3 text-slate-500">CSA compresses 3→2 in O(1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 7: MISSIONS & 24-QUESTION EXAM ARENA                            -->
+    <!-- =================================================================== -->
+    <section id="view-7" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Lab Missions Checklist -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">🏆 Interactive Lab Missions</h2>
+            <p class="text-xs text-slate-500">Automatically tracked as you experiment across tabs.</p>
+          </div>
+          <span id="m-progress-text" class="font-mono text-sm font-extrabold text-emerald-500">0/6</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="m-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="m-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 24-Question Exam Arena -->
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base font-bold">🎯 24-Question Exam &amp; Interview Arena</h2>
+            <p class="text-xs text-slate-500">GATE, ESE, VLSI Timing/CMOS, and Bitwise Coding.</p>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <button id="q-timer-btn" onclick="toggleQuizTimer()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">⏱ Timed: OFF</button>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold" id="q-score">0/0</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-500 font-bold" id="q-streak">0🔥</span>
+          </div>
+        </div>
+        <div id="q-filters" class="flex flex-wrap gap-1.5"></div>
+        <div class="space-y-3">
+          <div class="flex justify-between text-xs font-mono text-slate-500">
+            <span id="q-cat" class="text-cyan-500 font-bold"></span>
+            <span id="q-idx"></span>
+          </div>
+          <h3 id="q-text" class="text-sm sm:text-base font-semibold leading-relaxed"></h3>
+          <div id="q-opts" class="grid grid-cols-1 gap-2"></div>
+          <div id="q-exp" class="hidden p-3.5 rounded-xl text-xs sm:text-sm border"></div>
+          <div class="flex justify-end">
+            <button id="q-next" onclick="nextQuiz()" class="hidden px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">Next Question →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    // =========================================================================
+    // 1. AUDIO ENGINE (WEB AUDIO API TACTILE FEEDBACK)
+    // =========================================================================
+    const audio = { muted: false, ctx: null };
+    function playTone(freq = 520, dur = 0.045, type = 'sine', vol = 0.06) {
+      if (audio.muted) return;
+      try {
+        if (!audio.ctx) audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.ctx.state === 'suspended') audio.ctx.resume();
+        const osc = audio.ctx.createOscillator();
+        const gain = audio.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audio.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, audio.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audio.ctx.destination);
+        osc.start();
+        osc.stop(audio.ctx.currentTime + dur);
+      } catch (e) {}
+    }
+    function toggleAudio() {
+      audio.muted = !audio.muted;
+      document.getElementById('audio-toggle').textContent = audio.muted ? '🔇' : '🔊';
+    }
+    function showToast(msg, icon = '✨') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================================
+    // 2. GLOBAL STATE & MISSIONS
+    // =========================================================================
+    const state = {
+      tab: 1,
+      t1: {
+        mode: 'ha', haArch: 'std', faArch: '2ha', side: 'tt',
+        A: 0, B: 0, Cin: 0,
+        dftNode: 'none', dftType: 'SA0',
+        delay: false, stage: 99, timers: [], autoTimer: null
+      },
+      t2: {
+        arch: 'rca', sub5: 'bcd',
+        A: [1,0,1,0], B: [1,1,0,0], Z: [1,0,0,0], Cin: 0
+      },
+      sb: {
+        challenge: 'ha_any',
+        gates: [], wires: [],
+        nextId: 1, selectedGate: null, wireStart: null, dragging: null
+      },
+      wf: {
+        preset: 'ripple', xor: 4, and: 2, or: 2,
+        progress: 100, playing: false, raf: null
+      },
+      t5: { sub: 'hdl', bwSteps: [], bwIdx: 0 },
+      t6: { N: 16, xor: 4, and: 2, or: 2, mux: 2, a: 0.25, v: 1.0, f: 2.0 },
+      missions: {
+        selfDual: false,
+        overflow: false,
+        bcdCorr: false,
+        dftFault: false,
+        sandboxPass: false,
+        glitchObs: false
+      },
+      quiz: { cat: 'All', idx: 0, score: 0, total: 0, streak: 0, answered: false, filtered: [], timed: false, sec: 45, timer: null }
+    };
+
+    function completeMission(key, label) {
+      if (state.missions[key]) return;
+      state.missions[key] = true;
+      playTone(660, 0.1, 'triangle', 0.08);
+      setTimeout(() => playTone(880, 0.15, 'triangle', 0.08), 90);
+      showToast(`Mission Complete: ${label}`, '🏆');
+      updateMissionUI();
+    }
+
+    function updateMissionUI() {
+      const vals = Object.values(state.missions);
+      const done = vals.filter(Boolean).length;
+      document.getElementById('hdr-mission-count').textContent = `${done}/${vals.length}`;
+      const pt = document.getElementById('m-progress-text');
+      if (pt) {
+        pt.textContent = `${done}/${vals.length}`;
+        document.getElementById('m-progress-bar').style.width = `${(done / vals.length) * 100}%`;
+        const list = [
+          { k: 'selfDual', t: 'Verify Full Adder Self-Duality', d: 'Use "Invert All (A\',B\',C\')" in Tab 1 (Full Adder).', tab: 1 },
+          { k: 'dftFault', t: 'Inject & Detect a Stuck-at Fault', d: 'Inject SA0 or SA1 in Tab 1 and inspect the Faulty Truth Table.', tab: 1 },
+          { k: 'overflow', t: 'Trigger 2\'s Complement Overflow', d: 'Cause V = C3 ⊕ C4 = 1 in Tab 2 (Adder-Subtractor).', tab: 2 },
+          { k: 'bcdCorr', t: 'Trigger BCD +6 Correction', d: 'Add two BCD digits summing > 9 in Tab 2 (BCD Adder).', tab: 2 },
+          { k: 'sandboxPass', t: 'Pass a Sandbox Build Challenge', d: 'Verify a valid circuit in Tab 3 (Build Sandbox).', tab: 3 },
+          { k: 'glitchObs', t: 'Observe Worst-Case Ripple Glitch', d: 'Run the 0111 + 0001 waveform in Tab 4 (Timing Lab).', tab: 4 }
+        ];
+        document.getElementById('m-list').innerHTML = list.map(m => `
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${state.missions[m.k] ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700'}">
+            <div>
+              <div class="text-xs font-bold ${state.missions[m.k] ? 'text-emerald-600 dark:text-emerald-400' : ''}">${state.missions[m.k] ? '✅' : '⬜'} ${m.t}</div>
+              <div class="text-[11px] text-slate-500">${m.d}</div>
+            </div>
+            ${state.missions[m.k] ? '' : `<button onclick="setTab(${m.tab})" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 text-[11px] font-bold shrink-0">Go →</button>`}
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION, THEME & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function toggleTheme() {
+      const d = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-toggle').textContent = d ? '☀️' : '🌙';
+      if (state.tab === 4) drawWaveform();
+    }
+
+    function setTab(n) {
+      playTone(440 + n * 30, 0.03, 'sine', 0.04);
+      state.tab = n;
+      for (let i = 1; i <= 7; i++) {
+        const btn = document.getElementById(`tab-${i}`);
+        const view = document.getElementById(`view-${i}`);
+        if (i === n) {
+          btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-sm';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+          view.classList.add('hidden');
+        }
+      }
+      if (n === 1) renderTab1();
+      if (n === 2) renderTab2();
+      if (n === 3) renderSandbox();
+      if (n === 4) { drawWaveform(); if (state.wf.preset === 'ripple') completeMission('glitchObs', 'Observe Worst-Case Ripple Glitch'); }
+      if (n === 5) { renderHdl(); initBitwise(); }
+      if (n === 6) { renderTab6(); updatePower(); }
+      if (n === 7) { updateMissionUI(); initQuiz(); }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key >= '1' && e.key <= '7') { setTab(parseInt(e.key)); return; }
+      if (state.tab === 1) {
+        const k = e.key.toLowerCase();
+        if (k === 'a') toggleT1Input('A');
+        if (k === 'b') toggleT1Input('B');
+        if (k === 'c' && state.t1.mode === 'fa') toggleT1Input('Cin');
+        if (e.code === 'Space') { e.preventDefault(); toggleT1AutoCycle(); }
+      } else if (state.tab === 4 && e.code === 'Space') {
+        e.preventDefault(); toggleWfPlay();
+      }
+    });
+
+    // =========================================================================
+    // 4. SHARED SVG PRIMITIVES
+    // =========================================================================
+    function svgWire(d, isHigh, stage = 0, style = 'normal') {
+      const active = isHigh && state.t1.stage >= stage;
+      let cls = '';
+      if (style === 'fault') cls = 'wire-rose';
+      else if (active) cls = style === 'amber' ? 'wire-amber' : 'wire-high';
+      return `<path d="${d}" class="wire-base ${cls}" /><path d="${d}" class="wire-flow ${active && style !== 'fault' ? 'active' : ''}" />`;
+    }
+    function svgJunc(x, y, isHigh, stage = 0) {
+      return `<circle cx="${x}" cy="${y}" r="3.2" fill="${(isHigh && state.t1.stage >= stage) ? 'var(--wire-high)' : 'var(--wire-low)'}" />`;
+    }
+    function svgGate(type, x, y, label, tt, sc = 1) {
+      const attr = tt ? `onmouseenter="showT1Tip(event,'${tt.t}','${tt.e}','${tt.s}')" onmouseleave="hideT1Tip()"` : '';
+      let p = '';
+      if (type === 'AND' || type === 'NAND') {
+        p = `<path d="M 0 0 L 28 0 A 20 20 0 0 1 28 40 L 0 40 Z" class="gate-body" />`;
+        if (type === 'NAND') p += `<circle cx="52" cy="20" r="4.5" class="gate-body" />`;
+      } else if (type === 'OR' || type === 'NOR') {
+        p = `<path d="M 0 0 Q 12 20 0 40 L 20 40 Q 44 40 54 20 Q 44 0 20 0 Z" class="gate-body" />`;
+        if (type === 'NOR') p += `<circle cx="58.5" cy="20" r="4.5" class="gate-body" />`;
+      } else if (type === 'XOR') {
+        p = `<path d="M -6 0 Q 6 20 -6 40" fill="none" stroke="var(--gate-stroke)" stroke-width="2" /><path d="M 0 0 Q 12 20 0 40 L 20 40 Q 44 40 54 20 Q 44 0 20 0 Z" class="gate-body" />`;
+      } else if (type === 'NOT') {
+        p = `<path d="M 0 6 L 26 20 L 0 34 Z" class="gate-body" /><circle cx="30.5" cy="20" r="4" class="gate-body" />`;
+      }
+      const lx = (type === 'AND' || type === 'NAND') ? 20 : (type === 'NOT' ? 9 : 25);
+      return `<g class="gate-group" transform="translate(${x},${y}) scale(${sc})" ${attr}>${p}<text x="${lx}" y="23.5" text-anchor="middle" class="gate-label">${label}</text></g>`;
+    }
+    function svgSwitch(x, y, label, val, key) {
+      const hi = val === 1;
+      return `
+        <g class="svg-switch" onclick="toggleT1Input('${key}')">
+          <rect x="${x}" y="${y-17}" width="66" height="34" rx="9" class="switch-bg" fill="${hi ? 'rgba(6,182,212,0.16)' : 'rgba(148,163,184,0.12)'}" stroke="${hi ? '#06b6d4' : '#64748b'}" stroke-width="2" />
+          <text x="${x+18}" y="${y+4.5}" text-anchor="middle" font-family="monospace" font-weight="700" font-size="12.5" fill="currentColor">${label}</text>
+          <rect x="${x+35}" y="${y-10}" width="23" height="20" rx="5" fill="${hi ? '#06b6d4' : '#475569'}" />
+          <text x="${x+46.5}" y="${y+4}" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12.5" fill="#fff">${val}</text>
+        </g>`;
+    }
+    function svgLed(x, y, label, sub, val, type, stage) {
+      const act = val === 1 && state.t1.stage >= stage;
+      const cls = act ? (type === 'sum' ? 'led-on-sum' : type === 'alert' ? 'led-on-alert' : 'led-on-carry') : 'led-off';
+      return `
+        <g>
+          <circle cx="${x}" cy="${y}" r="15" class="${cls}" />
+          <text x="${x}" y="${y+5}" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13.5" fill="#fff">${state.t1.stage >= stage ? val : '?'}</text>
+          <text x="${x+22}" y="${y-1}" font-family="monospace" font-weight="700" font-size="12.5" fill="currentColor">${label}</text>
+          <text x="${x+22}" y="${y+12}" font-family="sans-serif" font-size="10" fill="#94a3b8">${sub}</text>
+        </g>`;
+    }
+
+    // =========================================================================
+    // 5. TAB 1: HA / FA + DFT STUCK-AT FAULT ENGINE
+    // =========================================================================
+    function evalT1(A, B, Cin, applyFault = true) {
+      const isHA = state.t1.mode === 'ha';
+      const fn = applyFault ? state.t1.dftNode : 'none';
+      const fv = state.t1.dftType === 'SA1' ? 1 : 0;
+
+      let s1 = A ^ B;
+      if (fn === 'HA1_Sum') s1 = fv;
+      let c1 = A & B;
+      if (fn === 'HA1_Carry') c1 = fv;
+
+      if (isHA) {
+        let C = c1;
+        if (fn === 'Cout') C = fv;
+        return { s1, c1, S: s1, Cout: C };
+      } else {
+        let S = s1 ^ Cin;
+        let c2 = s1 & Cin;
+        let Cout = c1 | c2;
+        if (fn === 'Cout') Cout = fv;
+        return { s1, c1, c2, S, Cout };
+      }
+    }
+
+    function setT1Mode(m) {
+      state.t1.mode = m;
+      state.t1.stage = 99;
+      playTone(500, 0.03);
+      renderTab1();
+    }
+    function setT1Arch(a) {
+      if (state.t1.mode === 'ha') state.t1.haArch = a;
+      else state.t1.faArch = a;
+      state.t1.stage = 99;
+      playTone(540, 0.03);
+      renderTab1();
+    }
+    function setT1Side(s) { state.t1.side = s; renderTab1(); }
+    function toggleT1Input(k) {
+      state.t1[k] = state.t1[k] ? 0 : 1;
+      playTone(state.t1[k] ? 620 : 380, 0.04);
+      triggerT1Update();
+    }
+    function setT1Inputs(A, B, Cin = 0) {
+      state.t1.A = A; state.t1.B = B;
+      if (state.t1.mode === 'fa') state.t1.Cin = Cin;
+      playTone(520, 0.03);
+      triggerT1Update();
+    }
+    function invertAllFaInputs() {
+      state.t1.A ^= 1; state.t1.B ^= 1; state.t1.Cin ^= 1;
+      completeMission('selfDual', 'Verify Full Adder Self-Duality');
+      triggerT1Update();
+    }
+    function onDftChange() {
+      state.t1.dftNode = document.getElementById('dft-node').value;
+      state.t1.dftType = document.getElementById('dft-type').value;
+      if (state.t1.dftNode !== 'none') {
+        playTone(260, 0.1, 'sawtooth', 0.06);
+        completeMission('dftFault', 'Inject & Detect a Stuck-at Fault');
+      }
+      renderTab1();
+    }
+    function onT1DelayToggle() {
+      state.t1.delay = document.getElementById('t1-delay-toggle').checked;
+      if (!state.t1.delay) { state.t1.stage = 99; renderTab1(); }
+    }
+    function triggerT1Update() {
+      state.t1.timers.forEach(clearTimeout);
+      state.t1.timers = [];
+      if (!state.t1.delay) { state.t1.stage = 99; renderTab1(); return; }
+      state.t1.stage = 0; renderTab1();
+      for (let s = 1; s <= 4; s++) {
+        state.t1.timers.push(setTimeout(() => { state.t1.stage = s; renderTab1(); }, s * 350));
+      }
+    }
+    function toggleT1AutoCycle() {
+      const btn = document.getElementById('t1-autocycle-btn');
+      if (state.t1.autoTimer) {
+        clearInterval(state.t1.autoTimer); state.t1.autoTimer = null;
+        btn.textContent = '▶ Auto-Cycle';
+      } else {
+        let i = 0, max = state.t1.mode === 'ha' ? 4 : 8;
+        btn.textContent = '⏸ Pause';
+        const step = () => {
+          if (state.t1.mode === 'ha') setT1Inputs((i>>1)&1, i&1);
+          else setT1Inputs((i>>2)&1, (i>>1)&1, i&1);
+          i = (i + 1) % max;
+        };
+        step();
+        state.t1.autoTimer = setInterval(step, 1100);
+      }
+    }
+
+    function renderTab1() {
+      const isHA = state.t1.mode === 'ha';
+      document.getElementById('t1-mode-ha').className = isHA ? 'px-3 py-1 text-xs font-bold rounded-lg bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-sm' : 'px-3 py-1 text-xs font-semibold rounded-lg text-slate-500';
+      document.getElementById('t1-mode-fa').className = !isHA ? 'px-3 py-1 text-xs font-bold rounded-lg bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-sm' : 'px-3 py-1 text-xs font-semibold rounded-lg text-slate-500';
+      document.getElementById('btn-selfdual').classList.toggle('hidden', isHA);
+      document.getElementById('btn-selfdual').classList.toggle('flex', !isHA);
+      document.getElementById('t1-fa-badges').classList.toggle('hidden', isHA);
+      document.getElementById('t1-fa-badges').classList.toggle('flex', !isHA);
+
+      const archs = isHA
+        ? [{ id:'std', l:'Standard' }, { id:'nand5', l:'5-NAND' }, { id:'nor5', l:'5-NOR' }]
+        : [{ id:'2ha', l:'2-HA+OR' }, { id:'sop', l:'Direct SOP' }, { id:'nand9', l:'9-NAND' }, { id:'nor9', l:'9-NOR' }, { id:'mux4', l:'4:1 MUX' }, { id:'dec38', l:'3:8 Dec' }];
+      const curA = isHA ? state.t1.haArch : state.t1.faArch;
+      document.getElementById('t1-arch-bar').innerHTML = archs.map(a => `
+        <button onclick="setT1Arch('${a.id}')" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${a.id === curA ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'}">${a.l}</button>
+      `).join('');
+
+      document.getElementById('t1-side-tt').className = state.t1.side === 'tt' ? 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm' : 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-500';
+      document.getElementById('t1-side-km').className = state.t1.side === 'km' ? 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm' : 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-500';
+
+      const dftBadge = document.getElementById('dft-status-badge');
+      if (state.t1.dftNode === 'none') {
+        dftBadge.textContent = 'Golden Circuit Active';
+        dftBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-[11px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+      } else {
+        dftBadge.textContent = `FAULT: ${state.t1.dftNode} ${state.t1.dftType}`;
+        dftBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-rose-500/20 text-rose-500 animate-pulse';
+      }
+
+      renderT1SVG();
+      renderT1Side();
+    }
+
+    function renderT1SVG() {
+      const { A, B, Cin, mode, haArch, faArch, dftNode } = state.t1;
+      const res = evalT1(A, B, Cin, true);
+      const gold = evalT1(A, B, Cin, false);
+      const isFaultyOut = (res.S !== gold.S || res.Cout !== gold.Cout);
+      let svg = '';
+
+      if (mode === 'ha') {
+        document.getElementById('t1-arith-badge').textContent = `${A} + ${B} = ${res.Cout}${res.S}₂ (${A+B}₁₀)`;
+        document.getElementById('t1-canvas-title').textContent = `Half Adder — ${haArch.toUpperCase()}`;
+        if (haArch === 'std') {
+          svg += svgWire(`M 96 115 L 320 115`, A, 0) + svgWire(`M 185 115 L 185 245 L 320 245`, A, 0) + svgJunc(185, 115, A, 0);
+          svg += svgWire(`M 96 235 L 235 235 L 235 135 L 320 135`, B, 0) + svgWire(`M 235 235 L 235 265 L 320 265`, B, 0) + svgJunc(235, 235, B, 0);
+          svg += svgWire(`M 374 125 L 580 125`, res.S, 1, dftNode === 'HA1_Sum' ? 'fault' : 'normal');
+          svg += svgWire(`M 368 255 L 580 255`, res.Cout, 1, (dftNode === 'HA1_Carry' || dftNode === 'Cout') ? 'fault' : 'normal');
+          svg += svgGate('XOR', 320, 105, 'XOR', { t: 'XOR (Sum)', e: `A⊕B = ${A}⊕${B}`, s: `Out = ${res.S}` });
+          svg += svgGate('AND', 320, 235, 'AND', { t: 'AND (Carry)', e: `A·B = ${A}·${B}`, s: `Out = ${res.Cout}` });
+          svg += svgSwitch(30, 115, 'A', A, 'A') + svgSwitch(30, 235, 'B', B, 'B');
+          svg += svgLed(600, 125, 'Sum', 'A ⊕ B', res.S, res.S !== gold.S ? 'alert' : 'sum', 2);
+          svg += svgLed(600, 255, 'Carry', 'A · B', res.Cout, res.Cout !== gold.Cout ? 'alert' : 'carry', 2);
+        } else if (haArch === 'nand5') {
+          const g1 = (A & B) ? 0 : 1, g2 = (A & g1) ? 0 : 1, g3 = (B & g1) ? 0 : 1;
+          svg += svgWire(`M 96 90 L 320 90`, A, 0) + svgWire(`M 150 90 L 150 160 L 200 160`, A, 0) + svgJunc(150, 90, A, 0);
+          svg += svgWire(`M 96 250 L 320 250`, B, 0) + svgWire(`M 150 250 L 150 180 L 200 180`, B, 0) + svgJunc(150, 250, B, 0);
+          svg += svgWire(`M 256 170 L 285 170 L 285 110 L 320 110`, g1, 1) + svgWire(`M 285 170 L 285 230 L 320 230`, g1, 1) + svgWire(`M 285 230 L 285 315 L 465 315`, g1, 1) + svgWire(`M 450 315 L 450 335 L 465 335`, g1, 1);
+          svg += svgWire(`M 376 100 L 420 100 L 420 160 L 465 160`, g2, 2) + svgWire(`M 376 240 L 420 240 L 420 180 L 465 180`, g3, 2);
+          svg += svgWire(`M 521 170 L 600 170`, res.S, 3, dftNode === 'HA1_Sum' ? 'fault' : 'normal');
+          svg += svgWire(`M 521 325 L 600 325`, res.Cout, 2, (dftNode === 'HA1_Carry' || dftNode === 'Cout') ? 'fault' : 'normal');
+          svg += svgGate('NAND', 200, 150, 'N1', { t:'NAND 1', e:'(A·B)\'', s:`Out=${g1}` });
+          svg += svgGate('NAND', 320, 80, 'N2', { t:'NAND 2', e:'(A·N1)\'', s:`Out=${g2}` });
+          svg += svgGate('NAND', 320, 220, 'N3', { t:'NAND 3', e:'(B·N1)\'', s:`Out=${g3}` });
+          svg += svgGate('NAND', 465, 150, 'N4', { t:'NAND 4 (Sum)', e:'A ⊕ B', s:`Sum=${res.S}` });
+          svg += svgGate('NAND', 465, 305, 'N5', { t:'NAND 5 (Carry)', e:'A · B', s:`Carry=${res.Cout}` });
+          svg += svgSwitch(30, 90, 'A', A, 'A') + svgSwitch(30, 250, 'B', B, 'B');
+          svg += svgLed(620, 170, 'Sum', '5-NAND', res.S, res.S !== gold.S ? 'alert' : 'sum', 3);
+          svg += svgLed(620, 325, 'Carry', '5-NAND', res.Cout, res.Cout !== gold.Cout ? 'alert' : 'carry', 2);
+        } else {
+          const g1 = A ? 0 : 1, g2 = B ? 0 : 1, g4 = (A | B) ? 0 : 1;
+          svg += svgWire(`M 96 85 L 180 85`, A, 0) + svgWire(`M 155 85 L 155 105 L 180 105`, A, 0) + svgWire(`M 135 85 L 135 280 L 340 280`, A, 0);
+          svg += svgWire(`M 96 185 L 180 185`, B, 0) + svgWire(`M 155 185 L 155 205 L 180 205`, B, 0) + svgWire(`M 120 185 L 120 300 L 340 300`, B, 0);
+          svg += svgWire(`M 243 95 L 290 95 L 290 135 L 340 135`, g1, 1) + svgWire(`M 243 195 L 290 195 L 290 155 L 340 155`, g2, 1);
+          svg += svgWire(`M 403 145 L 600 145`, res.Cout, 2, (dftNode === 'HA1_Carry' || dftNode === 'Cout') ? 'fault' : 'normal');
+          svg += svgWire(`M 440 145 L 440 225 L 485 225`, res.Cout, 2) + svgWire(`M 403 290 L 440 290 L 440 245 L 485 245`, g4, 1);
+          svg += svgWire(`M 548 235 L 600 235`, res.S, 3, dftNode === 'HA1_Sum' ? 'fault' : 'normal');
+          svg += svgGate('NOR', 180, 75, 'R1', { t:'NOR 1', e:'A\'', s:`Out=${g1}` });
+          svg += svgGate('NOR', 180, 175, 'R2', { t:'NOR 2', e:'B\'', s:`Out=${g2}` });
+          svg += svgGate('NOR', 340, 125, 'R3', { t:'NOR 3 (Carry)', e:'A·B', s:`Carry=${res.Cout}` });
+          svg += svgGate('NOR', 340, 270, 'R4', { t:'NOR 4', e:'(A+B)\'', s:`Out=${g4}` });
+          svg += svgGate('NOR', 485, 215, 'R5', { t:'NOR 5 (Sum)', e:'A⊕B', s:`Sum=${res.S}` });
+          svg += svgSwitch(30, 85, 'A', A, 'A') + svgSwitch(30, 185, 'B', B, 'B');
+          svg += svgLed(620, 235, 'Sum', '5-NOR', res.S, res.S !== gold.S ? 'alert' : 'sum', 3);
+          svg += svgLed(620, 145, 'Carry', '5-NOR', res.Cout, res.Cout !== gold.Cout ? 'alert' : 'carry', 2);
+        }
+      } else {
+        document.getElementById('t1-arith-badge').textContent = `${A}+${B}+${Cin} = ${res.Cout}${res.S}₂ (${A+B+Cin}₁₀)`;
+        document.getElementById('t1-canvas-title').textContent = `Full Adder — ${faArch.toUpperCase()}`;
+        document.getElementById('badge-parity').textContent = `Sum=${res.S} (${(A+B+Cin)%2 ? 'Odd Parity' : 'Even'})`;
+        document.getElementById('badge-majority').textContent = `Cout=${res.Cout} (${(A+B+Cin)>=2 ? 'Majority ≥2' : '<2'})`;
+
+        if (faArch === '2ha' || faArch === 'sop') {
+          if (faArch === '2ha') {
+            svg += `<rect x="145" y="42" width="155" height="200" rx="12" fill="none" stroke="#06b6d4" stroke-dasharray="5 4" opacity="0.5" /><text x="222" y="34" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#06b6d4">HALF ADDER 1</text>`;
+            svg += `<rect x="345" y="42" width="155" height="200" rx="12" fill="none" stroke="#a855f7" stroke-dasharray="5 4" opacity="0.5" /><text x="422" y="34" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#a855f7">HALF ADDER 2</text>`;
+            svg += svgWire(`M 90 90 L 210 90`, A, 0) + svgWire(`M 162 90 L 162 185 L 210 185`, A, 0);
+            svg += svgWire(`M 90 165 L 182 165 L 182 110 L 210 110`, B, 0) + svgWire(`M 182 165 L 182 205 L 210 205`, B, 0);
+            svg += svgWire(`M 90 305 L 365 305 L 365 110 L 410 110`, Cin, 0) + svgWire(`M 365 205 L 410 205`, Cin, 0);
+            svg += svgWire(`M 264 100 L 410 100`, res.s1, 1, dftNode === 'HA1_Sum' ? 'fault' : 'normal');
+            svg += svgWire(`M 385 100 L 385 185 L 410 185`, res.s1, 1, dftNode === 'HA1_Sum' ? 'fault' : 'normal');
+            svg += svgWire(`M 258 195 L 325 195 L 325 290 L 550 290`, res.c1, 1, dftNode === 'HA1_Carry' ? 'fault' : 'normal');
+            svg += svgWire(`M 464 100 L 635 100`, res.S, 2);
+            svg += svgWire(`M 458 195 L 520 195 L 520 270 L 550 270`, res.c2, 2);
+            svg += svgWire(`M 604 280 L 635 280`, res.Cout, 3, dftNode === 'Cout' ? 'fault' : 'normal');
+            svg += svgGate('XOR', 210, 80, 'XOR1', { t:'HA1 XOR', e:'A⊕B', s:`Out=${res.s1}` });
+            svg += svgGate('AND', 210, 175, 'AND1', { t:'HA1 AND', e:'A·B', s:`Out=${res.c1}` });
+            svg += svgGate('XOR', 410, 80, 'XOR2', { t:'HA2 XOR (Sum)', e:'S1⊕Cin', s:`Sum=${res.S}` });
+            svg += svgGate('AND', 410, 175, 'AND2', { t:'HA2 AND', e:'S1·Cin', s:`Out=${res.c2}` });
+            svg += svgGate('OR', 550, 260, 'OR', { t:'OR (Cout)', e:'C1+C2', s:`Cout=${res.Cout}` });
+          } else {
+            const ab = A & B, bc = B & Cin, ac = A & Cin;
+            svg += svgWire(`M 90 75 L 130 75 L 130 315 L 260 315`, A, 0) + svgWire(`M 130 75 L 260 75`, A, 0) + svgWire(`M 130 165 L 260 165`, A, 0);
+            svg += svgWire(`M 90 185 L 160 185 L 160 255 L 260 255`, B, 0) + svgWire(`M 160 185 L 160 95 L 260 95`, B, 0) + svgWire(`M 160 185 L 260 185`, B, 0);
+            svg += svgWire(`M 90 300 L 190 300 L 190 335 L 260 335`, Cin, 0) + svgWire(`M 190 300 L 190 115 L 260 115`, Cin, 0) + svgWire(`M 190 275 L 260 275`, Cin, 0);
+            svg += svgWire(`M 314 95 L 620 95`, res.S, 1);
+            svg += svgWire(`M 308 175 L 410 175 L 410 245 L 470 245`, ab, 1) + svgWire(`M 308 265 L 470 265`, bc, 1) + svgWire(`M 308 325 L 410 325 L 410 280 L 470 280`, ac, 1);
+            svg += svgWire(`M 524 262 L 620 262`, res.Cout, 2, dftNode === 'Cout' ? 'fault' : 'normal');
+            svg += svgGate('XOR', 260, 75, '3-XOR', { t:'3-In XOR', e:'A⊕B⊕Cin', s:`Sum=${res.S}` });
+            svg += svgGate('AND', 260, 155, 'AB', { t:'AND', e:'A·B', s:`Out=${ab}` });
+            svg += svgGate('AND', 260, 245, 'BC', { t:'AND', e:'B·Cin', s:`Out=${bc}` });
+            svg += svgGate('AND', 260, 305, 'AC', { t:'AND', e:'A·Cin', s:`Out=${ac}` });
+            svg += svgGate('OR', 470, 242, '3-OR', { t:'3-In OR', e:'AB+BC+AC', s:`Cout=${res.Cout}` });
+          }
+          svg += svgSwitch(24, 85, 'A', A, 'A') + svgSwitch(24, 175, 'B', B, 'B') + svgSwitch(24, 300, 'Cin', Cin, 'Cin');
+          svg += svgLed(652, 95, 'Sum', 'A⊕B⊕Cin', res.S, res.S !== gold.S ? 'alert' : 'sum', 3);
+          svg += svgLed(652, 275, 'Cout', 'Carry Out', res.Cout, res.Cout !== gold.Cout ? 'alert' : 'carry', 3);
+        } else if (faArch === 'nand9' || faArch === 'nor9') {
+          const isN = faArch === 'nand9', gt = isN ? 'NAND' : 'NOR', p = isN ? 'N' : 'R';
+          const op = (x,y) => isN ? ((x&y)?0:1) : ((x|y)?0:1);
+          const g1=op(A,B), g2=op(A,g1), g3=op(B,g1), g4=op(g2,g3), g5=op(g4,Cin), g6=op(g4,g5), g7=op(Cin,g5);
+          svg += svgWire(`M 88 75 L 210 75`, A, 0) + svgWire(`M 110 75 L 110 125 L 130 125`, A, 0);
+          svg += svgWire(`M 88 185 L 210 185`, B, 0) + svgWire(`M 110 185 L 110 140 L 130 140`, B, 0);
+          svg += svgWire(`M 176 132 L 192 132 L 192 90 L 210 90`, g1, 1) + svgWire(`M 192 132 L 192 170 L 210 170`, g1, 1) + svgWire(`M 192 170 L 192 335 L 575 335`, g1, 1);
+          svg += svgWire(`M 256 82 L 275 82 L 275 125 L 295 125`, g2, 1) + svgWire(`M 256 177 L 275 177 L 275 140 L 295 140`, g3, 1);
+          svg += svgWire(`M 341 132 L 455 132`, g4, 2) + svgWire(`M 365 132 L 365 190 L 385 190`, g4, 2);
+          svg += svgWire(`M 88 305 L 455 305`, Cin, 0) + svgWire(`M 365 305 L 365 205 L 385 205`, Cin, 0);
+          svg += svgWire(`M 431 197 L 442 197 L 442 147 L 455 147`, g5, 2) + svgWire(`M 442 197 L 442 290 L 455 290`, g5, 2) + svgWire(`M 442 290 L 442 320 L 575 320`, g5, 2);
+          svg += svgWire(`M 501 140 L 535 140 L 535 190 L 575 190`, g6, 3) + svgWire(`M 501 297 L 535 297 L 535 205 L 575 205`, g7, 3);
+          svg += svgWire(`M 621 197 L 655 197`, res.S, 4) + svgWire(`M 621 327 L 655 327`, res.Cout, 3, dftNode === 'Cout' ? 'fault' : 'normal');
+          const sc = 0.82;
+          svg += svgGate(gt,130,116,p+'1',{t:gt+' 1',e:`${gt}(A,B)`,s:`Out=${g1}`},sc);
+          svg += svgGate(gt,210,66,p+'2',{t:gt+' 2',e:`${gt}(A,${p}1)`,s:`Out=${g2}`},sc);
+          svg += svgGate(gt,210,161,p+'3',{t:gt+' 3',e:`${gt}(B,${p}1)`,s:`Out=${g3}`},sc);
+          svg += svgGate(gt,295,116,p+'4',{t:gt+' 4',e:isN?'A⊕B':'A⊙B',s:`Out=${g4}`},sc);
+          svg += svgGate(gt,385,181,p+'5',{t:gt+' 5',e:`${gt}(${p}4,Cin)`,s:`Out=${g5}`},sc);
+          svg += svgGate(gt,455,124,p+'6',{t:gt+' 6',e:`${gt}(${p}4,${p}5)`,s:`Out=${g6}`},sc);
+          svg += svgGate(gt,455,281,p+'7',{t:gt+' 7',e:`${gt}(Cin,${p}5)`,s:`Out=${g7}`},sc);
+          svg += svgGate(gt,575,181,p+'8',{t:gt+' 8 (Sum)',e:'A⊕B⊕Cin',s:`Sum=${res.S}`},sc);
+          svg += svgGate(gt,575,311,p+'9',{t:gt+' 9 (Cout)',e:`${gt}(${p}1,${p}5)`,s:`Cout=${res.Cout}`},sc);
+          svg += svgSwitch(20, 75, 'A', A, 'A') + svgSwitch(20, 185, 'B', B, 'B') + svgSwitch(20, 305, 'Cin', Cin, 'Cin');
+          svg += svgLed(675, 197, 'Sum', '9-'+gt, res.S, res.S !== gold.S ? 'alert' : 'sum', 4);
+          svg += svgLed(675, 327, 'Cout', '9-'+gt, res.Cout, res.Cout !== gold.Cout ? 'alert' : 'carry', 3);
+        } else if (faArch === 'mux4') {
+          const cb = Cin ? 0 : 1, sel = (A << 1) | B;
+          const drawMux = (mx, my, title, vals, lbls, outV, type) => {
+            let m = '';
+            for (let i=0; i<4; i++) {
+              const iy = my + 24 + i*26, isS = i === sel;
+              m += svgWire(`M ${mx-55} ${iy} L ${mx} ${iy}`, vals[i], 1, isS && vals[i] ? 'amber' : 'normal');
+              m += `<text x="${mx-60}" y="${iy+4}" text-anchor="end" font-family="monospace" font-size="11" font-weight="${isS?'800':'500'}" fill="${isS?'#22d3ee':'#94a3b8'}">I${i}=${lbls[i]}(${vals[i]})</text>`;
+            }
+            m += `<rect x="${mx}" y="${my}" width="110" height="126" rx="12" class="gate-body" /><text x="${mx+55}" y="${my+58}" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="var(--gate-text)">4:1 MUX</text><text x="${mx+55}" y="${my+76}" text-anchor="middle" font-family="monospace" font-size="11" fill="#22d3ee">Sel: I${sel} (${A}${B})</text>`;
+            m += svgWire(`M ${mx+110} ${my+63} L 610 ${my+63}`, outV, 2) + svgLed(630, my+63, title, `I${sel}`, outV, type, 2);
+            return m;
+          };
+          svg += svgSwitch(24, 80, 'A', A, 'A') + svgSwitch(24, 150, 'B', B, 'B') + svgSwitch(24, 240, 'Cin', Cin, 'Cin');
+          svg += svgWire(`M 90 240 L 140 240`, Cin, 0) + svgGate('NOT', 140, 220, '!', { t:'NOT', e:'Cin\'', s:`Out=${cb}` });
+          svg += drawMux(360, 35, 'Sum', [Cin,cb,cb,Cin], ['Cin',"Cin'","Cin'",'Cin'], res.S, res.S !== gold.S ? 'alert' : 'sum');
+          svg += drawMux(360, 200, 'Cout', [0,Cin,Cin,1], ['0','Cin','Cin','1'], res.Cout, res.Cout !== gold.Cout ? 'alert' : 'carry');
+        } else {
+          const actM = (A<<2)|(B<<1)|Cin, sMs=[1,2,4,7], cMs=[3,5,6,7];
+          svg += svgSwitch(24, 110, 'A', A, 'A') + svgSwitch(24, 185, 'B', B, 'B') + svgSwitch(24, 260, 'Cin', Cin, 'Cin');
+          svg += svgWire(`M 90 110 L 190 110`, A, 0) + svgWire(`M 90 185 L 190 185`, B, 0) + svgWire(`M 90 260 L 190 260`, Cin, 0);
+          svg += `<rect x="190" y="45" width="115" height="280" rx="14" class="gate-body" /><text x="247" y="180" text-anchor="middle" font-family="monospace" font-weight="800" font-size="14" fill="var(--gate-text)">3:8 DEC</text><text x="247" y="200" text-anchor="middle" font-family="monospace" font-size="11" fill="#10b981">Active: m${actM}</text>`;
+          for (let m=0; m<8; m++) {
+            const my = 68 + m*33, isA = m === actM;
+            svg += `<text x="318" y="${my+4}" font-family="monospace" font-size="11" font-weight="${isA?'800':'500'}" fill="${isA?'#10b981':'#94a3b8'}">m${m}</text>`;
+            if (sMs.includes(m)) svg += svgWire(`M 335 ${my} L 420 ${my} L 485 ${110+sMs.indexOf(m)*10}`, isA, 1);
+            if (cMs.includes(m)) svg += svgWire(`M 335 ${my} L 445 ${my} L 485 ${235+cMs.indexOf(m)*10}`, isA, 1, 'amber');
+          }
+          svg += svgGate('OR', 485, 105, 'OR-S', { t:'Sum OR', e:'Σm(1,2,4,7)', s:`Sum=${res.S}` });
+          svg += svgGate('OR', 485, 230, 'OR-C', { t:'Cout OR', e:'Σm(3,5,6,7)', s:`Cout=${res.Cout}` });
+          svg += svgWire(`M 539 125 L 615 125`, res.S, 2) + svgWire(`M 539 250 L 615 250`, res.Cout, 2);
+          svg += svgLed(635, 125, 'Sum', 'Σm(1,2,4,7)', res.S, res.S !== gold.S ? 'alert' : 'sum', 2);
+          svg += svgLed(635, 250, 'Cout', 'Σm(3,5,6,7)', res.Cout, res.Cout !== gold.Cout ? 'alert' : 'carry', 2);
+        }
+      }
+
+      document.getElementById('t1-svg').innerHTML = svg;
+      document.getElementById('t1-narration').innerHTML = isFaultyOut
+        ? `<strong class="text-rose-500">FAULT DETECTED!</strong> Vector (${A},${B}${mode==='fa'?','+Cin:''}) detects <strong>${dftNode} ${state.t1.dftType}</strong>: Golden=(S:${gold.S}, C:${gold.Cout}) vs Faulty=(S:${res.S}, C:${res.Cout}).`
+        : `Inputs A=${A}, B=${B}${mode==='fa'?', Cin='+Cin:''} → <strong>Sum=${res.S}, Carry=${res.Cout}</strong>. Click any switch or Truth Table row to test.`;
+    }
+
+    function renderT1Side() {
+      const box = document.getElementById('t1-side-content');
+      const { A, B, Cin, mode, side, dftNode } = state.t1;
+      const hasF = dftNode !== 'none';
+
+      if (side === 'tt') {
+        if (mode === 'ha') {
+          let h = `<table class="w-full text-center font-mono text-xs border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-1.5">A</th><th>B</th><th class="text-emerald-500">S</th><th class="text-amber-500">C</th>${hasF?'<th class="text-rose-500">Faulty</th>':''}</tr></thead><tbody class="divide-y divide-slate-200 dark:divide-slate-800">`;
+          for (let i=0; i<4; i++) {
+            const a=(i>>1)&1, b=i&1, g=evalT1(a,b,0,false), f=evalT1(a,b,0,true);
+            const det = hasF && (g.S!==f.S || g.Cout!==f.Cout);
+            h += `<tr onclick="setT1Inputs(${a},${b})" class="cursor-pointer ${a===A&&b===B?'bg-cyan-500/15 font-bold':''} ${det?'bg-rose-500/10':''}"><td class="py-2">${a}</td><td>${b}</td><td>${g.S}</td><td>${g.Cout}</td>${hasF?`<td class="${det?'text-rose-500 font-bold':'text-slate-400'}">${f.S},${f.Cout} ${det?'⚠':''}</td>`:''}</tr>`;
+          }
+          box.innerHTML = h + `</tbody></table>`;
+        } else {
+          let h = `<table class="w-full text-center font-mono text-xs border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-1.5">m</th><th>ABC</th><th class="text-emerald-500">S</th><th class="text-amber-500">C</th>${hasF?'<th class="text-rose-500">Faulty</th>':''}</tr></thead><tbody class="divide-y divide-slate-200 dark:divide-slate-800">`;
+          for (let i=0; i<8; i++) {
+            const a=(i>>2)&1, b=(i>>1)&1, c=i&1, g=evalT1(a,b,c,false), f=evalT1(a,b,c,true);
+            const det = hasF && (g.S!==f.S || g.Cout!==f.Cout);
+            h += `<tr onclick="setT1Inputs(${a},${b},${c})" class="cursor-pointer ${a===A&&b===B&&c===Cin?'bg-cyan-500/15 font-bold':''} ${det?'bg-rose-500/10':''}"><td class="py-1.5 text-slate-400">m${i}</td><td>${a}${b}${c}</td><td>${g.S}</td><td>${g.Cout}</td>${hasF?`<td class="${det?'text-rose-500 font-bold':'text-slate-400'}">${f.S},${f.Cout} ${det?'⚠':''}</td>`:''}</tr>`;
+          }
+          box.innerHTML = h + `</tbody></table>`;
+        }
+      } else {
+        const g = evalT1(A, B, Cin, false);
+        if (mode === 'ha') {
+          box.innerHTML = `
+            <div class="space-y-3 font-mono text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="text-emerald-500 font-bold">S = A ⊕ B = ${A} ⊕ ${B} = ${g.S}</div>
+                <div class="text-amber-500 font-bold mt-1">C = A · B = ${A} · ${B} = ${g.Cout}</div>
+              </div>
+              ${kmap2('Sum (S) K-Map', [[0,1],[1,0]], A, B)}
+              ${kmap2('Carry (C) K-Map', [[0,0],[0,1]], A, B)}
+            </div>`;
+        } else {
+          const col = (B===0&&Cin===0)?0:(B===0&&Cin===1)?1:(B===1&&Cin===1)?2:3;
+          box.innerHTML = `
+            <div class="space-y-3 font-mono text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="text-emerald-500 font-bold">S = A ⊕ B ⊕ Cin = ${g.S}</div>
+                <div class="text-amber-500 font-bold mt-1">Cout = AB + BCin + ACin = ${g.Cout}</div>
+              </div>
+              ${kmap3('Sum K-Map (Checkerboard = XOR)', [[0,1,0,1],[1,0,1,0]], A, col)}
+              ${kmap3('Cout K-Map (3 Adjacent Pairs)', [[0,0,1,0],[0,1,1,1]], A, col)}
+            </div>`;
+        }
+      }
+    }
+    function kmap2(title, g, aA, aB) {
+      let h = `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700"><div class="text-[11px] font-bold mb-1 text-center text-cyan-500">${title}</div><table class="w-full text-center border-collapse"><tr><th>A\\B</th><th>0</th><th>1</th></tr>`;
+      for (let r=0;r<2;r++) { h += `<tr><th>${r}</th>`; for (let c=0;c<2;c++) h += `<td onclick="setT1Inputs(${r},${c})" class="cursor-pointer p-1.5 border border-slate-300 dark:border-slate-700 ${r===aA&&c===aB?'ring-2 ring-cyan-500 bg-cyan-500/20 font-bold':''}">${g[r][c]}</td>`; h += `</tr>`; }
+      return h + `</table></div>`;
+    }
+    function kmap3(title, g, aA, aCol) {
+      const mapBC = [[0,0],[0,1],[1,1],[1,0]];
+      let h = `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700"><div class="text-[11px] font-bold mb-1 text-center text-cyan-500">${title}</div><table class="w-full text-center border-collapse"><tr><th>A\\BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>`;
+      for (let r=0;r<2;r++) { h += `<tr><th>${r}</th>`; for (let c=0;c<4;c++) { const [b,ci]=mapBC[c]; h += `<td onclick="setT1Inputs(${r},${b},${ci})" class="cursor-pointer p-1.5 border border-slate-300 dark:border-slate-700 ${r===aA&&c===aCol?'ring-2 ring-cyan-500 bg-cyan-500/20 font-bold':''}">${g[r][c]}</td>`; } h += `</tr>`; }
+      return h + `</table></div>`;
+    }
+    function showT1Tip(e, t, ex, st) {
+      const tip = document.getElementById('t1-tooltip');
+      document.getElementById('tt-title').textContent = t;
+      document.getElementById('tt-expr').textContent = ex;
+      document.getElementById('tt-state').textContent = st;
+      tip.classList.remove('hidden');
+      const r = tip.parentElement.getBoundingClientRect();
+      tip.style.left = `${Math.min(e.clientX - r.left + 14, r.width - 190)}px`;
+      tip.style.top = `${Math.max(e.clientY - r.top - 10, 10)}px`;
+    }
+    function hideT1Tip() { document.getElementById('t1-tooltip').classList.add('hidden'); }
+
+    // =========================================================================
+    // 6. TAB 2: 4-BIT HIGH-SPEED ADDERS (RCA, ADDSUB, CLA, CSLA, BCD/CSA)
+    // =========================================================================
+    function setT2Arch(a) { state.t2.arch = a; playTone(520, 0.03); renderTab2(); }
+    function setT2Sub5(s) { state.t2.sub5 = s; playTone(540, 0.03); renderTab2(); }
+    function toggleT2Bit(arr, i) { state.t2[arr][i] ^= 1; playTone(580, 0.03); renderTab2(); }
+    function toggleT2Cin() { state.t2.Cin ^= 1; playTone(600, 0.03); renderTab2(); }
+    function randomizeT2() {
+      for (let i=0;i<4;i++) { state.t2.A[i]=Math.round(Math.random()); state.t2.B[i]=Math.round(Math.random()); state.t2.Z[i]=Math.round(Math.random()); }
+      state.t2.Cin = Math.round(Math.random());
+      renderTab2();
+    }
+    function resetT2() { state.t2.A=[0,0,0,0]; state.t2.B=[0,0,0,0]; state.t2.Z=[0,0,0,0]; state.t2.Cin=0; renderTab2(); }
+
+    function renderTab2() {
+      const archs = [
+        { id:'rca', l:'1. 4-Bit RCA' },
+        { id:'addsub', l:"2. 2's Comp Add/Sub" },
+        { id:'cla', l:'3. Carry Lookahead (CLA)' },
+        { id:'csla', l:'4. Carry Select (CSLA)' },
+        { id:'bcd_csa', l:'5. BCD Adder & 3:2 CSA' }
+      ];
+      document.getElementById('t2-arch-bar').innerHTML = archs.map(a => `
+        <button onclick="setT2Arch('${a.id}')" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${state.t2.arch===a.id?'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-sm':'text-slate-500'}">${a.l}</button>
+      `).join('');
+
+      const { A, B, Z, Cin, arch, sub5 } = state.t2;
+      const uA = A[0]+A[1]*2+A[2]*4+A[3]*8, uB = B[0]+B[1]*2+B[2]*4+B[3]*8, uZ = Z[0]+Z[1]*2+Z[2]*4+Z[3]*8;
+      const sA = uA>=8?uA-16:uA, sB = uB>=8?uB-16:uB;
+
+      // Controls Bar
+      const bitsHtml = (arr, name, col) => [3,2,1,0].map(i =>
+        `<button onclick="toggleT2Bit('${name}',${i})" class="w-7 h-7 rounded-lg font-mono text-xs font-bold border ${arr[i]?'bg-cyan-600 text-white border-cyan-500':'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">${arr[i]}</button>`
+      ).join('');
+
+      let ctrl = `<div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-cyan-500">A:</span>${bitsHtml(A,'A')}<span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${arch==='addsub'?`S:${sA}`:uA}</span></div>
+        <div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-amber-500">B:</span>${bitsHtml(B,'B')}<span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${arch==='addsub'?`S:${sB}`:uB}</span></div>`;
+
+      if (arch === 'bcd_csa' && sub5 === 'csa') {
+        ctrl += `<div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-purple-500">Z:</span>${bitsHtml(Z,'Z')}<span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${uZ}</span></div>`;
+      } else if (arch !== 'bcd_csa') {
+        ctrl += `<div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-purple-500">${arch==='addsub'?'Mode M:':'Cin:'}</span>
+          <button onclick="toggleT2Cin()" class="px-2.5 h-7 rounded-lg font-mono text-xs font-bold border ${Cin?'bg-purple-600 text-white border-purple-500':'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">${arch==='addsub'?(Cin?'1 (SUB)':'0 (ADD)'):Cin}</button></div>`;
+      }
+      ctrl += `</div>`;
+      if (arch === 'bcd_csa') {
+        ctrl += `<div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
+          <button onclick="setT2Sub5('bcd')" class="px-2.5 py-1 text-xs font-bold rounded-lg ${sub5==='bcd'?'bg-white dark:bg-slate-900 text-cyan-500':''}">BCD Adder (8421)</button>
+          <button onclick="setT2Sub5('csa')" class="px-2.5 py-1 text-xs font-bold rounded-lg ${sub5==='csa'?'bg-white dark:bg-slate-900 text-cyan-500':''}">3:2 Carry Save (CSA)</button>
+        </div>`;
+      }
+      document.getElementById('t2-controls').innerHTML = ctrl;
+
+      // Compute standard 4-bit adder stages
+      const isSub = (arch === 'addsub' && Cin === 1);
+      const st = []; let c = (arch === 'bcd_csa') ? 0 : Cin;
+      for (let i=0; i<4; i++) {
+        const be = isSub ? (B[i]^1) : B[i];
+        const p = A[i]^be, g = A[i]&be, s = p^c, co = g|(p&c);
+        st.push({ i, a:A[i], b:B[i], be, p, g, cin:c, s, co });
+        c = co;
+      }
+      const uSum = st[0].s + st[1].s*2 + st[2].s*4 + st[3].s*8;
+      const sSum = uSum >= 8 ? uSum - 16 : uSum;
+      const V = st[3].cin ^ st[3].co;
+      const N = st[3].s, Zf = uSum === 0 ? 1 : 0, Cf = st[3].co;
+
+      // ALU Bar
+      const aluBar = document.getElementById('t2-alu-bar');
+      if (arch === 'addsub') {
+        aluBar.classList.remove('hidden'); aluBar.classList.add('flex');
+        if (V) completeMission('overflow', 'Trigger 2\'s Complement Overflow');
+        aluBar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span class="font-bold text-slate-500">CPU ALU FLAGS:</span>
+            <span class="px-2 py-0.5 rounded ${N?'bg-cyan-500/20 text-cyan-400 font-bold':'bg-slate-100 dark:bg-slate-800'}">N (Neg)=${N}</span>
+            <span class="px-2 py-0.5 rounded ${Zf?'bg-emerald-500/20 text-emerald-400 font-bold':'bg-slate-100 dark:bg-slate-800'}">Z (Zero)=${Zf}</span>
+            <span class="px-2 py-0.5 rounded ${Cf?'bg-amber-500/20 text-amber-400 font-bold':'bg-slate-100 dark:bg-slate-800'}">C (Carry)=${Cf}</span>
+            <span class="px-2 py-0.5 rounded ${V?'bg-rose-600 text-white font-bold animate-pulse':'bg-slate-100 dark:bg-slate-800'}">V (Overflow = C3⊕C4)=${V}</span>
+          </div>
+          ${V ? `<span class="text-xs font-bold text-rose-500">⚠ Signed Overflow! Result outside [-8, +7]</span>` : `<span class="text-xs text-emerald-500 font-semibold">✓ Valid 2's Complement Result</span>`}
+        `;
+      } else {
+        aluBar.classList.add('hidden'); aluBar.classList.remove('flex');
+      }
+
+      // Render SVG & Side Panel per Architecture
+      const svgEl = document.getElementById('t2-svg');
+      const side = document.getElementById('t2-side');
+      const xPos = [555, 400, 245, 90];
+      let svg = '';
+
+      if (arch === 'rca' || arch === 'addsub') {
+        document.getElementById('t2-title').textContent = arch === 'rca' ? '4-Bit Ripple Carry Adder (RCA)' : "4-Bit 2's Complement Adder-Subtractor";
+        document.getElementById('t2-result-badge').textContent = arch === 'addsub' ? `Signed: ${sA} ${isSub?'-':'+'} ${sB} = ${sSum}` : `${uA} + ${uB} + ${Cin} = ${uA+uB+Cin}`;
+        svg += svgWire(`M 710 190 L 655 190`, Cin, 0) + `<text x="714" y="194" font-family="monospace" font-size="11.5" font-weight="700" fill="#a855f7">${arch==='addsub'?'M':'C0'}=${Cin}</text>`;
+        if (arch === 'addsub') svg += svgWire(`M 685 190 L 685 88 L 150 88`, Cin, 0);
+        st.forEach((s, idx) => {
+          const x = xPos[idx];
+          svg += svgWire(`M ${x+25} 30 L ${x+25} 145`, s.a, 0) + `<text x="${x+25}" y="22" text-anchor="middle" font-family="monospace" font-size="11" fill="#06b6d4">A${idx}=${s.a}</text>`;
+          if (arch === 'addsub') {
+            svg += svgWire(`M ${x+72} 30 L ${x+72} 72`, s.b, 0) + `<rect x="${x+58}" y="72" width="28" height="28" rx="6" class="gate-body" /><text x="${x+72}" y="90" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--gate-text)">⊕</text>` + svgWire(`M ${x+72} 100 L ${x+72} 145`, s.be, 0);
+          } else {
+            svg += svgWire(`M ${x+72} 30 L ${x+72} 145`, s.b, 0);
+          }
+          svg += `<text x="${x+72}" y="22" text-anchor="middle" font-family="monospace" font-size="11" fill="#f59e0b">B${idx}=${s.b}</text>`;
+          if (idx < 3) svg += svgWire(`M ${x} 190 L ${x-55} 190`, s.co, 0) + `<text x="${x-27}" y="180" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${s.co?'#22d3ee':'#94a3b8'}">C${idx+1}=${s.co}</text>`;
+          else svg += svgWire(`M ${x} 190 L 42 190 L 42 290`, s.co, 0);
+          svg += svgWire(`M ${x+50} 235 L ${x+50} 290`, s.s, 0);
+          svg += `<rect x="${x}" y="145" width="100" height="90" rx="12" class="gate-body" /><text x="${x+50}" y="188" text-anchor="middle" font-family="monospace" font-weight="800" font-size="14" fill="var(--gate-text)">FA${idx}</text><text x="${x+50}" y="206" text-anchor="middle" font-family="monospace" font-size="10" fill="#94a3b8">S=${s.s}, C=${s.co}</text>`;
+          svg += `<circle cx="${x+50}" cy="308" r="15" class="${s.s?'led-on-sum':'led-off'}" /><text x="${x+50}" y="313" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="#fff">${s.s}</text><text x="${x+50}" y="338" text-anchor="middle" font-family="monospace" font-size="11" fill="currentColor">S${idx}</text>`;
+        });
+        svg += `<circle cx="42" cy="308" r="15" class="${Cf?'led-on-carry':'led-off'}" /><text x="42" y="313" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="#fff">${Cf}</text><text x="42" y="338" text-anchor="middle" font-family="monospace" font-size="11" fill="#f59e0b">C4</text>`;
+        side.innerHTML = `<h3 class="text-xs font-bold uppercase text-cyan-500">Stage-by-Stage Table</h3><table class="w-full text-center font-mono text-xs"><thead><tr class="border-b border-slate-700 text-slate-500"><th>Bit</th><th>Ai</th><th>Bi'</th><th>Ci</th><th>Si</th><th>Co</th></tr></thead><tbody>${st.map(s=>`<tr class="border-b border-slate-800/40"><td class="py-2 font-bold">${s.i}</td><td>${s.a}</td><td>${s.be}</td><td>${s.cin}</td><td class="text-emerald-500 font-bold">${s.s}</td><td class="text-amber-500 font-bold">${s.co}</td></tr>`).join('')}</tbody></table>`;
+        document.getElementById('t2-narration').textContent = arch === 'rca' ? `Carry ripples sequentially from FA0 → FA3. Worst-case delay scales linearly as O(N).` : `XOR bank inverts B when M=1 and feeds C0=1 to compute A + B' + 1 = A - B.`;
+      } else if (arch === 'cla') {
+        document.getElementById('t2-title').textContent = '4-Bit Carry Lookahead Adder (CLA)';
+        document.getElementById('t2-result-badge').textContent = `${uA} + ${uB} + ${Cin} = ${uA+uB+Cin}`;
+        const PG = st[0].p & st[1].p & st[2].p & st[3].p;
+        const GG = st[3].g | (st[3].p & st[2].g) | (st[3].p & st[2].p & st[1].g) | (st[3].p & st[2].p & st[1].p & st[0].g);
+        svg += `<rect x="75" y="150" width="600" height="82" rx="14" fill="rgba(6,182,212,0.1)" stroke="#06b6d4" stroke-width="2" />
+          <text x="375" y="182" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13.5" fill="#22d3ee">CARRY LOOKAHEAD GENERATOR (2-LEVEL SOP)</text>
+          <text x="375" y="206" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--gate-text)">C1=${st[0].co} | C2=${st[1].co} | C3=${st[2].co} | C4=${st[3].co}   ·   Group PG=${PG}, GG=${GG}</text>`;
+        st.forEach((s, idx) => {
+          const x = xPos[idx];
+          svg += `<rect x="${x}" y="40" width="100" height="72" rx="10" class="gate-body" /><text x="${x+50}" y="62" text-anchor="middle" font-family="monospace" font-weight="700" font-size="11.5" fill="var(--gate-text)">Bit ${idx} (${s.a},${s.b})</text><text x="${x+28}" y="90" text-anchor="middle" font-family="monospace" font-weight="700" font-size="12" fill="${s.g?'#f59e0b':'#94a3b8'}">G${idx}=${s.g}</text><text x="${x+72}" y="90" text-anchor="middle" font-family="monospace" font-weight="700" font-size="12" fill="${s.p?'#22d3ee':'#94a3b8'}">P${idx}=${s.p}</text>`;
+          svg += svgWire(`M ${x+30} 112 L ${x+30} 150`, s.g, 0, 'amber') + svgWire(`M ${x+70} 112 L ${x+70} 150`, s.p, 0);
+          svg += svgWire(`M ${x+50} 232 L ${x+50} 285`, s.s, 0);
+          svg += `<circle cx="${x+50}" cy="303" r="15" class="${s.s?'led-on-sum':'led-off'}" /><text x="${x+50}" y="308" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="#fff">${s.s}</text><text x="${x+50}" y="334" text-anchor="middle" font-family="monospace" font-size="11" fill="currentColor">S${idx}</text>`;
+        });
+        side.innerHTML = `<div class="space-y-2 font-mono text-xs">
+          <h3 class="font-bold text-cyan-500 uppercase">Expanded CLA Equations</h3>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">C1 = G0 + P0·C0 = <strong>${st[0].co}</strong></div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">C2 = G1 + P1G0 + P1P0C0 = <strong>${st[1].co}</strong></div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">C3 = G2 + P2G1 + P2P1G0 + P2P1P0C0 = <strong>${st[2].co}</strong></div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">C4 = G3 + P3G2 + ... = <strong>${st[3].co}</strong></div>
+          <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30"><strong>Hierarchical 16-bit Cascade:</strong><br>PG = P3·P2·P1·P0 = ${PG}<br>GG = G3+P3G2+P3P2G1+P3P2P1G0 = ${GG}</div>
+        </div>`;
+        document.getElementById('t2-narration').textContent = `All 4 carries are computed in parallel in O(1) gate levels! Group PG & GG allow cascading 4-bit CLA blocks into a 16-bit CLA.`;
+      } else if (arch === 'csla') {
+        document.getElementById('t2-title').textContent = '4-Bit Carry Select Adder (CSLA)';
+        const sum0 = (uA + uB) & 15, c0 = (uA + uB) >> 4;
+        const sum1 = (uA + uB + 1) & 15, c1 = (uA + uB + 1) >> 4;
+        const selSum = Cin ? sum1 : sum0, selC = Cin ? c1 : c0;
+        document.getElementById('t2-result-badge').textContent = `Selected Cin=${Cin} Path → Sum=${selSum}, Cout=${selC}`;
+        svg += `
+          <rect x="60" y="55" width="230" height="95" rx="14" class="gate-body" style="${!Cin?'stroke:#22d3ee;stroke-width:3;':''}" />
+          <text x="175" y="92" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="var(--gate-text)">4-Bit RCA (Speculative Cin=0)</text>
+          <text x="175" y="116" text-anchor="middle" font-family="monospace" font-size="12" fill="#22d3ee">Sum=${sum0.toString(2).padStart(4,'0')} (${sum0}), C=${c0}</text>
+
+          <rect x="60" y="210" width="230" height="95" rx="14" class="gate-body" style="${Cin?'stroke:#22d3ee;stroke-width:3;':''}" />
+          <text x="175" y="247" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="var(--gate-text)">4-Bit RCA (Speculative Cin=1)</text>
+          <text x="175" y="271" text-anchor="middle" font-family="monospace" font-size="12" fill="#f59e0b">Sum=${sum1.toString(2).padStart(4,'0')} (${sum1}), C=${c1}</text>
+
+          ${svgWire('M 290 102 L 430 102 L 430 155 L 470 155', !Cin, 0)}
+          ${svgWire('M 290 257 L 430 257 L 430 205 L 470 205', Cin, 0, 'amber')}
+          ${svgWire('M 525 320 L 525 235', Cin, 0)}
+          <text x="525" y="338" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="#a855f7">Select = Cin (${Cin})</text>
+
+          <rect x="470" y="125" width="110" height="110" rx="14" class="gate-body" />
+          <text x="525" y="175" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="var(--gate-text)">2:1 MUX</text>
+          <text x="525" y="195" text-anchor="middle" font-family="monospace" font-size="11" fill="#10b981">5-Bit Bank</text>
+          ${svgWire('M 580 180 L 660 180', 1, 0)}
+          <text x="670" y="175" font-family="monospace" font-weight="800" font-size="14" fill="#10b981">${selSum.toString(2).padStart(4,'0')}</text>
+          <text x="670" y="195" font-family="monospace" font-size="11" fill="#f59e0b">Cout=${selC}</text>
+        `;
+        side.innerHTML = `<div class="space-y-3 text-xs"><h3 class="font-bold text-cyan-500 uppercase">How CSLA Works</h3><p class="text-slate-500 leading-relaxed">A Carry Select Adder trades <strong>~2× hardware area</strong> for speed. Both possible outcomes (Cin=0 and Cin=1) are computed in parallel. Once the actual Cin arrives, a fast 2:1 MUX instantly selects the right result in 1 MUX delay!</p><div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 font-mono">Cin=0 path: ${sum0} (C=${c0})<br>Cin=1 path: ${sum1} (C=${c1})<br><strong class="text-emerald-500">Chosen (Cin=${Cin}): ${selSum} (C=${selC})</strong></div></div>`;
+        document.getElementById('t2-narration').textContent = `Square-root CSLA achieves O(√N) delay by sizing blocks progressively (e.g., 2, 2, 3, 4, 5 bits).`;
+      } else if (arch === 'bcd_csa' && sub5 === 'bcd') {
+        document.getElementById('t2-title').textContent = '4-Bit BCD Adder (8421 +6 Correction)';
+        const raw = uA + uB;
+        const needCorr = raw > 9;
+        if (needCorr && uA <= 9 && uB <= 9) completeMission('bcdCorr', 'Trigger BCD +6 Correction');
+        const finalBcd = needCorr ? raw + 6 : raw;
+        const tens = finalBcd >> 4, ones = finalBcd & 15;
+        document.getElementById('t2-result-badge').textContent = (uA>9||uB>9) ? 'Invalid BCD Input (>9)!' : `${uA} + ${uB} = ${tens}${ones} (BCD)`;
+        svg += `
+          <rect x="60" y="60" width="170" height="90" rx="12" class="gate-body" />
+          <text x="145" y="98" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12.5" fill="var(--gate-text)">1st 4-Bit Binary Adder</text>
+          <text x="145" y="120" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#22d3ee">Raw = ${raw.toString(2).padStart(5,'0')} (${raw})</text>
+
+          <rect x="285" y="60" width="190" height="90" rx="12" class="gate-body" style="${needCorr?'stroke:#f59e0b;stroke-width:2.5;':''}" />
+          <text x="380" y="94" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="var(--gate-text)">Correction Detector (K)</text>
+          <text x="380" y="114" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#94a3b8">K = Cout + S3·S2 + S3·S1</text>
+          <text x="380" y="134" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="${needCorr?'#f59e0b':'#10b981'}">K = ${needCorr?1:0} (${needCorr?'ADD +0110 (+6)':'NO CORRECTION'})</text>
+
+          <rect x="530" y="60" width="180" height="90" rx="12" class="gate-body" />
+          <text x="620" y="96" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12.5" fill="var(--gate-text)">2nd 4-Bit Adder (+${needCorr?6:0})</text>
+          <text x="620" y="120" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="#10b981">BCD: ${tens} | ${ones.toString(2).padStart(4,'0')} (${ones})</text>
+
+          ${svgWire('M 230 105 L 285 105', 1, 0)}
+          ${svgWire('M 475 105 L 530 105', needCorr, 0, 'amber')}
+          <text x="380" y="230" text-anchor="middle" font-family="monospace" font-size="12" fill="#94a3b8">Valid BCD digits are 0–9 (0000–1001). Try A=7, B=5 → Raw=12 → +6 → 18 (1 0010 = 12 BCD!)</text>
+        `;
+        side.innerHTML = `<div class="space-y-2.5 text-xs font-mono"><h3 class="font-bold text-amber-500 uppercase">BCD 8421 Logic</h3><p class="font-sans text-slate-500">Because 4 bits represent 16 states (0–15) but BCD only uses 10 (0–9), we skip the 6 invalid states by adding <strong>+6 (0110)</strong> whenever the binary sum exceeds 9.</p><div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">A = ${uA}, B = ${uB}<br>Binary Sum = ${raw}<br>K = ${needCorr?1:0}<br><strong class="text-emerald-500">BCD Output = ${tens} (tens) ${ones} (ones)</strong></div></div>`;
+        document.getElementById('t2-narration').textContent = needCorr ? `Raw sum ${raw} > 9, so K=1 triggers the second adder to add +6 (0110), producing valid BCD ${tens}${ones}!` : `Raw sum ${raw} ≤ 9, so K=0 and no +6 correction is needed.`;
+      } else {
+        document.getElementById('t2-title').textContent = '4-Bit 3:2 Carry Save Adder (CSA)';
+        let sVec = [], cVec = [];
+        for (let i=0;i<4;i++) {
+          sVec.push(A[i]^B[i]^Z[i]);
+          cVec.push((A[i]&B[i])|(B[i]&Z[i])|(A[i]&Z[i]));
+        }
+        const sVal = sVec[0]+sVec[1]*2+sVec[2]*4+sVec[3]*8;
+        const cVal = (cVec[0]+cVec[1]*2+cVec[2]*4+cVec[3]*8) << 1;
+        document.getElementById('t2-result-badge').textContent = `${uA} + ${uB} + ${uZ} = ${sVal} + ${cVal} = ${sVal+cVal}`;
+        for (let i=0;i<4;i++) {
+          const x = xPos[i];
+          svg += `<rect x="${x}" y="80" width="100" height="80" rx="12" class="gate-body" /><text x="${x+50}" y="114" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="var(--gate-text)">FA${i} (3:2)</text><text x="${x+50}" y="136" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#94a3b8">${A[i]}+${B[i]}+${Z[i]}</text>`;
+          svg += svgWire(`M ${x+30} 160 L ${x+30} 230`, sVec[i], 0) + `<text x="${x+30}" y="250" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="#10b981">S${i}=${sVec[i]}</text>`;
+          svg += svgWire(`M ${x+70} 160 L ${x+70} 200 L ${x-20} 200 L ${x-20} 230`, cVec[i], 0, 'amber') + `<text x="${x-20}" y="250" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="#f59e0b">C${i+1}=${cVec[i]}</text>`;
+        }
+        svg += `<text x="380" y="310" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="#22d3ee">NO HORIZONTAL CARRY RIPPLE! 3 Vectors → 2 Vectors in 1 FA Delay (O(1))</text>`;
+        side.innerHTML = `<div class="space-y-2.5 text-xs font-mono"><h3 class="font-bold text-purple-500 uppercase">3:2 CSA Compression</h3><p class="font-sans text-slate-500">Used inside hardware multipliers (Wallace / Dadda trees) to add 3+ numbers without waiting for carry propagation.</p><div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">Sum Vector (S) = ${sVal}<br>Shifted Carry (C&lt;&lt;1) = ${cVal}<br><strong class="text-emerald-500">Final Merge = ${sVal + cVal}</strong></div></div>`;
+        document.getElementById('t2-narration').textContent = `All 4 Full Adders operate completely in parallel with zero carry chain, compressing 3 operands into 2 in O(1) time.`;
+      }
+      svgEl.innerHTML = svg;
+    }
+
+    // =========================================================================
+    // 7. TAB 3: BUILD & VERIFY SANDBOX (DRAG-AND-DROP SVG CIRCUIT BUILDER)
+    // =========================================================================
+    function getSbFixedNodes() {
+      const isFA = state.sb.challenge.startsWith('fa');
+      const ins = isFA
+        ? [{ id:'IN_A', label:'A', x:45, y:90 }, { id:'IN_B', label:'B', x:45, y:205 }, { id:'IN_C', label:'Cin', x:45, y:320 }]
+        : [{ id:'IN_A', label:'A', x:45, y:130 }, { id:'IN_B', label:'B', x:45, y:280 }];
+      const outs = [{ id:'OUT_S', label:'Sum', x:705, y:135 }, { id:'OUT_C', label:'Cout', x:705, y:275 }];
+      return { ins, outs };
+    }
+
+    function changeSbChallenge() {
+      state.sb.challenge = document.getElementById('sb-challenge').value;
+      sbClear();
+    }
+
+    function sbClear() {
+      state.sb.gates = []; state.sb.wires = []; state.sb.selectedGate = null; state.sb.wireStart = null;
+      document.getElementById('sb-verify-table').innerHTML = '';
+      document.getElementById('sb-verify-status').innerHTML = 'Canvas cleared. Spawn gates or click <strong>Load Working Template</strong>.';
+      renderSandbox();
+    }
+
+    function sbSpawnGate(type) {
+      const id = 'G' + (state.sb.nextId++);
+      const offset = (state.sb.gates.length % 5) * 28;
+      state.sb.gates.push({ id, type, x: 240 + offset, y: 90 + offset });
+      playTone(580, 0.03);
+      renderSandbox();
+    }
+
+    function sbDeleteSelected() {
+      if (!state.sb.selectedGate) return;
+      const id = state.sb.selectedGate;
+      state.sb.gates = state.sb.gates.filter(g => g.id !== id);
+      state.sb.wires = state.sb.wires.filter(w => w.from !== id && w.to !== id);
+      state.sb.selectedGate = null;
+      playTone(300, 0.05);
+      renderSandbox();
+    }
+
+    function sbLoadTemplate() {
+      sbClear();
+      const ch = state.sb.challenge;
+      if (ch === 'ha_any') {
+        state.sb.gates = [{ id:'G1', type:'XOR', x:340, y:115 }, { id:'G2', type:'AND', x:340, y:255 }];
+        state.sb.wires = [
+          { from:'IN_A', to:'G1', pin:0 }, { from:'IN_B', to:'G1', pin:1 },
+          { from:'IN_A', to:'G2', pin:0 }, { from:'IN_B', to:'G2', pin:1 },
+          { from:'G1', to:'OUT_S', pin:0 }, { from:'G2', to:'OUT_C', pin:0 }
+        ];
+      } else if (ch === 'ha_nand5') {
+        state.sb.gates = [
+          { id:'G1', type:'NAND', x:200, y:185 }, { id:'G2', type:'NAND', x:340, y:100 },
+          { id:'G3', type:'NAND', x:340, y:260 }, { id:'G4', type:'NAND', x:490, y:125 },
+          { id:'G5', type:'NAND', x:490, y:275 }
+        ];
+        state.sb.wires = [
+          { from:'IN_A', to:'G1', pin:0 }, { from:'IN_B', to:'G1', pin:1 },
+          { from:'IN_A', to:'G2', pin:0 }, { from:'G1', to:'G2', pin:1 },
+          { from:'IN_B', to:'G3', pin:0 }, { from:'G1', to:'G3', pin:1 },
+          { from:'G2', to:'G4', pin:0 }, { from:'G3', to:'G4', pin:1 },
+          { from:'G1', to:'G5', pin:0 }, { from:'G1', to:'G5', pin:1 },
+          { from:'G4', to:'OUT_S', pin:0 }, { from:'G5', to:'OUT_C', pin:0 }
+        ];
+      } else if (ch === 'ha_nor5') {
+        state.sb.gates = [
+          { id:'G1', type:'NOR', x:190, y:95 }, { id:'G2', type:'NOR', x:190, y:205 },
+          { id:'G3', type:'NOR', x:340, y:145 }, { id:'G4', type:'NOR', x:340, y:295 },
+          { id:'G5', type:'NOR', x:495, y:225 }
+        ];
+        state.sb.wires = [
+          { from:'IN_A', to:'G1', pin:0 }, { from:'IN_A', to:'G1', pin:1 },
+          { from:'IN_B', to:'G2', pin:0 }, { from:'IN_B', to:'G2', pin:1 },
+          { from:'G1', to:'G3', pin:0 }, { from:'G2', to:'G3', pin:1 },
+          { from:'IN_A', to:'G4', pin:0 }, { from:'IN_B', to:'G4', pin:1 },
+          { from:'G3', to:'G5', pin:0 }, { from:'G4', to:'G5', pin:1 },
+          { from:'G5', to:'OUT_S', pin:0 }, { from:'G3', to:'OUT_C', pin:0 }
+        ];
+      } else if (ch === 'fa_any') {
+        state.sb.gates = [
+          { id:'G1', type:'XOR', x:210, y:90 }, { id:'G2', type:'AND', x:210, y:200 },
+          { id:'G3', type:'XOR', x:410, y:115 }, { id:'G4', type:'AND', x:410, y:240 },
+          { id:'G5', type:'OR', x:555, y:275 }
+        ];
+        state.sb.wires = [
+          { from:'IN_A', to:'G1', pin:0 }, { from:'IN_B', to:'G1', pin:1 },
+          { from:'IN_A', to:'G2', pin:0 }, { from:'IN_B', to:'G2', pin:1 },
+          { from:'G1', to:'G3', pin:0 }, { from:'IN_C', to:'G3', pin:1 },
+          { from:'G1', to:'G4', pin:0 }, { from:'IN_C', to:'G4', pin:1 },
+          { from:'G2', to:'G5', pin:0 }, { from:'G4', to:'G5', pin:1 },
+          { from:'G3', to:'OUT_S', pin:0 }, { from:'G5', to:'OUT_C', pin:0 }
+        ];
+      } else {
+        // 9-NAND Full Adder
+        state.sb.gates = [
+          { id:'G1', type:'NAND', x:140, y:140 }, { id:'G2', type:'NAND', x:230, y:70 },
+          { id:'G3', type:'NAND', x:230, y:200 }, { id:'G4', type:'NAND', x:320, y:135 },
+          { id:'G5', type:'NAND', x:410, y:215 }, { id:'G6', type:'NAND', x:490, y:110 },
+          { id:'G7', type:'NAND', x:490, y:290 }, { id:'G8', type:'NAND', x:590, y:135 },
+          { id:'G9', type:'NAND', x:590, y:285 }
+        ];
+        state.sb.wires = [
+          { from:'IN_A', to:'G1', pin:0 }, { from:'IN_B', to:'G1', pin:1 },
+          { from:'IN_A', to:'G2', pin:0 }, { from:'G1', to:'G2', pin:1 },
+          { from:'IN_B', to:'G3', pin:0 }, { from:'G1', to:'G3', pin:1 },
+          { from:'G2', to:'G4', pin:0 }, { from:'G3', to:'G4', pin:1 },
+          { from:'G4', to:'G5', pin:0 }, { from:'IN_C', to:'G5', pin:1 },
+          { from:'G4', to:'G6', pin:0 }, { from:'G5', to:'G6', pin:1 },
+          { from:'IN_C', to:'G7', pin:0 }, { from:'G5', to:'G7', pin:1 },
+          { from:'G6', to:'G8', pin:0 }, { from:'G7', to:'G8', pin:1 },
+          { from:'G1', to:'G9', pin:0 }, { from:'G5', to:'G9', pin:1 },
+          { from:'G8', to:'OUT_S', pin:0 }, { from:'G9', to:'OUT_C', pin:0 }
+        ];
+      }
+      state.sb.nextId = 20;
+      renderSandbox();
+      showToast('Template loaded! Click Verify Circuit.', '📐');
+    }
+
+    function getPinPos(nodeId, isOut, pinIdx = 0) {
+      const { ins, outs } = getSbFixedNodes();
+      const fIn = ins.find(n => n.id === nodeId);
+      if (fIn) return { x: fIn.x + 28, y: fIn.y };
+      const fOut = outs.find(n => n.id === nodeId);
+      if (fOut) return { x: fOut.x - 28, y: fOut.y };
+      const g = state.sb.gates.find(x => x.id === nodeId);
+      if (!g) return { x: 0, y: 0 };
+      if (isOut) return { x: g.x + 64, y: g.y + 20 };
+      if (g.type === 'NOT') return { x: g.x, y: g.y + 20 };
+      return { x: g.x, y: g.y + (pinIdx === 0 ? 11 : 29) };
+    }
+
+    function sbPinClick(nodeId, isOut, pinIdx = 0) {
+      if (isOut) {
+        state.sb.wireStart = nodeId;
+        playTone(620, 0.03);
+      } else if (state.sb.wireStart) {
+        state.sb.wires = state.sb.wires.filter(w => !(w.to === nodeId && w.pin === pinIdx));
+        state.sb.wires.push({ from: state.sb.wireStart, to: nodeId, pin: pinIdx });
+        state.sb.wireStart = null;
+        playTone(760, 0.04);
+      }
+      renderSandbox();
+    }
+
+    function sbRemoveWire(idx) {
+      state.sb.wires.splice(idx, 1);
+      playTone(300, 0.04);
+      renderSandbox();
+    }
+
+    function renderSandbox() {
+      const svg = document.getElementById('sb-svg');
+      const { ins, outs } = getSbFixedNodes();
+      let h = '';
+
+      // Draw wires
+      state.sb.wires.forEach((w, idx) => {
+        const p1 = getPinPos(w.from, true, 0), p2 = getPinPos(w.to, false, w.pin);
+        const mx = (p1.x + p2.x) / 2;
+        h += `<path d="M ${p1.x} ${p1.y} C ${mx} ${p1.y}, ${mx} ${p2.y}, ${p2.x} ${p2.y}" class="wire-base wire-high cursor-pointer" onclick="sbRemoveWire(${idx})" />`;
+      });
+
+      // Fixed Inputs
+      ins.forEach(n => {
+        h += `<g><rect x="${n.x-26}" y="${n.y-16}" width="52" height="32" rx="8" fill="rgba(6,182,212,0.18)" stroke="#06b6d4" stroke-width="2" />
+          <text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="currentColor">${n.label}</text>
+          <circle cx="${n.x+28}" cy="${n.y}" r="5.5" fill="${state.sb.wireStart===n.id?'#f59e0b':'#22d3ee'}" class="pin-dot" onclick="sbPinClick('${n.id}',true,0)" /></g>`;
+      });
+
+      // Fixed Outputs
+      outs.forEach(n => {
+        h += `<g><rect x="${n.x-26}" y="${n.y-16}" width="52" height="32" rx="8" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2" />
+          <text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="currentColor">${n.label}</text>
+          <circle cx="${n.x-28}" cy="${n.y}" r="5.5" fill="#f59e0b" class="pin-dot" onclick="sbPinClick('${n.id}',false,0)" /></g>`;
+      });
+
+      // Draggable Gates
+      state.sb.gates.forEach(g => {
+        const sel = state.sb.selectedGate === g.id ? 'gate-selected' : '';
+        h += `<g class="gate-group ${sel}" transform="translate(${g.x},${g.y})" onmousedown="sbStartDrag(event,'${g.id}')">
+          <rect x="0" y="0" width="64" height="40" rx="9" class="gate-body" />
+          <text x="32" y="24" text-anchor="middle" class="gate-label">${g.type}</text>
+          <circle cx="64" cy="20" r="5" fill="${state.sb.wireStart===g.id?'#f59e0b':'#22d3ee'}" class="pin-dot" onclick="event.stopPropagation();sbPinClick('${g.id}',true,0)" />
+          ${g.type==='NOT'
+            ? `<circle cx="0" cy="20" r="5" fill="#f59e0b" class="pin-dot" onclick="event.stopPropagation();sbPinClick('${g.id}',false,0)" />`
+            : `<circle cx="0" cy="11" r="5" fill="#f59e0b" class="pin-dot" onclick="event.stopPropagation();sbPinClick('${g.id}',false,0)" />
+               <circle cx="0" cy="29" r="5" fill="#f59e0b" class="pin-dot" onclick="event.stopPropagation();sbPinClick('${g.id}',false,1)" />`
+          }
+        </g>`;
+      });
+
+      svg.innerHTML = h;
+    }
+
+    function sbStartDrag(e, id) {
+      state.sb.selectedGate = id;
+      const svg = document.getElementById('sb-svg');
+      const pt = svg.createSVGPoint();
+      const g = state.sb.gates.find(x => x.id === id);
+      const getPos = (ev) => {
+        pt.x = ev.clientX; pt.y = ev.clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+      };
+      const start = getPos(e);
+      const dx = g.x - start.x, dy = g.y - start.y;
+      const onMove = (ev) => {
+        const p = getPos(ev);
+        g.x = Math.max(85, Math.min(610, p.x + dx));
+        g.y = Math.max(10, Math.min(360, p.y + dy));
+        renderSandbox();
+      };
+      const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      renderSandbox();
+    }
+
+    function sbVerify() {
+      const ch = state.sb.challenge;
+      const isFA = ch.startsWith('fa');
+      const evalGate = (type, a, b) => {
+        if (type === 'XOR') return a ^ b;
+        if (type === 'AND') return a & b;
+        if (type === 'OR') return a | b;
+        if (type === 'NAND') return (a & b) ? 0 : 1;
+        if (type === 'NOR') return (a | b) ? 0 : 1;
+        if (type === 'NOT') return a ? 0 : 1;
+        return 0;
+      };
+
+      const runVector = (A, B, Cin) => {
+        const vals = { IN_A: A, IN_B: B, IN_C: Cin };
+        for (let iter = 0; iter < 15; iter++) {
+          state.sb.gates.forEach(g => {
+            const w0 = state.sb.wires.find(w => w.to === g.id && w.pin === 0);
+            const w1 = state.sb.wires.find(w => w.to === g.id && w.pin === 1);
+            const v0 = w0 && vals[w0.from] !== undefined ? vals[w0.from] : 0;
+            const v1 = w1 && vals[w1.from] !== undefined ? vals[w1.from] : 0;
+            vals[g.id] = evalGate(g.type, v0, v1);
+          });
+        }
+        const ws = state.sb.wires.find(w => w.to === 'OUT_S');
+        const wc = state.sb.wires.find(w => w.to === 'OUT_C');
+        return {
+          S: ws && vals[ws.from] !== undefined ? vals[ws.from] : -1,
+          C: wc && vals[wc.from] !== undefined ? vals[wc.from] : -1
+        };
+      };
+
+      const rows = isFA ? 8 : 4;
+      let allPass = true, tbl = `<table class="w-full text-center font-mono text-xs"><thead><tr class="border-b border-slate-700 text-slate-500"><th>In</th><th>Exp</th><th>Got</th><th>OK</th></tr></thead><tbody>`;
+      for (let i=0; i<rows; i++) {
+        const A = isFA ? (i>>2)&1 : (i>>1)&1;
+        const B = isFA ? (i>>1)&1 : i&1;
+        const Cin = isFA ? i&1 : 0;
+        const expS = A ^ B ^ Cin, expC = (A&B) | (Cin&(A^B));
+        const got = runVector(A, B, Cin);
+        const ok = got.S === expS && got.C === expC;
+        if (!ok) allPass = false;
+        tbl += `<tr class="border-b border-slate-800/40 ${ok?'':'bg-rose-500/15'}"><td class="py-1">${isFA?`${A}${B}${Cin}`:`${A}${B}`}</td><td>${expS},${expC}</td><td>${got.S===-1?'?':got.S},${got.C===-1?'?':got.C}</td><td>${ok?'✅':'❌'}</td></tr>`;
+      }
+      tbl += `</tbody></table>`;
+      document.getElementById('sb-verify-table').innerHTML = tbl;
+
+      // Check constraints
+      let constraintMsg = '';
+      if (ch === 'ha_nand5' && (state.sb.gates.length > 5 || state.sb.gates.some(g => g.type !== 'NAND'))) {
+        allPass = false; constraintMsg = 'Constraint failed: Must use ≤5 NAND gates only!';
+      } else if (ch === 'ha_nor5' && (state.sb.gates.length > 5 || state.sb.gates.some(g => g.type !== 'NOR'))) {
+        allPass = false; constraintMsg = 'Constraint failed: Must use ≤5 NOR gates only!';
+      } else if (ch === 'fa_nand9' && (state.sb.gates.length > 9 || state.sb.gates.some(g => g.type !== 'NAND'))) {
+        allPass = false; constraintMsg = 'Constraint failed: Must use ≤9 NAND gates only!';
+      }
+
+      const stBox = document.getElementById('sb-verify-status');
+      if (allPass) {
+        stBox.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-bold text-emerald-600 dark:text-emerald-400';
+        stBox.textContent = `🎉 PASSED! All ${rows} vectors & constraints verified (${state.sb.gates.length} gates).`;
+        completeMission('sandboxPass', 'Pass a Sandbox Build Challenge');
+      } else {
+        stBox.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-500';
+        stBox.textContent = constraintMsg || '❌ Verification Failed. Check highlighted rows in the Truth Table.';
+        playTone(220, 0.12, 'sawtooth', 0.05);
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB 4: TIMING WAVEFORM & GLITCH LAB (CANVAS OSCILLOSCOPE)
+    // =========================================================================
+    function onWfPresetChange() {
+      state.wf.preset = document.getElementById('wf-preset').value;
+      if (state.wf.preset === 'ripple') completeMission('glitchObs', 'Observe Worst-Case Ripple Glitch');
+      drawWaveform();
+    }
+    function updateWfDelay(k, v) {
+      state.wf[k] = parseFloat(v);
+      document.getElementById(`wf-v-${k}`).textContent = `${v} ns`;
+      drawWaveform();
+    }
+    function onWfScrub(v) {
+      state.wf.progress = parseFloat(v);
+      document.getElementById('wf-v-scrub').textContent = `${v}%`;
+      drawWaveform();
+    }
+    function toggleWfPlay() {
+      const btn = document.getElementById('wf-play-btn');
+      if (state.wf.playing) {
+        state.wf.playing = false; cancelAnimationFrame(state.wf.raf); btn.textContent = '▶ Play';
+      } else {
+        state.wf.playing = true; btn.textContent = '⏸ Pause';
+        if (state.wf.progress >= 100) state.wf.progress = 0;
+        const loop = () => {
+          if (!state.wf.playing) return;
+          state.wf.progress += 0.6;
+          if (state.wf.progress >= 100) { state.wf.progress = 100; state.wf.playing = false; btn.textContent = '▶ Play'; }
+          document.getElementById('wf-scrubber').value = Math.round(state.wf.progress);
+          document.getElementById('wf-v-scrub').textContent = `${Math.round(state.wf.progress)}%`;
+          drawWaveform();
+          if (state.wf.playing) state.wf.raf = requestAnimationFrame(loop);
+        };
+        state.wf.raf = requestAnimationFrame(loop);
+      }
+    }
+    function resetWfTime() { state.wf.progress = 0; document.getElementById('wf-scrubber').value = 0; drawWaveform(); }
+
+    function drawWaveform() {
+      const canvas = document.getElementById('wf-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 720, h = 350;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+
+      const { xor, and, or, preset, progress } = state.wf;
+      const tStep = and + or;
+      const tMax = Math.max(40, xor + 4 * tStep + 12);
+      const tCur = (progress / 100) * tMax;
+      document.getElementById('wf-time-readout').textContent = `t = ${tCur.toFixed(1)} ns`;
+
+      let tracks = [];
+      if (preset === 'ripple') {
+        // 0111 + 0000 -> at t=4ns B0 switches 0->1 (0111 + 0001 = 1000)
+        const t0 = 4;
+        const c1 = t0 + xor + tStep, c2 = c1 + tStep, c3 = c2 + tStep;
+        tracks = [
+          { name:'B0 (Input)', col:'#22d3ee', fn: t => t >= t0 ? 1 : 0 },
+          { name:'S0 (Bit 0)', col:'#10b981', fn: t => t >= t0 + xor ? 0 : 1 },
+          { name:'C1 (Ripple)', col:'#f59e0b', fn: t => t >= c1 ? 1 : 0 },
+          { name:'S1 (Glitch!)', col:'#10b981', glitch:[t0+xor, c1+xor], fn: t => t < c1 + xor ? 1 : 0 },
+          { name:'C2 (Ripple)', col:'#f59e0b', fn: t => t >= c2 ? 1 : 0 },
+          { name:'S2 (Glitch!)', col:'#10b981', glitch:[c1+xor, c2+xor], fn: t => t < c2 + xor ? 1 : 0 },
+          { name:'S3 (MSB)', col:'#a855f7', fn: t => t >= c3 + xor ? 1 : 0 }
+        ];
+        document.getElementById('wf-summary').innerHTML = `<strong>Worst-Case Ripple (0111 + 0001):</strong> B0 rises at 4ns. Carry ripples C1 (${c1}ns) → C2 (${c2}ns) → C3 (${c3}ns). Final MSB S3 settles at <strong>${c3 + xor} ns</strong>! Amber bands show transient invalid output states (glitches).`;
+      } else if (preset === 'hazard') {
+        const t0 = 6;
+        tracks = [
+          { name:'A (0→1)', col:'#22d3ee', fn: t => t >= t0 ? 1 : 0 },
+          { name:'B (1→0)', col:'#22d3ee', fn: t => t >= t0 + 3 ? 0 : 1 },
+          { name:'Sum (S)', col:'#10b981', glitch:[t0+xor, t0+3+xor], fn: t => (t >= t0+xor && t < t0+3+xor) ? 0 : 1 },
+          { name:'Carry (C)', col:'#f59e0b', glitch:[t0+and, t0+3+and], fn: t => (t >= t0+and && t < t0+3+and) ? 1 : 0 }
+        ];
+        document.getElementById('wf-summary').innerHTML = `<strong>Static Hazard / Input Skew Demo:</strong> A rises at 6ns while B falls 3ns later. Both Sum (static-1 hazard) and Carry (static-0 hazard) produce unwanted <strong>3ns glitches</strong>!`;
+      } else {
+        const t0 = 4, rcaDone = t0 + xor + 4 * tStep, claDone = t0 + 2 * xor + tStep;
+        tracks = [
+          { name:'Inputs Ready', col:'#22d3ee', fn: t => t >= t0 ? 1 : 0 },
+          { name:'RCA S3 (Slow)', col:'#f59e0b', fn: t => t >= rcaDone ? 1 : 0 },
+          { name:'CLA S3 (Fast)', col:'#10b981', fn: t => t >= claDone ? 1 : 0 }
+        ];
+        document.getElementById('wf-summary').innerHTML = `<strong>RCA vs. CLA Race:</strong> CLA settles at <strong>${claDone} ns</strong> while RCA settles at <strong>${rcaDone} ns</strong> (CLA wins by ${(rcaDone - claDone).toFixed(1)} ns)!`;
+      }
+
+      const leftPad = 108, rightPad = 20, usableW = w - leftPad - rightPad;
+      const rowH = (h - 30) / tracks.length;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
+      for (let t = 0; t <= tMax; t += 5) {
+        const x = leftPad + (t / tMax) * usableW;
+        ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, h - 20); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '10px monospace';
+        ctx.fillText(`${t}ns`, x - 10, h - 6);
+      }
+
+      // Draw each track
+      tracks.forEach((tr, i) => {
+        const yBase = 18 + i * rowH;
+        const yHi = yBase + 6, yLo = yBase + rowH - 12;
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px monospace';
+        ctx.fillText(tr.name, 10, (yHi + yLo) / 2 + 4);
+
+        if (tr.glitch) {
+          const gx1 = leftPad + (Math.min(tr.glitch[0], tCur) / tMax) * usableW;
+          const gx2 = leftPad + (Math.min(tr.glitch[1], tCur) / tMax) * usableW;
+          if (gx2 > gx1) {
+            ctx.fillStyle = 'rgba(245,158,11,0.22)';
+            ctx.fillRect(gx1, yHi - 2, gx2 - gx1, yLo - yHi + 4);
+          }
+        }
+
+        ctx.strokeStyle = tr.col; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let prevY = null;
+        for (let px = 0; px <= (progress / 100) * usableW; px += 2) {
+          const t = (px / usableW) * tMax;
+          const y = tr.fn(t) ? yHi : yLo;
+          if (prevY === null) ctx.moveTo(leftPad + px, y);
+          else {
+            if (y !== prevY) ctx.lineTo(leftPad + px, prevY);
+            ctx.lineTo(leftPad + px, y);
+          }
+          prevY = y;
+        }
+        ctx.stroke();
+      });
+
+      // Cursor line
+      const cx = leftPad + (progress / 100) * usableW;
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, 10); ctx.lineTo(cx, h - 20); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // =========================================================================
+    // 9. TAB 5: VERILOG HDL & LEETCODE 371 BITWISE TRACER
+    // =========================================================================
+    function setT5Sub(s) {
+      state.t5.sub = s;
+      document.getElementById('t5-sub-hdl').className = s==='hdl' ? 'px-4 py-1.5 text-xs font-bold rounded-xl bg-cyan-600 text-white' : 'px-4 py-1.5 text-xs font-bold rounded-xl text-slate-500';
+      document.getElementById('t5-sub-bit').className = s==='bit' ? 'px-4 py-1.5 text-xs font-bold rounded-xl bg-cyan-600 text-white' : 'px-4 py-1.5 text-xs font-bold rounded-xl text-slate-500';
+      document.getElementById('t5-hdl-view').classList.toggle('hidden', s !== 'hdl');
+      document.getElementById('t5-bit-view').classList.toggle('hidden', s !== 'bit');
+    }
+
+    function renderHdl() {
+      setT5Sub(state.t5.sub);
+      const m = document.getElementById('hdl-module').value;
+      const st = document.getElementById('hdl-style').value;
+      const code = {
+        ha: {
+          dataflow: `module half_adder (input logic a, b, output logic sum, cout);\n  assign sum  = a ^ b;\n  assign cout = a & b;\nendmodule`,
+          structural: `module half_adder (input a, b, output sum, cout);\n  xor u1 (sum, a, b);\n  and u2 (cout, a, b);\nendmodule`,
+          behavioral: `module half_adder (input logic a, b, output logic sum, cout);\n  always @* begin\n    {cout, sum} = a + b;\n  end\nendmodule`,
+          tb: `module tb_half_adder;\n  logic a, b, sum, cout;\n  half_adder dut(.*);\n  initial begin\n    for (int i = 0; i < 4; i++) begin\n      {a, b} = i; #10;\n      assert({cout, sum} === a + b) else $error("Mismatch!");\n    end\n    $display("PASS: All 4 Half Adder vectors verified.");\n  end\nendmodule`
+        },
+        fa: {
+          dataflow: `module full_adder (input logic a, b, cin, output logic sum, cout);\n  assign sum  = a ^ b ^ cin;\n  assign cout = (a & b) | (cin & (a ^ b));\nendmodule`,
+          structural: `module full_adder (input a, b, cin, output sum, cout);\n  wire s1, c1, c2;\n  half_adder ha1 (.a(a), .b(b), .sum(s1), .cout(c1));\n  half_adder ha2 (.a(s1), .b(cin), .sum(sum), .cout(c2));\n  or u_or (cout, c1, c2);\nendmodule`,
+          behavioral: `module full_adder (input logic a, b, cin, output logic sum, cout);\n  always @* {cout, sum} = a + b + cin;\nendmodule`,
+          tb: `module tb_full_adder;\n  logic a, b, cin, sum, cout;\n  full_adder dut(.*);\n  initial begin\n    for (int i = 0; i < 8; i++) begin\n      {a, b, cin} = i; #10;\n      assert({cout, sum} === a + b + cin) else $error("Fail!");\n    end\n    $display("PASS: All 8 Full Adder vectors verified.");\n  end\nendmodule`
+        },
+        rca4: {
+          dataflow: `module rca_4bit (input logic [3:0] a, b, input logic cin, output logic [3:0] sum, output logic cout);\n  assign {cout, sum} = a + b + cin;\nendmodule`,
+          structural: `module rca_4bit (input [3:0] a, b, input cin, output [3:0] sum, output cout);\n  wire c1, c2, c3;\n  full_adder fa0 (a[0], b[0], cin, sum[0], c1);\n  full_adder fa1 (a[1], b[1], c1,  sum[1], c2);\n  full_adder fa2 (a[2], b[2], c2,  sum[2], c3);\n  full_adder fa3 (a[3], b[3], c3,  sum[3], cout);\nendmodule`,
+          behavioral: `module rca_4bit (input logic [3:0] a, b, input logic cin, output logic [3:0] sum, output logic cout);\n  always @* {cout, sum} = a + b + cin;\nendmodule`,
+          tb: `// Exhaustive 4-bit RCA Testbench (512 vectors)\nmodule tb_rca4;\n  logic [3:0] a, b, sum; logic cin, cout;\n  rca_4bit dut(.*);\n  initial begin\n    for (int i=0; i<16; i++) for (int j=0; j<16; j++) begin\n      a=i; b=j; cin=0; #5; assert({cout,sum} === i+j);\n    end\n    $display("PASS: 4-Bit RCA Verified.");\n  end\nendmodule`
+        },
+        cla4: {
+          dataflow: `module cla_4bit (input logic [3:0] a, b, input logic c0, output logic [3:0] sum, output logic c4);\n  logic [3:0] p, g;\n  logic c1, c2, c3;\n  assign p = a ^ b;\n  assign g = a & b;\n  assign c1 = g[0] | (p[0] & c0);\n  assign c2 = g[1] | (p[1] & g[0]) | (p[1] & p[0] & c0);\n  assign c3 = g[2] | (p[2] & g[1]) | (p[2] & p[1] & g[0]) | (p[2] & p[1] & p[0] & c0);\n  assign c4 = g[3] | (p[3] & g[2]) | (p[3] & p[2] & g[1]) | (p[3] & p[2] & p[1] & g[0]) | (&p & c0);\n  assign sum = p ^ {c3, c2, c1, c0};\nendmodule`,
+          structural: `// 4-Bit CLA uses PG unit + 2-level AND-OR Lookahead Carry Generator\n// See Dataflow view for exact boolean carry equations.`,
+          behavioral: `module cla_4bit (input logic [3:0] a, b, input logic c0, output logic [3:0] sum, output logic c4);\n  always @* {c4, sum} = a + b + c0;\nendmodule`,
+          tb: `module tb_cla4;\n  logic [3:0] a, b, sum; logic c0, c4;\n  cla_4bit dut(.*);\n  initial begin a=4'b0111; b=4'b0001; c0=0; #10; $display("Sum=%b C4=%b", sum, c4); end\nendmodule`
+        }
+      };
+      document.getElementById('hdl-code').textContent = code[m][st];
+    }
+
+    function copyHdl() {
+      const ta = document.createElement('textarea');
+      ta.value = document.getElementById('hdl-code').textContent;
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Verilog copied to clipboard!', '📋');
+    }
+
+    function setBwPreset(a, b) {
+      document.getElementById('bw-a').value = a;
+      document.getElementById('bw-b').value = b;
+      initBitwise();
+    }
+
+    function initBitwise() {
+      let a = parseInt(document.getElementById('bw-a').value) || 0;
+      let b = parseInt(document.getElementById('bw-b').value) || 0;
+      const toBin8 = n => (n & 0xFF).toString(2).padStart(8, '0');
+      const steps = [];
+      let iter = 0;
+      while ((b & 0xFF) !== 0 && iter < 10) {
+        const sumNoC = (a ^ b) & 0xFF;
+        const carry = ((a & b) << 1) & 0xFF;
+        steps.push({ iter: iter+1, a: toBin8(a), b: toBin8(b), xor: toBin8(sumNoC), car: toBin8(carry), aDec: a > 127 ? a-256 : a, bDec: b > 127 ? b-256 : b });
+        a = sumNoC; b = carry; iter++;
+      }
+      const finalSigned = a > 127 ? a - 256 : a;
+      steps.push({ done: true, bin: toBin8(a), dec: finalSigned });
+      state.t5.bwSteps = steps;
+      state.t5.bwIdx = 1;
+      renderBitwise();
+    }
+
+    function stepBitwise() {
+      if (state.t5.bwIdx < state.t5.bwSteps.length) state.t5.bwIdx++;
+      else state.t5.bwIdx = 1;
+      playTone(580, 0.03);
+      renderBitwise();
+    }
+
+    function renderBitwise() {
+      const box = document.getElementById('bw-steps');
+      box.innerHTML = state.t5.bwSteps.slice(0, state.t5.bwIdx).map(s => {
+        if (s.done) return `<div class="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-bold">✅ Loop Terminated (b == 0)! Final Result = ${s.bin}₂ (${s.dec}₁₀)</div>`;
+        return `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div><span class="text-slate-400">Iter ${s.iter}:</span> a = <strong class="text-cyan-500">${s.a}</strong></div>
+          <div>b = <strong class="text-amber-500">${s.b}</strong></div>
+          <div>a^b = <strong class="text-emerald-500">${s.xor}</strong></div>
+          <div>(a&amp;b)&lt;&lt;1 = <strong class="text-purple-500">${s.car}</strong></div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. TAB 6: DELAY, AREA & CMOS POWER CALCULATOR
+    // =========================================================================
+    function renderTab6() {
+      const c = state.t6;
+      document.getElementById('t6-n-btns').innerHTML = [4,8,16,32,64].map(n =>
+        `<button onclick="state.t6.N=${n};renderTab6()" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold border ${c.N===n?'bg-cyan-600 text-white border-cyan-500':'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">${n}-bit</button>`
+      ).join('');
+
+      document.getElementById('t6-sliders').innerHTML = [
+        { k:'xor', l:'t_XOR' }, { k:'and', l:'t_AND' }, { k:'or', l:'t_OR' }, { k:'mux', l:'t_MUX' }
+      ].map(g => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 font-mono text-xs">
+        <div class="flex justify-between mb-1"><span>${g.l}</span><strong class="text-cyan-500">${c[g.k]} ns</strong></div>
+        <input type="range" min="0.5" max="8" step="0.5" value="${c[g.k]}" oninput="state.t6.${g.k}=parseFloat(this.value);renderTab6()" class="w-full accent-cyan-500" />
+      </div>`).join('');
+
+      const tStep = c.and + c.or;
+      const rca = c.xor + c.N * tStep;
+      const csla = c.xor + Math.ceil(Math.sqrt(c.N)) * tStep + Math.ceil(Math.sqrt(c.N)) * c.mux;
+      const cla = 2 * c.xor + Math.ceil(Math.log2(c.N) / 2) * tStep;
+      const prefix = c.xor + Math.ceil(Math.log2(c.N)) * tStep + c.xor;
+      const maxD = Math.max(rca, csla, cla, prefix, 1);
+
+      const rows = [
+        { name:`${c.N}-Bit Ripple Carry (RCA)`, d:rca, tr: c.N * 28, col:'bg-amber-500' },
+        { name:`${c.N}-Bit Carry Select (CSLA)`, d:csla, tr: Math.round(c.N * 52), col:'bg-purple-500' },
+        { name:`${c.N}-Bit Hierarchical CLA`, d:cla, tr: Math.round(c.N * 44), col:'bg-cyan-500' },
+        { name:`${c.N}-Bit Kogge-Stone Prefix`, d:prefix, tr: Math.round(c.N * 28 * Math.log2(c.N)), col:'bg-emerald-500' }
+      ];
+      document.getElementById('t6-bars').innerHTML = rows.map(r => `
+        <div class="space-y-1">
+          <div class="flex justify-between font-mono text-xs"><span>${r.name}</span><span><strong>${r.d.toFixed(1)} ns</strong> · ~${r.tr} CMOS transistors</span></div>
+          <div class="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="${r.col} h-full rounded-full transition-all duration-300" style="width:${(r.d/maxD)*100}%"></div></div>
+        </div>
+      `).join('');
+    }
+
+    function updatePower(k, v) {
+      if (k) state.t6[k] = parseFloat(v);
+      document.getElementById('p-a-v').textContent = state.t6.a.toFixed(2);
+      document.getElementById('p-v-v').textContent = state.t6.v.toFixed(1);
+      document.getElementById('p-f-v').textContent = state.t6.f.toFixed(1);
+      // Assume C_load = 2.5 pF for a 32-bit adder
+      const pMw = state.t6.a * 2.5 * (state.t6.v ** 2) * state.t6.f;
+      document.getElementById('pwr-readout').textContent = `${pMw.toFixed(2)} mW`;
+    }
+
+    // =========================================================================
+    // 11. TAB 7: 24-QUESTION EXAM & INTERVIEW ARENA
+    // =========================================================================
+    const Q_BANK = [
+      { c:'GATE / ESE', q:'Minimum number of 2-input NAND gates to implement a Half Adder?', o:['4','5','6','7'], a:1, e:'4 NANDs for XOR (Sum) + 1 NAND to invert (A·B)\' into Carry = 5 NANDs.' },
+      { c:'GATE / ESE', q:'Minimum number of 2-input NAND gates to implement a Full Adder?', o:['7','8','9','10'], a:2, e:'Two 4-NAND Half Adders (8) + 1 NAND combining their carry nodes = 9 NANDs.' },
+      { c:'GATE / ESE', q:'Minimum number of 2-input NOR gates to implement a Full Adder?', o:['8','9','10','12'], a:1, e:'By duality, a Full Adder also requires exactly 9 two-input NOR gates.' },
+      { c:'GATE / ESE', q:'How many 4:1 MUXes (minimum) are needed to build a Full Adder?', o:['1','2','3','4'], a:1, e:'One 4:1 MUX for Sum and one for Cout, using A, B as select lines.' },
+      { c:'GATE / ESE', q:'If A, B, Cin of a Full Adder are all inverted, what happens to Sum and Cout?', o:['Unchanged','Only Sum flips','Only Cout flips','Both Sum & Cout flip'], a:3, e:'Both Sum and Cout are self-dual: F(A\',B\',C\') = F\'(A,B,C).' },
+      { c:'GATE / ESE', q:'In a 4-bit BCD Adder, +6 (0110) is added when correction signal K = ?', o:['Cout + S3·S2 + S3·S1','Cout · S3','S3 + S2 + S1','Cout ⊕ S3'], a:0, e:'Binary sums 10–15 have S3=1 and (S2=1 or S1=1), plus Cout=1 for 16–19.' },
+      { c:'Fundamentals', q:'Which minterms define Full Adder Sum (S) and Carry (Cout)?', o:['S:Σm(1,2,4,7), C:Σm(3,5,6,7)','S:Σm(0,3,5,6), C:Σm(1,2,4,7)','S:Σm(1,2,3,7), C:Σm(4,5,6,7)','S:Σm(1,3,5,7), C:Σm(2,4,6,7)'], a:0, e:'Sum is odd parity (1,2,4,7); Cout is majority (3,5,6,7).' },
+      { c:'Fundamentals', q:'Full Adder Cout is equivalent to which standard Boolean function?', o:['3-input Odd Parity','3-input Majority','3-input XNOR','Priority Encoder'], a:1, e:'Cout = 1 whenever at least 2 of the 3 inputs are 1.' },
+      { c:'Fundamentals', q:'Why can\'t the Full Adder Sum K-map be grouped into 2- or 4-cell SOP blocks?', o:['No 1s','Checkerboard pattern (no adjacent 1s)','All 1s','Has don\'t cares'], a:1, e:'Diagonal 1s indicate an XOR/XNOR function.' },
+      { c:'Fundamentals', q:'To subtract A - B using a 4-bit Ripple Carry Adder, we set:', o:['Invert A, C0=0','Invert B, C0=1','Invert B, C0=0','Invert both, C0=1'], a:1, e:'A - B = A + B\' + 1 (2\'s complement).' },
+      { c:'Fundamentals', q:'A 3:8 Decoder + how many OR gates can implement a Full Adder?', o:['1 OR','2 ORs','3 ORs','4 ORs'], a:1, e:'One 4-input OR for Sum Σm(1,2,4,7) and one for Cout Σm(3,5,6,7).' },
+      { c:'Fundamentals', q:'What is the Carry Generate (Gi) and Propagate (Pi) in a CLA?', o:['Gi=Ai+Bi, Pi=Ai·Bi','Gi=Ai·Bi, Pi=Ai⊕Bi','Gi=Ai⊕Bi, Pi=Ai·Bi','Gi=Ai\', Pi=Bi\''], a:1, e:'Gi = Ai·Bi generates a carry; Pi = Ai⊕Bi propagates Cin.' },
+      { c:'VLSI / Timing & CMOS', q:'How is Signed 2\'s Complement Overflow (V) detected in an N-bit adder?', o:['V = Cn','V = Cn · Cn-1','V = Cn ⊕ Cn-1','V = Cn + Cn-1'], a:2, e:'Overflow occurs iff carry-in to MSB differs from carry-out of MSB.' },
+      { c:'VLSI / Timing & CMOS', q:'How many transistors are in a standard static CMOS Mirror Full Adder?', o:['12','20','28','42'], a:2, e:'The classic static CMOS Mirror Full Adder uses 28 transistors (14 PMOS + 14 NMOS).' },
+      { c:'VLSI / Timing & CMOS', q:'4-bit RCA with t_carry=10ns, t_sum=15ns. Worst-case time for all outputs?', o:['15 ns','40 ns','45 ns','60 ns'], a:2, e:'C3 arrives at 30ns; S3 takes +15ns = 45ns (max of 45ns and 40ns).' },
+      { c:'VLSI / Timing & CMOS', q:'What is the delay complexity of a 3:2 Carry Save Adder (CSA) compressing 3 numbers to 2?', o:['O(1)','O(log N)','O(√N)','O(N)'], a:0, e:'All bit-wise Full Adders run in parallel with no carry ripple: O(1).' },
+      { c:'VLSI / Timing & CMOS', q:'Why are flat 64-bit CLAs not built in real CPUs?', o:['Slower than RCA','Fan-in & wiring grow quadratically','No subtraction','High glitching'], a:1, e:'A flat 64-bit CLA requires 65-input gates; hierarchical 4-bit blocks are used instead.' },
+      { c:'VLSI / Timing & CMOS', q:'In VLSI DFT, what does a Stuck-at-0 (SA0) fault on HA1_Carry do to a Half Adder?', o:['Sum is always 0','Carry is always 0','Both outputs 0','No effect'], a:1, e:'Carry is forced to 0; vector (A=1, B=1) detects it since Golden Carry=1.' },
+      { c:'VLSI / Timing & CMOS', q:'If Vdd is reduced by 20% in a CMOS adder, dynamic power P = αCV²f drops by:', o:['20%','36%','40%','50%'], a:1, e:'0.8² = 0.64 → a 36% reduction in dynamic power!' },
+      { c:'VLSI / Timing & CMOS', q:'What is the worst-case input transition for a 4-bit RCA?', o:['0000 + 0000','0111 + 0001','1000 + 0001','0101 + 1010'], a:1, e:'0111 + 0001 forces a carry to ripple through every single stage (C1→C2→C3).' },
+      { c:'Coding / Bitwise', q:'In LeetCode 371 (Add without +), what does (a ^ b) compute?', o:['Carry bits','Sum without carry','2\'s complement','Overflow'], a:1, e:'XOR performs bit-wise addition modulo 2 (sum without carry).' },
+      { c:'Coding / Bitwise', q:'In LeetCode 371, what does ((a & b) << 1) compute?', o:['Sum without carry','Shifted carry bits','Sign bit','Parity'], a:1, e:'AND finds where both bits are 1, and << 1 shifts those carries to the next bit position.' },
+      { c:'Coding / Bitwise', q:'In 4-bit signed 2\'s complement, adding +5 (0101) and +4 (0100) gives 1001. What is V?', o:['0','1','Undefined','Depends on Cin'], a:1, e:'+9 exceeds +7. C3=1 and C4=0, so V = 1 ⊕ 0 = 1.' },
+      { c:'Coding / Bitwise', q:'How many iterations can `while(b!=0)` take in the worst case for 32-bit integers?', o:['1','8','16','32'], a:3, e:'A carry can propagate across all 32 bit positions (e.g., 0xFFFFFFFF + 1).' }
+    ];
+
+    function initQuiz() {
+      const cats = ['All', 'Fundamentals', 'GATE / ESE', 'VLSI / Timing & CMOS', 'Coding / Bitwise'];
+      document.getElementById('q-filters').innerHTML = cats.map(c =>
+        `<button onclick="setQCat('${c}')" class="px-2.5 py-1 rounded-full text-xs font-semibold border ${state.quiz.cat===c?'bg-cyan-600 text-white border-cyan-500':'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">${c}</button>`
+      ).join('');
+      state.quiz.filtered = state.quiz.cat === 'All' ? [...Q_BANK] : Q_BANK.filter(x => x.c === state.quiz.cat);
+      if (state.quiz.idx >= state.quiz.filtered.length) state.quiz.idx = 0;
+      renderQuiz();
+    }
+    function setQCat(c) { state.quiz.cat = c; state.quiz.idx = 0; initQuiz(); }
+    function toggleQuizTimer() {
+      state.quiz.timed = !state.quiz.timed;
+      clearInterval(state.quiz.timer);
+      const btn = document.getElementById('q-timer-btn');
+      if (!state.quiz.timed) { btn.textContent = '⏱ Timed: OFF'; return; }
+      state.quiz.sec = 45;
+      btn.textContent = `⏱ ${state.quiz.sec}s`;
+      state.quiz.timer = setInterval(() => {
+        state.quiz.sec--;
+        btn.textContent = `⏱ ${state.quiz.sec}s`;
+        if (state.quiz.sec <= 0) { clearInterval(state.quiz.timer); showToast('Time up for this question!', '⏱'); nextQuiz(); }
+      }, 1000);
+    }
+    function renderQuiz() {
+      const q = state.quiz.filtered[state.quiz.idx];
+      state.quiz.answered = false;
+      document.getElementById('q-cat').textContent = q.c;
+      document.getElementById('q-idx').textContent = `Q ${state.quiz.idx+1} / ${state.quiz.filtered.length}`;
+      document.getElementById('q-text').textContent = q.q;
+      document.getElementById('q-exp').classList.add('hidden');
+      document.getElementById('q-next').classList.add('hidden');
+      document.getElementById('q-opts').innerHTML = q.o.map((opt, i) => `
+        <button id="qo-${i}" onclick="ansQuiz(${i})" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-cyan-400 text-xs sm:text-sm flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-mono text-xs font-bold">${String.fromCharCode(65+i)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+    function ansQuiz(i) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+      state.quiz.total++;
+      const q = state.quiz.filtered[state.quiz.idx];
+      const ok = i === q.a;
+      if (ok) { state.quiz.score++; state.quiz.streak++; playTone(720, 0.08); }
+      else { state.quiz.streak = 0; playTone(240, 0.12, 'sawtooth', 0.05); }
+      document.getElementById('q-score').textContent = `${state.quiz.score}/${state.quiz.total}`;
+      document.getElementById('q-streak').textContent = `${state.quiz.streak}🔥`;
+      q.o.forEach((_, idx) => {
+        const b = document.getElementById(`qo-${idx}`);
+        if (idx === q.a) b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-2.5';
+        else if (idx === i && !ok) b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-500/15 text-rose-500 text-xs sm:text-sm font-bold flex items-center gap-2.5';
+      });
+      const ex = document.getElementById('q-exp');
+      ex.innerHTML = `${ok ? '✅ <strong>Correct!</strong> ' : '❌ <strong>Incorrect.</strong> '}${q.e}`;
+      ex.className = `p-3.5 rounded-xl text-xs sm:text-sm border ${ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-500'}`;
+      ex.classList.remove('hidden');
+      document.getElementById('q-next').classList.remove('hidden');
+    }
+    function nextQuiz() {
+      state.quiz.idx = (state.quiz.idx + 1) % state.quiz.filtered.length;
+      if (state.quiz.timed) state.quiz.sec = 45;
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 12. INITIALIZE APP
+    // =========================================================================
+    window.onload = () => {
+      updateMissionUI();
+      setTab(1);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUX &amp; DEMUX Master Engineering Lab</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: DARK (DEFAULT) & LIGHT ENGINEERING CAD THEMES
+       ========================================================================= */
+    :root {
+      --bg-base: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #162032;
+      --bg-elevated: #1e293b;
+      --bg-stage: #0d1526;
+      --border-subtle: #283548;
+      --border-strong: #3b4c66;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+      --slate-0: #475569;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #f1f5f9;
+      --bg-surface: #e2e8f0;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-stage: #f8fafc;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --cyan: #0284c7;
+      --cyan-glow: rgba(2, 132, 199, 0.25);
+      --slate-0: #94a3b8;
+      --amber: #d97706;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --violet: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* =========================================================================
+       HEADER & 10-TAB NAVIGATION
+       ========================================================================= */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 0.6rem 1rem;
+    }
+
+    .header-inner {
+      max-width: 1500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #04101c;
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .brand-title h1 { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-title span { font-size: 0.69rem; color: var(--text-secondary); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 0.28rem; }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.34rem 0.6rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .tab-btn:hover { background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-strong); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 8px var(--cyan-glow);
+    }
+    .tab-num { font-family: var(--font-mono); font-size: 0.67rem; opacity: 0.72; }
+
+    /* =========================================================================
+       LAYOUT, CARDS & SUB-TABS
+       ========================================================================= */
+    main { max-width: 1500px; margin: 0 auto; padding: 1rem; }
+    .tab-panel, .sub-panel { display: none; animation: fadeIn 0.16s ease; }
+    .tab-panel.active, .sub-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+      background: var(--bg-surface);
+      padding: 0.4rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+    .sub-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      padding: 0.36rem 0.78rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .sub-btn:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .sub-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border-color: var(--cyan); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 1024px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.55rem;
+    }
+    .card-title { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 0.45rem; }
+
+    /* =========================================================================
+       BADGES, BUTTONS, TOOLBARS & CONTROLS
+       ========================================================================= */
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      font-weight: 600;
+    }
+    .badge-cyan { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border-color: var(--cyan); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border-color: var(--emerald); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: var(--amber); }
+    .badge-rose { background: rgba(244, 63, 94, 0.15); color: var(--rose); border-color: var(--rose); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--bg-surface);
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
+    .ctrl-label { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      padding: 0.26rem 0.58rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--bg-elevated); color: var(--cyan); }
+
+    .btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 0.34rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.13s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+    .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-primary { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: var(--emerald); }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: var(--amber); }
+    .btn-rose { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: var(--rose); }
+
+    .btn-bit { font-family: var(--font-mono); font-weight: 700; min-width: 44px; justify-content: center; padding: 0.25rem 0.45rem; }
+    .btn-bit.bit-1 { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+    .btn-bit.bit-0 { background: rgba(100, 116, 139, 0.14); border-color: var(--border-strong); color: var(--text-secondary); }
+    .btn-bit.bit-sel { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: var(--amber); }
+    .btn-bit.bit-x { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: var(--rose); }
+
+    select, input[type="range"], input[type="text"] {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.28rem 0.5rem;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       STAGES, TABLES, EQUATIONS, WAVEFORMS & QUIZ
+       ========================================================================= */
+    .stage {
+      background: var(--bg-stage);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 270px;
+      overflow-x: auto;
+    }
+    .stage svg { width: 100%; height: auto; max-height: 430px; user-select: none; }
+
+    .wire-pulse { stroke-dasharray: 8 6; animation: signalFlow 0.7s linear infinite; }
+    @keyframes signalFlow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+
+    .pin-click { cursor: pointer; }
+    .pin-click:hover { filter: brightness(1.25); }
+    .wire-del { cursor: pointer; }
+    .wire-del:hover { stroke: var(--rose) !important; stroke-width: 4.5 !important; }
+
+    .table-wrap { overflow-x: auto; max-height: 300px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); }
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.77rem; text-align: center; }
+    th { background: var(--bg-elevated); color: var(--text-secondary); padding: 0.4rem; position: sticky; top: 0; border-bottom: 1px solid var(--border-strong); font-weight: 700; }
+    td { padding: 0.34rem 0.4rem; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); }
+    tr.active-row { background: rgba(56, 189, 248, 0.16); box-shadow: inset 3px 0 0 var(--cyan); }
+    tr.active-row td { font-weight: 700; }
+
+    .eq-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .term { display: inline-block; padding: 0.06rem 0.28rem; border-radius: 4px; color: var(--text-secondary); }
+    .term.active-term { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid var(--cyan); font-weight: 700; }
+
+    .callout {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--amber);
+      border-left-width: 4px;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.79rem;
+    }
+    .callout-emerald { background: rgba(16, 185, 129, 0.1); border-color: var(--emerald); }
+    .callout-rose { background: rgba(244, 63, 94, 0.1); border-color: var(--rose); }
+
+    .switch-grid { display: flex; flex-wrap: wrap; gap: 0.36rem; }
+    .led-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.34rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .led-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--slate-0); }
+    .led-dot.on { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .led-dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .led-dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .led-dot.err { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+
+    .canvas-box { background: #070b14; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 0.4rem; width: 100%; }
+    canvas { display: block; width: 100%; border-radius: 4px; }
+
+    pre.code-block {
+      background: #070b14;
+      color: #cbd5e1;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      overflow-x: auto;
+      line-height: 1.48;
+      max-height: 290px;
+    }
+
+    .kmap-cell { cursor: pointer; font-weight: 700; padding: 0.5rem 0.35rem; }
+    .kmap-cell:hover { background: rgba(56, 189, 248, 0.2); }
+
+    .wf-cell {
+      width: 100%;
+      height: 28px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wf-cell.hi { background: rgba(56, 189, 248, 0.25); border-color: var(--cyan); color: var(--cyan); }
+    .wf-cell.lo { background: var(--bg-base); color: var(--text-muted); }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.83rem;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--cyan); }
+    .quiz-opt.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); }
+    .quiz-opt.wrong { background: rgba(244, 63, 94, 0.2); border-color: var(--rose); }
+
+    .q-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-nav-btn.current { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
+    .q-nav-btn.done-ok { border-color: var(--emerald); color: var(--emerald); background: rgba(16, 185, 129, 0.16); }
+    .q-nav-btn.done-bad { border-color: var(--rose); color: var(--rose); background: rgba(244, 63, 94, 0.16); }
+
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--cyan);
+      color: var(--text-primary);
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.79rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- =======================================================================
+       HEADER: BRAND, MISSION PROGRESS, AUDIO/THEME TOGGLES & 10-TAB NAV
+       ======================================================================= -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">ML</div>
+          <div class="brand-title">
+            <h1>MUX &amp; DEMUX Master Engineering Lab</h1>
+            <span>Keys: 1-9,0 Tabs &bull; Space Play/Pause &bull; M Mute</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="badge badge-emerald" id="missionProgBadge">Missions: 0 / 6</span>
+          <button class="btn" id="audioToggleBtn" title="Toggle Sound (M)">&#128266; Sound ON</button>
+          <button class="btn" id="themeToggleBtn" title="Toggle Dark/Light Theme">&#9728; Light</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="mainNav">
+        <button class="tab-btn active" data-tab="t1"><span class="tab-num">1</span> MUX Lab</button>
+        <button class="tab-btn" data-tab="t2"><span class="tab-num">2</span> DEMUX/Dec</button>
+        <button class="tab-btn" data-tab="t3"><span class="tab-num">3</span> Wiring Sandbox</button>
+        <button class="tab-btn" data-tab="t4"><span class="tab-num">4</span> Synthesis</button>
+        <button class="tab-btn" data-tab="t5"><span class="tab-num">5</span> Cascading</button>
+        <button class="tab-btn" data-tab="t6"><span class="tab-num">6</span> Gates/LUT</button>
+        <button class="tab-btn" data-tab="t7"><span class="tab-num">7</span> TDM/Wave</button>
+        <button class="tab-btn" data-tab="t8"><span class="tab-num">8</span> VLSI TG/PTL</button>
+        <button class="tab-btn" data-tab="t9"><span class="tab-num">9</span> Hazards/HDL</button>
+        <button class="tab-btn" data-tab="t10"><span class="tab-num">0</span> Exam Arena</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         MODULE 1: MUX LAB
+         ===================================================================== -->
+    <section id="t1" class="tab-panel active">
+      <div class="toolbar" style="margin-bottom:0.9rem;">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Size:</span>
+          <div class="seg-group" id="m1SizeSeg">
+            <button class="seg-btn" data-val="2">2:1</button>
+            <button class="seg-btn active" data-val="4">4:1</button>
+            <button class="seg-btn" data-val="8">8:1</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">View:</span>
+          <div class="seg-group" id="m1ViewSeg">
+            <button class="seg-btn active" data-val="block">IEEE/ANSI Block</button>
+            <button class="seg-btn" data-val="gate">Gate-Level</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Enable:</span>
+          <button class="btn btn-bit bit-1" id="m1EnBtn">EN_n=0 (ON)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Interactive MUX Schematic <span class="badge badge-cyan" id="m1Badge">4:1 MUX</span></div>
+            <span style="font-size:0.73rem; color:var(--text-secondary);">Click I, S, or EN_n directly on SVG</span>
+          </div>
+          <div class="stage" id="m1Svg"></div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.65rem; border-top:1px solid var(--border-subtle); padding-top:0.5rem;">
+            <div><div class="ctrl-label" style="margin-bottom:0.25rem;">Data Inputs</div><div class="switch-grid" id="m1DataSw"></div></div>
+            <div><div class="ctrl-label" style="margin-bottom:0.25rem;">Select Lines</div><div class="switch-grid" id="m1SelSw"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Live Output, SOP Equation &amp; Truth Table</div>
+            <span class="badge badge-emerald" id="m1StatBadge">ENABLED</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem;" id="m1Pills"></div>
+          <div class="eq-box" id="m1Eq"></div>
+          <div class="table-wrap" id="m1Table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2: DEMUX & DECODER LAB
+         ===================================================================== -->
+    <section id="t2" class="tab-panel">
+      <div class="toolbar" style="margin-bottom:0.9rem;">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Size:</span>
+          <div class="seg-group" id="m2SizeSeg">
+            <button class="seg-btn" data-val="2">1:2</button>
+            <button class="seg-btn active" data-val="4">1:4</button>
+            <button class="seg-btn" data-val="8">1:8</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Mode:</span>
+          <div class="seg-group" id="m2ModeSeg">
+            <button class="seg-btn active" data-val="demux">DEMUX (Din)</button>
+            <button class="seg-btn" data-val="decoder">Binary Decoder (EN)</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Polarity:</span>
+          <div class="seg-group" id="m2PolSeg">
+            <button class="seg-btn active" data-val="high">Active-High</button>
+            <button class="seg-btn" data-val="low">Active-Low (74LS138)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Interactive DEMUX / Decoder <span class="badge badge-cyan" id="m2Badge">1:4 DEMUX</span></div>
+            <span style="font-size:0.73rem; color:var(--text-secondary);">Click Din/EN or Select pins on SVG</span>
+          </div>
+          <div class="stage" id="m2Svg"></div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.65rem; border-top:1px solid var(--border-subtle); padding-top:0.5rem;">
+            <div><div class="ctrl-label" style="margin-bottom:0.25rem;" id="m2DinLbl">Data Input</div><div class="switch-grid" id="m2DinSw"></div></div>
+            <div><div class="ctrl-label" style="margin-bottom:0.25rem;">Select Lines</div><div class="switch-grid" id="m2SelSw"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Output Indicators &amp; Truth Table</div>
+            <span class="badge badge-amber" id="m2SelBadge">Selected: Y0</span>
+          </div>
+          <div class="switch-grid" id="m2OutPills"></div>
+          <div class="table-wrap" id="m2Table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 3: INTERACTIVE WIRING SANDBOX (6 AUTO-VERIFIED MISSIONS)
+         ===================================================================== -->
+    <section id="t3" class="tab-panel">
+      <div class="toolbar" style="margin-bottom:0.9rem;">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Mission:</span>
+          <select id="m3MissionSel">
+            <option value="0">M1: 2-Input AND on 2:1 MUX</option>
+            <option value="1">M2: 2-Input XOR on 2:1 MUX</option>
+            <option value="2">M3: F(A,B,C)=Σm(1,2,6,7) [S1=A,S0=B]</option>
+            <option value="3">M4: Permuted F(A,B,C)=Σm(0,2,5,7) [S1=C,S0=A]</option>
+            <option value="4">M5: Full Adder Sum on 4:1 MUX</option>
+            <option value="5">M6: D-Latch on 2:1 MUX (Feedback Y→I0)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Chip:</span>
+          <div class="seg-group" id="m3ChipSeg">
+            <button class="seg-btn active" data-val="2">2:1 MUX</button>
+            <button class="seg-btn" data-val="4">4:1 MUX</button>
+          </div>
+        </div>
+        <div class="ctrl-group" style="margin-left:auto;">
+          <button class="btn btn-emerald" id="m3VerifyBtn">&#10004; Verify Circuit</button>
+          <button class="btn btn-primary" id="m3AutoBtn">&#9889; Auto-Wire Solution</button>
+          <button class="btn btn-rose" id="m3ClearBtn">&#128465; Clear Wires</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Hands-On Wiring Board <span class="badge badge-amber" id="m3HintBadge">Click Source &rarr; Click Destination</span></div>
+            <span style="font-size:0.72rem; color:var(--text-secondary);">Click any wire to delete</span>
+          </div>
+          <div class="stage" id="m3BoardWrap" style="min-height:360px;"></div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div class="switch-grid" id="m3LiveInputs"></div>
+            <div class="led-pill" id="m3LiveY"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Mission Brief &amp; Automated Verifier</div>
+            <span class="badge badge-cyan" id="m3StatusBadge">Not Verified</span>
+          </div>
+          <div class="callout" id="m3MissionDesc"></div>
+          <div class="table-wrap" id="m3VerifyTable"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 4: BOOLEAN SYNTHESIS & REVERSE ENGINEERING
+         ===================================================================== -->
+    <section id="t4" class="tab-panel">
+      <div class="sub-tabs" id="m4SubTabs">
+        <button class="sub-btn active" data-sub="m4a">4A. 3-Var Permuted Select</button>
+        <button class="sub-btn" data-sub="m4b">4B. 4-Var K-Map Folding</button>
+        <button class="sub-btn" data-sub="m4c">4C. Reverse Engineering</button>
+      </div>
+
+      <div id="m4a" class="sub-panel active">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Select (S1,S0):</span>
+            <select id="m4aPermSel">
+              <option value="AB">S1=A, S0=B (Residue C)</option>
+              <option value="BA">S1=B, S0=A (Residue C)</option>
+              <option value="AC">S1=A, S0=C (Residue B)</option>
+              <option value="CA">S1=C, S0=A (Residue B)</option>
+              <option value="BC">S1=B, S0=C (Residue A)</option>
+              <option value="CB">S1=C, S0=B (Residue A)</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">Preset:</span>
+            <select id="m4aPreset">
+              <option value="fa_sum">Full Adder Sum</option>
+              <option value="fa_carry">Full Adder Carry</option>
+              <option value="odd_par">3-Bit Odd Parity</option>
+              <option value="comp_gt">A &gt; (B,C)</option>
+            </select>
+          </div>
+          <span style="font-size:0.74rem; color:var(--text-secondary); margin-left:auto;">Click F(m) cells to cycle 0 &rarr; 1 &rarr; X</span>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Truth Table &amp; Shannon Table</div>
+              <span class="badge badge-amber" id="m4aResBadge">Residue: C</span>
+            </div>
+            <div class="grid-2-eq">
+              <div class="table-wrap" id="m4aTruthTable"></div>
+              <div>
+                <div class="table-wrap" id="m4aImplTable"></div>
+                <div class="eq-box" id="m4aMintermList" style="margin-top:0.5rem;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Live Wired 4:1 MUX</div>
+              <span class="badge badge-emerald" id="m4aTestBadge">F = 0</span>
+            </div>
+            <div class="stage" id="m4aSvg"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div class="switch-grid" id="m4aTestSw"></div>
+              <div class="led-pill" id="m4aOutPill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m4b" class="sub-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">4-Var Gray-Coded K-Map f(A,B,C,D) <span class="badge badge-cyan">S1=A, S0=B</span></div>
+              <button class="btn" id="m4bRandBtn">Randomize</button>
+            </div>
+            <div class="table-wrap" id="m4bKmap"></div>
+            <div class="eq-box" id="m4bSubFuncs"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">4:1 MUX with 2-Var Sub-Functions</div>
+              <span class="badge badge-emerald" id="m4bTestBadge">F = 0</span>
+            </div>
+            <div class="stage" id="m4bSvg"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div class="switch-grid" id="m4bTestSw"></div>
+              <div class="led-pill" id="m4bOutPill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m4c" class="sub-panel">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Select (S1,S0):</span>
+            <select id="m4cPermSel">
+              <option value="AB">S1=A, S0=B</option>
+              <option value="AC" selected>S1=A, S0=C</option>
+              <option value="CA">S1=C, S0=A</option>
+              <option value="BC">S1=B, S0=C</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="m4cRandBtn">Random Exam Problem</button>
+          <button class="btn btn-amber" id="m4cToggleSolBtn">Hide Solution</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Pre-Wired 4:1 MUX</div><span class="badge badge-cyan">Edit I0..I3</span></div>
+            <div class="stage" id="m4cSvg"></div>
+            <div class="grid-2-eq" id="m4cDataCtrls"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Check Your Minterms &amp; Solution</div><span class="badge badge-emerald" id="m4cSolBadge">Visible</span></div>
+            <div style="display:flex; gap:0.45rem;">
+              <input type="text" id="m4cUserAns" placeholder="Enter minterms e.g. 1,2,6,7" style="flex:1;" />
+              <button class="btn btn-emerald" id="m4cCheckBtn">Check</button>
+            </div>
+            <div id="m4cCheckMsg" style="font-size:0.8rem; font-weight:700;"></div>
+            <div id="m4cSolutionWrap" style="display:flex; flex-direction:column; gap:0.6rem;">
+              <div class="eq-box" id="m4cEqOut"></div>
+              <div class="table-wrap" id="m4cTruthOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 5: CASCADING TREES & M:1 FORMULA SOLVER
+         ===================================================================== -->
+    <section id="t5" class="tab-panel">
+      <div class="sub-tabs" id="m5SubTabs">
+        <button class="sub-btn active" data-sub="m5a">5A. Cascading Trees</button>
+        <button class="sub-btn" data-sub="m5b">5B. M:1 from N:1 Solver</button>
+        <button class="sub-btn" data-sub="m5c">5C. Enable-Pin Cascading</button>
+      </div>
+
+      <div id="m5a" class="sub-panel active">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="seg-group" id="m5aArchSeg">
+            <button class="seg-btn active" data-val="4from2">4:1 from 2:1s</button>
+            <button class="seg-btn" data-val="8from2">8:1 from 2:1s</button>
+            <button class="seg-btn" data-val="8from4">8:1 from 4:1+2:1</button>
+            <button class="seg-btn" data-val="16from4">16:1 from 4:1s</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Multi-Stage MUX Tree</div><span class="badge badge-cyan" id="m5aActiveBadge">I0</span></div>
+            <div class="stage" id="m5aSvg"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Controls</div><span class="badge badge-emerald" id="m5aOutBadge">Y = 0</span></div>
+            <div><div class="ctrl-label" style="margin-bottom:0.25rem;">Select Lines</div><div class="switch-grid" id="m5aSelSw"></div></div>
+            <div><div class="ctrl-label" style="margin-bottom:0.25rem;">Data Inputs</div><div class="switch-grid" id="m5aDataSw"></div></div>
+            <div class="eq-box" id="m5aInfo"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m5b" class="sub-panel">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="ctrl-group"><span class="ctrl-label">Target M:1:</span>
+            <select id="m5bTargetM"><option value="4">4:1</option><option value="8">8:1</option><option value="16">16:1</option><option value="32" selected>32:1</option><option value="64">64:1</option><option value="128">128:1</option><option value="256">256:1</option></select>
+          </div>
+          <div class="ctrl-group"><span class="ctrl-label">Block N:1:</span>
+            <select id="m5bBlockN"><option value="2">2:1</option><option value="4" selected>4:1</option><option value="8">8:1</option><option value="16">16:1</option></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><div class="card-title">Stage Architecture</div><span class="badge badge-cyan" id="m5bTotalBadge">11</span></div><div class="stage" id="m5bSvg"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Ceiling Division Formula</div><span class="badge badge-amber">GATE Standard</span></div><div class="eq-box" id="m5bFormula"></div><div class="callout" id="m5bNote"></div></div>
+        </div>
+      </div>
+
+      <div id="m5c" class="sub-panel">
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><div class="card-title">8:1 MUX via Enable Pins</div><span class="badge badge-emerald">No Final MUX!</span></div><div class="stage" id="m5cSvg"></div></div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Live Controls</div><span class="badge badge-cyan" id="m5cOutBadge">Y = 0</span></div>
+            <div class="switch-grid" id="m5cSelSw"></div>
+            <div class="switch-grid" id="m5cDataSw"></div>
+            <div class="callout callout-emerald"><strong>Exam Trick:</strong> MSB <code>S2</code> drives Active-Low <code>EN_n</code> on Upper 4:1 and inverted <code>EN_n</code> on Lower 4:1. Combining outputs with an OR gate eliminates the final 2:1 MUX.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 6: UNIVERSAL GATES, D-LATCH, DATAPATH & FPGA 4-LUT
+         ===================================================================== -->
+    <section id="t6" class="tab-panel">
+      <div class="sub-tabs" id="m6SubTabs">
+        <button class="sub-btn active" data-sub="m6a">6A. Universal Gates</button>
+        <button class="sub-btn" data-sub="m6b">6B. D-Latch</button>
+        <button class="sub-btn" data-sub="m6c">6C. Scan FF (DFT)</button>
+        <button class="sub-btn" data-sub="m6d">6D. Barrel Shifter</button>
+        <button class="sub-btn" data-sub="m6e">6E. FPGA 4-LUT (16:1 MUX)</button>
+      </div>
+
+      <div id="m6a" class="sub-panel active">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="seg-group" id="m6aGateSeg">
+            <button class="seg-btn active" data-val="NOT">NOT</button><button class="seg-btn" data-val="AND">AND</button><button class="seg-btn" data-val="OR">OR</button>
+            <button class="seg-btn" data-val="NAND">NAND</button><button class="seg-btn" data-val="NOR">NOR</button><button class="seg-btn" data-val="XOR">XOR</button><button class="seg-btn" data-val="XNOR">XNOR</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">2:1 MUX Gate Implementation</div><span class="badge badge-cyan" id="m6aOutBadge">Y=1</span></div>
+            <div class="stage" id="m6aSvg"></div>
+            <div style="display:flex; gap:0.55rem; align-items:center;">
+              <button class="btn btn-bit bit-0" id="m6aBtnA">A=0</button>
+              <button class="btn btn-bit bit-0" id="m6aBtnB">B=0</button>
+              <span style="font-family:var(--font-mono); font-size:0.82rem;" id="m6aEqText"></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Min 2:1 MUX Count Table</div><span class="badge badge-amber">Interview Core</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Gate</th><th>Wiring (S, I0, I1)</th><th>Free Inv</th><th>No Inv</th></tr></thead>
+                <tbody>
+                  <tr><td>NOT</td><td>A, 1, 0</td><td>1</td><td>1</td></tr>
+                  <tr><td>AND</td><td>A, 0, B</td><td>1</td><td>1</td></tr>
+                  <tr><td>OR</td><td>A, B, 1</td><td>1</td><td>1</td></tr>
+                  <tr><td>NAND</td><td>A, 1, B'</td><td>1</td><td>2</td></tr>
+                  <tr><td>NOR</td><td>A, B', 0</td><td>1</td><td>2</td></tr>
+                  <tr><td>XOR</td><td>A, B, B'</td><td>1</td><td>2</td></tr>
+                  <tr><td>XNOR</td><td>A, B', B</td><td>1</td><td>2</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m6b" class="sub-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">D-Latch from Single 2:1 MUX</div><span class="badge badge-amber" id="m6bModeBadge">HOLD</span></div>
+            <div class="stage" id="m6bSvg"></div>
+            <div style="display:flex; gap:0.6rem; align-items:center;">
+              <button class="btn btn-bit bit-0" id="m6bClkBtn">CLK=0</button>
+              <button class="btn btn-bit bit-1" id="m6bDBtn">D=1</button>
+              <div class="led-pill" id="m6bQPill"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Feedback Hazard &amp; Hold-Time Note</div><span class="badge badge-rose">VLSI Trap</span></div>
+            <div class="eq-box"><strong>Q<sub>next</sub> = CLK&middot;D + CLK'&middot;Q</strong></div>
+            <div class="callout callout-rose"><strong>Static-1 Feedback Hazard:</strong> When <code>D=1, Q=1</code> and <code>CLK</code> falls (<code>1&rarr;0</code>), inverter skew on <code>CLK'</code> creates a 0-glitch that can latch permanently! Fix by adding consensus term <code>+ D&middot;Q</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m6c" class="sub-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Muxed-D Scan Flip-Flop (DFT)</div><span class="badge badge-cyan" id="m6cModeBadge">FUNCTIONAL</span></div>
+            <div class="stage" id="m6cSvg"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-bit bit-0" id="m6cSeBtn">SE=0</button>
+              <button class="btn btn-bit bit-1" id="m6cDBtn">D=1</button>
+              <button class="btn btn-bit bit-0" id="m6cSiBtn">SI=0</button>
+              <button class="btn btn-primary" id="m6cClkPulse">&#8593; Rising CLK</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">DFT Capture State</div><span class="badge badge-emerald" id="m6cQBadge">Q=0</span></div>
+            <div class="eq-box" id="m6cLog">Click Rising CLK to capture MUX output.</div>
+            <div class="callout callout-emerald"><strong>DFT Purpose:</strong> <code>SE=1</code> stitches all flip-flops into a serial Scan Chain for ATPG manufacturing tests.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m6d" class="sub-panel">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="seg-group" id="m6dModeSeg">
+            <button class="seg-btn active" data-val="rot">Rotate Right (ROR)</button>
+            <button class="seg-btn" data-val="shl">Logical Left (SHL)</button>
+          </div>
+          <button class="btn btn-bit bit-0" id="m6dS1Btn">S1=0</button>
+          <button class="btn btn-bit bit-0" id="m6dS0Btn">S0=0</button>
+          <div class="switch-grid" id="m6dDataSw"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">4-Bit 2-Stage Barrel Shifter</div><span class="badge badge-cyan" id="m6dResBadge">Out: 1010</span></div>
+          <div class="stage" id="m6dSvg"></div>
+        </div>
+      </div>
+
+      <div id="m6e" class="sub-panel">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="ctrl-group">
+            <span class="ctrl-label">SRAM Preset:</span>
+            <select id="m6ePreset">
+              <option value="parity">4-Bit Even Parity</option>
+              <option value="maj">4-Bit Majority (&ge;3 ones)</option>
+              <option value="and4">4-Input AND</option>
+              <option value="rand">Random Function</option>
+            </select>
+          </div>
+          <div class="ctrl-group" style="margin-left:auto;">
+            <span class="ctrl-label">Address (A,B,C,D):</span>
+            <div class="switch-grid" id="m6eAddrSw"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">FPGA 4-LUT (16 SRAM Cells &rarr; 4-Stage 16:1 MUX Tree)</div><span class="badge badge-emerald" id="m6eOutBadge">Y = 0</span></div>
+            <div class="stage" id="m6eSvg"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">16-Bit SRAM Configuration Memory</div><span class="badge badge-cyan" id="m6eAddrBadge">Addr: 0000 (M0)</span></div>
+            <p style="font-size:0.76rem; color:var(--text-secondary);">Click any SRAM cell to program 0/1. An FPGA 4-LUT implements ANY 4-variable Boolean function using 16 SRAM bits + a 16:1 MUX tree!</p>
+            <div class="switch-grid" id="m6eSramGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 7: TDM LINK & INTERACTIVE WAVEFORM EDITOR
+         ===================================================================== -->
+    <section id="t7" class="tab-panel">
+      <div class="sub-tabs" id="m7SubTabs">
+        <button class="sub-btn active" data-sub="m7a">7A. 4-Ch TDM Link &amp; Scope</button>
+        <button class="sub-btn" data-sub="m7b">7B. Interactive Timing Diagram Editor</button>
+      </div>
+
+      <div id="m7a" class="sub-panel active">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <button class="btn btn-primary" id="m7aPlayBtn">&#9654; Play (Space)</button>
+          <button class="btn" id="m7aStepBtn">&#9197; Step</button>
+          <button class="btn" id="m7aResetBtn">&#8634; Reset</button>
+          <div class="ctrl-group"><span class="ctrl-label">Speed:</span><input type="range" id="m7aSpeed" min="1" max="10" value="5" style="width:100px;" /></div>
+          <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; font-size:0.79rem; font-weight:700; color:var(--rose); margin-left:auto;">
+            <input type="checkbox" id="m7aDesync" /> Receiver Desync Fault (+1 Shift)
+          </label>
+        </div>
+        <div class="card" style="margin-bottom:0.9rem;">
+          <div class="card-header"><div class="card-title">4-Channel TDM Serial Link</div><span class="badge badge-cyan" id="m7aSlotBadge">TX: 0 | RX: 0</span></div>
+          <div class="grid-2" style="grid-template-columns:1fr 1.8fr;">
+            <div style="display:flex; flex-direction:column; gap:0.4rem;" id="m7aChCtrls"></div>
+            <div class="stage" id="m7aSvg" style="min-height:190px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Real-Time Multi-Trace Oscilloscope</div><span class="badge badge-emerald">CLK, S1, S0, Bus, Rx0-Rx3</span></div>
+          <div class="canvas-box"><canvas id="m7aCanvas" height="310"></canvas></div>
+        </div>
+      </div>
+
+      <div id="m7b" class="sub-panel">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Gate Propagation Delay (t<sub>pd</sub>):</span>
+            <input type="range" id="m7bDelay" min="0" max="40" value="15" style="width:120px;" />
+            <span id="m7bDelayVal" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--cyan);">15 ns</span>
+          </div>
+          <button class="btn" id="m7bPresetBtn" style="margin-left:auto;">Load Static-1 Glitch Pattern</button>
+        </div>
+        <div class="card" style="margin-bottom:0.9rem;">
+          <div class="card-header"><div class="card-title">12-Cycle Clickable Waveform Grid (2:1 MUX)</div><span class="badge badge-amber">Click cells to paint 0 / 1</span></div>
+          <div id="m7bGrid" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Simulated Output Waveform Y (with t<sub>pd</sub> Delay &amp; Glitch Spikes)</div><span class="badge badge-emerald">Live HTML5 Canvas</span></div>
+          <div class="canvas-box"><canvas id="m7bCanvas" height="230"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 8: VLSI TRANSISTOR-LEVEL LAB (NMOS PTL vs CMOS TG)
+         ===================================================================== -->
+    <section id="t8" class="tab-panel">
+      <div class="toolbar" style="margin-bottom:0.9rem;">
+        <div class="ctrl-group"><span class="ctrl-label">Vdd:</span><input type="range" id="m8Vdd" min="1.0" max="5.0" step="0.1" value="3.3" style="width:110px;" /><span id="m8VddVal" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--cyan);">3.3 V</span></div>
+        <div class="ctrl-group"><span class="ctrl-label">Vth:</span><input type="range" id="m8Vth" min="0.2" max="1.2" step="0.05" value="0.7" style="width:100px;" /><span id="m8VthVal" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--amber);">0.70 V</span></div>
+        <div class="ctrl-group" style="margin-left:auto;">
+          <button class="btn btn-bit bit-1" id="m8I0Btn">I0=1</button>
+          <button class="btn btn-bit bit-0" id="m8I1Btn">I1=0</button>
+          <button class="btn btn-bit bit-sel" id="m8SBtn">S=0</button>
+        </div>
+      </div>
+      <div class="grid-2-eq" style="margin-bottom:0.9rem;">
+        <div class="card"><div class="card-header"><div class="card-title">NMOS Pass Transistor Logic (PTL)</div><span class="badge badge-rose" id="m8PtlBadge">Weak 1</span></div><div class="stage" id="m8PtlSvg" style="min-height:190px;"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">CMOS Transmission Gate (TG)</div><span class="badge badge-emerald" id="m8TgBadge">Full Rail</span></div><div class="stage" id="m8TgSvg" style="min-height:190px;"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">Live Output Voltage Swing Scope</div><span class="badge badge-rose">Vdd - Vth Drop</span></div><div class="canvas-box"><canvas id="m8Canvas" height="200"></canvas></div></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">VLSI Comparison Table</div><span class="badge badge-cyan">Area / Delay / Swing</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>NMOS PTL</th><th>CMOS TG</th><th>Static CMOS</th></tr></thead>
+              <tbody>
+                <tr><td>2:1 Transistors</td><td>2T (+2T inv)</td><td>4T (+2T inv)</td><td>12T – 14T</td></tr>
+                <tr><td>Logic '1'</td><td style="color:var(--rose);">Vdd - Vth</td><td style="color:var(--emerald);">Full Vdd</td><td style="color:var(--emerald);">Full Vdd</td></tr>
+                <tr><td>Logic '0'</td><td style="color:var(--emerald);">Strong 0V</td><td style="color:var(--emerald);">Strong 0V</td><td style="color:var(--emerald);">Strong 0V</td></tr>
+                <tr><td>Area / Delay</td><td>Smallest / Fast</td><td>Compact / RC</td><td>Larger / Restoring</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 9: HAZARDS, 74XX ICS & VERILOG/HDL TRAPS
+         ===================================================================== -->
+    <section id="t9" class="tab-panel">
+      <div class="sub-tabs" id="m9SubTabs">
+        <button class="sub-btn active" data-sub="m9a">9A. Hazard &amp; Glitch Analyzer</button>
+        <button class="sub-btn" data-sub="m9b">9B. 74xx IC Pinout Inspector</button>
+        <button class="sub-btn" data-sub="m9c">9C. HDL Generator &amp; X-Prop Traps</button>
+      </div>
+
+      <div id="m9a" class="sub-panel active">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="seg-group" id="m9aScenSeg">
+            <button class="seg-btn active" data-val="s1">Static-1</button>
+            <button class="seg-btn" data-val="s0">Static-0</button>
+            <button class="seg-btn" data-val="dyn">Dynamic</button>
+            <button class="seg-btn" data-val="skew">Select Skew (01&rarr;10)</button>
+          </div>
+          <div class="ctrl-group"><span class="ctrl-label">Delay:</span><input type="range" id="m9aDelay" min="8" max="45" value="24" style="width:100px;" /><span id="m9aDelayVal" style="font-family:var(--font-mono); font-size:0.78rem;">24 ns</span></div>
+          <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; font-size:0.79rem; font-weight:700; color:var(--emerald); margin-left:auto;">
+            <input type="checkbox" id="m9aFixCheck" /> Apply Consensus / Fix
+          </label>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" id="m9aTitle">Static-1 Hazard</div><span class="badge badge-rose" id="m9aStatBadge">GLITCH</span></div>
+          <div class="canvas-box"><canvas id="m9aCanvas" height="240"></canvas></div>
+          <div class="eq-box" id="m9aDesc"></div>
+        </div>
+      </div>
+
+      <div id="m9b" class="sub-panel">
+        <div class="toolbar" style="margin-bottom:0.9rem;">
+          <div class="seg-group" id="m9bIcSeg">
+            <button class="seg-btn active" data-val="74LS151">74LS151 (8:1 MUX)</button>
+            <button class="seg-btn" data-val="74LS153">74LS153 (Dual 4:1)</button>
+            <button class="seg-btn" data-val="74LS138">74LS138 (3:8 Dec)</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><div class="card-title">DIP-16 Package</div><span style="font-size:0.73rem; color:var(--text-secondary);">Hover/click pins</span></div><div class="stage" id="m9bSvg" style="min-height:210px;"></div><div class="eq-box" id="m9bPinInfo">Hover or click any pin.</div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Datasheet Summary</div><span class="badge badge-cyan" id="m9bIcBadge">74LS151</span></div><div class="eq-box" id="m9bSummary"></div></div>
+        </div>
+      </div>
+
+      <div id="m9c" class="sub-panel">
+        <div class="card" style="margin-bottom:0.9rem;">
+          <div class="card-header"><div class="card-title">Verilog X-Propagation Tester: Ternary (<code>?:</code>) vs <code>if/else</code></div><span class="badge badge-rose">IEEE 1364 Trap</span></div>
+          <div class="toolbar">
+            <button class="btn btn-bit bit-x" id="m9cSBtn">S=X</button>
+            <button class="btn btn-bit bit-1" id="m9cI0Btn">I0=1</button>
+            <button class="btn btn-bit bit-1" id="m9cI1Btn">I1=1</button>
+            <span style="font-size:0.75rem; color:var(--text-secondary); margin-left:auto;">Click to cycle 0 &rarr; 1 &rarr; X</span>
+          </div>
+          <div class="grid-2-eq">
+            <div class="eq-box" id="m9cTernOut"></div>
+            <div class="eq-box" id="m9cIfOut"></div>
+          </div>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">HDL Generator (4:1 MUX)</div>
+              <div style="display:flex; gap:0.35rem;">
+                <select id="m9cHdlLang"><option value="verilog">Verilog</option><option value="vhdl">VHDL</option></select>
+                <button class="btn btn-primary" id="m9cCopyCode">Copy Code</button>
+                <button class="btn btn-emerald" id="m9cCopyTb">Copy TB</button>
+              </div>
+            </div>
+            <pre class="code-block" id="m9cHdlOut"></pre>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Priority Encoder vs Parallel MUX &amp; Latch Trap</div><button class="btn" data-copy-id="m9cTraps">Copy</button></div>
+            <pre class="code-block" id="m9cTraps">// 1. Priority (if-else) vs Parallel (case)
+// if-else chains synthesize cascaded 2:1 MUXes (longer delay).
+// full case synthesizes a balanced parallel 4:1 MUX.
+
+// 2. Latch Inference Trap:
+always @(*) begin
+  case (sel)
+    2'b00: y = d0;
+    2'b01: y = d1;
+    2'b10: y = d2;
+    // Missing 2'b11 / default -> Infers LATCH!
+  endcase
+end</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 10: EXAM & VLSI INTERVIEW ARENA (15 QUESTIONS)
+         ===================================================================== -->
+    <section id="t10" class="tab-panel">
+      <div class="toolbar" style="margin-bottom:0.9rem;">
+        <div class="seg-group" id="m10ModeSeg">
+          <button class="seg-btn active" data-val="practice">Practice Mode (Instant Feedback)</button>
+          <button class="seg-btn" data-val="exam">Timed Exam Mode (15:00)</button>
+        </div>
+        <span class="badge badge-amber" id="m10TimerBadge" style="display:none;">15:00</span>
+        <div style="margin-left:auto; display:flex; gap:0.5rem; align-items:center;">
+          <span class="badge badge-cyan" id="m10ScoreBadge">Score: 0 / 15</span>
+          <button class="btn btn-emerald" id="m10SubmitExam" style="display:none;">Submit Exam</button>
+          <button class="btn" id="m10ResetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:0.35rem;" id="m10Nav"></div>
+        <div id="m10Body" style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.35rem;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Ready</div>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT (ZERO DEPENDENCIES)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+
+      /* -----------------------------------------------------------------------
+         WEB AUDIO API TACTILE SYNTHESIZER & TOAST
+         ----------------------------------------------------------------------- */
+      let audioOn = true;
+      let audioCtx = null;
+      function playTone(freq, dur, type) {
+        if (!audioOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+      const sfxClick = () => playTone(560, 0.045, 'triangle');
+      const sfxOk = () => { playTone(660, 0.09, 'sine'); setTimeout(() => playTone(880, 0.14, 'sine'), 85); };
+      const sfxErr = () => playTone(220, 0.16, 'sawtooth');
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      function copyText(txt, label) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); sfxOk(); toast(label || 'Copied to clipboard!'); }
+        catch (e) { toast('Copy failed'); }
+        document.body.removeChild(ta);
+      }
+
+      function sigCol(val, act, dis) {
+        if (dis) return '#f59e0b';
+        if (act) return '#38bdf8';
+        return val ? '#38bdf8' : '#64748b';
+      }
+
+      /* -----------------------------------------------------------------------
+         THEME, AUDIO, NAVIGATION & KEYBOARD SHORTCUTS
+         ----------------------------------------------------------------------- */
+      $('themeToggleBtn').addEventListener('click', () => {
+        sfxClick();
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+        $('themeToggleBtn').innerHTML = isLight ? '&#9728; Light' : '&#9790; Dark';
+      });
+
+      function toggleMute() {
+        audioOn = !audioOn;
+        $('audioToggleBtn').innerHTML = audioOn ? '&#128266; Sound ON' : '&#128263; Muted';
+        if (audioOn) sfxClick();
+      }
+      $('audioToggleBtn').addEventListener('click', toggleMute);
+
+      function switchTab(tabId) {
+        sfxClick();
+        document.querySelectorAll('#mainNav .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === tabId));
+        if (tabId === 't7') { drawM7aCanvas(); drawM7bCanvas(); }
+        if (tabId === 't8') drawM8Canvas();
+        if (tabId === 't9') drawM9aCanvas();
+      }
+      document.querySelectorAll('#mainNav .tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key >= '1' && e.key <= '9') switchTab('t' + e.key);
+        else if (e.key === '0') switchTab('t10');
+        else if (e.key.toLowerCase() === 'm') toggleMute();
+        else if (e.code === 'Space') { e.preventDefault(); $('m7aPlayBtn').click(); }
+      });
+
+      function bindSubTabs(id) {
+        const cont = $(id);
+        cont.addEventListener('click', (e) => {
+          const btn = e.target.closest('.sub-btn');
+          if (!btn) return;
+          sfxClick();
+          const sec = cont.closest('.tab-panel');
+          cont.querySelectorAll('.sub-btn').forEach((b) => b.classList.remove('active'));
+          sec.querySelectorAll('.sub-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          $(btn.dataset.sub).classList.add('active');
+          if (btn.dataset.sub === 'm7a') drawM7aCanvas();
+          if (btn.dataset.sub === 'm7b') drawM7bCanvas();
+          if (btn.dataset.sub === 'm9a') drawM9aCanvas();
+        });
+      }
+      ['m4SubTabs', 'm5SubTabs', 'm6SubTabs', 'm7SubTabs', 'm9SubTabs'].forEach(bindSubTabs);
+
+      document.querySelectorAll('[data-copy-id]').forEach((b) => b.addEventListener('click', () => copyText($(b.dataset.copyId).textContent)));
+
+      /* =======================================================================
+         MODULE 1: MUX LAB
+         ======================================================================= */
+      const m1 = { size: 4, view: 'block', en_n: 0, data: [1, 0, 1, 1, 0, 1, 0, 1], sel: [0, 0, 0] };
+      function renderM1() {
+        const n = m1.size, sb = Math.log2(n), en = m1.en_n === 0;
+        let selIdx = 0; for (let i = 0; i < sb; i++) selIdx |= (m1.sel[i] << i);
+        const y = en ? m1.data[selIdx] : null;
+        $('m1Badge').textContent = `${n}:1 MUX`;
+        $('m1StatBadge').textContent = en ? 'ENABLED' : 'DISABLED';
+        $('m1StatBadge').className = en ? 'badge badge-emerald' : 'badge badge-amber';
+        $('m1EnBtn').textContent = `EN_n=${m1.en_n} (${en ? 'ON' : 'OFF'})`;
+        $('m1EnBtn').className = `btn btn-bit ${en ? 'bit-1' : 'bit-sel'}`;
+        $('m1Pills').innerHTML = `<div class="led-pill"><span class="led-dot ${!en ? 'warn' : y ? 'on' : ''}"></span>Y=${!en ? 'Z' : y}</div>
+          <div class="led-pill"><span class="led-dot ${!en ? 'warn' : !y ? 'on' : ''}"></span>Y'=${!en ? 'Z' : 1 - y}</div>
+          <div class="led-pill" style="color:var(--cyan);">Active: ${en ? 'I' + selIdx : 'NONE'}</div>`;
+        $('m1DataSw').innerHTML = Array.from({ length: n }, (_, i) => `<button class="btn btn-bit ${m1.data[i] ? 'bit-1' : 'bit-0'}" style="${en && i === selIdx ? 'outline:2px solid var(--amber);' : ''}" data-m1-d="${i}">I${i}:${m1.data[i]}</button>`).join('');
+        let sHtml = ''; for (let b = sb - 1; b >= 0; b--) sHtml += `<button class="btn btn-bit ${m1.sel[b] ? 'bit-sel' : 'bit-0'}" data-m1-s="${b}">S${b}:${m1.sel[b]}</button>`;
+        $('m1SelSw').innerHTML = sHtml;
+        const terms = [];
+        for (let m = 0; m < n; m++) {
+          let t = ''; for (let b = sb - 1; b >= 0; b--) t += ((m >> b) & 1) ? `S<sub>${b}</sub>` : `S'<sub>${b}</sub>`;
+          terms.push(`<span class="term ${en && m === selIdx ? 'active-term' : ''}">${t}&middot;I<sub>${m}</sub></span>`);
+        }
+        $('m1Eq').innerHTML = `Y = ${en ? '' : '<span style="color:var(--amber);">[OFF] </span>'}${terms.join(' + ')}`;
+        let th = '<tr><th>EN_n</th>'; for (let b = sb - 1; b >= 0; b--) th += `<th>S${b}</th>`; th += '<th>Sel</th><th>Y</th></tr>';
+        let tb = !en ? `<tr class="active-row"><td>1</td>${'<td>X</td>'.repeat(sb)}<td>OFF</td><td>Z</td></tr>` : '';
+        for (let m = 0; m < n; m++) {
+          tb += `<tr class="${en && m === selIdx ? 'active-row' : ''}"><td>0</td>`;
+          for (let b = sb - 1; b >= 0; b--) tb += `<td>${(m >> b) & 1}</td>`;
+          tb += `<td>I${m}</td><td>${m1.data[m]}</td></tr>`;
+        }
+        $('m1Table').innerHTML = `<table><thead>${th}</thead><tbody>${tb}</tbody></table>`;
+        $('m1Svg').innerHTML = m1.view === 'block' ? drawM1Block(n, sb, selIdx, en, y) : drawM1Gate(n, sb, selIdx, en, y);
+      }
+      function drawM1Block(n, sb, selIdx, en, y) {
+        const w = 500, h = n === 8 ? 350 : 270, tx = 175, tw = 145, top = 34, bot = h - 64, mid = (top + bot) / 2, step = (bot - top - 28) / (n - 1);
+        let svg = `<svg viewBox="0 0 ${w} ${h}"><polygon points="${tx},${top} ${tx + tw},${top + 26} ${tx + tw},${bot - 26} ${tx},${bot}" fill="#111827" stroke="${en ? '#38bdf8' : '#f59e0b'}" stroke-width="2.2" />
+          <text x="${tx + tw / 2}" y="${mid}" fill="#f1f5f9" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle">${n}:1 MUX</text>`;
+        if (en) { const ay = top + 14 + selIdx * step; svg += `<path d="M ${tx} ${ay} C ${tx + 70} ${ay}, ${tx + 70} ${mid}, ${tx + tw} ${mid}" fill="none" stroke="#38bdf8" stroke-width="3" class="wire-pulse" />`; }
+        for (let i = 0; i < n; i++) {
+          const py = top + 14 + i * step, act = en && i === selIdx, v = m1.data[i], c = sigCol(v, act, false);
+          svg += `<line x1="84" y1="${py}" x2="${tx}" y2="${py}" stroke="${c}" stroke-width="${act ? 3 : 1.6}" class="${act ? 'wire-pulse' : ''}" />
+            <g class="pin-click" data-m1-d="${i}"><rect x="26" y="${py - 10}" width="58" height="20" rx="4" fill="#1e293b" stroke="${act ? '#f59e0b' : c}" /><text x="55" y="${py + 4}" fill="${c}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">I${i}=${v}</text></g>`;
+        }
+        for (let b = 0; b < sb; b++) {
+          const sx = tx + 32 + (sb - 1 - b) * ((tw - 64) / (sb - 1 || 1)), v = m1.sel[b], c = v ? '#f59e0b' : '#64748b';
+          svg += `<line x1="${sx}" y1="${bot - 14}" x2="${sx}" y2="${h - 26}" stroke="${c}" stroke-width="2" />
+            <g class="pin-click" data-m1-s="${b}"><rect x="${sx - 20}" y="${h - 26}" width="40" height="20" rx="4" fill="#1e293b" stroke="${c}" /><text x="${sx}" y="${h - 12}" fill="${c}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">S${b}=${v}</text></g>`;
+        }
+        const ex = tx + tw / 2, ec = en ? '#10b981' : '#f59e0b';
+        svg += `<line x1="${ex}" y1="16" x2="${ex}" y2="${top + 12}" stroke="${ec}" stroke-width="2" /><circle cx="${ex}" cy="${top + 8}" r="4" fill="#111827" stroke="${ec}" stroke-width="1.6" />
+          <g class="pin-click" data-m1-en="1"><text x="${ex + 8}" y="17" fill="${ec}" font-family="monospace" font-size="10" font-weight="700">EN_n=${m1.en_n}</text></g>`;
+        const yc = sigCol(y, en && y === 1, !en);
+        svg += `<line x1="${tx + tw}" y1="${mid}" x2="405" y2="${mid}" stroke="${yc}" stroke-width="3" class="${en ? 'wire-pulse' : ''}" />
+          <rect x="405" y="${mid - 13}" width="72" height="26" rx="5" fill="#1e293b" stroke="${yc}" stroke-width="2" /><text x="441" y="${mid + 4}" fill="${yc}" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">Y=${!en ? 'Z' : y}</text></svg>`;
+        return svg;
+      }
+      function drawM1Gate(n, sb, selIdx, en, y) {
+        const w = 520, rh = n === 8 ? 35 : 48, h = Math.max(210, n * rh + 48), ax = 225, ox = 395, oy = h / 2;
+        let svg = `<svg viewBox="0 0 ${w} ${h}">`;
+        for (let b = 0; b < sb; b++) {
+          const bx = 100 + b * 28, v = m1.sel[b], c = v ? '#f59e0b' : '#64748b';
+          svg += `<line x1="${bx}" y1="22" x2="${bx}" y2="${h - 12}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 2" />
+            <g class="pin-click" data-m1-s="${b}"><rect x="${bx - 12}" y="4" width="24" height="18" rx="4" fill="#1e293b" stroke="${c}" /><text x="${bx}" y="16" fill="${c}" font-family="monospace" font-size="10" text-anchor="middle">S${b}</text></g>`;
+        }
+        for (let m = 0; m < n; m++) {
+          const gy = 36 + m * rh, act = en && m === selIdx, v = m1.data[m], c = sigCol(v, act, false), oc = sigCol(act ? v : 0, act, !en);
+          svg += `<g class="pin-click" data-m1-d="${m}"><rect x="12" y="${gy - 10}" width="44" height="20" rx="4" fill="#1e293b" stroke="${act ? '#f59e0b' : c}" /><text x="34" y="${gy + 4}" fill="${c}" font-family="monospace" font-size="10" text-anchor="middle">I${m}=${v}</text></g>
+            <line x1="56" y1="${gy}" x2="${ax}" y2="${gy}" stroke="${c}" stroke-width="${act ? 2.4 : 1.4}" />
+            <path d="M ${ax} ${gy - 11} L ${ax + 18} ${gy - 11} A 11 11 0 0 1 ${ax + 18} ${gy + 11} L ${ax} ${gy + 11} Z" fill="#1e293b" stroke="${act ? '#38bdf8' : '#64748b'}" stroke-width="1.6" />
+            <path d="M ${ax + 29} ${gy} C ${ax + 75} ${gy}, ${ox - 40} ${oy}, ${ox} ${oy}" fill="none" stroke="${oc}" stroke-width="${act ? 2.6 : 1.3}" class="${act ? 'wire-pulse' : ''}" />`;
+        }
+        const yc = sigCol(y, en && y === 1, !en);
+        svg += `<path d="M ${ox - 6} ${oy - 22} Q ${ox + 10} ${oy} ${ox - 6} ${oy + 22} L ${ox + 18} ${oy + 22} Q ${ox + 38} ${oy} ${ox + 18} ${oy - 22} Z" fill="#1e293b" stroke="${yc}" stroke-width="2" />
+          <line x1="${ox + 30}" y1="${oy}" x2="455" y2="${oy}" stroke="${yc}" stroke-width="3" />
+          <rect x="455" y="${oy - 12}" width="54" height="24" rx="5" fill="#1e293b" stroke="${yc}" /><text x="482" y="${oy + 4}" fill="${yc}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">Y=${!en ? 'Z' : y}</text></svg>`;
+        return svg;
+      }
+      $('m1SizeSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m1.size = +e.target.dataset.val; document.querySelectorAll('#m1SizeSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM1(); });
+      $('m1ViewSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m1.view = e.target.dataset.val; document.querySelectorAll('#m1ViewSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM1(); });
+      $('m1EnBtn').addEventListener('click', () => { sfxClick(); m1.en_n ^= 1; renderM1(); });
+      function onM1Clk(e) {
+        const d = e.target.closest('[data-m1-d]'); if (d) { sfxClick(); m1.data[+d.dataset.m1D] ^= 1; renderM1(); return; }
+        const s = e.target.closest('[data-m1-s]'); if (s) { sfxClick(); m1.sel[+s.dataset.m1S] ^= 1; renderM1(); return; }
+        if (e.target.closest('[data-m1-en]')) { sfxClick(); m1.en_n ^= 1; renderM1(); }
+      }
+      ['m1Svg', 'm1DataSw', 'm1SelSw'].forEach((id) => $(id).addEventListener('click', onM1Clk));
+
+      /* =======================================================================
+         MODULE 2: DEMUX & DECODER LAB
+         ======================================================================= */
+      const m2 = { size: 4, mode: 'demux', pol: 'high', din: 1, sel: [0, 0, 0] };
+      function renderM2() {
+        const n = m2.size, sb = Math.log2(n), isLow = m2.pol === 'low', isDec = m2.mode === 'decoder';
+        let selIdx = 0; for (let i = 0; i < sb; i++) selIdx |= (m2.sel[i] << i);
+        const outs = Array.from({ length: n }, (_, i) => { const act = i === selIdx && m2.din === 1; return isLow ? (act ? 0 : 1) : (act ? 1 : 0); });
+        $('m2Badge').textContent = isDec ? `${sb}:${n} DEC` : `1:${n} DEMUX`;
+        $('m2DinLbl').textContent = isDec ? 'Enable (EN)' : 'Data Input (Din)';
+        $('m2SelBadge').textContent = `Selected: Y${selIdx}`;
+        $('m2DinSw').innerHTML = `<button class="btn btn-bit ${m2.din ? 'bit-1' : 'bit-0'}" data-m2-din="1">${isDec ? 'EN' : 'Din'}=${m2.din}</button>`;
+        let sHtml = ''; for (let b = sb - 1; b >= 0; b--) sHtml += `<button class="btn btn-bit ${m2.sel[b] ? 'bit-sel' : 'bit-0'}" data-m2-s="${b}">S${b}:${m2.sel[b]}</button>`;
+        $('m2SelSw').innerHTML = sHtml;
+        $('m2OutPills').innerHTML = outs.map((v, i) => `<div class="led-pill" style="${i === selIdx ? 'border-color:var(--cyan);' : ''}"><span class="led-dot ${i === selIdx && m2.din ? 'on' : ''}"></span>Y${i}${isLow ? "'" : ''}=${v}</div>`).join('');
+        let th = `<tr><th>${isDec ? 'EN' : 'Din'}</th>`; for (let b = sb - 1; b >= 0; b--) th += `<th>S${b}</th>`; for (let i = 0; i < n; i++) th += `<th>Y${i}</th>`; th += '</tr>';
+        let tb = '';
+        for (let m = 0; m < n; m++) {
+          tb += `<tr class="${m === selIdx ? 'active-row' : ''}"><td>${m2.din}</td>`;
+          for (let b = sb - 1; b >= 0; b--) tb += `<td>${(m >> b) & 1}</td>`;
+          for (let i = 0; i < n; i++) { const act = i === m && m2.din === 1; tb += `<td>${isLow ? (act ? 0 : 1) : (act ? 1 : 0)}</td>`; }
+          tb += '</tr>';
+        }
+        $('m2Table').innerHTML = `<table><thead>${th}</thead><tbody>${tb}</tbody></table>`;
+        const w = 500, h = n === 8 ? 350 : 270, tx = 175, tw = 145, top = 32, bot = h - 64, mid = (top + bot) / 2, step = (bot - top - 28) / (n - 1);
+        let svg = `<svg viewBox="0 0 ${w} ${h}"><polygon points="${tx},${top + 26} ${tx + tw},${top} ${tx + tw},${bot} ${tx},${bot - 26}" fill="#111827" stroke="#38bdf8" stroke-width="2.2" />
+          <text x="${tx + tw / 2}" y="${mid}" fill="#f1f5f9" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">${isDec ? sb + ':' + n + ' DEC' : '1:' + n + ' DEMUX'}</text>`;
+        const dc = sigCol(m2.din, m2.din === 1, false);
+        svg += `<line x1="90" y1="${mid}" x2="${tx}" y2="${mid}" stroke="${dc}" stroke-width="3" class="${m2.din ? 'wire-pulse' : ''}" />
+          <g class="pin-click" data-m2-din="1"><rect x="20" y="${mid - 12}" width="70" height="24" rx="4" fill="#1e293b" stroke="${dc}" /><text x="55" y="${mid + 4}" fill="${dc}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">${isDec ? 'EN' : 'Din'}=${m2.din}</text></g>`;
+        for (let i = 0; i < n; i++) {
+          const py = top + 14 + i * step, act = i === selIdx, c = act ? '#38bdf8' : sigCol(outs[i]);
+          if (act) svg += `<path d="M ${tx} ${mid} C ${tx + 70} ${mid}, ${tx + 70} ${py}, ${tx + tw} ${py}" fill="none" stroke="#38bdf8" stroke-width="3" class="wire-pulse" />`;
+          if (isLow) svg += `<circle cx="${tx + tw + 5}" cy="${py}" r="4" fill="#111827" stroke="${c}" stroke-width="1.5" />`;
+          svg += `<line x1="${tx + tw + (isLow ? 9 : 0)}" y1="${py}" x2="405" y2="${py}" stroke="${c}" stroke-width="${act ? 2.8 : 1.5}" />
+            <rect x="405" y="${py - 10}" width="66" height="20" rx="4" fill="#1e293b" stroke="${c}" /><text x="438" y="${py + 4}" fill="${c}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">Y${i}=${outs[i]}</text>`;
+        }
+        for (let b = 0; b < sb; b++) {
+          const sx = tx + 32 + (sb - 1 - b) * ((tw - 64) / (sb - 1 || 1)), v = m2.sel[b], c = v ? '#f59e0b' : '#64748b';
+          svg += `<line x1="${sx}" y1="${bot - 14}" x2="${sx}" y2="${h - 26}" stroke="${c}" stroke-width="2" />
+            <g class="pin-click" data-m2-s="${b}"><rect x="${sx - 20}" y="${h - 26}" width="40" height="20" rx="4" fill="#1e293b" stroke="${c}" /><text x="${sx}" y="${h - 12}" fill="${c}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">S${b}=${v}</text></g>`;
+        }
+        $('m2Svg').innerHTML = svg + '</svg>';
+      }
+      $('m2SizeSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m2.size = +e.target.dataset.val; document.querySelectorAll('#m2SizeSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM2(); });
+      $('m2ModeSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m2.mode = e.target.dataset.val; document.querySelectorAll('#m2ModeSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM2(); });
+      $('m2PolSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m2.pol = e.target.dataset.val; document.querySelectorAll('#m2PolSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM2(); });
+      function onM2Clk(e) {
+        if (e.target.closest('[data-m2-din]')) { sfxClick(); m2.din ^= 1; renderM2(); return; }
+        const s = e.target.closest('[data-m2-s]'); if (s) { sfxClick(); m2.sel[+s.dataset.m2S] ^= 1; renderM2(); }
+      }
+      ['m2Svg', 'm2DinSw', 'm2SelSw'].forEach((id) => $(id).addEventListener('click', onM2Clk));
+
+      /* =======================================================================
+         MODULE 3: INTERACTIVE WIRING SANDBOX (6 AUTO-VERIFIED EXAM MISSIONS)
+         ======================================================================= */
+      const m3Missions = [
+        {
+          id: 0, chip: 2, vars: ['A', 'B'],
+          desc: '<strong>Mission 1:</strong> Wire a 2-input <code>AND</code> gate (<code>Y = A &middot; B</code>) using a single <strong>2:1 MUX</strong>.',
+          fn: (v) => v.A & v.B,
+          sol: { I0: 'GND', I1: 'B', S0: 'A' }
+        },
+        {
+          id: 1, chip: 2, vars: ['A', 'B'],
+          desc: '<strong>Mission 2:</strong> Wire a 2-input <code>XOR</code> gate (<code>Y = A &oplus; B</code>) using a single <strong>2:1 MUX</strong> (connect <code>B</code> and <code>B\'</code> to data inputs, <code>A</code> to select).',
+          fn: (v) => v.A ^ v.B,
+          sol: { I0: 'B', I1: 'Bn', S0: 'A' }
+        },
+        {
+          id: 2, chip: 4, vars: ['A', 'B', 'C'],
+          desc: '<strong>Mission 3:</strong> Implement <code>F(A,B,C) = &Sigma;m(1,2,6,7)</code> on a <strong>4:1 MUX</strong> with <code>S1=A, S0=B</code>.',
+          fn: (v) => [1, 2, 6, 7].includes((v.A << 2) | (v.B << 1) | v.C) ? 1 : 0,
+          sol: { S1: 'A', S0: 'B', I0: 'C', I1: 'Cn', I2: 'GND', I3: 'VCC' }
+        },
+        {
+          id: 3, chip: 4, vars: ['A', 'B', 'C'],
+          desc: '<strong>Mission 4 (Permuted Select):</strong> Implement <code>F(A,B,C) = &Sigma;m(0,2,5,7)</code> on a <strong>4:1 MUX</strong> with <code>S1=C, S0=A</code>.',
+          fn: (v) => [0, 2, 5, 7].includes((v.A << 2) | (v.B << 1) | v.C) ? 1 : 0,
+          sol: { S1: 'C', S0: 'A', I0: 'VCC', I1: 'GND', I2: 'GND', I3: 'VCC' }
+        },
+        {
+          id: 4, chip: 4, vars: ['A', 'B', 'C'],
+          desc: '<strong>Mission 5:</strong> Implement <strong>Full Adder Sum</strong> (<code>A &oplus; B &oplus; C</code>) on a <strong>4:1 MUX</strong> with <code>S1=A, S0=B</code>.',
+          fn: (v) => v.A ^ v.B ^ v.C,
+          sol: { S1: 'A', S0: 'B', I0: 'C', I1: 'Cn', I2: 'Cn', I3: 'C' }
+        },
+        {
+          id: 5, chip: 2, vars: ['CLK', 'D', 'Qprev'], isLatch: true,
+          desc: '<strong>Mission 6 (Sequential):</strong> Build a positive level-sensitive <strong>D-Latch</strong> on a single <strong>2:1 MUX</strong>. Wire feedback <code>Y_fb &rarr; I0</code>, <code>D &rarr; I1</code>, and <code>CLK &rarr; S0</code>.',
+          fn: (v) => v.CLK ? v.D : v.Qprev,
+          sol: { I0: 'Y_fb', I1: 'D', S0: 'CLK' }
+        }
+      ];
+
+      const m3 = {
+        mission: 0, chip: 2,
+        wires: {}, // destId -> srcId
+        selSrc: null,
+        solved: new Set(),
+        live: { A: 0, B: 0, C: 0, D: 1, CLK: 0, Qprev: 0 }
+      };
+
+      const m3Sources = [
+        { id: 'VCC', lbl: "VCC '1'", y: 30 }, { id: 'GND', lbl: "GND '0'", y: 62 },
+        { id: 'A', lbl: 'A', y: 94 }, { id: 'An', lbl: "A'", y: 126 },
+        { id: 'B', lbl: 'B', y: 158 }, { id: 'Bn', lbl: "B'", y: 190 },
+        { id: 'C', lbl: 'C', y: 222 }, { id: 'Cn', lbl: "C'", y: 254 },
+        { id: 'D', lbl: 'D', y: 286 }, { id: 'CLK', lbl: 'CLK', y: 318 },
+        { id: 'Y_fb', lbl: 'Y (FB)', y: 350 }
+      ];
+
+      function evalSandbox(env) {
+        const getVal = (src) => {
+          if (!src) return 0;
+          if (src === 'VCC') return 1;
+          if (src === 'GND') return 0;
+          if (src === 'A') return env.A;
+          if (src === 'An') return 1 - env.A;
+          if (src === 'B') return env.B;
+          if (src === 'Bn') return 1 - env.B;
+          if (src === 'C') return env.C;
+          if (src === 'Cn') return 1 - env.C;
+          if (src === 'D') return env.D;
+          if (src === 'CLK') return env.CLK;
+          if (src === 'Y_fb') return env.Qprev;
+          return 0;
+        };
+        if (m3.chip === 2) {
+          const s0 = getVal(m3.wires.S0);
+          return s0 ? getVal(m3.wires.I1) : getVal(m3.wires.I0);
+        } else {
+          const s = (getVal(m3.wires.S1) << 1) | getVal(m3.wires.S0);
+          return getVal(m3.wires['I' + s]);
+        }
+      }
+
+      function renderM3Board() {
+        const mis = m3Missions[m3.mission];
+        $('m3MissionDesc').innerHTML = mis.desc;
+        document.querySelectorAll('#m3ChipSeg .seg-btn').forEach((b) => b.classList.toggle('active', +b.dataset.val === m3.chip));
+
+        const dests = m3.chip === 2
+          ? [{ id: 'I0', x: 260, y: 125 }, { id: 'I1', x: 260, y: 225 }, { id: 'S0', x: 330, y: 278 }]
+          : [{ id: 'I0', x: 260, y: 90 }, { id: 'I1', x: 260, y: 145 }, { id: 'I2', x: 260, y: 200 }, { id: 'I3', x: 260, y: 255 }, { id: 'S1', x: 305, y: 292 }, { id: 'S0', x: 355, y: 282 }];
+
+        const yVal = evalSandbox(m3.live);
+        if (mis.isLatch && m3.live.CLK) m3.live.Qprev = yVal;
+
+        $('m3LiveInputs').innerHTML = ['A', 'B', 'C', 'D', 'CLK'].map((k) => `<button class="btn btn-bit ${m3.live[k] ? 'bit-1' : 'bit-0'}" data-m3-in="${k}">${k}=${m3.live[k]}</button>`).join('');
+        $('m3LiveY').innerHTML = `<span class="led-dot ${yVal ? 'on' : ''}"></span>Probe Y = ${yVal}`;
+
+        let svg = `<svg viewBox="0 0 520 375">`;
+        // MUX Body
+        svg += `<polygon points="260,65 395,95 395,255 260,295" fill="#111827" stroke="#38bdf8" stroke-width="2.4" />
+          <text x="327" y="182" fill="#f1f5f9" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle">${m3.chip}:1 MUX</text>
+          <line x1="395" y1="175" x2="450" y2="175" stroke="${yVal ? '#38bdf8' : '#64748b'}" stroke-width="3" class="${yVal ? 'wire-pulse' : ''}" />
+          <circle cx="468" cy="175" r="18" fill="${yVal ? 'rgba(56,189,248,0.25)' : '#1e293b'}" stroke="${yVal ? '#38bdf8' : '#64748b'}" stroke-width="2.2" />
+          <text x="468" y="180" fill="${yVal ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">Y=${yVal}</text>`;
+
+        // Draw existing wires
+        Object.entries(m3.wires).forEach(([dstId, srcId]) => {
+          const s = m3Sources.find((x) => x.id === srcId), d = dests.find((x) => x.id === dstId);
+          if (!s || !d) return;
+          const col = dstId.startsWith('S') ? '#f59e0b' : '#38bdf8';
+          svg += `<path class="wire-del wire-pulse" data-del-w="${dstId}" d="M 102 ${s.y} C 180 ${s.y}, 185 ${d.y}, ${d.x} ${d.y}" fill="none" stroke="${col}" stroke-width="2.8" />`;
+        });
+
+        // Source rail pins
+        m3Sources.forEach((s) => {
+          const sel = m3.selSrc === s.id;
+          svg += `<g class="pin-click" data-src="${s.id}">
+            <rect x="14" y="${s.y - 12}" width="84" height="24" rx="5" fill="${sel ? 'rgba(245,158,11,0.25)' : '#1e293b'}" stroke="${sel ? '#f59e0b' : '#475569'}" stroke-width="${sel ? 2.2 : 1.4}" />
+            <text x="56" y="${s.y + 4}" fill="${sel ? '#f59e0b' : '#e2e8f0'}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">${s.lbl}</text>
+            <circle cx="102" cy="${s.y}" r="4.5" fill="${sel ? '#f59e0b' : '#38bdf8'}" />
+          </g>`;
+        });
+
+        // Destination pins
+        dests.forEach((d) => {
+          const wired = !!m3.wires[d.id];
+          svg += `<g class="pin-click" data-dst="${d.id}">
+            <circle cx="${d.x}" cy="${d.y}" r="8" fill="${wired ? '#10b981' : '#1e293b'}" stroke="${m3.selSrc ? '#f59e0b' : '#38bdf8'}" stroke-width="2" />
+            <text x="${d.x + (d.id.startsWith('S') ? 0 : 14)}" y="${d.y + (d.id.startsWith('S') ? 22 : 4)}" fill="#f1f5f9" font-family="monospace" font-size="11" font-weight="700" text-anchor="${d.id.startsWith('S') ? 'middle' : 'start'}">${d.id}</text>
+          </g>`;
+        });
+
+        $('m3BoardWrap').innerHTML = svg + '</svg>';
+      }
+
+      function verifyM3() {
+        const mis = m3Missions[m3.mission];
+        if (m3.chip !== mis.chip) {
+          sfxErr(); toast(`Switch chip to ${mis.chip}:1 MUX for this mission!`); return;
+        }
+        const vars = mis.vars, nRows = 1 << vars.length;
+        let allOk = true;
+        let html = `<table><thead><tr>${vars.map((v) => `<th>${v}</th>`).join('')}<th>Expected</th><th>Your Y</th><th>Status</th></tr></thead><tbody>`;
+        for (let r = 0; r < nRows; r++) {
+          const env = { A: 0, B: 0, C: 0, D: 0, CLK: 0, Qprev: 0 };
+          vars.forEach((v, idx) => { env[v] = (r >> (vars.length - 1 - idx)) & 1; });
+          const exp = mis.fn(env), got = evalSandbox(env);
+          const ok = exp === got;
+          if (!ok) allOk = false;
+          html += `<tr>${vars.map((v) => `<td>${env[v]}</td>`).join('')}<td>${exp}</td><td>${got}</td><td style="color:${ok ? 'var(--emerald)' : 'var(--rose)'}; font-weight:700;">${ok ? 'PASS' : 'FAIL'}</td></tr>`;
+        }
+        $('m3VerifyTable').innerHTML = html + '</tbody></table>';
+        if (allOk) {
+          sfxOk();
+          m3.solved.add(mis.id);
+          $('missionProgBadge').textContent = `Missions: ${m3.solved.size} / ${m3Missions.length}`;
+          $('m3StatusBadge').textContent = 'MISSION PASSED!';
+          $('m3StatusBadge').className = 'badge badge-emerald';
+          toast(`Mission ${mis.id + 1} Verified!`);
+        } else {
+          sfxErr();
+          $('m3StatusBadge').textContent = 'MISMATCH FOUND';
+          $('m3StatusBadge').className = 'badge badge-rose';
+        }
+      }
+
+      $('m3MissionSel').addEventListener('change', (e) => {
+        sfxClick(); m3.mission = +e.target.value; m3.chip = m3Missions[m3.mission].chip; m3.wires = {}; m3.selSrc = null;
+        $('m3StatusBadge').textContent = 'Not Verified'; $('m3StatusBadge').className = 'badge badge-cyan'; $('m3VerifyTable').innerHTML = '';
+        renderM3Board();
+      });
+      $('m3ChipSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m3.chip = +e.target.dataset.val; m3.wires = {}; renderM3Board(); });
+      $('m3VerifyBtn').addEventListener('click', verifyM3);
+      $('m3ClearBtn').addEventListener('click', () => { sfxClick(); m3.wires = {}; m3.selSrc = null; renderM3Board(); });
+      $('m3AutoBtn').addEventListener('click', () => {
+        const mis = m3Missions[m3.mission];
+        m3.chip = mis.chip; m3.wires = { ...mis.sol }; m3.selSrc = null;
+        renderM3Board(); verifyM3();
+      });
+      $('m3BoardWrap').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-w]');
+        if (del) { sfxClick(); delete m3.wires[del.dataset.delW]; renderM3Board(); return; }
+        const src = e.target.closest('[data-src]');
+        if (src) { sfxClick(); m3.selSrc = src.dataset.src; $('m3HintBadge').textContent = `Wiring ${m3.selSrc} → Click MUX Pin`; renderM3Board(); return; }
+        const dst = e.target.closest('[data-dst]');
+        if (dst && m3.selSrc) {
+          sfxClick(); m3.wires[dst.dataset.dst] = m3.selSrc; m3.selSrc = null;
+          $('m3HintBadge').textContent = 'Click Source → Click Destination';
+          renderM3Board();
+        }
+      });
+      $('m3LiveInputs').addEventListener('click', (e) => { const b = e.target.closest('[data-m3-in]'); if (b) { sfxClick(); m3.live[b.dataset.m3In] ^= 1; renderM3Board(); } });
+
+      /* =======================================================================
+         MODULE 4: BOOLEAN SYNTHESIS & REVERSE ENGINEERING
+         ======================================================================= */
+      const m4a = { perm: 'AB', table: [0, 1, 1, 0, 1, 0, 0, 1], test: [0, 0, 0] };
+      const vMap = { A: 0, B: 1, C: 2 };
+      function deriveRes(v0, v1, v) {
+        if (v0 === 'X' && v1 === 'X') return '0';
+        if (v0 === 'X') return String(v1);
+        if (v1 === 'X') return String(v0);
+        if (v0 === 0 && v1 === 0) return '0';
+        if (v0 === 1 && v1 === 1) return '1';
+        return v0 === 0 ? v : v + "'";
+      }
+      function renderM4a() {
+        const s1 = m4a.perm[0], s0 = m4a.perm[1], rem = ['A', 'B', 'C'].find((x) => x !== s1 && x !== s0);
+        const s1i = vMap[s1], s0i = vMap[s0], ri = vMap[rem], tm = (m4a.test[0] << 2) | (m4a.test[1] << 1) | m4a.test[2];
+        $('m4aResBadge').textContent = `S1=${s1}, S0=${s0} | Residue: ${rem}`;
+        const ones = [];
+        let tt = '<table><thead><tr><th>m</th><th>A</th><th>B</th><th>C</th><th>F</th></tr></thead><tbody>';
+        for (let m = 0; m < 8; m++) {
+          const v = m4a.table[m]; if (v === 1) ones.push(m);
+          tt += `<tr class="${m === tm ? 'active-row' : ''}"><td>m${m}</td><td>${(m >> 2) & 1}</td><td>${(m >> 1) & 1}</td><td>${m & 1}</td>
+            <td class="kmap-cell" data-m4a-m="${m}" style="color:${v === 1 ? 'var(--cyan)' : v === 'X' ? 'var(--rose)' : 'var(--text-secondary)'};">${v}</td></tr>`;
+        }
+        $('m4aTruthTable').innerHTML = tt + '</tbody></table>';
+        $('m4aMintermList').innerHTML = `<strong>&Sigma;m(${ones.join(', ')})</strong>`;
+        const muxIn = [], curSel = (m4a.test[s1i] << 1) | m4a.test[s0i];
+        let it = `<table><thead><tr><th>In</th><th>${rem}=0</th><th>${rem}=1</th><th>Expr</th></tr></thead><tbody>`;
+        for (let k = 0; k < 4; k++) {
+          const b0 = [0, 0, 0]; b0[s1i] = (k >> 1) & 1; b0[s0i] = k & 1; b0[ri] = 0;
+          const b1 = [0, 0, 0]; b1[s1i] = (k >> 1) & 1; b1[s0i] = k & 1; b1[ri] = 1;
+          const m0 = (b0[0] << 2) | (b0[1] << 1) | b0[2], m1i = (b1[0] << 2) | (b1[1] << 1) | b1[2];
+          const ex = deriveRes(m4a.table[m0], m4a.table[m1i], rem); muxIn.push(ex);
+          it += `<tr class="${k === curSel ? 'active-row' : ''}"><td>I${k}</td><td>${m4a.table[m0]}</td><td>${m4a.table[m1i]}</td><td style="color:var(--cyan);">${ex}</td></tr>`;
+        }
+        $('m4aImplTable').innerHTML = it + '</tbody></table>';
+        $('m4aTestSw').innerHTML = ['A', 'B', 'C'].map((v, i) => `<button class="btn btn-bit ${m4a.test[i] ? 'bit-1' : 'bit-0'}" data-m4a-v="${i}">${v}=${m4a.test[i]}</button>`).join('');
+        const fOut = m4a.table[tm];
+        $('m4aTestBadge').textContent = `F=${fOut}`;
+        $('m4aOutPill').innerHTML = `<span class="led-dot ${fOut === 1 ? 'on' : fOut === 'X' ? 'err' : ''}"></span>F=${fOut}`;
+        let svg = `<svg viewBox="0 0 440 240"><polygon points="150,22 285,48 285,172 150,198" fill="#111827" stroke="#38bdf8" stroke-width="2" />
+          <text x="217" y="114" fill="#f1f5f9" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">4:1 MUX</text>`;
+        for (let k = 0; k < 4; k++) {
+          const py = 44 + k * 44, act = k === curSel, c = act ? '#38bdf8' : '#64748b';
+          svg += `<line x1="88" y1="${py}" x2="150" y2="${py}" stroke="${c}" stroke-width="${act ? 3 : 1.5}" class="${act ? 'wire-pulse' : ''}" />
+            <rect x="28" y="${py - 10}" width="60" height="20" rx="4" fill="#1e293b" stroke="${c}" /><text x="58" y="${py + 4}" fill="${c}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">${muxIn[k]}</text>`;
+        }
+        svg += `<text x="190" y="226" fill="#f59e0b" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">S1=${s1}(${m4a.test[s1i]})</text>
+          <text x="255" y="226" fill="#f59e0b" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">S0=${s0}(${m4a.test[s0i]})</text>
+          <line x1="285" y1="110" x2="360" y2="110" stroke="${fOut === 1 ? '#38bdf8' : '#64748b'}" stroke-width="3" />
+          <rect x="360" y="97" width="60" height="26" rx="5" fill="#1e293b" stroke="${fOut === 1 ? '#38bdf8' : '#64748b'}" /><text x="390" y="114" fill="${fOut === 1 ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">F=${fOut}</text></svg>`;
+        $('m4aSvg').innerHTML = svg;
+      }
+      $('m4aPermSel').addEventListener('change', (e) => { sfxClick(); m4a.perm = e.target.value; renderM4a(); });
+      $('m4aPreset').addEventListener('change', (e) => {
+        sfxClick(); const p = e.target.value;
+        m4a.table = p === 'fa_carry' ? [0, 0, 0, 1, 0, 1, 1, 1] : p === 'comp_gt' ? [0, 0, 0, 0, 1, 1, 1, 0] : [0, 1, 1, 0, 1, 0, 0, 1];
+        renderM4a();
+      });
+      $('m4aTruthTable').addEventListener('click', (e) => { const c = e.target.closest('[data-m4a-m]'); if (!c) return; sfxClick(); const m = +c.dataset.m4aM; m4a.table[m] = m4a.table[m] === 0 ? 1 : m4a.table[m] === 1 ? 'X' : 0; renderM4a(); });
+      $('m4aTestSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m4a-v]'); if (!b) return; sfxClick(); m4a.test[+b.dataset.m4aV] ^= 1; renderM4a(); });
+
+      // 4B: 4-Var K-Map
+      const m4b = { grid: [0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0], test: [0, 0, 0, 0] };
+      const twoVarEx = ['0', "C'D'", "C'D", "C'", "CD'", "D'", 'C⊕D', "C'+D'", 'CD', 'C⊙D', 'D', "C'+D", 'C', "C+D'", 'C+D', '1'];
+      function renderM4b() {
+        const gray = [0, 1, 3, 2], curM = (m4b.test[0] << 3) | (m4b.test[1] << 2) | (m4b.test[2] << 1) | m4b.test[3];
+        let html = '<table><thead><tr><th>AB\\CD</th><th>00</th><th>01</th><th>11</th><th>10</th></tr></thead><tbody>';
+        ['00(I0)', '01(I1)', '11(I3)', '10(I2)'].forEach((rl, ri) => {
+          html += `<tr><th>${rl}</th>`;
+          gray.forEach((cd) => { const m = (gray[ri] << 2) | cd, v = m4b.grid[m]; html += `<td class="kmap-cell" data-m4b-m="${m}" style="${m === curM ? 'outline:2px solid var(--amber);' : ''} color:${v ? 'var(--cyan)' : 'var(--text-secondary)'};">${v}</td>`; });
+          html += '</tr>';
+        });
+        $('m4bKmap').innerHTML = html + '</tbody></table>';
+        const subs = [0, 1, 2, 3].map((ab) => twoVarEx[(m4b.grid[ab * 4 + 3] << 3) | (m4b.grid[ab * 4 + 2] << 2) | (m4b.grid[ab * 4 + 1] << 1) | m4b.grid[ab * 4]]);
+        $('m4bSubFuncs').innerHTML = subs.map((ex, i) => `<strong>I<sub>${i}</sub></strong>=<span style="color:var(--cyan);">${ex}</span>`).join(' &nbsp;|&nbsp; ');
+        $('m4bTestSw').innerHTML = ['A', 'B', 'C', 'D'].map((v, i) => `<button class="btn btn-bit ${m4b.test[i] ? 'bit-1' : 'bit-0'}" data-m4b-v="${i}">${v}=${m4b.test[i]}</button>`).join('');
+        const fv = m4b.grid[curM], cs = (m4b.test[0] << 1) | m4b.test[1];
+        $('m4bTestBadge').textContent = `F=${fv}`; $('m4bOutPill').innerHTML = `<span class="led-dot ${fv ? 'on' : ''}"></span>F=${fv}`;
+        let svg = `<svg viewBox="0 0 440 235"><polygon points="165,22 295,48 295,170 165,196" fill="#111827" stroke="#38bdf8" stroke-width="2" />
+          <text x="230" y="114" fill="#f1f5f9" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">4:1 MUX</text>`;
+        for (let k = 0; k < 4; k++) {
+          const py = 44 + k * 44, act = k === cs, c = act ? '#38bdf8' : '#64748b';
+          svg += `<line x1="110" y1="${py}" x2="165" y2="${py}" stroke="${c}" stroke-width="${act ? 3 : 1.5}" class="${act ? 'wire-pulse' : ''}" />
+            <rect x="18" y="${py - 10}" width="92" height="20" rx="4" fill="#1e293b" stroke="${c}" /><text x="64" y="${py + 4}" fill="${c}" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">${subs[k]}</text>`;
+        }
+        svg += `<line x1="295" y1="110" x2="365" y2="110" stroke="${fv ? '#38bdf8' : '#64748b'}" stroke-width="3" />
+          <rect x="365" y="97" width="58" height="26" rx="5" fill="#1e293b" stroke="${fv ? '#38bdf8' : '#64748b'}" /><text x="394" y="114" fill="${fv ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">F=${fv}</text></svg>`;
+        $('m4bSvg').innerHTML = svg;
+      }
+      $('m4bKmap').addEventListener('click', (e) => { const c = e.target.closest('[data-m4b-m]'); if (c) { sfxClick(); m4b.grid[+c.dataset.m4bM] ^= 1; renderM4b(); } });
+      $('m4bTestSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m4b-v]'); if (b) { sfxClick(); m4b.test[+b.dataset.m4bV] ^= 1; renderM4b(); } });
+      $('m4bRandBtn').addEventListener('click', () => { sfxClick(); m4b.grid = m4b.grid.map(() => Math.round(Math.random())); renderM4b(); });
+
+      // 4C: Reverse Engineering
+      const m4c = { perm: 'AC', inputs: ['0', 'V', "V'", '1'], showSol: true, mins: [] };
+      function renderM4c() {
+        const s1 = m4c.perm[0], s0 = m4c.perm[1], rem = ['A', 'B', 'C'].find((v) => v !== s1 && v !== s0);
+        const s1i = vMap[s1], s0i = vMap[s0], ri = vMap[rem], lbl = (t) => t === 'V' ? rem : t === "V'" ? rem + "'" : t;
+        $('m4cDataCtrls').innerHTML = [0, 1, 2, 3].map((i) => `<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface); padding:0.35rem 0.55rem; border-radius:6px; border:1px solid var(--border-subtle);"><span style="font-family:var(--font-mono); font-size:0.78rem;">I${i}:</span>
+          <select data-m4c-i="${i}"><option value="0" ${m4c.inputs[i] === '0' ? 'selected' : ''}>0</option><option value="1" ${m4c.inputs[i] === '1' ? 'selected' : ''}>1</option><option value="V" ${m4c.inputs[i] === 'V' ? 'selected' : ''}>${rem}</option><option value="V'" ${m4c.inputs[i] === "V'" ? 'selected' : ''}>${rem}'</option></select></div>`).join('');
+        let svg = `<svg viewBox="0 0 420 220"><polygon points="145,20 275,45 275,160 145,185" fill="#111827" stroke="#38bdf8" stroke-width="2" />
+          <text x="210" y="106" fill="#f1f5f9" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">4:1 MUX</text>`;
+        for (let i = 0; i < 4; i++) { const py = 40 + i * 40; svg += `<line x1="90" y1="${py}" x2="145" y2="${py}" stroke="#38bdf8" stroke-width="2" /><rect x="35" y="${py - 10}" width="55" height="20" rx="4" fill="#1e293b" stroke="#38bdf8" /><text x="62" y="${py + 4}" fill="#38bdf8" font-family="monospace" font-size="10" text-anchor="middle">${lbl(m4c.inputs[i])}</text>`; }
+        svg += `<text x="185" y="210" fill="#f59e0b" font-family="monospace" font-size="10" text-anchor="middle">S1=${s1}</text><text x="245" y="210" fill="#f59e0b" font-family="monospace" font-size="10" text-anchor="middle">S0=${s0}</text>
+          <line x1="275" y1="102" x2="355" y2="102" stroke="#10b981" stroke-width="3" /><text x="362" y="106" fill="#10b981" font-family="monospace" font-size="12" font-weight="700">F</text></svg>`;
+        $('m4cSvg').innerHTML = svg;
+        m4c.mins = []; let tt = '<table><thead><tr><th>m</th><th>A</th><th>B</th><th>C</th><th>F</th></tr></thead><tbody>';
+        for (let m = 0; m < 8; m++) {
+          const bits = [(m >> 2) & 1, (m >> 1) & 1, m & 1], tok = m4c.inputs[(bits[s1i] << 1) | bits[s0i]];
+          const val = tok === '0' ? 0 : tok === '1' ? 1 : tok === 'V' ? bits[ri] : 1 - bits[ri];
+          if (val) m4c.mins.push(m);
+          tt += `<tr><td>m${m}</td><td>${bits[0]}</td><td>${bits[1]}</td><td>${bits[2]}</td><td style="color:${val ? 'var(--cyan)' : 'var(--text-secondary)'}; font-weight:700;">${val}</td></tr>`;
+        }
+        $('m4cTruthOut').innerHTML = tt + '</tbody></table>';
+        $('m4cEqOut').innerHTML = `<strong>F(A,B,C) = &Sigma;m(${m4c.mins.join(', ')})</strong>`;
+        $('m4cSolutionWrap').style.display = m4c.showSol ? 'flex' : 'none';
+        $('m4cToggleSolBtn').textContent = m4c.showSol ? 'Hide Solution' : 'Show Solution';
+        $('m4cSolBadge').textContent = m4c.showSol ? 'Visible' : 'Hidden';
+      }
+      $('m4cPermSel').addEventListener('change', (e) => { sfxClick(); m4c.perm = e.target.value; renderM4c(); });
+      $('m4cDataCtrls').addEventListener('change', (e) => { if (e.target.dataset.m4cI !== undefined) { sfxClick(); m4c.inputs[+e.target.dataset.m4cI] = e.target.value; renderM4c(); } });
+      $('m4cToggleSolBtn').addEventListener('click', () => { sfxClick(); m4c.showSol = !m4c.showSol; renderM4c(); });
+      $('m4cRandBtn').addEventListener('click', () => {
+        sfxClick(); const ps = ['AB', 'AC', 'CA', 'BC'], ts = ['0', '1', 'V', "V'"];
+        m4c.perm = ps[Math.floor(Math.random() * 4)]; $('m4cPermSel').value = m4c.perm;
+        m4c.inputs = [0, 1, 2, 3].map(() => ts[Math.floor(Math.random() * 4)]); m4c.showSol = false; $('m4cCheckMsg').textContent = ''; renderM4c();
+      });
+      $('m4cCheckBtn').addEventListener('click', () => {
+        const user = $('m4cUserAns').value.split(/[\s,]+/).filter(Boolean).map(Number).sort((a, b) => a - b);
+        const ok = JSON.stringify(user) === JSON.stringify(m4c.mins);
+        if (ok) { sfxOk(); $('m4cCheckMsg').style.color = 'var(--emerald)'; $('m4cCheckMsg').textContent = 'Correct! Exact minterm match.'; }
+        else { sfxErr(); $('m4cCheckMsg').style.color = 'var(--rose)'; $('m4cCheckMsg').textContent = 'Not quite — try again or click Show Solution.'; }
+      });
+
+      /* =======================================================================
+         MODULE 5: CASCADING TREES & M:1 SOLVER
+         ======================================================================= */
+      const m5a = { arch: '4from2', sel: [0, 0, 0, 0], data: [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1] };
+      const m5aCfgs = {
+        '4from2': { N: 4, sb: 2, s1Cnt: 2, s1Sz: 2, s2Sz: 2, info: '2&times;(2:1) &rarr; 1&times;(2:1). Total = <strong>3</strong>.' },
+        '8from2': { N: 8, sb: 3, s1Cnt: 4, s1Sz: 2, s2Sz: 4, info: '4&times;(2:1) &rarr; 2&times;(2:1) &rarr; 1&times;(2:1). Total = <strong>7</strong>.' },
+        '8from4': { N: 8, sb: 3, s1Cnt: 2, s1Sz: 4, s2Sz: 2, info: '2&times;(4:1) &rarr; 1&times;(2:1). Total = <strong>2(4:1)+1(2:1)</strong>.' },
+        '16from4': { N: 16, sb: 4, s1Cnt: 4, s1Sz: 4, s2Sz: 4, info: '4&times;(4:1) &rarr; 1&times;(4:1). Total = <strong>5</strong>.' }
+      };
+      function renderM5a() {
+        const cfg = m5aCfgs[m5a.arch]; let selIdx = 0; for (let i = 0; i < cfg.sb; i++) selIdx |= (m5a.sel[i] << i);
+        const ab = Math.floor(selIdx / cfg.s1Sz), y = m5a.data[selIdx];
+        $('m5aActiveBadge').textContent = `I${selIdx}`; $('m5aOutBadge').textContent = `Y=${y}`; $('m5aInfo').innerHTML = cfg.info;
+        let sh = ''; for (let b = cfg.sb - 1; b >= 0; b--) sh += `<button class="btn btn-bit ${m5a.sel[b] ? 'bit-sel' : 'bit-0'}" data-m5a-s="${b}">S${b}:${m5a.sel[b]}</button>`;
+        $('m5aSelSw').innerHTML = sh;
+        $('m5aDataSw').innerHTML = Array.from({ length: cfg.N }, (_, i) => `<button class="btn btn-bit ${m5a.data[i] ? 'bit-1' : 'bit-0'}" style="${i === selIdx ? 'outline:2px solid var(--amber);' : ''}" data-m5a-d="${i}">I${i}:${m5a.data[i]}</button>`).join('');
+        let svg = `<svg viewBox="0 0 480 290">`;
+        const bh = Math.min(60, 220 / cfg.s1Cnt - 10), gap = (250 - cfg.s1Cnt * bh) / (cfg.s1Cnt + 1);
+        for (let b = 0; b < cfg.s1Cnt; b++) {
+          const by = 20 + gap + b * (bh + gap), my = by + bh / 2, act = b === ab, c = act ? '#38bdf8' : '#64748b';
+          svg += `<polygon points="90,${by} 170,${by + 10} 170,${by + bh - 10} 90,${by + bh}" fill="#111827" stroke="${c}" stroke-width="${act ? 2.4 : 1.4}" />
+            <text x="130" y="${my + 4}" fill="${c}" font-family="monospace" font-size="10" text-anchor="middle">${cfg.s1Sz}:1 #${b}</text>
+            <path d="M 170 ${my} C 230 ${my}, 240 ${105 + b * (75 / (cfg.s1Cnt - 1 || 1))}, 300 ${105 + b * (75 / (cfg.s1Cnt - 1 || 1))}" fill="none" stroke="${c}" stroke-width="${act ? 3 : 1.4}" class="${act ? 'wire-pulse' : ''}" />`;
+        }
+        svg += `<polygon points="300,90 385,110 385,175 300,195" fill="#111827" stroke="#38bdf8" stroke-width="2.2" /><text x="342" y="146" fill="#f1f5f9" font-family="monospace" font-size="12" text-anchor="middle">${cfg.s2Sz}:1</text>
+          <line x1="385" y1="142" x2="435" y2="142" stroke="${y ? '#38bdf8' : '#64748b'}" stroke-width="3" class="wire-pulse" /><text x="442" y="146" fill="${y ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="12" font-weight="700">Y=${y}</text></svg>`;
+        $('m5aSvg').innerHTML = svg;
+      }
+      $('m5aArchSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m5a.arch = e.target.dataset.val; document.querySelectorAll('#m5aArchSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM5a(); });
+      $('m5aSelSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m5a-s]'); if (b) { sfxClick(); m5a.sel[+b.dataset.m5aS] ^= 1; renderM5a(); } });
+      $('m5aDataSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m5a-d]'); if (b) { sfxClick(); m5a.data[+b.dataset.m5aD] ^= 1; renderM5a(); } });
+
+      function renderM5b() {
+        const M = +$('m5bTargetM').value, N = +$('m5bBlockN').value;
+        if (N >= M) { $('m5bTotalBadge').textContent = '1 MUX'; $('m5bFormula').innerHTML = `N(${N}) &ge; M(${M}) &rarr; <strong>1</strong> MUX.`; $('m5bNote').innerHTML = 'No cascading needed.'; $('m5bSvg').innerHTML = ''; return; }
+        const st = []; let cur = M, tot = 0;
+        while (cur > 1) { const cnt = Math.ceil(cur / N); st.push({ inC: cur, cnt }); tot += cnt; cur = cnt; }
+        $('m5bTotalBadge').textContent = `Total: ${tot} × (${N}:1)`;
+        $('m5bFormula').innerHTML = st.map((s, i) => `Stage ${i + 1}: &lceil;${s.inC}/${N}&rceil; = <strong>${s.cnt}</strong>`).join('<br>') + `<br><br><strong>Total = ${tot}</strong>`;
+        $('m5bNote').innerHTML = `Exact formula when M is a power of N: <code>(M-1)/(N-1)</code>.`;
+        const w = 460, cw = w / (st.length + 1);
+        let svg = `<svg viewBox="0 0 ${w} 200">`;
+        st.forEach((s, i) => {
+          const cx = cw * (i + 0.75);
+          svg += `<rect x="${cx - 40}" y="48" width="80" height="96" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="2" />
+            <text x="${cx}" y="88" fill="#38bdf8" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle">${s.cnt}&times;</text>
+            <text x="${cx}" y="110" fill="#f1f5f9" font-family="monospace" font-size="11" text-anchor="middle">${N}:1</text>`;
+          if (i < st.length - 1) svg += `<line x1="${cx + 40}" y1="96" x2="${cw * (i + 1.75) - 40}" y2="96" stroke="#10b981" stroke-width="2.5" class="wire-pulse" />`;
+        });
+        $('m5bSvg').innerHTML = svg + '</svg>';
+      }
+      $('m5bTargetM').addEventListener('change', () => { sfxClick(); renderM5b(); });
+      $('m5bBlockN').addEventListener('change', () => { sfxClick(); renderM5b(); });
+
+      const m5c = { sel: [0, 0, 0], data: [1, 0, 1, 0, 0, 1, 1, 0] };
+      function renderM5c() {
+        const s2 = m5c.sel[2], idx = (s2 << 2) | (m5c.sel[1] << 1) | m5c.sel[0], y = m5c.data[idx], u = s2 === 0;
+        $('m5cOutBadge').textContent = `Y=${y}`;
+        $('m5cSelSw').innerHTML = [2, 1, 0].map((b) => `<button class="btn btn-bit ${m5c.sel[b] ? 'bit-sel' : 'bit-0'}" data-m5c-s="${b}">S${b}:${m5c.sel[b]}</button>`).join('');
+        $('m5cDataSw').innerHTML = m5c.data.map((v, i) => `<button class="btn btn-bit ${v ? 'bit-1' : 'bit-0'}" style="${i === idx ? 'outline:2px solid var(--amber);' : ''}" data-m5c-d="${i}">I${i}:${v}</button>`).join('');
+        $('m5cSvg').innerHTML = `<svg viewBox="0 0 460 240">
+          <rect x="95" y="20" width="120" height="80" rx="8" fill="#111827" stroke="${u ? '#38bdf8' : '#64748b'}" stroke-width="2" />
+          <text x="155" y="56" fill="${u ? '#38bdf8' : '#64748b'}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">Upper 4:1</text>
+          <text x="155" y="74" fill="#94a3b8" font-family="monospace" font-size="10" text-anchor="middle">EN_n=${s2}</text>
+          <rect x="95" y="135" width="120" height="80" rx="8" fill="#111827" stroke="${!u ? '#38bdf8' : '#64748b'}" stroke-width="2" />
+          <text x="155" y="171" fill="${!u ? '#38bdf8' : '#64748b'}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">Lower 4:1</text>
+          <text x="155" y="189" fill="#94a3b8" font-family="monospace" font-size="10" text-anchor="middle">EN_n=${1 - s2}</text>
+          <path d="M 215 60 C 265 60, 275 110, 315 110" fill="none" stroke="${u ? '#38bdf8' : '#64748b'}" stroke-width="${u ? 3 : 1.5}" class="${u ? 'wire-pulse' : ''}" />
+          <path d="M 215 175 C 265 175, 275 128, 315 128" fill="none" stroke="${!u ? '#38bdf8' : '#64748b'}" stroke-width="${!u ? 3 : 1.5}" class="${!u ? 'wire-pulse' : ''}" />
+          <rect x="315" y="96" width="54" height="44" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2" /><text x="342" y="122" fill="#10b981" font-family="monospace" font-size="12" text-anchor="middle">OR</text>
+          <line x1="369" y1="118" x2="415" y2="118" stroke="${y ? '#38bdf8' : '#64748b'}" stroke-width="3" /><text x="422" y="122" fill="${y ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="12" font-weight="700">Y=${y}</text></svg>`;
+      }
+      $('m5cSelSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m5c-s]'); if (b) { sfxClick(); m5c.sel[+b.dataset.m5cS] ^= 1; renderM5c(); } });
+      $('m5cDataSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m5c-d]'); if (b) { sfxClick(); m5c.data[+b.dataset.m5cD] ^= 1; renderM5c(); } });
+
+      /* =======================================================================
+         MODULE 6: UNIVERSAL GATES, D-LATCH, SCAN FF, BARREL SHIFTER & FPGA 4-LUT
+         ======================================================================= */
+      const m6a = { gate: 'NOT', A: 0, B: 0 };
+      const gSpecs = {
+        NOT: { i0: '1', i1: '0', fn: (a) => 1 - a, eq: "Y = A'" }, AND: { i0: '0', i1: 'B', fn: (a, b) => a & b, eq: 'Y = A·B' },
+        OR: { i0: 'B', i1: '1', fn: (a, b) => a | b, eq: 'Y = A+B' }, NAND: { i0: '1', i1: "B'", fn: (a, b) => 1 - (a & b), eq: "Y = (A·B)'" },
+        NOR: { i0: "B'", i1: '0', fn: (a, b) => 1 - (a | b), eq: "Y = (A+B)'" }, XOR: { i0: 'B', i1: "B'", fn: (a, b) => a ^ b, eq: 'Y = A⊕B' },
+        XNOR: { i0: "B'", i1: 'B', fn: (a, b) => 1 - (a ^ b), eq: 'Y = A⊙B' }
+      };
+      function renderM6a() {
+        const sp = gSpecs[m6a.gate], y = sp.fn(m6a.A, m6a.B);
+        $('m6aBtnA').textContent = `A=${m6a.A}`; $('m6aBtnA').className = `btn btn-bit ${m6a.A ? 'bit-1' : 'bit-0'}`;
+        $('m6aBtnB').textContent = `B=${m6a.B}`; $('m6aBtnB').className = `btn btn-bit ${m6a.B ? 'bit-1' : 'bit-0'}`;
+        $('m6aOutBadge').textContent = `${m6a.gate}: Y=${y}`; $('m6aEqText').textContent = sp.eq;
+        const c0 = m6a.A === 0 ? '#38bdf8' : '#64748b', c1 = m6a.A === 1 ? '#38bdf8' : '#64748b';
+        $('m6aSvg').innerHTML = `<svg viewBox="0 0 400 195"><polygon points="145,25 260,50 260,125 145,150" fill="#111827" stroke="#38bdf8" stroke-width="2" />
+          <text x="202" y="92" fill="#f1f5f9" font-family="monospace" font-size="12" text-anchor="middle">2:1 MUX</text>
+          <line x1="88" y1="56" x2="145" y2="56" stroke="${c0}" stroke-width="${m6a.A === 0 ? 3 : 1.5}" class="${m6a.A === 0 ? 'wire-pulse' : ''}" />
+          <rect x="34" y="46" width="54" height="20" rx="4" fill="#1e293b" stroke="${c0}" /><text x="61" y="60" fill="${c0}" font-family="monospace" font-size="10" text-anchor="middle">I0=${sp.i0}</text>
+          <line x1="88" y1="120" x2="145" y2="120" stroke="${c1}" stroke-width="${m6a.A === 1 ? 3 : 1.5}" class="${m6a.A === 1 ? 'wire-pulse' : ''}" />
+          <rect x="34" y="110" width="54" height="20" rx="4" fill="#1e293b" stroke="${c1}" /><text x="61" y="124" fill="${c1}" font-family="monospace" font-size="10" text-anchor="middle">I1=${sp.i1}</text>
+          <text x="202" y="180" fill="#f59e0b" font-family="monospace" font-size="11" text-anchor="middle">S=A(${m6a.A})</text>
+          <line x1="260" y1="88" x2="325" y2="88" stroke="${y ? '#38bdf8' : '#64748b'}" stroke-width="3" />
+          <rect x="325" y="75" width="56" height="26" rx="5" fill="#1e293b" stroke="${y ? '#38bdf8' : '#64748b'}" /><text x="353" y="92" fill="${y ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">Y=${y}</text></svg>`;
+      }
+      $('m6aGateSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m6a.gate = e.target.dataset.val; document.querySelectorAll('#m6aGateSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM6a(); });
+      $('m6aBtnA').addEventListener('click', () => { sfxClick(); m6a.A ^= 1; renderM6a(); });
+      $('m6aBtnB').addEventListener('click', () => { sfxClick(); m6a.B ^= 1; renderM6a(); });
+
+      const m6b = { clk: 0, d: 1, q: 0 };
+      function renderM6b() {
+        if (m6b.clk) m6b.q = m6b.d;
+        $('m6bClkBtn').textContent = `CLK=${m6b.clk}`; $('m6bClkBtn').className = `btn btn-bit ${m6b.clk ? 'bit-sel' : 'bit-0'}`;
+        $('m6bDBtn').textContent = `D=${m6b.d}`; $('m6bDBtn').className = `btn btn-bit ${m6b.d ? 'bit-1' : 'bit-0'}`;
+        $('m6bModeBadge').textContent = m6b.clk ? 'TRANSPARENT' : 'HOLD';
+        $('m6bQPill').innerHTML = `<span class="led-dot ${m6b.q ? 'on' : ''}"></span>Q=${m6b.q}`;
+        const fc = !m6b.clk ? '#f59e0b' : '#64748b', dc = m6b.clk ? '#38bdf8' : '#64748b', qc = m6b.q ? '#38bdf8' : '#64748b';
+        $('m6bSvg').innerHTML = `<svg viewBox="0 0 420 205"><path d="M 320 98 L 320 26 L 80 26 L 80 70 L 145 70" fill="none" stroke="${fc}" stroke-width="${!m6b.clk ? 3 : 1.5}" class="${!m6b.clk ? 'wire-pulse' : ''}" />
+          <text x="200" y="18" fill="${fc}" font-family="monospace" font-size="10" text-anchor="middle">Feedback (I0=Q)</text>
+          <polygon points="145,45 260,68 260,128 145,150" fill="#111827" stroke="#38bdf8" stroke-width="2" /><text x="202" y="102" fill="#f1f5f9" font-family="monospace" font-size="12" text-anchor="middle">2:1 MUX</text>
+          <line x1="70" y1="126" x2="145" y2="126" stroke="${dc}" stroke-width="${m6b.clk ? 3 : 1.5}" class="${m6b.clk ? 'wire-pulse' : ''}" /><text x="30" y="130" fill="${dc}" font-family="monospace" font-size="11">D=${m6b.d}</text>
+          <text x="202" y="184" fill="#f59e0b" font-family="monospace" font-size="11" text-anchor="middle">S=CLK(${m6b.clk})</text>
+          <line x1="260" y1="98" x2="365" y2="98" stroke="${qc}" stroke-width="3" /><text x="372" y="102" fill="${qc}" font-family="monospace" font-size="12" font-weight="700">Q=${m6b.q}</text></svg>`;
+      }
+      $('m6bClkBtn').addEventListener('click', () => { sfxClick(); m6b.clk ^= 1; renderM6b(); });
+      $('m6bDBtn').addEventListener('click', () => { sfxClick(); m6b.d ^= 1; renderM6b(); });
+
+      const m6c = { se: 0, d: 1, si: 0, q: 0 };
+      function renderM6c() {
+        const mo = m6c.se ? m6c.si : m6c.d;
+        $('m6cSeBtn').textContent = `SE=${m6c.se}`; $('m6cSeBtn').className = `btn btn-bit ${m6c.se ? 'bit-sel' : 'bit-0'}`;
+        $('m6cDBtn').textContent = `D=${m6c.d}`; $('m6cDBtn').className = `btn btn-bit ${m6c.d ? 'bit-1' : 'bit-0'}`;
+        $('m6cSiBtn').textContent = `SI=${m6c.si}`; $('m6cSiBtn').className = `btn btn-bit ${m6c.si ? 'bit-1' : 'bit-0'}`;
+        $('m6cModeBadge').textContent = m6c.se ? 'SCAN SHIFT (SE=1)' : 'FUNCTIONAL (SE=0)';
+        $('m6cQBadge').textContent = `Q=${m6c.q}`;
+        $('m6cSvg').innerHTML = `<svg viewBox="0 0 440 175"><polygon points="85,26 165,46 165,112 85,132" fill="#111827" stroke="#38bdf8" stroke-width="2" /><text x="125" y="83" fill="#f1f5f9" font-family="monospace" font-size="11" text-anchor="middle">2:1</text>
+          <line x1="36" y1="54" x2="85" y2="54" stroke="${!m6c.se ? '#38bdf8' : '#64748b'}" stroke-width="2.2" /><text x="8" y="58" fill="#cbd5e1" font-family="monospace" font-size="10">D=${m6c.d}</text>
+          <line x1="36" y1="104" x2="85" y2="104" stroke="${m6c.se ? '#f59e0b' : '#64748b'}" stroke-width="2.2" /><text x="5" y="108" fill="#cbd5e1" font-family="monospace" font-size="10">SI=${m6c.si}</text>
+          <text x="125" y="156" fill="#f59e0b" font-family="monospace" font-size="10" text-anchor="middle">SE=${m6c.se}</text>
+          <line x1="165" y1="79" x2="235" y2="79" stroke="${mo ? '#38bdf8' : '#64748b'}" stroke-width="2.5" class="wire-pulse" />
+          <rect x="235" y="32" width="100" height="96" rx="6" fill="#111827" stroke="#10b981" stroke-width="2" /><text x="285" y="82" fill="#f1f5f9" font-family="monospace" font-size="12" text-anchor="middle">D-FF</text>
+          <line x1="335" y1="79" x2="395" y2="79" stroke="${m6c.q ? '#38bdf8' : '#64748b'}" stroke-width="3" /><text x="402" y="83" fill="${m6c.q ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="12" font-weight="700">Q=${m6c.q}</text></svg>`;
+      }
+      $('m6cSeBtn').addEventListener('click', () => { sfxClick(); m6c.se ^= 1; renderM6c(); });
+      $('m6cDBtn').addEventListener('click', () => { sfxClick(); m6c.d ^= 1; renderM6c(); });
+      $('m6cSiBtn').addEventListener('click', () => { sfxClick(); m6c.si ^= 1; renderM6c(); });
+      $('m6cClkPulse').addEventListener('click', () => { sfxOk(); m6c.q = m6c.se ? m6c.si : m6c.d; $('m6cLog').innerHTML = `Captured <strong>${m6c.se ? 'SI' : 'D'}=${m6c.q}</strong> into Q.`; renderM6c(); });
+
+      const m6d = { mode: 'rot', s1: 0, s0: 0, d: [1, 0, 1, 0] };
+      function renderM6d() {
+        const sh = (m6d.s1 << 1) | m6d.s0;
+        $('m6dS1Btn').textContent = `S1=${m6d.s1}`; $('m6dS1Btn').className = `btn btn-bit ${m6d.s1 ? 'bit-sel' : 'bit-0'}`;
+        $('m6dS0Btn').textContent = `S0=${m6d.s0}`; $('m6dS0Btn').className = `btn btn-bit ${m6d.s0 ? 'bit-sel' : 'bit-0'}`;
+        $('m6dDataSw').innerHTML = m6d.d.map((v, i) => `<button class="btn btn-bit ${v ? 'bit-1' : 'bit-0'}" data-m6d-d="${i}">D${3 - i}:${v}</button>`).join('');
+        const st1 = [0, 1, 2, 3].map((i) => !m6d.s0 ? m6d.d[i] : m6d.mode === 'rot' ? m6d.d[(i + 3) % 4] : (i + 1 < 4 ? m6d.d[i + 1] : 0));
+        const st2 = [0, 1, 2, 3].map((i) => !m6d.s1 ? st1[i] : m6d.mode === 'rot' ? st1[(i + 2) % 4] : (i + 2 < 4 ? st1[i + 2] : 0));
+        $('m6dResBadge').textContent = `${m6d.mode === 'rot' ? 'ROR' : 'SHL'} ${sh} | Out: ${st2.join('')}`;
+        let svg = `<svg viewBox="0 0 580 210">`;
+        for (let i = 0; i < 4; i++) {
+          const y = 40 + i * 42;
+          svg += `<text x="16" y="${y + 4}" fill="${m6d.d[i] ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="11">D${3 - i}=${m6d.d[i]}</text>
+            <line x1="66" y1="${y}" x2="145" y2="${y}" stroke="${m6d.d[i] ? '#38bdf8' : '#64748b'}" stroke-width="2" />
+            <rect x="145" y="${y - 13}" width="80" height="26" rx="5" fill="#111827" stroke="${st1[i] ? '#38bdf8' : '#64748b'}" /><text x="185" y="${y + 4}" fill="${st1[i] ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="10" text-anchor="middle">S1.${3 - i}=${st1[i]}</text>
+            <line x1="225" y1="${y}" x2="345" y2="${y}" stroke="${st1[i] ? '#38bdf8' : '#64748b'}" stroke-width="2" class="${m6d.s0 ? 'wire-pulse' : ''}" />
+            <rect x="345" y="${y - 13}" width="80" height="26" rx="5" fill="#111827" stroke="${st2[i] ? '#10b981' : '#64748b'}" /><text x="385" y="${y + 4}" fill="${st2[i] ? '#10b981' : '#94a3b8'}" font-family="monospace" font-size="10" text-anchor="middle">S2.${3 - i}=${st2[i]}</text>
+            <line x1="425" y1="${y}" x2="495" y2="${y}" stroke="${st2[i] ? '#10b981' : '#64748b'}" stroke-width="2.5" /><text x="502" y="${y + 4}" fill="${st2[i] ? '#10b981' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="700">Y${3 - i}=${st2[i]}</text>`;
+        }
+        $('m6dSvg').innerHTML = svg + '</svg>';
+      }
+      $('m6dModeSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m6d.mode = e.target.dataset.val; document.querySelectorAll('#m6dModeSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM6d(); });
+      $('m6dS1Btn').addEventListener('click', () => { sfxClick(); m6d.s1 ^= 1; renderM6d(); });
+      $('m6dS0Btn').addEventListener('click', () => { sfxClick(); m6d.s0 ^= 1; renderM6d(); });
+      $('m6dDataSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m6d-d]'); if (b) { sfxClick(); m6d.d[+b.dataset.m6dD] ^= 1; renderM6d(); } });
+
+      // 6E: FPGA 4-LUT (16:1 MUX + 16 SRAM cells)
+      const m6e = { sram: Array.from({ length: 16 }, (_, i) => ((i & 1) ^ ((i >> 1) & 1) ^ ((i >> 2) & 1) ^ ((i >> 3) & 1)) ^ 1), addr: [0, 0, 0, 0] };
+      function renderM6e() {
+        const idx = (m6e.addr[0] << 3) | (m6e.addr[1] << 2) | (m6e.addr[2] << 1) | m6e.addr[3], y = m6e.sram[idx];
+        $('m6eOutBadge').textContent = `LUT Out: Y = ${y}`;
+        $('m6eAddrBadge').textContent = `Addr: ${m6e.addr.join('')} (M${idx})`;
+        $('m6eAddrSw').innerHTML = ['A', 'B', 'C', 'D'].map((v, i) => `<button class="btn btn-bit ${m6e.addr[i] ? 'bit-sel' : 'bit-0'}" data-m6e-a="${i}">${v}:${m6e.addr[i]}</button>`).join('');
+        $('m6eSramGrid').innerHTML = m6e.sram.map((v, i) => `<button class="btn btn-bit ${v ? 'bit-1' : 'bit-0'}" style="${i === idx ? 'outline:2px solid var(--amber);' : ''}" data-m6e-s="${i}">M${i}:${v}</button>`).join('');
+
+        // 4-stage 16:1 MUX tree SVG
+        const w = 520, h = 340;
+        let svg = `<svg viewBox="0 0 ${w} ${h}">`;
+        const stages = [16, 8, 4, 2, 1];
+        const xs = [46, 150, 250, 345, 435];
+        let activeIdx = idx;
+        const activeNodes = [idx];
+        for (let s = 1; s < 5; s++) { activeIdx = Math.floor(activeIdx / 2); activeNodes.push(activeIdx); }
+
+        for (let s = 0; s < 4; s++) {
+          const cnt = stages[s], nextCnt = stages[s + 1];
+          for (let i = 0; i < cnt; i++) {
+            const y1 = 18 + (i + 0.5) * ((h - 36) / cnt);
+            const y2 = 18 + (Math.floor(i / 2) + 0.5) * ((h - 36) / nextCnt);
+            const act = i === activeNodes[s];
+            svg += `<line x1="${xs[s]}" y1="${y1}" x2="${xs[s + 1]}" y2="${y2}" stroke="${act ? '#38bdf8' : '#334155'}" stroke-width="${act ? 2.8 : 1.1}" class="${act ? 'wire-pulse' : ''}" />`;
+          }
+        }
+        for (let i = 0; i < 16; i++) {
+          const y1 = 18 + (i + 0.5) * ((h - 36) / 16), act = i === idx;
+          svg += `<rect x="10" y="${y1 - 8}" width="36" height="16" rx="3" fill="${act ? 'rgba(245,158,11,0.3)' : '#1e293b'}" stroke="${act ? '#f59e0b' : '#475569'}" />
+            <text x="28" y="${y1 + 3}" fill="${m6e.sram[i] ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="9" text-anchor="middle">${m6e.sram[i]}</text>`;
+        }
+        ['D', 'C', 'B', 'A'].forEach((lbl, s) => {
+          svg += `<text x="${(xs[s] + xs[s + 1]) / 2}" y="${h - 4}" fill="#f59e0b" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">${lbl}=${m6e.addr[3 - s]}</text>`;
+        });
+        svg += `<circle cx="${xs[4]}" cy="${h / 2}" r="18" fill="${y ? 'rgba(56,189,248,0.25)' : '#1e293b'}" stroke="${y ? '#38bdf8' : '#64748b'}" stroke-width="2" />
+          <text x="${xs[4]}" y="${h / 2 + 4}" fill="${y ? '#38bdf8' : '#94a3b8'}" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">Y=${y}</text></svg>`;
+        $('m6eSvg').innerHTML = svg;
+      }
+      $('m6eAddrSw').addEventListener('click', (e) => { const b = e.target.closest('[data-m6e-a]'); if (b) { sfxClick(); m6e.addr[+b.dataset.m6eA] ^= 1; renderM6e(); } });
+      $('m6eSramGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-m6e-s]'); if (b) { sfxClick(); m6e.sram[+b.dataset.m6eS] ^= 1; renderM6e(); } });
+      $('m6ePreset').addEventListener('change', (e) => {
+        sfxClick(); const p = e.target.value;
+        if (p === 'parity') m6e.sram = Array.from({ length: 16 }, (_, i) => ((i & 1) ^ ((i >> 1) & 1) ^ ((i >> 2) & 1) ^ ((i >> 3) & 1)) ^ 1);
+        else if (p === 'maj') m6e.sram = Array.from({ length: 16 }, (_, i) => (((i & 1) + ((i >> 1) & 1) + ((i >> 2) & 1) + ((i >> 3) & 1)) >= 3 ? 1 : 0));
+        else if (p === 'and4') m6e.sram = Array.from({ length: 16 }, (_, i) => (i === 15 ? 1 : 0));
+        else m6e.sram = Array.from({ length: 16 }, () => Math.round(Math.random()));
+        renderM6e();
+      });
+
+      /* =======================================================================
+         MODULE 7: TDM LINK & INTERACTIVE TIMING DIAGRAM EDITOR
+         ======================================================================= */
+      const m7a = { playing: false, tick: 0, desync: false, ch: ['1', '0', 'sq', 'pat'], hist: [], timer: null };
+      function getM7aBit(t, k) { return t === '0' ? 0 : t === '1' ? 1 : t === 'sq' ? Math.floor(k / 4) % 2 : [1, 0, 1, 1][Math.floor(k / 4) % 4]; }
+      function stepM7a() {
+        const tx = m7a.tick % 4, rx = m7a.desync ? (tx + 1) % 4 : tx, d = m7a.ch.map((c) => getM7aBit(c, m7a.tick)), bus = d[tx], r = [0, 0, 0, 0];
+        r[rx] = bus; m7a.hist.push({ clk: m7a.tick % 2, s1: (tx >> 1) & 1, s0: tx & 1, bus, r, tx, rx, d });
+        if (m7a.hist.length > 32) m7a.hist.shift(); m7a.tick++; renderM7a();
+      }
+      function renderM7aCtrls() {
+        $('m7aChCtrls').innerHTML = [0, 1, 2, 3].map((i) => `<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface); padding:0.35rem 0.55rem; border-radius:6px; border:1px solid var(--border-subtle);"><span style="font-family:var(--font-mono); font-size:0.78rem;">CH ${i}</span>
+          <select data-m7a-ch="${i}"><option value="0" ${m7a.ch[i] === '0' ? 'selected' : ''}>0</option><option value="1" ${m7a.ch[i] === '1' ? 'selected' : ''}>1</option><option value="sq" ${m7a.ch[i] === 'sq' ? 'selected' : ''}>Square</option><option value="pat" ${m7a.ch[i] === 'pat' ? 'selected' : ''}>1011</option></select></div>`).join('');
+      }
+      function renderM7a() {
+        const cur = m7a.hist[m7a.hist.length - 1] || { tx: 0, rx: 0, bus: 1, d: [1, 0, 0, 1], r: [1, 0, 0, 0] };
+        $('m7aSlotBadge').textContent = `TX:${cur.tx} | RX:${cur.rx}${m7a.desync ? ' (DESYNC)' : ''}`;
+        let svg = `<svg viewBox="0 0 580 180"><polygon points="80,18 165,42 165,138 80,162" fill="#111827" stroke="#38bdf8" stroke-width="2" /><text x="122" y="94" fill="#f1f5f9" font-family="monospace" font-size="11" text-anchor="middle">4:1 MUX</text>
+          <line x1="165" y1="90" x2="405" y2="90" stroke="${cur.bus ? '#38bdf8' : '#64748b'}" stroke-width="4" class="wire-pulse" />
+          <polygon points="405,42 490,18 490,162 405,138" fill="#111827" stroke="${m7a.desync ? '#f43f5e' : '#38bdf8'}" stroke-width="2" /><text x="447" y="94" fill="#f1f5f9" font-family="monospace" font-size="10" text-anchor="middle">1:4 DEMUX</text>`;
+        for (let i = 0; i < 4; i++) {
+          const y = 38 + i * 34;
+          svg += `<line x1="36" y1="${y}" x2="80" y2="${y}" stroke="${i === cur.tx ? '#38bdf8' : '#64748b'}" stroke-width="${i === cur.tx ? 3 : 1.4}" /><text x="6" y="${y + 4}" fill="#94a3b8" font-family="monospace" font-size="10">D${i}=${cur.d[i]}</text>
+            <line x1="490" y1="${y}" x2="534" y2="${y}" stroke="${i === cur.rx ? (m7a.desync ? '#f43f5e' : '#10b981') : '#64748b'}" stroke-width="${i === cur.rx ? 3 : 1.4}" /><text x="538" y="${y + 4}" fill="#94a3b8" font-family="monospace" font-size="10">R${i}=${cur.r[i]}</text>`;
+        }
+        $('m7aSvg').innerHTML = svg + '</svg>';
+        drawM7aCanvas();
+      }
+      function drawM7aCanvas() {
+        const c = $('m7aCanvas'); if (!c || !c.offsetParent) return;
+        const dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+        c.width = r.width * dpr; c.height = 310 * dpr;
+        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+        const W = r.width, H = 310; ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, H);
+        const trs = [
+          { l: 'CLK', c: '#94a3b8', f: (h) => h.clk }, { l: 'S1', c: '#f59e0b', f: (h) => h.s1 }, { l: 'S0', c: '#f59e0b', f: (h) => h.s0 },
+          { l: 'Bus', c: '#38bdf8', f: (h) => h.bus }, { l: 'Rx0', c: '#10b981', f: (h) => h.r[0] }, { l: 'Rx1', c: '#38bdf8', f: (h) => h.r[1] },
+          { l: 'Rx2', c: '#a78bfa', f: (h) => h.r[2] }, { l: 'Rx3', c: '#f43f5e', f: (h) => h.r[3] }
+        ];
+        const lp = 64, rh = (H - 14) / trs.length, sx = (W - lp - 10) / 32;
+        trs.forEach((tr, idx) => {
+          const by = 8 + idx * rh + rh * 0.75, hy = 8 + idx * rh + rh * 0.22;
+          ctx.fillStyle = tr.c; ctx.font = 'bold 10px monospace'; ctx.fillText(tr.l, 8, by - 4);
+          if (!m7a.hist.length) return;
+          ctx.strokeStyle = tr.c; ctx.lineWidth = 2; ctx.beginPath();
+          m7a.hist.forEach((pt, i) => { const x1 = lp + i * sx, x2 = lp + (i + 1) * sx, y = tr.f(pt) ? hy : by; if (i === 0) ctx.moveTo(x1, y); else ctx.lineTo(x1, y); ctx.lineTo(x2, y); });
+          ctx.stroke();
+        });
+      }
+      $('m7aChCtrls').addEventListener('change', (e) => { if (e.target.dataset.m7aCh !== undefined) m7a.ch[+e.target.dataset.m7aCh] = e.target.value; });
+      $('m7aPlayBtn').addEventListener('click', () => {
+        sfxClick(); m7a.playing = !m7a.playing; $('m7aPlayBtn').innerHTML = m7a.playing ? '&#9208; Pause' : '&#9654; Play (Space)';
+        clearInterval(m7a.timer); if (m7a.playing) m7a.timer = setInterval(stepM7a, 1050 - +$('m7aSpeed').value * 90);
+      });
+      $('m7aSpeed').addEventListener('input', () => { if (m7a.playing) { clearInterval(m7a.timer); m7a.timer = setInterval(stepM7a, 1050 - +$('m7aSpeed').value * 90); } });
+      $('m7aStepBtn').addEventListener('click', () => { sfxClick(); stepM7a(); });
+      $('m7aResetBtn').addEventListener('click', () => { sfxClick(); m7a.tick = 0; m7a.hist = []; stepM7a(); });
+      $('m7aDesync').addEventListener('change', (e) => { sfxClick(); m7a.desync = e.target.checked; renderM7a(); });
+
+      // 7B: Interactive Timing Diagram Editor
+      const m7b = {
+        I0: [1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1],
+        I1: [0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1],
+        S0: [0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1],
+        EN_n: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+      };
+      function renderM7bGrid() {
+        const rows = ['I0', 'I1', 'S0', 'EN_n'];
+        $('m7bGrid').innerHTML = rows.map((sig) => `
+          <div style="display:grid; grid-template-columns: 58px repeat(12, 1fr); gap:4px; align-items:center;">
+            <span style="font-family:var(--font-mono); font-size:0.76rem; font-weight:700;">${sig}</span>
+            ${m7b[sig].map((v, i) => `<button class="wf-cell ${v ? 'hi' : 'lo'}" data-wf-s="${sig}" data-wf-i="${i}">${v}</button>`).join('')}
+          </div>`).join('');
+        drawM7bCanvas();
+      }
+      function drawM7bCanvas() {
+        const c = $('m7bCanvas'); if (!c || !c.offsetParent) return;
+        const dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+        c.width = r.width * dpr; c.height = 230 * dpr;
+        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+        const W = r.width, H = 230, tpd = +$('m7bDelay').value;
+        $('m7bDelayVal').textContent = `${tpd} ns`;
+        ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, H);
+
+        const lp = 56, cw = (W - lp - 16) / 12, shiftPx = (tpd / 100) * cw;
+        const idealY = m7b.S0.map((s, i) => m7b.EN_n[i] ? 0 : (s ? m7b.I1[i] : m7b.I0[i]));
+
+        // Draw grid lines
+        ctx.strokeStyle = 'rgba(148,163,184,0.15)'; ctx.lineWidth = 1;
+        for (let i = 0; i <= 12; i++) { const x = lp + i * cw; ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, H - 14); ctx.stroke(); }
+
+        // Draw S0 reference
+        ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 11px monospace'; ctx.fillText('S0', 10, 48);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.beginPath();
+        m7b.S0.forEach((v, i) => { const x1 = lp + i * cw, x2 = x1 + cw, y = v ? 24 : 58; if (i === 0) ctx.moveTo(x1, y); else ctx.lineTo(x1, y); ctx.lineTo(x2, y); });
+        ctx.stroke();
+
+        // Draw Output Y with t_pd delay and Static-1 glitch spikes when I0=1, I1=1 and S0 toggles!
+        ctx.fillStyle = '#10b981'; ctx.fillText('Y (tpd)', 8, 155);
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const x1 = lp + i * cw + shiftPx, x2 = Math.min(W - 12, x1 + cw), y = idealY[i] ? 105 : 175;
+          if (i === 0) { ctx.moveTo(lp, y); ctx.lineTo(x1, y); }
+          else {
+            // Check Static-1 glitch: prev Y=1, cur Y=1, S0 changed, I0=1, I1=1, tpd > 0
+            const glitch = tpd > 4 && idealY[i - 1] === 1 && idealY[i] === 1 && m7b.S0[i - 1] !== m7b.S0[i] && m7b.I0[i] === 1 && m7b.I1[i] === 1 && !m7b.EN_n[i];
+            if (glitch) {
+              const gw = Math.min(cw * 0.35, shiftPx * 0.9);
+              ctx.lineTo(x1, 105); ctx.lineTo(x1, 175); ctx.lineTo(x1 + gw, 175); ctx.lineTo(x1 + gw, 105);
+              ctx.fillStyle = 'rgba(244,63,94,0.28)'; ctx.fillRect(x1, 100, gw, 80);
+            } else ctx.lineTo(x1, y);
+          }
+          ctx.lineTo(x2, y);
+        }
+        ctx.stroke();
+      }
+      $('m7bGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-wf-s]'); if (b) { sfxClick(); m7b[b.dataset.wfS][+b.dataset.wfI] ^= 1; renderM7bGrid(); } });
+      $('m7bDelay').addEventListener('input', drawM7bCanvas);
+      $('m7bPresetBtn').addEventListener('click', () => {
+        sfxClick();
+        m7b.I0 = [1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1]; m7b.I1 = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+        m7b.S0 = [0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1]; m7b.EN_n = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        $('m7bDelay').value = 25; renderM7bGrid();
+      });
+
+      /* =======================================================================
+         MODULE 8: VLSI TRANSISTOR-LEVEL LAB (NMOS PTL vs CMOS TG)
+         ======================================================================= */
+      const m8 = { i0: 1, i1: 0, s: 0 };
+      function renderM8() {
+        const vdd = +$('m8Vdd').value, vth = +$('m8Vth').value, sel = m8.s ? m8.i1 : m8.i0;
+        const vPtl = sel ? Math.max(0, vdd - vth) : 0, vTg = sel ? vdd : 0;
+        $('m8VddVal').textContent = `${vdd.toFixed(1)} V`; $('m8VthVal').textContent = `${vth.toFixed(2)} V`;
+        $('m8I0Btn').textContent = `I0=${m8.i0}`; $('m8I0Btn').className = `btn btn-bit ${m8.i0 ? 'bit-1' : 'bit-0'}`;
+        $('m8I1Btn').textContent = `I1=${m8.i1}`; $('m8I1Btn').className = `btn btn-bit ${m8.i1 ? 'bit-1' : 'bit-0'}`;
+        $('m8SBtn').textContent = `S=${m8.s}`; $('m8SBtn').className = `btn btn-bit ${m8.s ? 'bit-sel' : 'bit-0'}`;
+        $('m8PtlBadge').textContent = `Vout=${vPtl.toFixed(2)}V ${sel ? '(Weak 1)' : '(Strong 0)'}`;
+        $('m8TgBadge').textContent = `Vout=${vTg.toFixed(2)}V (Full Swing)`;
+        $('m8PtlSvg').innerHTML = `<svg viewBox="0 0 360 165"><line x1="36" y1="45" x2="130" y2="45" stroke="${!m8.s ? '#38bdf8' : '#64748b'}" stroke-width="2.4" />
+          <rect x="130" y="30" width="76" height="30" rx="5" fill="#1e293b" stroke="${!m8.s ? '#f59e0b' : '#64748b'}" /><text x="168" y="49" fill="#f1f5f9" font-family="monospace" font-size="10" text-anchor="middle">NMOS(S')</text>
+          <line x1="206" y1="45" x2="275" y2="82" stroke="${!m8.s && sel ? '#f43f5e' : '#64748b'}" stroke-width="2.4" />
+          <line x1="36" y1="120" x2="130" y2="120" stroke="${m8.s ? '#38bdf8' : '#64748b'}" stroke-width="2.4" />
+          <rect x="130" y="105" width="76" height="30" rx="5" fill="#1e293b" stroke="${m8.s ? '#f59e0b' : '#64748b'}" /><text x="168" y="124" fill="#f1f5f9" font-family="monospace" font-size="10" text-anchor="middle">NMOS(S)</text>
+          <line x1="206" y1="120" x2="275" y2="82" stroke="${m8.s && sel ? '#f43f5e' : '#64748b'}" stroke-width="2.4" />
+          <text x="8" y="49" fill="#94a3b8" font-family="monospace" font-size="10">I0=${m8.i0}</text><text x="8" y="124" fill="#94a3b8" font-family="monospace" font-size="10">I1=${m8.i1}</text>
+          <text x="282" y="86" fill="${sel ? '#f43f5e' : '#10b981'}" font-family="monospace" font-size="12" font-weight="700">${vPtl.toFixed(2)}V</text></svg>`;
+        $('m8TgSvg').innerHTML = `<svg viewBox="0 0 360 165"><line x1="36" y1="45" x2="124" y2="45" stroke="${!m8.s ? '#38bdf8' : '#64748b'}" stroke-width="2.4" />
+          <rect x="124" y="28" width="88" height="34" rx="5" fill="#1e293b" stroke="${!m8.s ? '#10b981' : '#64748b'}" /><text x="168" y="49" fill="#10b981" font-family="monospace" font-size="10" text-anchor="middle">CMOS TG0</text>
+          <line x1="212" y1="45" x2="275" y2="82" stroke="${!m8.s && sel ? '#10b981' : '#64748b'}" stroke-width="2.4" />
+          <line x1="36" y1="120" x2="124" y2="120" stroke="${m8.s ? '#38bdf8' : '#64748b'}" stroke-width="2.4" />
+          <rect x="124" y="103" width="88" height="34" rx="5" fill="#1e293b" stroke="${m8.s ? '#10b981' : '#64748b'}" /><text x="168" y="124" fill="#10b981" font-family="monospace" font-size="10" text-anchor="middle">CMOS TG1</text>
+          <line x1="212" y1="120" x2="275" y2="82" stroke="${m8.s && sel ? '#10b981' : '#64748b'}" stroke-width="2.4" />
+          <text x="8" y="49" fill="#94a3b8" font-family="monospace" font-size="10">I0=${m8.i0}</text><text x="8" y="124" fill="#94a3b8" font-family="monospace" font-size="10">I1=${m8.i1}</text>
+          <text x="282" y="86" fill="#10b981" font-family="monospace" font-size="12" font-weight="700">${vTg.toFixed(2)}V</text></svg>`;
+        drawM8Canvas();
+      }
+      function drawM8Canvas() {
+        const c = $('m8Canvas'); if (!c || !c.offsetParent) return;
+        const dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+        c.width = r.width * dpr; c.height = 200 * dpr;
+        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+        const W = r.width, H = 200, vdd = +$('m8Vdd').value, vth = +$('m8Vth').value, sel = m8.s ? m8.i1 : m8.i0;
+        const vPtl = sel ? Math.max(0, vdd - vth) : 0, vTg = sel ? vdd : 0;
+        ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, H);
+        const by = H - 28, sy = (by - 20) / 5.2, vddY = by - vdd * sy;
+        ctx.strokeStyle = 'rgba(56,189,248,0.5)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(40, vddY); ctx.lineTo(W - 15, vddY); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 10px monospace'; ctx.fillText(`Vdd=${vdd.toFixed(1)}V`, 44, vddY - 4);
+        const bw = 84, x1 = W * 0.28 - bw / 2, x2 = W * 0.72 - bw / 2;
+        ctx.fillStyle = sel ? '#f43f5e' : '#10b981'; ctx.fillRect(x1, by - vPtl * sy, bw, vPtl * sy);
+        ctx.fillStyle = '#10b981'; ctx.fillRect(x2, by - vTg * sy, bw, vTg * sy);
+        ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`PTL: ${vPtl.toFixed(2)}V`, x1 + bw / 2, by + 16);
+        ctx.fillText(`TG: ${vTg.toFixed(2)}V`, x2 + bw / 2, by + 16);
+      }
+      $('m8Vdd').addEventListener('input', renderM8); $('m8Vth').addEventListener('input', renderM8);
+      $('m8I0Btn').addEventListener('click', () => { sfxClick(); m8.i0 ^= 1; renderM8(); });
+      $('m8I1Btn').addEventListener('click', () => { sfxClick(); m8.i1 ^= 1; renderM8(); });
+      $('m8SBtn').addEventListener('click', () => { sfxClick(); m8.s ^= 1; renderM8(); });
+
+      /* =======================================================================
+         MODULE 9: HAZARDS, 74XX ICS & VERILOG/HDL TRAPS
+         ======================================================================= */
+      const m9a = { scen: 's1' };
+      function drawM9aCanvas() {
+        const c = $('m9aCanvas'); if (!c || !c.offsetParent) return;
+        const dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+        c.width = r.width * dpr; c.height = 240 * dpr;
+        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+        const W = r.width, H = 240, delay = +$('m9aDelay').value, fixed = $('m9aFixCheck').checked;
+        $('m9aDelayVal').textContent = `${delay} ns`;
+        ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, H);
+        const lp = 84, sx = lp + (W - lp) * 0.4, dpx = (delay / 50) * ((W - lp) * 0.25);
+        const wave = (l, yb, yh, col, pts) => {
+          ctx.fillStyle = col; ctx.font = 'bold 10px monospace'; ctx.fillText(l, 8, yb - 4);
+          ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+          pts.forEach(([x, hi], i) => { const y = hi ? yh : yb; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+          ctx.stroke();
+        };
+        $('m9aStatBadge').textContent = fixed ? 'ELIMINATED' : 'GLITCH';
+        $('m9aStatBadge').className = fixed ? 'badge badge-emerald' : 'badge badge-rose';
+        if (m9a.scen === 's1') {
+          $('m9aTitle').textContent = 'Static-1 Hazard (1→0→1)'; $('m9aDesc').innerHTML = 'Fix: Add consensus term <code>+ I0&middot;I1</code>.';
+          wave('S (0→1)', 52, 22, '#38bdf8', [[lp, 0], [sx, 0], [sx, 1], [W - 12, 1]]);
+          wave("S' (Delay)", 118, 88, '#f59e0b', [[lp, 1], [sx + dpx, 1], [sx + dpx, 0], [W - 12, 0]]);
+          if (fixed) wave('Y (Fixed)', 205, 165, '#10b981', [[lp, 1], [W - 12, 1]]);
+          else { ctx.fillStyle = 'rgba(244,63,94,0.22)'; ctx.fillRect(sx, 160, dpx, 50); wave('Y (Glitch)', 205, 165, '#f43f5e', [[lp, 1], [sx, 1], [sx, 0], [sx + dpx, 0], [sx + dpx, 1], [W - 12, 1]]); }
+        } else if (m9a.scen === 's0') {
+          $('m9aTitle').textContent = 'Static-0 Hazard (0→1→0)'; $('m9aDesc').innerHTML = 'Fix: Add POS consensus term <code>(I0+I1)</code>.';
+          wave('S (1→0)', 52, 22, '#38bdf8', [[lp, 1], [sx, 1], [sx, 0], [W - 12, 0]]);
+          wave("S' (Delay)", 118, 88, '#f59e0b', [[lp, 0], [sx + dpx, 0], [sx + dpx, 1], [W - 12, 1]]);
+          if (fixed) wave('Y (Fixed)', 205, 165, '#10b981', [[lp, 0], [W - 12, 0]]);
+          else { ctx.fillStyle = 'rgba(244,63,94,0.22)'; ctx.fillRect(sx, 160, dpx, 50); wave('Y (Glitch)', 205, 165, '#f43f5e', [[lp, 0], [sx, 0], [sx, 1], [sx + dpx, 1], [sx + dpx, 0], [W - 12, 0]]); }
+        } else if (m9a.scen === 'dyn') {
+          $('m9aTitle').textContent = 'Dynamic Hazard (0→1→0→1)'; $('m9aDesc').innerHTML = '3+ unequal paths in cascaded MUXes.';
+          wave('In X', 56, 24, '#38bdf8', [[lp, 0], [sx, 0], [sx, 1], [W - 12, 1]]);
+          if (fixed) wave('Y (Clean)', 205, 165, '#10b981', [[lp, 0], [sx + 8, 0], [sx + 8, 1], [W - 12, 1]]);
+          else { ctx.fillStyle = 'rgba(244,63,94,0.2)'; ctx.fillRect(sx, 160, dpx * 1.4, 50); wave('Y (Dyn)', 205, 165, '#f43f5e', [[lp, 0], [sx, 0], [sx, 1], [sx + dpx * 0.5, 1], [sx + dpx * 0.5, 0], [sx + dpx * 1.3, 0], [sx + dpx * 1.3, 1], [W - 12, 1]]); }
+        } else {
+          $('m9aTitle').textContent = 'Multi-Bit Select Skew (01→00→10)'; $('m9aDesc').innerHTML = 'Transient 00 selects I0=0! Fix: Gray coding or synchronous FF.';
+          wave('S0 (1→0)', 52, 22, '#f59e0b', [[lp, 1], [sx, 1], [sx, 0], [W - 12, 0]]);
+          wave('S1 (0→1)', 118, 88, '#38bdf8', [[lp, 0], [sx + dpx, 0], [sx + dpx, 1], [W - 12, 1]]);
+          if (fixed) wave('Y (Sync)', 205, 165, '#10b981', [[lp, 1], [W - 12, 1]]);
+          else { ctx.fillStyle = 'rgba(244,63,94,0.22)'; ctx.fillRect(sx, 160, dpx, 50); wave('Y (I0=0!)', 205, 165, '#f43f5e', [[lp, 1], [sx, 1], [sx, 0], [sx + dpx, 0], [sx + dpx, 1], [W - 12, 1]]); }
+        }
+      }
+      $('m9aScenSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); m9a.scen = e.target.dataset.val; document.querySelectorAll('#m9aScenSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); drawM9aCanvas(); });
+      $('m9aDelay').addEventListener('input', drawM9aCanvas); $('m9aFixCheck').addEventListener('change', () => { sfxClick(); drawM9aCanvas(); });
+
+      const icDb = {
+        '74LS151': { sum: '<strong>8:1 MUX:</strong> Active-Low <code>G_n</code> (Pin 7), complementary <code>Y</code> (5) &amp; <code>W=Y\'</code> (6).', pins: [['1','D3','In 3'],['2','D2','In 2'],['3','D1','In 1'],['4','D0','In 0'],['5','Y','Out Y'],['6','W','Out Y\''],['7','G_n','Active-Low En'],['8','GND','0V'],['9','S2','Sel MSB'],['10','S1','Sel 1'],['11','S0','Sel LSB'],['12','D7','In 7'],['13','D6','In 6'],['14','D5','In 5'],['15','D4','In 4'],['16','VCC','+5V']] },
+        '74LS153': { sum: '<strong>Dual 4:1 MUX:</strong> Shared <code>S1,S0</code>, separate enables <code>1G_n</code>(1) &amp; <code>2G_n</code>(15).', pins: [['1','1G_n','En 1'],['2','S1','Sel MSB'],['3','1C3','M1 I3'],['4','1C2','M1 I2'],['5','1C1','M1 I1'],['6','1C0','M1 I0'],['7','1Y','M1 Out'],['8','GND','0V'],['9','2Y','M2 Out'],['10','2C0','M2 I0'],['11','2C1','M2 I1'],['12','2C2','M2 I2'],['13','2C3','M2 I3'],['14','S0','Sel LSB'],['15','2G_n','En 2'],['16','VCC','+5V']] },
+        '74LS138': { sum: '<strong>3:8 Decoder:</strong> Enabled when <code>G1=1, G2A_n=0, G2B_n=0</code>. Active-Low outputs.', pins: [['1','A','S0'],['2','B','S1'],['3','C','S2'],['4','G2A_n','En Low'],['5','G2B_n','En Low'],['6','G1','En High'],['7','Y7_n','Out 7'],['8','GND','0V'],['9','Y6_n','Out 6'],['10','Y5_n','Out 5'],['11','Y4_n','Out 4'],['12','Y3_n','Out 3'],['13','Y2_n','Out 2'],['14','Y1_n','Out 1'],['15','Y0_n','Out 0'],['16','VCC','+5V']] }
+      };
+      let curIc = '74LS151';
+      function renderM9b() {
+        const ic = icDb[curIc]; $('m9bIcBadge').textContent = curIc; $('m9bSummary').innerHTML = ic.sum;
+        let svg = `<svg viewBox="0 0 420 190"><rect x="30" y="48" width="360" height="90" rx="8" fill="#111827" stroke="#64748b" stroke-width="2" />
+          <text x="210" y="98" fill="#f1f5f9" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle">${curIc}</text>`;
+        for (let i = 0; i < 8; i++) {
+          const px = 56 + i * 44, bp = ic.pins[i], tp = ic.pins[15 - i];
+          svg += `<g class="pin-click" data-ic-p="${i}"><rect x="${px - 11}" y="138" width="22" height="20" rx="3" fill="#1e293b" stroke="#64748b" /><text x="${px}" y="152" fill="#f1f5f9" font-family="monospace" font-size="9" text-anchor="middle">${bp[0]}</text><text x="${px}" y="174" fill="#38bdf8" font-family="monospace" font-size="9" text-anchor="middle">${bp[1]}</text></g>
+            <g class="pin-click" data-ic-p="${15 - i}"><rect x="${px - 11}" y="28" width="22" height="20" rx="3" fill="#1e293b" stroke="#64748b" /><text x="${px}" y="42" fill="#f1f5f9" font-family="monospace" font-size="9" text-anchor="middle">${tp[0]}</text><text x="${px}" y="20" fill="#10b981" font-family="monospace" font-size="9" text-anchor="middle">${tp[1]}</text></g>`;
+        }
+        $('m9bSvg').innerHTML = svg + '</svg>';
+      }
+      $('m9bIcSeg').addEventListener('click', (e) => { if (!e.target.dataset.val) return; sfxClick(); curIc = e.target.dataset.val; document.querySelectorAll('#m9bIcSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target)); renderM9b(); });
+      const onIcP = (e) => { const p = e.target.closest('[data-ic-p]'); if (!p) return; const d = icDb[curIc].pins[+p.dataset.icP]; $('m9bPinInfo').innerHTML = `<strong>Pin ${d[0]} (${d[1]}):</strong> ${d[2]}`; };
+      $('m9bSvg').addEventListener('click', onIcP); $('m9bSvg').addEventListener('mouseover', onIcP);
+
+      const m9c = { s: 'X', i0: '1', i1: '1' };
+      const c3 = (v) => v === '0' ? '1' : v === '1' ? 'X' : '0', cls3 = (v) => v === '1' ? 'bit-1' : v === 'X' ? 'bit-x' : 'bit-0';
+      function renderM9c() {
+        $('m9cSBtn').textContent = `S=${m9c.s}`; $('m9cSBtn').className = `btn btn-bit ${cls3(m9c.s)}`;
+        $('m9cI0Btn').textContent = `I0=${m9c.i0}`; $('m9cI0Btn').className = `btn btn-bit ${cls3(m9c.i0)}`;
+        $('m9cI1Btn').textContent = `I1=${m9c.i1}`; $('m9cI1Btn').className = `btn btn-bit ${cls3(m9c.i1)}`;
+        const yt = m9c.s === '1' ? m9c.i1 : m9c.s === '0' ? m9c.i0 : (m9c.i0 === m9c.i1 ? m9c.i0 : 'X');
+        const yif = m9c.s === '1' ? m9c.i1 : m9c.i0;
+        $('m9cTernOut').innerHTML = `<code>y = s ? i1 : i0;</code> &rarr; <strong style="color:${yt === 'X' ? 'var(--rose)' : 'var(--emerald)'};">y = ${yt}</strong>`;
+        $('m9cIfOut').innerHTML = `<code>if(s) y=i1; else y=i0;</code> &rarr; <strong style="color:${m9c.s === 'X' ? 'var(--amber)' : 'var(--emerald)'};">y = ${yif}</strong>`;
+        const lang = $('m9cHdlLang').value;
+        $('m9cHdlOut').textContent = lang === 'verilog'
+          ? `module mux4to1(input [3:0] d, input [1:0] sel, input en_n, output reg y);\n  always @(*) begin\n    if (en_n) y = 1'b0;\n    else case (sel)\n      2'b00: y = d[0]; 2'b01: y = d[1];\n      2'b10: y = d[2]; default: y = d[3];\n    endcase\n  end\nendmodule`
+          : `library IEEE; use IEEE.STD_LOGIC_1164.ALL;\nentity mux4to1 is\n  port(d: in std_logic_vector(3 downto 0); sel: in std_logic_vector(1 downto 0); en_n: in std_logic; y: out std_logic);\nend entity;\narchitecture rtl of mux4to1 is begin\n  y <= '0' when en_n='1' else d(0) when sel="00" else d(1) when sel="01" else d(2) when sel="10" else d(3);\nend architecture;`;
+      }
+      $('m9cSBtn').addEventListener('click', () => { sfxClick(); m9c.s = c3(m9c.s); renderM9c(); });
+      $('m9cI0Btn').addEventListener('click', () => { sfxClick(); m9c.i0 = c3(m9c.i0); renderM9c(); });
+      $('m9cI1Btn').addEventListener('click', () => { sfxClick(); m9c.i1 = c3(m9c.i1); renderM9c(); });
+      $('m9cHdlLang').addEventListener('change', () => { sfxClick(); renderM9c(); });
+      $('m9cCopyCode').addEventListener('click', () => copyText($('m9cHdlOut').textContent, 'HDL Code Copied!'));
+      $('m9cCopyTb').addEventListener('click', () => copyText(`module tb_mux4to1;\n  reg [3:0] d = 4'b1010; reg [1:0] sel; reg en_n = 0; wire y;\n  mux4to1 dut(.d(d), .sel(sel), .en_n(en_n), .y(y));\n  initial begin\n    for (integer i=0; i<4; i=i+1) begin sel=i; #10; $display("sel=%b y=%b", sel, y); end\n    $finish;\n  end\nendmodule`, 'Testbench Copied!'));
+
+      /* =======================================================================
+         MODULE 10: EXAM & VLSI INTERVIEW ARENA (PRACTICE vs TIMED EXAM)
+         ======================================================================= */
+      const quizData = [
+        { q: 'For f(A,B,C) on a 4:1 MUX with S1=C, S0=A, which variable is folded into I0..I3?', opts: ['A', 'B', 'C', 'A⊕B'], ans: 1, exp: 'C and A are select lines, so remaining variable B is folded into I0..I3.' },
+        { q: 'On a 4:1 MUX implementing f(A,B,C,D) with S1=A, S0=B, each input I0..I3 is a function of:', opts: ['A,B', 'C,D', 'Only D', 'A,B,C,D'], ans: 1, exp: 'Each K-map row fixes A,B leaving a 2-variable function of C,D.' },
+        { q: '4:1 MUX with S1=A, S0=B and I0=0, I1=C, I2=C, I3=1 implements:', opts: ['FA Sum', 'FA Carry (Maj3)', '3-XOR', '3-NAND'], ans: 1, exp: 'F = A\'BC + AB\'C + AB = AB+BC+AC (Full Adder Carry).' },
+        { q: 'Minimum 2:1 MUXes for 2-input XOR if complements are NOT free:', opts: ['1', '2', '3', '4'], ans: 1, exp: '1 MUX makes B\', 2nd MUX computes A⊕B.' },
+        { q: 'Minimum 4:1 MUXes required to build a 64:1 MUX:', opts: ['16', '20', '21', '22'], ans: 2, exp: '16 + 4 + 1 = 21.' },
+        { q: 'Minimum 4:1 MUXes required to build a 32:1 MUX:', opts: ['8', '10', '11', '12'], ans: 2, exp: '8 + 2 + ceil(2/4) = 11.' },
+        { q: 'How to build an 8:1 MUX from two 4:1 MUXes WITHOUT a final 2:1 MUX?', opts: ['Short outputs', 'Drive Enable pins with S2 + OR outputs', 'Tie S2=1', 'Impossible'], ans: 1, exp: 'S2 enables one 4:1 MUX and disables the other.' },
+        { q: 'Positive level-sensitive D-Latch from a single 2:1 MUX is wired as:', opts: ['S=D, I0=CLK, I1=Q', 'S=CLK, I0=Q, I1=D', 'S=Q, I0=D, I1=CLK', 'S=CLK, I0=D, I1=Q'], ans: 1, exp: 'CLK=1 selects D (transparent); CLK=0 selects Q (hold).' },
+        { q: 'How many 2:1 MUX stages are in an N-bit Barrel Shifter?', opts: ['N', 'N/2', 'log2(N)', '2^N'], ans: 2, exp: 'Each stage shifts by 2^k, requiring log2(N) stages.' },
+        { q: 'How many SRAM bits are inside a standard FPGA 4-LUT?', opts: ['4', '8', '16', '32'], ans: 2, exp: '2^4 = 16 SRAM cells feeding a 16:1 MUX tree.' },
+        { q: 'NMOS PTL 2:1 MUX (Vdd=3.3V, Vth=0.7V) passing logic 1 outputs:', opts: ['3.3V', '2.6V (Vdd-Vth)', '0.7V', '0V'], ans: 1, exp: 'NMOS cuts off at Vdd - Vth = 2.6V (weak 1).' },
+        { q: 'Transistors in two CMOS Transmission Gates of a 2:1 TG MUX (excl. inverter):', opts: ['2', '4', '6', '12'], ans: 1, exp: '2T per TG × 2 = 4T (+2T inverter = 6T total).' },
+        { q: 'Consensus term that removes Static-1 Hazard in Y = I0·S\' + I1·S:', opts: ['I0+I1', 'I0·I1', 'S·S\'', 'I0\'·I1\''], ans: 1, exp: 'Adding I0·I1 bridges the 1→0→1 transition.' },
+        { q: 'In Verilog, if S=1\'bx, I0=0, I1=1, `if (S) y=I1; else y=I0;` assigns:', opts: ['1\'bx', '0 (I0)', '1 (I1)', '1\'bz'], ans: 1, exp: 'Verilog `if (x)` treats X as FALSE and takes the else branch.' },
+        { q: '74LS138 enable condition for (G1, G2A_n, G2B_n):', opts: ['1,1,1', '0,0,0', '1,0,0', '0,1,1'], ans: 2, exp: 'G1=1 (Active-High), G2A_n=0, G2B_n=0 (Active-Low).' }
+      ];
+
+      const m10 = { mode: 'practice', idx: 0, ans: new Array(15).fill(null), submitted: false, secLeft: 900, timer: null };
+      function startExamTimer() {
+        clearInterval(m10.timer);
+        m10.secLeft = 900; m10.submitted = false;
+        $('m10TimerBadge').style.display = 'inline-block'; $('m10SubmitExam').style.display = 'inline-flex';
+        m10.timer = setInterval(() => {
+          m10.secLeft--;
+          const m = Math.floor(m10.secLeft / 60), s = m10.secLeft % 60;
+          $('m10TimerBadge').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          if (m10.secLeft <= 0) { clearInterval(m10.timer); m10.submitted = true; renderM10(); toast('Time Up! Exam Submitted.'); }
+        }, 1000);
+      }
+      function renderM10() {
+        const showFb = m10.mode === 'practice' || m10.submitted;
+        const score = m10.ans.filter((a, i) => a === quizData[i].ans).length;
+        $('m10ScoreBadge').textContent = showFb ? `Score: ${score} / 15` : `Answered: ${m10.ans.filter((x) => x !== null).length} / 15`;
+        $('m10Nav').innerHTML = quizData.map((_, i) => {
+          let cls = 'q-nav-btn';
+          if (i === m10.idx) cls += ' current';
+          else if (m10.ans[i] !== null) cls += showFb ? (m10.ans[i] === quizData[i].ans ? ' done-ok' : ' done-bad') : ' current';
+          return `<button class="${cls}" data-q-nav="${i}">${i + 1}</button>`;
+        }).join('');
+        const q = quizData[m10.idx], ch = m10.ans[m10.idx];
+        let html = `<div style="font-size:0.9rem; font-weight:700;">Q${m10.idx + 1}. ${q.q}</div>`;
+        q.opts.forEach((opt, i) => {
+          let cls = 'quiz-opt';
+          if (showFb && ch !== null) { if (i === q.ans) cls += ' correct'; else if (i === ch) cls += ' wrong'; }
+          else if (i === ch) cls += ' correct';
+          html += `<button class="${cls}" data-q-opt="${i}" ${showFb && ch !== null ? 'disabled' : ''}>${String.fromCharCode(65 + i)}. ${opt}</button>`;
+        });
+        if (showFb && ch !== null) {
+          const ok = ch === q.ans;
+          html += `<div class="callout ${ok ? 'callout-emerald' : 'callout-rose'}"><strong>${ok ? 'Correct!' : 'Incorrect.'}</strong> ${q.exp}</div>`;
+        }
+        html += `<div style="display:flex; justify-content:space-between;"><button class="btn" id="m10Prev" ${m10.idx === 0 ? 'disabled' : ''}>&larr; Prev</button>
+          <button class="btn btn-primary" id="m10Next">${m10.idx < 14 ? 'Next &rarr;' : 'Finish'}</button></div>`;
+        $('m10Body').innerHTML = html;
+      }
+      $('m10ModeSeg').addEventListener('click', (e) => {
+        if (!e.target.dataset.val) return; sfxClick(); m10.mode = e.target.dataset.val;
+        document.querySelectorAll('#m10ModeSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === e.target));
+        m10.idx = 0; m10.ans.fill(null); m10.submitted = false;
+        if (m10.mode === 'exam') startExamTimer();
+        else { clearInterval(m10.timer); $('m10TimerBadge').style.display = 'none'; $('m10SubmitExam').style.display = 'none'; }
+        renderM10();
+      });
+      $('m10SubmitExam').addEventListener('click', () => { clearInterval(m10.timer); m10.submitted = true; sfxOk(); renderM10(); toast('Exam Submitted!'); });
+      $('m10ResetBtn').addEventListener('click', () => { sfxClick(); m10.idx = 0; m10.ans.fill(null); m10.submitted = false; if (m10.mode === 'exam') startExamTimer(); renderM10(); });
+      $('m10Nav').addEventListener('click', (e) => { const b = e.target.closest('[data-q-nav]'); if (b) { sfxClick(); m10.idx = +b.dataset.qNav; renderM10(); } });
+      $('m10Body').addEventListener('click', (e) => {
+        if (e.target.id === 'm10Prev' && m10.idx > 0) { sfxClick(); m10.idx--; renderM10(); return; }
+        if (e.target.id === 'm10Next') { sfxClick(); if (m10.idx < 14) { m10.idx++; renderM10(); } else toast(`Score: ${m10.ans.filter((a, i) => a === quizData[i].ans).length} / 15`); return; }
+        const opt = e.target.closest('[data-q-opt]');
+        if (opt) {
+          m10.ans[m10.idx] = +opt.dataset.qOpt;
+          if (m10.mode === 'practice') (m10.ans[m10.idx] === quizData[m10.idx].ans ? sfxOk() : sfxErr()); else sfxClick();
+          renderM10();
+        }
+      });
+
+      /* =======================================================================
+         INITIALIZATION & RESIZE
+         ======================================================================= */
+      window.addEventListener('resize', () => { drawM7aCanvas(); drawM7bCanvas(); drawM8Canvas(); drawM9aCanvas(); });
+      renderM1(); renderM2(); renderM3Board();
+      renderM4a(); renderM4b(); renderM4c();
+      renderM5a(); renderM5b(); renderM5c();
+      renderM6a(); renderM6b(); renderM6c(); renderM6d(); renderM6e();
+      renderM7aCtrls(); stepM7a(); renderM7bGrid();
+      renderM8(); drawM9aCanvas(); renderM9b(); renderM9c(); renderM10();
+    })();
+  </script>
+</body>
+</html>

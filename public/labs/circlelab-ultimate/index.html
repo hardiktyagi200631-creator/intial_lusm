@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CircleLab Ultimate — Complete Theoretical, Analytical &amp; Engineering Studio</title>
+<style>
+  :root {
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+    --bg-app: #070b14;
+    --bg-panel: #0d1424;
+    --bg-card: #131d31;
+    --bg-card-hover: #192640;
+    --bg-input: #090f1c;
+    --border: #223047;
+    --border-strong: #374b6d;
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --accent-2: #a78bfa;
+    --accent-3: #34d399;
+    --accent-warn: #fbbf24;
+    --accent-danger: #f43f5e;
+    --accent-pink: #f472b6;
+    --accent-orange: #fb923c;
+
+    --canvas-bg: #050810;
+    --grid-minor: rgba(148, 163, 184, 0.05);
+    --grid-major: rgba(148, 163, 184, 0.13);
+    --axis-color: rgba(203, 213, 225, 0.45);
+    --label-bg: rgba(13, 20, 36, 0.90);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  [data-theme="light"] {
+    --bg-app: #edf2f7;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #f1f5f9;
+    --bg-input: #ffffff;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --accent-2: #7c3aed;
+    --accent-3: #059669;
+    --accent-warn: #d97706;
+    --accent-danger: #e11d48;
+    --accent-pink: #db2777;
+    --accent-orange: #ea580c;
+
+    --canvas-bg: #ffffff;
+    --grid-minor: rgba(15, 23, 42, 0.05);
+    --grid-major: rgba(15, 23, 42, 0.12);
+    --axis-color: rgba(15, 23, 42, 0.45);
+    --label-bg: rgba(255, 255, 255, 0.94);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    font-family: var(--font-sans); background: var(--bg-app); color: var(--text-primary);
+    font-size: 13px; line-height: 1.4; -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+
+  /* STREAMLINED TOPBAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; z-index: 20; overflow-x: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .brand-logo {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-3));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+  }
+  .brand-title { font-weight: 800; font-size: 14px; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand-sub { font-size: 10px; color: var(--text-muted); display: block; line-height: 1.1; }
+
+  .mode-tabs {
+    display: flex; align-items: center; gap: 3px; background: var(--bg-input);
+    padding: 3px; border-radius: var(--radius-md); border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .mode-tab {
+    background: transparent; border: none; color: var(--text-secondary);
+    padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .mode-tab:hover { color: var(--text-primary); background: var(--bg-card); }
+  .mode-tab.active { background: var(--accent); color: #070b14; box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3); }
+  [data-theme="light"] .mode-tab.active { color: #ffffff; }
+
+  .mission-pill {
+    font-family: var(--font-mono); font-size: 9.5px; padding: 1px 5px;
+    border-radius: 99px; background: rgba(0, 0, 0, 0.25); color: inherit;
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);
+    padding: 5px 8px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: all 0.14s ease; white-space: nowrap;
+  }
+  .icon-btn:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+  .icon-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  /* WORKSPACE */
+  .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .stage-wrap { flex: 1; position: relative; min-width: 0; min-height: 0; background: var(--canvas-bg); overflow: hidden; }
+  #labCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+
+  .hud-top-left {
+    position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px;
+    pointer-events: none; max-width: min(650px, calc(100% - 20px)); z-index: 10;
+  }
+  .hud-badge {
+    pointer-events: auto; background: var(--label-bg); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 6px 10px; box-shadow: var(--shadow-sm); font-size: 11px;
+  }
+  .hud-badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mono { font-family: var(--font-mono); }
+
+  .badge-tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+    border-radius: 99px; font-size: 10.5px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge-tag.green { background: rgba(52, 211, 153, 0.16); color: var(--accent-3); }
+  .badge-tag.warn { background: rgba(251, 191, 36, 0.16); color: var(--accent-warn); }
+  .badge-tag.purple { background: rgba(167, 139, 250, 0.16); color: var(--accent-2); }
+  .badge-tag.danger { background: rgba(244, 63, 94, 0.16); color: var(--accent-danger); }
+
+  .hud-bottom-left {
+    position: absolute; bottom: 10px; left: 10px; display: flex; align-items: center;
+    gap: 5px; z-index: 10; flex-wrap: wrap;
+  }
+  .canvas-ctrl {
+    background: var(--label-bg); backdrop-filter: blur(8px); border: 1px solid var(--border);
+    color: var(--text-primary); padding: 5px 9px; border-radius: var(--radius-sm);
+    font-size: 11px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm);
+  }
+  .canvas-ctrl:hover { border-color: var(--accent); }
+  .canvas-ctrl.active { background: var(--accent); color: #070b14; border-color: var(--accent); }
+  [data-theme="light"] .canvas-ctrl.active { color: #ffffff; }
+
+  .hud-bottom-right {
+    position: absolute; bottom: 10px; right: 10px; background: var(--label-bg);
+    backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 5px 9px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary);
+    pointer-events: none; z-index: 10;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 415px; max-width: 46vw; background: var(--bg-panel);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+    min-height: 0; flex-shrink: 0;
+  }
+  .sidebar-scroll {
+    flex: 1; overflow-y: auto; padding: 9px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 10px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; gap: 6px; }
+  .card-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+
+  .param-grid { display: flex; flex-direction: column; gap: 6px; }
+  .param-row { display: grid; grid-template-columns: 92px 1fr 58px; align-items: center; gap: 6px; }
+  .param-label { font-size: 11px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; }
+  input[type="number"] {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 5px; padding: 3px 5px; font-family: var(--font-mono); font-size: 11px; text-align: right;
+  }
+  input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+  .chip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .chip {
+    display: flex; align-items: center; gap: 5px; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px;
+    font-size: 10.5px; font-weight: 600; color: var(--text-secondary); cursor: pointer; user-select: none;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text-primary); }
+  .chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  .seg-control {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px;
+    background: var(--bg-input); padding: 3px; border-radius: 7px; border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .seg-btn {
+    background: transparent; border: none; color: var(--text-secondary); padding: 5px 6px;
+    border-radius: 5px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--accent); color: #070b14; }
+  [data-theme="light"] .seg-btn.active { color: #ffffff; }
+
+  .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .preset-btn {
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 6px; padding: 5px 7px; font-size: 10.5px; font-weight: 600; cursor: pointer; text-align: left;
+  }
+  .preset-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .preset-btn small { display: block; font-size: 9.5px; color: var(--text-muted); font-family: var(--font-mono); font-weight: 400; }
+
+  .eq-block { background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; margin-bottom: 5px; }
+  .eq-block:last-child { margin-bottom: 0; }
+  .eq-name { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 2px; display: flex; justify-content: space-between; }
+  .eq-math { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-primary); word-break: break-word; line-height: 1.45; }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .tele-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
+  .tele-item.full { grid-column: 1 / -1; }
+  .tele-k { font-size: 9.5px; color: var(--text-muted); display: block; }
+  .tele-v { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-primary); }
+
+  .btn-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+    padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #070b14; border-color: var(--accent); }
+  .btn.green { background: rgba(52, 211, 153, 0.16); border-color: var(--accent-3); color: var(--accent-3); }
+  .btn.danger { background: rgba(244, 63, 94, 0.16); border-color: var(--accent-danger); color: var(--accent-danger); }
+  [data-theme="light"] .btn.primary { color: #ffffff; }
+
+  .bar-track { width: 100%; height: 7px; background: var(--bg-input); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); margin-top: 3px; }
+  .bar-fill { height: 100%; transition: width 0.14s ease; }
+
+  #waveCanvas { width: 100%; height: 82px; display: block; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; }
+
+  .mission-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 7px 8px; margin-bottom: 5px; }
+  .mission-card.done { border-color: var(--accent-3); background: rgba(52, 211, 153, 0.08); }
+  .mission-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+  .mission-title { font-weight: 700; font-size: 11px; }
+  .mission-desc { font-size: 10.5px; color: var(--text-secondary); }
+  .mission-status { font-family: var(--font-mono); font-size: 9.5px; color: var(--accent); margin-top: 3px; }
+  .mission-hint { font-size: 10px; color: var(--accent-warn); background: rgba(251, 191, 36, 0.1); border-radius: 5px; padding: 4px 6px; margin-top: 4px; display: none; }
+  .mission-hint.show { display: block; }
+
+  /* DYNAMIC QUIZ STYLES */
+  .quiz-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 8px 9px; margin-bottom: 7px; }
+  .quiz-cat { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-2); margin-bottom: 3px; }
+  .quiz-q { font-weight: 700; font-size: 11.5px; margin-bottom: 6px; color: var(--text-primary); }
+  .quiz-opts { display: flex; flex-direction: column; gap: 4px; }
+  .quiz-opt {
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 6px; padding: 5px 8px; font-size: 10.5px; text-align: left; cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .quiz-opt.correct { border-color: var(--accent-3); background: rgba(52, 211, 153, 0.2); color: var(--text-primary); font-weight: 700; }
+  .quiz-opt.wrong { border-color: var(--accent-danger); background: rgba(244, 63, 94, 0.2); }
+  .quiz-exp { font-size: 10px; color: var(--text-secondary); margin-top: 5px; padding: 5px 7px; border-radius: 5px; background: rgba(56, 189, 248, 0.08); border-left: 2px solid var(--accent); }
+
+  .vault-cat { font-size: 10px; font-weight: 800; color: var(--accent); text-transform: uppercase; margin: 7px 0 4px; letter-spacing: 0.05em; }
+  .vault-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 5px; margin-bottom: 3px; font-size: 10.5px; }
+  .vault-sym { color: var(--text-secondary); }
+  .vault-num { font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-align: right; }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: var(--bg-card); border: 1px solid var(--accent); color: var(--text-primary);
+    padding: 8px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 960px) {
+    .workspace { flex-direction: column; }
+    .stage-wrap { flex: 1.05; }
+    .sidebar { width: 100%; max-width: 100%; flex: 0.95; border-left: none; border-top: 1px solid var(--border); }
+    .brand-sub { display: none; }
+  }
+
+  @media print {
+    body, html { overflow: visible; height: auto; background: #fff !important; color: #000 !important; }
+    .topbar, .hud-bottom-left, .hud-bottom-right, .btn, .icon-btn, input[type="range"] { display: none !important; }
+    .workspace { display: block; height: auto; overflow: visible; }
+    .stage-wrap { height: 340px; border: 1px solid #cbd5e1; margin-bottom: 12px; background: #fff !important; }
+    .sidebar { width: 100%; max-width: 100%; border: none; background: #fff !important; }
+    .sidebar-scroll { overflow: visible; padding: 0; }
+    .card, .eq-block, .tele-item, .vault-row { background: #fff !important; color: #000 !important; border-color: #cbd5e1 !important; break-inside: avoid; }
+    .card-title, .tele-k, .vault-sym { color: #334155 !important; }
+    .tele-v, .eq-math, .vault-num { color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- STREAMLINED 6-TAB TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="12" cy="12" r="2" fill="#fff"/>
+          <line x1="12" y1="12" x2="18" y2="6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">CircleLab Ultimate</div>
+        <span class="brand-sub">LetUsSimulation.com &bull; Theoretical &amp; Engineering Studio</span>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="explorer">1. Euclidean &amp; Loci</button>
+      <button class="mode-tab" data-mode="tangency">2. Tangency &amp; Systems</button>
+      <button class="mode-tab" data-mode="general">3. General &amp; Cycloids</button>
+      <button class="mode-tab" data-mode="drawing">4. CAD &amp; Constructions</button>
+      <button class="mode-tab" data-mode="physics">5. Physics &amp; Gears</button>
+      <button class="mode-tab" data-mode="mastery">6. 3D, Vault &amp; Mastery <span class="mission-pill" id="missionPill">0/12</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnResetTop" title="Reset View (R)">Reset</button>
+      <button class="icon-btn active" id="btnAudio" title="Toggle Audio">Sound</button>
+      <button class="icon-btn" id="btnTheme" title="Toggle Theme">Dark</button>
+      <button class="icon-btn" id="btnExportPng" title="Download PNG">PNG</button>
+      <button class="icon-btn" id="btnExportCsv" title="Download 120-pt CSV">CSV</button>
+      <button class="icon-btn" id="btnPrint" title="Print Formula & Study Sheet">Print</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="labCanvas"></canvas>
+      <div class="hud-top-left"><div class="hud-badge" id="hudPrimary"></div></div>
+      <div class="hud-bottom-left">
+        <button class="canvas-ctrl" id="btnZoomIn">+</button>
+        <button class="canvas-ctrl" id="btnZoomOut">&minus;</button>
+        <button class="canvas-ctrl active" id="btnGrid">Grid</button>
+        <button class="canvas-ctrl" id="btnSnap">Snap: Off</button>
+        <button class="canvas-ctrl" id="btnPlayPause">&#9654; Play</button>
+      </div>
+      <div class="hud-bottom-right" id="hudCoords">x: 0.00, y: 0.00 | Keys: 1-6, Space, R, G</div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+
+        <!-- TAB 2: TANGENCY, TWO-CIRCLE SYSTEMS & COAXIAL FAMILIES -->
+        <section class="card hidden" id="panelTangency">
+          <div class="card-header">
+            <span class="card-title">Tangency, Systems &amp; Coaxial Families</span>
+            <span class="badge-tag" id="tanBadge">Secant</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-tansub="linePole">Line &amp; Pole/Polar</button>
+            <button class="seg-btn" data-tansub="twoCircles">Two Circles</button>
+            <button class="seg-btn" data-tansub="coaxial">Coaxial &amp; 3-Rad.</button>
+          </div>
+
+          <div id="boxTanLinePole">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Slope m</label><input type="range" id="slLineM" min="-4" max="4" step="0.05" value="0.6"><input type="number" id="numLineM" step="0.05" value="0.6"></div>
+              <div class="param-row"><label class="param-label">Intercept c</label><input type="range" id="slLineC" min="-12" max="12" step="0.05" value="2.5"><input type="number" id="numLineC" step="0.05" value="2.5"></div>
+              <div class="param-row"><label class="param-label">Pole x&#8321;</label><input type="range" id="slPx1" min="-11" max="11" step="0.1" value="6.0"><input type="number" id="numPx1" step="0.1" value="6.0"></div>
+              <div class="param-row"><label class="param-label">Pole y&#8321;</label><input type="range" id="slPy1" min="-11" max="11" step="0.1" value="3.5"><input type="number" id="numPy1" step="0.1" value="3.5"></div>
+            </div>
+            <div class="btn-row" style="margin-top:7px;">
+              <button class="btn primary" id="btnSnapTangent">Snap Line Tangent</button>
+              <button class="btn green" id="btnSnapDirCircle">Snap Pole r&radic;2 (90&deg;)</button>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="linePoleTele"></div>
+          </div>
+
+          <div id="boxTanTwoCircles" class="hidden">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">C2 Center h&#8322;</label><input type="range" id="slTwoH2" min="-10" max="10" step="0.1" value="5.5"><input type="number" id="numTwoH2" step="0.1" value="5.5"></div>
+              <div class="param-row"><label class="param-label">C2 Center k&#8322;</label><input type="range" id="slTwoK2" min="-10" max="10" step="0.1" value="0.0"><input type="number" id="numTwoK2" step="0.1" value="0.0"></div>
+              <div class="param-row"><label class="param-label">C2 Radius r&#8322;</label><input type="range" id="slTwoR2" min="0.5" max="8" step="0.1" value="2.8"><input type="number" id="numTwoR2" step="0.1" value="2.8"></div>
+            </div>
+            <div class="btn-row" style="margin-top:7px;">
+              <button class="btn green" id="btnSnapOrthogonal">Make C1 &perp; C2 (90&deg;)</button>
+              <button class="btn" id="btnSnapExtTan">External Touch</button>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="twoCircleTele"></div>
+          </div>
+
+          <div id="boxTanCoaxial" class="hidden">
+            <div class="preset-grid" style="margin-bottom:6px;">
+              <button class="preset-btn" data-famtype="SL">S + &lambda;L = 0<small>Circle &amp; Line pencil</small></button>
+              <button class="preset-btn" data-famtype="SS">S&#8321; + &lambda;S&#8322; = 0<small>Coaxial + Limiting Pts</small></button>
+              <button class="preset-btn" data-famtype="RAD3" style="grid-column:1/-1;">3-Circle Radical Center &amp; Mutual Orthogonal Circle<small>Concurrent radical axes of C1, C2, C3</small></button>
+            </div>
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Param &lambda;</label><input type="range" id="slLambda" min="-4" max="4" step="0.05" value="0.6"><input type="number" id="numLambda" step="0.05" value="0.6"></div>
+              <div class="param-row"><label class="param-label">C3 Pos k&#8323;</label><input type="range" id="slK3" min="-9" max="9" step="0.1" value="5.0"><input type="number" id="numK3" step="0.1" value="5.0"></div>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="coaxialTele"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: GENERAL EQUATION, POLAR & CYCLOIDS -->
+        <section class="card hidden" id="panelGeneral">
+          <div class="card-header">
+            <span class="card-title">General Equation, Polar &amp; Cycloids</span>
+            <span class="badge-tag" id="genBadge">Real Circle</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-gensub="general">A(x&sup2;+y&sup2;)+2gx+2fy+c=0</button>
+            <button class="seg-btn" data-gensub="polar">Polar Form</button>
+            <button class="seg-btn" data-gensub="cycloid">Cycloids</button>
+          </div>
+
+          <div id="boxGenQuad">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Coeff A</label><input type="range" id="slGA" min="0.5" max="5" step="0.5" value="1"><input type="number" id="numGA" step="0.5" value="1"></div>
+              <div class="param-row"><label class="param-label">Coeff 2g (x)</label><input type="range" id="slG2g" min="-16" max="16" step="0.5" value="-6"><input type="number" id="numG2g" step="0.5" value="-6"></div>
+              <div class="param-row"><label class="param-label">Coeff 2f (y)</label><input type="range" id="slG2f" min="-16" max="16" step="0.5" value="4"><input type="number" id="numG2f" step="0.5" value="4"></div>
+              <div class="param-row"><label class="param-label">Constant c</label><input type="range" id="slGc" min="-36" max="36" step="0.5" value="-3"><input type="number" id="numGc" step="0.5" value="-3"></div>
+            </div>
+            <div class="preset-grid" style="margin-top:7px;">
+              <button class="preset-btn" data-gpreset="real">Real Circle<small>x&sup2;+y&sup2;&minus;6x+4y&minus;3=0 (r=4)</small></button>
+              <button class="preset-btn" data-gpreset="point">Point Circle (r=0)<small>x&sup2;+y&sup2;&minus;4x&minus;6y+13=0</small></button>
+              <button class="preset-btn" data-gpreset="imag">Imaginary (r&sup2;&lt;0)<small>x&sup2;+y&sup2;&minus;2x+2y+11=0</small></button>
+              <button class="preset-btn" data-gpreset="scaled">Scaled A=2<small>2x&sup2;+2y&sup2;&minus;8x&minus;12y&minus;6=0</small></button>
+            </div>
+            <div class="eq-block" style="margin-top:7px;">
+              <div class="eq-name"><span>Completing the Square</span><span id="genDiscVal" class="mono"></span></div>
+              <div class="eq-math" id="genSteps"></div>
+            </div>
+          </div>
+
+          <div id="boxGenPolar" class="hidden">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Offset &alpha;&deg;</label><input type="range" id="slPolAlpha" min="0" max="360" step="5" value="0"><input type="number" id="numPolAlpha" step="5" value="0"></div>
+              <div class="param-row"><label class="param-label">Ray &theta;&deg;</label><input type="range" id="slPolTheta" min="-90" max="90" step="2" value="35"><input type="number" id="numPolTheta" step="2" value="35"></div>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="polarTele"></div>
+          </div>
+
+          <div id="boxGenCycloid" class="hidden">
+            <div class="preset-grid" style="margin-bottom:7px;">
+              <button class="preset-btn" data-cypreset="cycloid">Cycloid<small>Arc=8r, Area=3&pi;r&sup2;</small></button>
+              <button class="preset-btn" data-cypreset="epicycloid">Epicycloid (Cardioid)<small>Rolling outside base circle</small></button>
+              <button class="preset-btn" data-cypreset="hypocycloid">Hypocycloid / Astroid<small>Rolling inside base circle</small></button>
+              <button class="preset-btn" data-cypreset="tusi">Tusi Couple (a = 2b)<small>Exact diameter straight line</small></button>
+            </div>
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Rolling b</label><input type="range" id="slCycR" min="0.5" max="3.5" step="0.1" value="1.25"><input type="number" id="numCycR" step="0.1" value="1.25"></div>
+              <div class="param-row"><label class="param-label">Roll &psi;&deg;</label><input type="range" id="slCycAng" min="0" max="720" step="2" value="240"><input type="number" id="numCycAng" step="2" value="240"></div>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="cycloidTele"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CAD & COMPASS CONSTRUCTIONS -->
+        <section class="card hidden" id="panelDrawing">
+          <div class="card-header">
+            <span class="card-title">CAD &amp; Compass Constructions</span>
+            <span class="badge-tag green" id="edStepTag">100%</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-cadsub="compass">Compass Constructions</button>
+            <button class="seg-btn" data-cadsub="apollonius">Apollonius Triangle Solver</button>
+          </div>
+
+          <div id="boxCadCompass">
+            <div class="preset-grid" style="margin-bottom:7px;">
+              <button class="preset-btn" data-ed="chordCenter">1. Chord Bisector Center<small>2 chords &perp; bisectors</small></button>
+              <button class="preset-btn" data-ed="thalesTan">2. External Tangents<small>Thales semicircle on OP</small></button>
+              <button class="preset-btn" data-ed="triCircles">3. Incircle &amp; Circumcircle<small>Angle &amp; &perp; bisectors</small></button>
+              <button class="preset-btn" data-ed="commonTan">4. Common Ext. Tangents<small>Auxiliary circle (r&#8321;&minus;r&#8322;)</small></button>
+            </div>
+            <div class="param-row">
+              <label class="param-label">Step Progress</label>
+              <input type="range" id="slEdStep" min="0" max="100" step="1" value="100">
+              <input type="number" id="numEdStep" min="0" max="100" step="1" value="100">
+            </div>
+            <div class="btn-row" style="margin-top:7px;">
+              <button class="btn primary" id="btnEdPlay">&#9654; Animate Steps</button>
+              <button class="btn" id="btnEdReset">Restart</button>
+            </div>
+            <div class="eq-block" style="margin-top:7px;">
+              <div class="eq-name"><span>Construction Protocol</span></div>
+              <div class="eq-math" id="edNotes"></div>
+            </div>
+          </div>
+
+          <div id="boxCadApollonius" class="hidden">
+            <p style="font-size:10.5px;color:var(--text-secondary);margin-bottom:6px;">
+              Drag vertices <b>V&#8321;, V&#8322;, V&#8323;</b> on canvas to solve the Circumcircle (<i>R</i>), Incircle (<i>r</i>), and all three Excircles (<i>r&#8336;, r&#7527;, r&#7580;</i>).
+            </p>
+            <div class="telemetry-grid" id="apolloniusTele"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PHYSICS, CAUSTICS & INVOLUTE GEARS -->
+        <section class="card hidden" id="panelPhysics">
+          <div class="card-header">
+            <span class="card-title">Dynamics, Caustics &amp; Involute Gears</span>
+            <span class="badge-tag warn" id="physBadge">Vertical Loop</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-physsub="dynamics">Circular Loop</button>
+            <button class="seg-btn" data-physsub="caustics">Caustics</button>
+            <button class="seg-btn" data-physsub="gears">Involute Gears</button>
+          </div>
+
+          <div id="boxPhysDynamics">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Bottom v&#8320;</label><input type="range" id="slV0" min="4" max="22" step="0.2" value="14.5"><input type="number" id="numV0" step="0.2" value="14.5"></div>
+              <div class="param-row"><label class="param-label">Mass m (kg)</label><input type="range" id="slMass" min="0.5" max="10" step="0.5" value="2.0"><input type="number" id="numMass" step="0.5" value="2.0"></div>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button class="btn primary" id="btnCritLoop">Set Critical Loop Speed v&#8320; = &radic;(5gr)</button>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="dynTele"></div>
+            <div style="margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);"><span>String Tension / Normal T(&theta;)</span><span id="acVal" class="mono"></span></div>
+              <div class="bar-track"><div class="bar-fill" id="acBar" style="background:var(--accent-3);width:50%;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:3px;"><span>Kinetic Energy &frac12;mv&sup2;</span><span id="rkeVal" class="mono"></span></div>
+              <div class="bar-track"><div class="bar-fill" id="rkeBar" style="background:var(--accent-2);width:60%;"></div></div>
+            </div>
+          </div>
+
+          <div id="boxPhysOptics" class="hidden">
+            <div class="preset-grid" style="margin-bottom:6px;">
+              <button class="preset-btn" data-caust="cardioid">Cardioid Caustic<small>Source on rim (&minus;r, 0)</small></button>
+              <button class="preset-btn" data-caust="nephroid">Nephroid Caustic<small>Parallel collimated beam</small></button>
+            </div>
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Ray Count</label><input type="range" id="slRayCount" min="8" max="64" step="2" value="36"><input type="number" id="numRayCount" min="8" max="64" step="2" value="36"></div>
+              <div class="param-row"><label class="param-label">Bounces</label><input type="range" id="slRayBounces" min="1" max="8" step="1" value="2"><input type="number" id="numRayBounces" min="1" max="8" step="1" value="2"></div>
+            </div>
+          </div>
+
+          <div id="boxPhysGears" class="hidden">
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Teeth Z&#8321;=Z&#8322;</label><input type="range" id="slGearZ" min="10" max="24" step="2" value="14"><input type="number" id="numGearZ" step="2" value="14"></div>
+              <div class="param-row"><label class="param-label">Pressure &phi;&deg;</label><input type="range" id="slGearPhi" min="14.5" max="25" step="0.5" value="20"><input type="number" id="numGearPhi" step="0.5" value="20"></div>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button class="btn" data-gphi="14.5">14.5&deg; Standard</button>
+              <button class="btn" data-gphi="20">20&deg; ISO Standard</button>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="gearTele"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: 3D SPHERE, FORMULA VAULT, MISSIONS & DYNAMIC QUIZ -->
+        <section class="card hidden" id="panelMastery">
+          <div class="card-header">
+            <span class="card-title">3D Sphere, Formula Vault &amp; Mastery</span>
+            <span class="badge-tag green" id="masteryBadge">0/12 Missions</span>
+          </div>
+          <div class="seg-control">
+            <button class="seg-btn active" data-msub="sphere">3D Sphere</button>
+            <button class="seg-btn" data-msub="vault">Formula Vault</button>
+            <button class="seg-btn" data-msub="missions">12 Missions</button>
+            <button class="seg-btn" data-msub="quiz">Exam Quiz</button>
+          </div>
+
+          <div id="boxMasSphere">
+            <div class="seg-control">
+              <button class="seg-btn active" data-s3sub="slice">Sphere Plane Slice</button>
+              <button class="seg-btn" data-s3sub="stereo">Stereographic Map</button>
+            </div>
+            <div class="param-grid">
+              <div class="param-row"><label class="param-label">Sphere R</label><input type="range" id="slSphR" min="1.5" max="3.2" step="0.1" value="2.5"><input type="number" id="numSphR" step="0.1" value="2.5"></div>
+              <div class="param-row"><label class="param-label">Plane z&#8320;</label><input type="range" id="slSphZ0" min="-2.4" max="2.4" step="0.05" value="1.2"><input type="number" id="numSphZ0" step="0.05" value="1.2"></div>
+              <div class="param-row"><label class="param-label">Latitude &psi;&deg;</label><input type="range" id="slStereoLat" min="-60" max="75" step="1" value="30"><input type="number" id="numStereoLat" step="1" value="30"></div>
+            </div>
+            <div class="telemetry-grid" style="margin-top:7px;" id="sphereTele"></div>
+          </div>
+
+          <div id="boxMasVault" class="hidden">
+            <div id="formulaVaultList"></div>
+            <button class="btn primary" style="width:100%;margin-top:7px;" id="btnPrintVault">Print Complete Study Sheet</button>
+          </div>
+
+          <div id="boxMasMissions" class="hidden">
+            <div class="bar-track" style="margin-bottom:7px;"><div class="bar-fill" id="missionBar" style="background:var(--accent-3);width:0%;"></div></div>
+            <div id="missionsList"></div>
+          </div>
+
+          <div id="boxMasQuiz" class="hidden">
+            <div class="telemetry-grid" style="margin-bottom:6px;" id="quizStats"></div>
+            <div class="btn-row" style="margin-bottom:7px;">
+              <button class="btn primary" id="btnNewQuiz">Generate New Randomized 15-Q Set</button>
+            </div>
+            <div id="quizContainer"></div>
+          </div>
+        </section>
+
+        <!-- CORE CIRCLE PARAMETERS (ALWAYS ACCESSIBLE) -->
+        <section class="card" id="panelParams">
+          <div class="card-header">
+            <span class="card-title">Core Circle Parameters</span>
+            <span class="badge-tag" id="orientTag">Radius r = 4.0</span>
+          </div>
+          <div class="param-grid">
+            <div class="param-row"><label class="param-label">Radius r</label><input type="range" id="slR" min="0.5" max="12" step="0.1" value="4"><input type="number" id="numR" min="0.5" max="20" step="0.1" value="4"></div>
+            <div class="param-row"><label class="param-label">Center h</label><input type="range" id="slH" min="-10" max="10" step="0.1" value="0"><input type="number" id="numH" min="-20" max="20" step="0.1" value="0"></div>
+            <div class="param-row"><label class="param-label">Center k</label><input type="range" id="slK" min="-10" max="10" step="0.1" value="0"><input type="number" id="numK" min="-20" max="20" step="0.1" value="0"></div>
+            <div class="param-row"><label class="param-label">Point P &theta;&deg;</label><input type="range" id="slTheta" min="0" max="360" step="1" value="40"><input type="number" id="numTheta" min="0" max="360" step="1" value="40"></div>
+            <div class="param-row"><label class="param-label">Point Q &theta;&#8322;&deg;</label><input type="range" id="slTheta2" min="0" max="360" step="1" value="150"><input type="number" id="numTheta2" min="0" max="360" step="1" value="150"></div>
+          </div>
+        </section>
+
+        <!-- TAB 1 OVERLAYS: EUCLIDEAN & LOCI -->
+        <section class="card" id="panelOverlays">
+          <div class="card-header"><span class="card-title">Euclidean &amp; Differential Overlays</span></div>
+          <div class="chip-grid">
+            <div class="chip active" data-overlay="inscribed"><span class="chip-dot" style="background:#38bdf8;"></span>Inscribed &amp; Central &ang;</div>
+            <div class="chip active" data-overlay="tangent"><span class="chip-dot" style="background:#f472b6;"></span>Tangent &amp; Normal (90&deg;)</div>
+            <div class="chip" data-overlay="chords"><span class="chip-dot" style="background:#34d399;"></span>Chords &amp; &perp; Bisector</div>
+            <div class="chip" data-overlay="cyclic"><span class="chip-dot" style="background:#fbbf24;"></span>Ptolemy &amp; Simson Line</div>
+            <div class="chip" data-overlay="ninepoint"><span class="chip-dot" style="background:#a78bfa;"></span>Nine-Point &amp; Euler Line</div>
+            <div class="chip" data-overlay="pedal"><span class="chip-dot" style="background:#fb923c;"></span>Pedal Lima&ccedil;on / Cardioid</div>
+            <div class="chip" data-overlay="involute"><span class="chip-dot" style="background:#2dd4bf;"></span>Circle Involute &amp; &kappa;=1/r</div>
+            <div class="chip" data-overlay="inversion"><span class="chip-dot" style="background:#f43f5e;"></span>Circle Inversion OZ&middot;OZ'</div>
+          </div>
+        </section>
+
+        <!-- HARMONIC WAVE MINI-PLOT -->
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">Harmonic Waves sin(&theta;) &amp; cos(&theta;)</span>
+            <span class="mono" style="font-size:10.5px;color:var(--accent);" id="waveReadout">sin=0.64 | cos=0.77</span>
+          </div>
+          <canvas id="waveCanvas"></canvas>
+        </section>
+
+        <!-- LIVE TELEMETRY -->
+        <section class="card">
+          <div class="card-header"><span class="card-title">Live Circle &amp; Theorem Telemetry</span></div>
+          <div class="telemetry-grid" id="telemetryGrid"></div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. WEB AUDIO SYNTHESIZER
+     ========================================================================= */
+  const SoundEngine = {
+    ctx: null, enabled: true,
+    unlock() {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    },
+    tone(freq, dur = 0.055, type = 'triangle', vol = 0.04) {
+      if (!this.enabled) return;
+      this.unlock(); if (!this.ctx) return;
+      try {
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.01);
+      } catch (_) {}
+    },
+    chord() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 0.38, 'sine', 0.05), i * 60)); }
+  };
+
+  /* =========================================================================
+     2. APPLICATION STATE & MATHEMATICAL EDGE-CASE HELPERS
+     ========================================================================= */
+  const DEG = Math.PI / 180, RAD = 180 / Math.PI, EPS = 1e-6;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
+  const fmt = (v, d = 2) => Number.isFinite(v) ? Number(v).toFixed(d) : '∞';
+
+  const state = {
+    mode: 'explorer', // explorer | tangency | general | drawing | physics | mastery
+    theme: 'dark', showGrid: true, snapStep: 0, playing: false,
+    r: 4.0, h: 0.0, k: 0.0, thetaDeg: 40.0, theta2Deg: 150.0,
+    angA: 215.0, angB: 325.0,
+    pedalPole: { x: -4.0, y: 0.0 },
+    camX: 0, camY: 0, scale: 45,
+    overlays: { inscribed: true, tangent: true, chords: false, cyclic: false, ninepoint: false, pedal: false, involute: false, inversion: false },
+
+    tangency: {
+      sub: 'linePole', m: 0.6, c: 2.5, px1: 6.0, py1: 3.5,
+      h2: 5.5, k2: 0.0, r2: 2.8,
+      famType: 'SL', lambda: 0.6, h3: 1.5, k3: 5.0, r3: 2.4,
+      isTangent: false, onDirCircle: false, isOrthogonal: false
+    },
+    general: { sub: 'general', A: 1, g2: -6, f2: 4, c: -3, polAlpha: 0, polTheta: 35, cycType: 'cycloid', cycR: 1.25, cycAng: 240, computedR: 4 },
+    drawing: {
+      sub: 'compass', method: 'chordCenter', step: 100, animating: false,
+      apPts: [{ x: -3.2, y: -1.8 }, { x: 3.4, y: -1.5 }, { x: 0.4, y: 3.2 }]
+    },
+    physics: {
+      sub: 'dynamics', v0: 14.5, mass: 2.0, angle: -Math.PI / 2,
+      caustType: 'cardioid', rayCount: 36, bounces: 2, rays: [],
+      gearZ: 14, gearPhi: 20, gearRot: 0
+    },
+    mastery: { sub: 'sphere' },
+    sphere3d: { sub: 'slice', R: 2.5, z0: 1.2, stereoLat: 30, yaw: 0.65, pitch: 0.34, isGreatCircle: false },
+    quizQuestions: [], quizAnswers: [],
+    missionsDone: new Array(12).fill(false),
+    pointer: { down: false, dragging: null, hover: null, lastX: 0, lastY: 0 }
+  };
+
+  /* =========================================================================
+     3. CORE MATHEMATICS ENGINE (HARDENED)
+     ========================================================================= */
+  const ptOnCircle = (angDeg, rad = state.r, cx = state.h, cy = state.k) => ({
+    x: cx + rad * Math.cos(angDeg * DEG),
+    y: cy + rad * Math.sin(angDeg * DEG)
+  });
+
+  function footPerpLine(P, A, B) {
+    const dx = B.x - A.x, dy = B.y - A.y, l2 = dx * dx + dy * dy;
+    if (l2 < EPS) return { x: A.x, y: A.y };
+    const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / l2;
+    return { x: A.x + t * dx, y: A.y + t * dy };
+  }
+
+  function computeMetrics() {
+    const r = clamp(state.r, 0.5, 20), d = 2 * r, circ = 2 * Math.PI * r, area = Math.PI * r * r, kappa = 1 / r;
+    const P = ptOnCircle(state.thetaDeg, r), Q = ptOnCircle(state.theta2Deg, r);
+    const A = ptOnCircle(state.angA, r), B = ptOnCircle(state.angB, r);
+
+    const dTheta = ((state.angB - state.angA) % 360 + 360) % 360;
+    const dRad = dTheta * DEG, arcLen = r * dRad, sectorArea = 0.5 * r * r * dRad, segmentArea = 0.5 * r * r * (dRad - Math.sin(dRad));
+    const chordAB = Math.hypot(B.x - A.x, B.y - A.y);
+
+    const vPA = { x: A.x - P.x, y: A.y - P.y }, vPB = { x: B.x - P.x, y: B.y - P.y };
+    const magP = Math.hypot(vPA.x, vPA.y) * Math.hypot(vPB.x, vPB.y);
+    const inscribedDeg = magP > EPS ? Math.acos(clamp((vPA.x * vPB.x + vPA.y * vPB.y) / magP, -1, 1)) * RAD : 90;
+
+    const th = state.thetaDeg * DEG;
+    const nUnit = { x: Math.cos(th), y: Math.sin(th) }, tUnit = { x: -Math.sin(th), y: Math.cos(th) };
+
+    const cycPts = [P, A, B, Q].sort((u, v) => Math.atan2(u.y - state.k, u.x - state.h) - Math.atan2(v.y - state.k, v.x - state.h));
+    const dist = (u, v) => Math.hypot(u.x - v.x, u.y - v.y);
+    const ptolemyLHS = dist(cycPts[0], cycPts[2]) * dist(cycPts[1], cycPts[3]);
+    const ptolemyRHS = dist(cycPts[0], cycPts[1]) * dist(cycPts[2], cycPts[3]) + dist(cycPts[1], cycPts[2]) * dist(cycPts[3], cycPts[0]);
+
+    const simL = footPerpLine(P, A, B), simM = footPerpLine(P, B, Q), simN = footPerpLine(P, Q, A);
+
+    return {
+      r, d, circ, area, kappa, P, Q, A, B, dTheta, dRad, arcLen, sectorArea, segmentArea,
+      chordAB, inscribedDeg, nUnit, tUnit, cycPts, ptolemyLHS, ptolemyRHS, simL, simM, simN
+    };
+  }
+
+  /* =========================================================================
+     4. CANVAS PRIMITIVES, RIGHT-ANGLE MARKERS & COLLISION-FREE PILL LABELS
+     ========================================================================= */
+  const canvas = document.getElementById('labCanvas'), ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const waveCanvas = document.getElementById('waveCanvas'), waveCtx = waveCanvas.getContext('2d');
+  let viewW = 800, viewH = 600, dpr = 1;
+  let placedLabels = [];
+
+  function resizeCanvases() {
+    dpr = window.devicePixelRatio || 1;
+    const rect = stageWrap.getBoundingClientRect();
+    viewW = Math.max(100, rect.width); viewH = Math.max(100, rect.height);
+    canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const wR = waveCanvas.getBoundingClientRect();
+    if (wR.width > 10) {
+      waveCanvas.width = Math.round(wR.width * dpr); waveCanvas.height = Math.round(wR.height * dpr);
+      waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  new ResizeObserver(resizeCanvases).observe(stageWrap);
+  resizeCanvases();
+
+  const worldToScreen = (wx, wy) => ({ x: viewW * 0.5 + (wx - state.camX) * state.scale, y: viewH * 0.5 - (wy - state.camY) * state.scale });
+  const screenToWorld = (sx, sy) => ({ x: state.camX + (sx - viewW * 0.5) / state.scale, y: state.camY - (sy - viewH * 0.5) / state.scale });
+  const snapVal = v => state.snapStep ? Math.round(v / state.snapStep) * state.snapStep : v;
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  function drawGrid(polar = false) {
+    if (!state.showGrid) return;
+    const minor = cssVar('--grid-minor'), major = cssVar('--grid-major'), axis = cssVar('--axis-color'), muted = cssVar('--text-muted');
+    if (polar) {
+      const o = worldToScreen(0, 0);
+      ctx.strokeStyle = major; ctx.lineWidth = 1;
+      for (let r = 1; r <= 18; r++) { ctx.beginPath(); ctx.arc(o.x, o.y, r * state.scale, 0, Math.PI * 2); ctx.stroke(); }
+      for (let a = 0; a < 360; a += 30) {
+        const rad = a * DEG;
+        ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + Math.cos(rad) * 18 * state.scale, o.y - Math.sin(rad) * 18 * state.scale); ctx.stroke();
+      }
+      return;
+    }
+    let step = 1; if (state.scale < 22) step = 2; if (state.scale < 11) step = 5; if (state.scale > 105) step = 0.5;
+    const L = screenToWorld(0, 0).x, R = screenToWorld(viewW, 0).x, T = screenToWorld(0, 0).y, B = screenToWorld(0, viewH).y;
+    const sx0 = Math.floor(L / step) * step, sy0 = Math.floor(B / step) * step;
+    ctx.lineWidth = 1;
+    for (let x = sx0; x <= R + step; x += step) {
+      const sx = worldToScreen(x, 0).x;
+      ctx.strokeStyle = Math.abs(Math.round(x / (step * 5)) * step * 5 - x) < 1e-4 ? major : minor;
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, viewH); ctx.stroke();
+    }
+    for (let y = sy0; y <= T + step; y += step) {
+      const sy = worldToScreen(0, y).y;
+      ctx.strokeStyle = Math.abs(Math.round(y / (step * 5)) * step * 5 - y) < 1e-4 ? major : minor;
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(viewW, sy); ctx.stroke();
+    }
+    const orig = worldToScreen(0, 0);
+    ctx.strokeStyle = axis; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, orig.y); ctx.lineTo(viewW, orig.y); ctx.moveTo(orig.x, 0); ctx.lineTo(orig.x, viewH); ctx.stroke();
+    ctx.fillStyle = muted; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = sx0; x <= R + step; x += step) {
+      if (Math.abs(x) < 1e-4 || (state.scale < 34 && Math.round(x) % 2 !== 0)) continue;
+      ctx.fillText(Number(x.toFixed(1)), worldToScreen(x, 0).x, clamp(orig.y + 4, 4, viewH - 15));
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = sy0; y <= T + step; y += step) {
+      if (Math.abs(y) < 1e-4 || (state.scale < 34 && Math.round(y) % 2 !== 0)) continue;
+      ctx.fillText(Number(y.toFixed(1)), clamp(orig.x - 5, 24, viewW - 6), worldToScreen(0, y).y);
+    }
+  }
+
+  function drawLineW(p1, p2, col, w = 1.5, dash = false) {
+    const s1 = worldToScreen(p1.x, p1.y), s2 = worldToScreen(p2.x, p2.y);
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w;
+    if (dash) ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke(); ctx.restore();
+  }
+
+  function drawCircleW(cx, cy, r, col, w = 2.8, dash = false, fill = null) {
+    if (!Number.isFinite(r) || r <= 0) return;
+    const s = worldToScreen(cx, cy);
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w;
+    if (dash) ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.arc(s.x, s.y, r * state.scale, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.stroke(); ctx.restore();
+  }
+
+  // Crisp 90-degree square right-angle marker at vertex V along unit vectors u1, u2
+  function drawRightAngle(V, u1, u2, col, szPx = 10) {
+    const s = worldToScreen(V.x, V.y);
+    const a1 = { x: u1.x * szPx, y: -u1.y * szPx };
+    const a2 = { x: u2.x * szPx, y: -u2.y * szPx };
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(s.x + a1.x, s.y + a1.y);
+    ctx.lineTo(s.x + a1.x + a2.x, s.y + a1.y + a2.y);
+    ctx.lineTo(s.x + a2.x, s.y + a2.y);
+    ctx.stroke(); ctx.restore();
+  }
+
+  // Collision-free smart pill label
+  function drawPillLabel(sx, sy, text, borderCol) {
+    if (!text) return;
+    ctx.save();
+    ctx.font = '700 10.5px system-ui, sans-serif';
+    const tw = ctx.measureText(text).width + 10, th = 17;
+    const offsets = [[8, -19], [8, 6], [-tw - 8, -19], [-tw - 8, 6], [0, -24], [0, 10]];
+    let bx = sx + 8, by = sy - 19;
+    for (const [ox, oy] of offsets) {
+      const cx = clamp(sx + ox, 4, viewW - tw - 4);
+      const cy = clamp(sy + oy, 4, viewH - th - 4);
+      const hit = placedLabels.some(b => !(cx + tw < b.x || cx > b.x + b.w || cy + th < b.y || cy > b.y + b.h));
+      if (!hit) { bx = cx; by = cy; break; }
+    }
+    placedLabels.push({ x: bx, y: by, w: tw, h: th });
+    ctx.fillStyle = cssVar('--label-bg');
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, tw, th, 4); else ctx.rect(bx, by, tw, th);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = cssVar('--text-primary');
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + 5, by + th * 0.5 + 0.5);
+    ctx.restore();
+  }
+
+  function drawHandle(pt, col, label, hov = false, r = 5.5) {
+    const s = worldToScreen(pt.x, pt.y);
+    ctx.save();
+    if (hov) { ctx.beginPath(); ctx.arc(s.x, s.y, r + 6, 0, Math.PI * 2); ctx.fillStyle = col + '38'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = state.theme === 'dark' ? '#070b14' : '#ffffff'; ctx.stroke();
+    ctx.restore();
+    if (label) drawPillLabel(s.x, s.y, label, col);
+  }
+
+  /* =========================================================================
+     5. TAB 1: EUCLIDEAN & LOCI EXPLORER
+     ========================================================================= */
+  function getExplorerHandles(m) {
+    return {
+      center: { x: state.h, y: state.k },
+      radHandle: { x: state.h + m.r, y: state.k },
+      p: m.P, q: m.Q, a: m.A, b: m.B,
+      pole: state.pedalPole
+    };
+  }
+
+  function renderExplorer(m) {
+    drawGrid();
+    const acc = cssVar('--accent'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3');
+    const warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger'), pink = cssVar('--accent-pink'), org = cssVar('--accent-orange');
+    const H = getExplorerHandles(m), C = H.center, cS = worldToScreen(C.x, C.y);
+
+    drawLineW({ x: C.x - m.r, y: C.y }, { x: C.x + m.r, y: C.y }, 'rgba(148,163,184,0.22)', 1.1, true);
+    drawLineW({ x: C.x, y: C.y - m.r }, { x: C.x, y: C.y + m.r }, 'rgba(148,163,184,0.22)', 1.1, true);
+
+    if (state.overlays.inscribed) {
+      ctx.save(); ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.beginPath(); ctx.moveTo(cS.x, cS.y);
+      ctx.arc(cS.x, cS.y, m.r * state.scale, -state.angB * DEG, -state.angA * DEG);
+      ctx.closePath(); ctx.fill(); ctx.restore();
+      drawLineW(C, m.A, acc + 'aa', 1.6); drawLineW(C, m.B, acc + 'aa', 1.6);
+      drawLineW(m.P, m.A, warn, 1.9); drawLineW(m.P, m.B, warn, 1.9);
+      drawLineW(m.A, m.B, acc3 + '88', 1.4, true);
+
+      // Thales 90° semicircle right-angle marker when ∠APB ≈ 90°
+      if (Math.abs(m.inscribedDeg - 90) < 2.0) {
+        const dPA = Math.hypot(m.A.x - m.P.x, m.A.y - m.P.y) || 1;
+        const dPB = Math.hypot(m.B.x - m.P.x, m.B.y - m.P.y) || 1;
+        drawRightAngle(m.P, { x: (m.A.x - m.P.x) / dPA, y: (m.A.y - m.P.y) / dPA }, { x: (m.B.x - m.P.x) / dPB, y: (m.B.y - m.P.y) / dPB }, warn, 11);
+      }
+    }
+
+    if (state.overlays.chords) {
+      const midAB = { x: 0.5 * (m.A.x + m.B.x), y: 0.5 * (m.A.y + m.B.y) };
+      drawLineW(C, midAB, acc3, 1.6, true);
+      const dCM = Math.hypot(midAB.x - C.x, midAB.y - C.y), dAB = Math.hypot(m.B.x - m.A.x, m.B.y - m.A.y);
+      if (dCM > 0.15 && dAB > 0.15) {
+        drawRightAngle(midAB, { x: (C.x - midAB.x) / dCM, y: (C.y - midAB.y) / dCM }, { x: (m.B.x - m.A.x) / dAB, y: (m.B.y - m.A.y) / dAB }, acc3, 9);
+      }
+      drawHandle(midAB, acc3, 'M (⊥)', false, 4);
+      drawLineW(m.P, m.Q, acc2, 1.8); drawLineW(m.A, m.B, acc3, 1.8);
+    }
+
+    if (state.overlays.cyclic) {
+      ctx.save(); ctx.strokeStyle = warn; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(251,191,36,0.08)';
+      ctx.beginPath(); m.cycPts.forEach((pt, i) => { const s = worldToScreen(pt.x, pt.y); i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y); });
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      drawLineW(m.cycPts[0], m.cycPts[2], warn + '88', 1.2, true);
+      drawLineW(m.cycPts[1], m.cycPts[3], warn + '88', 1.2, true);
+
+      drawLineW(m.A, m.B, acc2 + '77', 1.2); drawLineW(m.B, m.Q, acc2 + '77', 1.2); drawLineW(m.Q, m.A, acc2 + '77', 1.2);
+      drawLineW(m.P, m.simL, dang + '88', 1, true); drawLineW(m.P, m.simM, dang + '88', 1, true); drawLineW(m.P, m.simN, dang + '88', 1, true);
+      const sDir = { x: m.simM.x - m.simL.x, y: m.simM.y - m.simL.y }, sLen = Math.hypot(sDir.x, sDir.y) || 1;
+      drawLineW({ x: m.simL.x - (sDir.x / sLen) * 3, y: m.simL.y - (sDir.y / sLen) * 3 }, { x: m.simM.x + (sDir.x / sLen) * 3, y: m.simM.y + (sDir.y / sLen) * 3 }, acc3, 2);
+      drawHandle(m.simL, acc3, 'L', false, 3.8); drawHandle(m.simM, acc3, 'M', false, 3.8); drawHandle(m.simN, acc3, 'Simson', false, 3.8);
+    }
+
+    if (state.overlays.ninepoint) {
+      const { P: p1, A: p2, B: p3 } = m;
+      const Htri = { x: p1.x + p2.x + p3.x - 2 * C.x, y: p1.y + p2.y + p3.y - 2 * C.y };
+      const Gtri = { x: (p1.x + p2.x + p3.x) / 3, y: (p1.y + p2.y + p3.y) / 3 };
+      const N9 = { x: 0.5 * (C.x + Htri.x), y: 0.5 * (C.y + Htri.y) };
+      drawCircleW(N9.x, N9.y, m.r * 0.5, acc2, 1.8, true);
+      drawLineW(C, Htri, acc2, 1.6);
+      drawHandle(Htri, dang, 'H', false, 4.5); drawHandle(Gtri, acc3, 'G', false, 4.5); drawHandle(N9, acc2, 'N₉', false, 4.5);
+    }
+
+    if (state.overlays.pedal) {
+      const O = state.pedalPole;
+      ctx.save(); ctx.strokeStyle = org; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const ang = (i / 180) * Math.PI * 2;
+        const px = C.x + m.r * Math.cos(ang), py = C.y + m.r * Math.sin(ang);
+        const tx = -Math.sin(ang), ty = Math.cos(ang);
+        const proj = (O.x - px) * tx + (O.y - py) * ty;
+        const s = worldToScreen(px + proj * tx, py + proj * ty);
+        i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y);
+      }
+      ctx.closePath(); ctx.stroke(); ctx.restore();
+      const projCur = (O.x - m.P.x) * m.tUnit.x + (O.y - m.P.y) * m.tUnit.y;
+      const footCur = { x: m.P.x + projCur * m.tUnit.x, y: m.P.y + projCur * m.tUnit.y };
+      drawLineW(O, footCur, org, 1.5, true);
+      drawHandle(footCur, org, 'Foot', false, 4.5);
+      drawHandle(O, org, 'Pole O', state.pointer.hover === 'pole', 6.5);
+    }
+
+    if (state.overlays.involute) {
+      ctx.save(); ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const t = (i / 150) * Math.PI * 1.65;
+        const s = worldToScreen(C.x + m.r * (Math.cos(t) + t * Math.sin(t)), C.y + m.r * (Math.sin(t) - t * Math.cos(t)));
+        i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
+    if (state.overlays.inversion) {
+      const testPt = { x: C.x + m.r * 1.65 * Math.cos(state.theta2Deg * DEG), y: C.y + m.r * 1.65 * Math.sin(state.theta2Deg * DEG) };
+      const dQ = Math.max(EPS, Math.hypot(testPt.x - C.x, testPt.y - C.y)), dInv = (m.r * m.r) / dQ;
+      const invPt = { x: C.x + ((testPt.x - C.x) / dQ) * dInv, y: C.y + ((testPt.y - C.y) / dQ) * dInv };
+      drawLineW(C, testPt, dang + '99', 1.4, true);
+      drawHandle(testPt, dang, 'Z', false, 4.8); drawHandle(invPt, acc3, 'Z′', false, 4.8);
+    }
+
+    drawCircleW(C.x, C.y, m.r, acc, 2.8);
+
+    if (state.overlays.tangent) {
+      const tL = Math.max(m.r * 1.25, 4.0);
+      drawLineW({ x: m.P.x - m.tUnit.x * tL, y: m.P.y - m.tUnit.y * tL }, { x: m.P.x + m.tUnit.x * tL, y: m.P.y + m.tUnit.y * tL }, pink, 1.9);
+      drawLineW(C, { x: m.P.x + m.nUnit.x * 1.5, y: m.P.y + m.nUnit.y * 1.5 }, acc3, 1.5, true);
+      drawRightAngle(m.P, { x: -m.nUnit.x, y: -m.nUnit.y }, m.tUnit, pink, 10);
+    }
+
+    drawHandle(C, '#94a3b8', '(h,k)', state.pointer.hover === 'center', 5);
+    drawHandle(H.radHandle, acc, 'r', state.pointer.hover === 'radHandle', 5.4);
+    drawHandle(m.P, warn, 'P(θ)', state.pointer.hover === 'p', 6.8);
+    drawHandle(m.Q, '#2dd4bf', 'Q(θ₂)', state.pointer.hover === 'q', 5.2);
+    if (state.overlays.inscribed || state.overlays.chords || state.overlays.cyclic || state.overlays.ninepoint) {
+      drawHandle(m.A, acc3, 'A', state.pointer.hover === 'a', 5.4);
+      drawHandle(m.B, acc3, 'B', state.pointer.hover === 'b', 5.4);
+    }
+  }
+
+  /* =========================================================================
+     6. TAB 2: TANGENCY, TWO-CIRCLE SYSTEMS & COAXIAL FAMILIES
+     ========================================================================= */
+  function renderTangency(m) {
+    drawGrid();
+    const acc = cssVar('--accent'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3'), warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger');
+    const r = m.r;
+    drawCircleW(0, 0, r, acc, 2.8);
+
+    if (state.tangency.sub === 'linePole') {
+      const sl = state.tangency.m, ic = state.tangency.c;
+      drawLineW({ x: -16, y: -16 * sl + ic }, { x: 16, y: 16 * sl + ic }, warn, 2.1);
+      const dist = Math.abs(ic) / Math.hypot(1, sl), diff = r - dist;
+      let status = 'Non-Intersecting', badgeCls = 'danger', chordLen = 0;
+      state.tangency.isTangent = false;
+
+      const foot = { x: (-sl * ic) / (1 + sl * sl), y: ic / (1 + sl * sl) };
+      drawLineW({ x: 0, y: 0 }, foot, acc2, 1.4, true);
+
+      if (Math.abs(diff) < 0.06) {
+        status = 'Exact Tangent (d = r)'; badgeCls = 'green'; state.tangency.isTangent = true;
+        drawHandle(foot, acc3, `T(${fmt(foot.x,1)},${fmt(foot.y,1)})`, false, 6.2);
+        const fL = Math.hypot(foot.x, foot.y) || 1;
+        drawRightAngle(foot, { x: -foot.x / fL, y: -foot.y / fL }, { x: 1 / Math.hypot(1, sl), y: sl / Math.hypot(1, sl) }, acc3, 9);
+      } else if (diff > 0) {
+        status = 'Secant (d < r)'; badgeCls = '';
+        chordLen = 2 * Math.sqrt(Math.max(0, r * r - dist * dist));
+        const QA = 1 + sl * sl, QB = 2 * sl * ic, QC = ic * ic - r * r;
+        const sD = Math.sqrt(Math.max(0, QB * QB - 4 * QA * QC));
+        const x1 = (-QB + sD) / (2 * QA), y1 = sl * x1 + ic;
+        const x2 = (-QB - sD) / (2 * QA), y2 = sl * x2 + ic;
+        drawLineW({ x: x1, y: y1 }, { x: x2, y: y2 }, acc3, 3);
+        drawHandle({ x: x1, y: y1 }, acc3, 'A', false, 5); drawHandle({ x: x2, y: y2 }, acc3, 'B', false, 5);
+      }
+
+      // Pole & Polar + Director Circle r√2
+      const x1 = state.tangency.px1, y1 = state.tangency.py1, OP = Math.hypot(x1, y1), S1 = x1 * x1 + y1 * y1 - r * r, dirR = r * Math.SQRT2;
+      drawCircleW(0, 0, dirR, acc2 + '88', 1.4, true);
+      if (OP > EPS) {
+        let pA, pB;
+        if (Math.abs(y1) > Math.abs(x1)) { pA = { x: -15, y: (r * r - x1 * -15) / y1 }; pB = { x: 15, y: (r * r - x1 * 15) / y1 }; }
+        else { pA = { x: (r * r - y1 * -15) / x1, y: -15 }; pB = { x: (r * r - y1 * 15) / x1, y: 15 }; }
+        drawLineW(pA, pB, acc2, 1.6, true);
+      }
+      let gammaDeg = 0; state.tangency.onDirCircle = false;
+      if (S1 > 0.02) {
+        const alpha = Math.atan2(y1, x1), beta = Math.acos(clamp(r / OP, -1, 1));
+        const T1 = { x: r * Math.cos(alpha + beta), y: r * Math.sin(alpha + beta) }, T2 = { x: r * Math.cos(alpha - beta), y: r * Math.sin(alpha - beta) };
+        drawLineW({ x: x1, y: y1 }, T1, acc3, 1.8); drawLineW({ x: x1, y: y1 }, T2, acc3, 1.8);
+        gammaDeg = (Math.PI - 2 * beta) * RAD;
+        if (Math.abs(OP - dirR) < 0.22) {
+          state.tangency.onDirCircle = true;
+          const d1 = Math.hypot(T1.x - x1, T1.y - y1) || 1, d2 = Math.hypot(T2.x - x1, T2.y - y1) || 1;
+          drawRightAngle({ x: x1, y: y1 }, { x: (T1.x - x1) / d1, y: (T1.y - y1) / d1 }, { x: (T2.x - x1) / d2, y: (T2.y - y1) / d2 }, warn, 10);
+        }
+      }
+      drawHandle({ x: x1, y: y1 }, warn, 'Pole P', state.pointer.hover === 'tanP', 6.8);
+      const tb = document.getElementById('tanBadge'); tb.textContent = status; tb.className = 'badge-tag ' + badgeCls;
+      document.getElementById('linePoleTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Line Dist d / Radius r</span><span class="tele-v">${fmt(dist, 2)} / ${fmt(r, 2)}</span></div>
+        <div class="tele-item"><span class="tele-k">Pole Tangent Angle γ</span><span class="tele-v">${S1 > 0.02 ? fmt(gammaDeg, 1) + '°' : 'Inside'}</span></div>
+        <div class="tele-item full"><span class="tele-k">Director Circle r√2 = ${fmt(dirR, 3)}</span><span class="tele-v">${chordLen ? `Chord = ${fmt(chordLen, 2)} | ` : ''}OP = ${fmt(OP, 3)}</span></div>
+      `;
+    } else if (state.tangency.sub === 'twoCircles') {
+      const { h2, k2, r2 } = state.tangency;
+      drawCircleW(h2, k2, r2, acc2, 2.6);
+      const d = Math.hypot(h2, k2);
+      const A_r = 2 * h2, B_r = 2 * k2, R_r = h2 * h2 + k2 * k2 + r * r - r2 * r2;
+      if (d > EPS) {
+        if (Math.abs(B_r) > Math.abs(A_r)) drawLineW({ x: -16, y: (R_r - A_r * -16) / B_r }, { x: 16, y: (R_r - A_r * 16) / B_r }, dang, 1.8, true);
+        else drawLineW({ x: (R_r - B_r * -16) / A_r, y: -16 }, { x: (R_r - B_r * 16) / A_r, y: 16 }, dang, 1.8, true);
+      }
+      const baseA = Math.atan2(k2, h2);
+      if (d > Math.abs(r - r2) + 0.05) {
+        const phi = Math.acos(clamp((r - r2) / d, -1, 1));
+        [1, -1].forEach(sgn => { const a = baseA + sgn * phi; drawLineW({ x: r * Math.cos(a), y: r * Math.sin(a) }, { x: h2 + r2 * Math.cos(a), y: k2 + r2 * Math.sin(a) }, acc3, 1.7); });
+      }
+      if (d > r + r2 + 0.05) {
+        const phiT = Math.acos(clamp((r + r2) / d, -1, 1));
+        [1, -1].forEach(sgn => { const a = baseA + sgn * phiT; drawLineW({ x: r * Math.cos(a), y: r * Math.sin(a) }, { x: h2 - r2 * Math.cos(a), y: k2 - r2 * Math.sin(a) }, warn, 1.6, true); });
+      }
+      let rel = 'Intersecting', cosTh = (d * d - r * r - r2 * r2) / (2 * r * r2);
+      if (d < EPS) rel = 'Concentric (No Rad. Axis)';
+      else if (d > r + r2 + 0.06) rel = 'Separated (4 Tangents)';
+      else if (Math.abs(d - (r + r2)) <= 0.06) rel = 'Externally Tangent (3 Tan.)';
+      else if (Math.abs(d - Math.abs(r - r2)) <= 0.06) rel = 'Internally Tangent (1 Tan.)';
+      else if (d < Math.abs(r - r2) - 0.06) rel = 'Nested (0 Common Tan.)';
+
+      state.tangency.isOrthogonal = Math.abs(d * d - (r * r + r2 * r2)) < 0.35;
+      const interDeg = Math.abs(cosTh) <= 1 ? Math.acos(clamp(cosTh, -1, 1)) * RAD : NaN;
+      drawHandle({ x: h2, y: k2 }, acc2, 'C₂', state.pointer.hover === 'c2', 6.5);
+      document.getElementById('tanBadge').textContent = state.tangency.isOrthogonal ? 'Orthogonal (90°)' : rel;
+      document.getElementById('twoCircleTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Center Dist d</span><span class="tele-v">${fmt(d, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Intersection Angle</span><span class="tele-v">${Number.isFinite(interDeg) ? fmt(interDeg, 1) + '°' : 'N/A'}</span></div>
+        <div class="tele-item full"><span class="tele-k">Configuration</span><span class="tele-v">${rel}</span></div>
+      `;
+    } else {
+      // Coaxial Families & 3-Circle Radical Center
+      const lam = state.tangency.lambda, h2 = state.tangency.h2, r2 = state.tangency.r2;
+      if (state.tangency.famType === 'SL') {
+        const xL = 2.2;
+        drawLineW({ x: xL, y: -12 }, { x: xL, y: 12 }, warn, 2);
+        for (let l = -3; l <= 3; l += 0.75) {
+          const r2F = r * r + l * xL + 0.25 * l * l;
+          if (r2F > 0.02) drawCircleW(-0.5 * l, 0, Math.sqrt(r2F), acc2 + '55', 1.2, true);
+        }
+        const r2Cur = r * r + lam * xL + 0.25 * lam * lam;
+        if (r2Cur > 0.01) drawCircleW(-0.5 * lam, 0, Math.sqrt(r2Cur), acc3, 2.8);
+        document.getElementById('tanBadge').textContent = 'S + λL = 0';
+        document.getElementById('coaxialTele').innerHTML = `
+          <div class="tele-item"><span class="tele-k">Active Center (−λ/2, 0)</span><span class="tele-v">(${fmt(-0.5 * lam, 2)}, 0)</span></div>
+          <div class="tele-item"><span class="tele-k">Active Radius</span><span class="tele-v">${r2Cur > 0.01 ? fmt(Math.sqrt(r2Cur), 3) : 'Imaginary'}</span></div>
+        `;
+      } else if (state.tangency.famType === 'SS') {
+        const hx = Math.abs(h2) < 0.2 ? 5.0 : h2;
+        drawCircleW(hx, 0, r2, acc2, 2.2);
+        const xRad = (hx * hx + r2 * r2 - r * r) / (2 * hx);
+        drawLineW({ x: xRad, y: -12 }, { x: xRad, y: 12 }, dang, 1.8, true);
+        for (const l of [-2.2, -1.4, -0.5, 0.5, 1.4, 2.4]) {
+          if (Math.abs(1 + l) < 0.08) continue;
+          const cx = (l * hx) / (1 + l), cTerm = (-r * r + l * (hx * hx - r2 * r2)) / (1 + l), rad2 = cx * cx - cTerm;
+          if (rad2 > 0.02) drawCircleW(cx, 0, Math.sqrt(rad2), acc2 + '55', 1.2, true);
+        }
+        const den = Math.abs(1 + lam) < 0.08 ? 1.08 : (1 + lam);
+        const cxC = (lam * hx) / den, cTermC = (-r * r + lam * (hx * hx - r2 * r2)) / den, rad2C = cxC * cxC - cTermC;
+        if (rad2C > 0.01) drawCircleW(cxC, 0, Math.sqrt(rad2C), acc3, 2.8);
+        const limDisc = xRad * xRad - r * r;
+        let limTxt = 'None (Intersecting)';
+        if (limDisc >= 0) {
+          const lp1 = xRad + Math.sqrt(limDisc), lp2 = xRad - Math.sqrt(limDisc);
+          drawHandle({ x: lp1, y: 0 }, warn, 'L₁', false, 5); drawHandle({ x: lp2, y: 0 }, warn, 'L₂', false, 5);
+          limTxt = `(${fmt(lp2,2)},0), (${fmt(lp1,2)},0)`;
+        }
+        document.getElementById('tanBadge').textContent = 'Coaxial S₁ + λS₂ = 0';
+        document.getElementById('coaxialTele').innerHTML = `
+          <div class="tele-item"><span class="tele-k">Radical Axis</span><span class="tele-v">x = ${fmt(xRad, 2)}</span></div>
+          <div class="tele-item"><span class="tele-k">Limiting Points</span><span class="tele-v">${limTxt}</span></div>
+        `;
+      } else {
+        const { h3, k3, r3 } = state.tangency;
+        drawCircleW(h2, state.tangency.k2, r2, acc2, 2.3);
+        drawCircleW(h3, k3, r3, warn, 2.3);
+        const A1 = 2 * h2, B1 = 2 * state.tangency.k2, R1 = h2 * h2 + state.tangency.k2 * state.tangency.k2 + r * r - r2 * r2;
+        const A2 = 2 * h3, B2 = 2 * k3, R2 = h3 * h3 + k3 * k3 + r * r - r3 * r3;
+        const det = A1 * B2 - A2 * B1;
+        const drawRad = (A, B, R) => {
+          if (Math.hypot(A, B) < EPS) return;
+          if (Math.abs(B) > Math.abs(A)) drawLineW({ x: -16, y: (R - A * -16) / B }, { x: 16, y: (R - A * 16) / B }, dang, 1.4, true);
+          else drawLineW({ x: (R - B * -16) / A, y: -16 }, { x: (R - B * 16) / A, y: 16 }, dang, 1.4, true);
+        };
+        drawRad(A1, B1, R1); drawRad(A2, B2, R2); drawRad(A2 - A1, B2 - B1, R2 - R1);
+        let rcTxt = 'Collinear Centers';
+        if (Math.abs(det) > 1e-3) {
+          const rx = (R1 * B2 - R2 * B1) / det, ry = (A1 * R2 - A2 * R1) / det, pow = rx * rx + ry * ry - r * r;
+          drawHandle({ x: rx, y: ry }, dang, 'Radical Center', false, 6.5);
+          if (pow > 0.05) drawCircleW(rx, ry, Math.sqrt(pow), acc3, 2, true);
+          rcTxt = `(${fmt(rx, 2)}, ${fmt(ry, 2)})`;
+        }
+        drawHandle({ x: h2, y: state.tangency.k2 }, acc2, 'C₂', false, 5.5);
+        drawHandle({ x: h3, y: k3 }, warn, 'C₃', state.pointer.hover === 'c3', 6);
+        document.getElementById('tanBadge').textContent = '3-Circle Radical Center';
+        document.getElementById('coaxialTele').innerHTML = `<div class="tele-item full"><span class="tele-k">Radical Center (Concurrent Axes)</span><span class="tele-v">${rcTxt}</span></div>`;
+      }
+    }
+  }
+
+  /* =========================================================================
+     7. TAB 3: GENERAL EQUATION, POLAR & CYCLOIDS
+     ========================================================================= */
+  function renderGeneral() {
+    const acc = cssVar('--accent'), warn = cssVar('--accent-warn'), acc3 = cssVar('--accent-3'), acc2 = cssVar('--accent-2');
+    if (state.general.sub === 'general') {
+      drawGrid(false);
+      const { A, g2, f2, c } = state.general;
+      const safeA = Math.abs(A) < 0.1 ? 1 : A;
+      const g = g2 / (2 * safeA), f = f2 / (2 * safeA), cNorm = c / safeA;
+      const disc = g * g + f * f - cNorm;
+      const hC = -g, kC = -f;
+
+      let cls = 'Real Circle', badgeCls = 'green', rad = 0;
+      if (Math.abs(disc) < 1e-4) { cls = 'Point Circle (r = 0)'; badgeCls = 'warn'; rad = 0; }
+      else if (disc < 0) { cls = 'Imaginary Circle (r² < 0)'; badgeCls = 'danger'; rad = 0; }
+      else { rad = Math.sqrt(disc); }
+      state.general.computedR = rad;
+
+      if (rad > 0) drawCircleW(hC, kC, rad, acc, 2.8);
+      drawHandle({ x: hC, y: kC }, warn, `Center (${fmt(hC,1)}, ${fmt(kC,1)})`, false, 6);
+
+      const gb = document.getElementById('genBadge'); gb.textContent = cls; gb.className = 'badge-tag ' + badgeCls;
+      document.getElementById('genDiscVal').textContent = `g²+f²−c = ${fmt(disc, 2)}`;
+      document.getElementById('genSteps').innerHTML =
+        `1. Normalize by A=${fmt(safeA,1)}: x² + y² + ${fmt(2*g,2)}x + ${fmt(2*f,2)}y + ${fmt(cNorm,2)} = 0<br>` +
+        `2. Center (−g, −f) = <b>(${fmt(hC, 2)}, ${fmt(kC, 2)})</b><br>` +
+        `3. Radius r = √(g² + f² − c) = <b>${disc >= 0 ? fmt(rad, 3) : '√(' + fmt(disc,2) + ') [Non-Real]'}</b>`;
+    } else if (state.general.sub === 'polar') {
+      drawGrid(true);
+      const a = state.r, al = state.general.polAlpha * DEG, th = state.general.polTheta * DEG;
+      drawCircleW(a * Math.cos(al), a * Math.sin(al), a, acc, 2.8);
+      const rPol = 2 * a * Math.cos(th - al);
+      const pt = { x: rPol * Math.cos(th), y: rPol * Math.sin(th) };
+      drawLineW({ x: 0, y: 0 }, pt, acc3, 2.2);
+      drawHandle({ x: 0, y: 0 }, warn, 'Pole O', false, 5.5); drawHandle(pt, warn, `r=${fmt(rPol,2)}`, false, 6);
+      document.getElementById('genBadge').textContent = 'Polar Offset Circle';
+      document.getElementById('polarTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">r(θ) = 2a cos(θ−α)</span><span class="tele-v">${fmt(rPol, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Diameter 2a</span><span class="tele-v">${fmt(2 * a, 2)}</span></div>
+      `;
+    } else {
+      drawGrid(false);
+      const R = state.r, rW = clamp(state.general.cycR, 0.2, 5), psi = state.general.cycAng * DEG, type = state.general.cycType;
+      if (type === 'cycloid') {
+        ctx.save(); ctx.strokeStyle = acc; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const t = (i / 200) * Math.PI * 4 - Math.PI * 2;
+          const s = worldToScreen(rW * (t - Math.sin(t)), rW * (1 - Math.cos(t)));
+          i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y);
+        }
+        ctx.stroke(); ctx.restore();
+        const tCur = psi - Math.PI * 2;
+        const wc = { x: rW * tCur, y: rW }, wp = { x: rW * (tCur - Math.sin(tCur)), y: rW * (1 - Math.cos(tCur)) };
+        drawCircleW(wc.x, wc.y, rW, acc2 + 'aa', 1.8, true);
+        drawLineW(wc, wp, warn, 2); drawHandle(wp, warn, 'P', false, 6);
+        document.getElementById('genBadge').textContent = 'Cycloid';
+        document.getElementById('cycloidTele').innerHTML = `<div class="tele-item full"><span class="tele-k">Arch Length = 8b | Arch Area = 3πb²</span><span class="tele-v">L = ${fmt(8*rW,2)} | A = ${fmt(3*Math.PI*rW*rW,2)}</span></div>`;
+      } else {
+        const isEpi = type === 'epicycloid', sgn = isEpi ? 1 : -1;
+        drawCircleW(0, 0, R, 'rgba(148,163,184,0.45)', 1.6, true);
+        ctx.save(); ctx.strokeStyle = acc; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const t = (i / 240) * Math.PI * 4;
+          const x = (R + sgn * rW) * Math.cos(t) - sgn * rW * Math.cos(((R + sgn * rW) / rW) * t);
+          const y = (R + sgn * rW) * Math.sin(t) - rW * Math.sin(((R + sgn * rW) / rW) * t);
+          const s = worldToScreen(x, y); i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y);
+        }
+        ctx.stroke(); ctx.restore();
+        const wc = { x: (R + sgn * rW) * Math.cos(psi), y: (R + sgn * rW) * Math.sin(psi) };
+        const wp = { x: wc.x - sgn * rW * Math.cos(((R + sgn * rW) / rW) * psi), y: wc.y - rW * Math.sin(((R + sgn * rW) / rW) * psi) };
+        drawCircleW(wc.x, wc.y, rW, acc2 + 'aa', 1.8, true);
+        drawLineW(wc, wp, warn, 2); drawHandle(wp, warn, 'P', false, 6);
+        const isTusi = !isEpi && Math.abs(R - 2 * rW) < 0.08;
+        document.getElementById('genBadge').textContent = isTusi ? 'Tusi Couple (a=2b)' : (isEpi ? 'Epicycloid' : 'Hypocycloid');
+        document.getElementById('cycloidTele').innerHTML = `<div class="tele-item full"><span class="tele-k">Ratio a / b</span><span class="tele-v">${fmt(R / rW, 2)}${isTusi ? ' (Exact Straight-Line Motion!)' : ''}</span></div>`;
+      }
+    }
+  }
+
+  /* =========================================================================
+     8. TAB 4: CAD & COMPASS CONSTRUCTIONS + APOLLONIUS SOLVER
+     ========================================================================= */
+  function renderDrawing(m, dt) {
+    drawGrid();
+    const acc = cssVar('--accent'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3'), warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger');
+
+    if (state.drawing.sub === 'apollonius') {
+      const [P1, P2, P3] = state.drawing.apPts;
+      const extLine = (A, B) => {
+        const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1;
+        drawLineW({ x: A.x - (dx / L) * 14, y: A.y - (dy / L) * 14 }, { x: B.x + (dx / L) * 14, y: B.y + (dy / L) * 14 }, 'rgba(148,163,184,0.3)', 1.1, true);
+      };
+      extLine(P1, P2); extLine(P2, P3); extLine(P3, P1);
+      drawLineW(P1, P2, acc, 2.2); drawLineW(P2, P3, acc, 2.2); drawLineW(P3, P1, acc, 2.2);
+
+      const a = Math.hypot(P2.x - P3.x, P2.y - P3.y), b = Math.hypot(P3.x - P1.x, P3.y - P1.y), c = Math.hypot(P1.x - P2.x, P1.y - P2.y);
+      const s = 0.5 * (a + b + c);
+      const area = Math.sqrt(Math.max(0, s * (s - a) * (s - b) * (s - c)));
+
+      if (area < 0.08) {
+        drawHandle(P1, dang, 'V₁', state.pointer.hover === 'ap0', 6.5);
+        drawHandle(P2, dang, 'V₂', state.pointer.hover === 'ap1', 6.5);
+        drawHandle(P3, dang, 'V₃', state.pointer.hover === 'ap2', 6.5);
+        document.getElementById('apolloniusTele').innerHTML = `<div class="tele-item full"><span class="tele-k">Edge-Case Guard</span><span class="tele-v" style="color:var(--accent-danger);">Vertices Collinear (Area ≈ 0)</span></div>`;
+        return;
+      }
+
+      const R = (a * b * c) / (4 * area);
+      const rIn = area / s, ra = area / Math.max(0.05, s - a), rb = area / Math.max(0.05, s - b), rc = area / Math.max(0.05, s - c);
+      const I = { x: (a * P1.x + b * P2.x + c * P3.x) / (a + b + c), y: (a * P1.y + b * P2.y + c * P3.y) / (a + b + c) };
+      const Ia = { x: (-a * P1.x + b * P2.x + c * P3.x) / (-a + b + c), y: (-a * P1.y + b * P2.y + c * P3.y) / (-a + b + c) };
+      const Ib = { x: (a * P1.x - b * P2.x + c * P3.x) / (a - b + c), y: (a * P1.y - b * P2.y + c * P3.y) / (a - b + c) };
+      const Ic = { x: (a * P1.x + b * P2.x - c * P3.x) / (a + b - c), y: (a * P1.y + b * P2.y - c * P3.y) / (a + b - c) };
+
+      drawCircleW(I.x, I.y, rIn, acc3, 2.4);
+      drawCircleW(Ia.x, Ia.y, ra, acc2 + '88', 1.4, true);
+      drawCircleW(Ib.x, Ib.y, rb, acc2 + '88', 1.4, true);
+      drawCircleW(Ic.x, Ic.y, rc, acc2 + '88', 1.4, true);
+
+      drawHandle(I, acc3, 'I', false, 5);
+      drawHandle(Ia, acc2, 'Iₐ', false, 4.5); drawHandle(Ib, acc2, 'I_b', false, 4.5); drawHandle(Ic, acc2, 'I_c', false, 4.5);
+      drawHandle(P1, warn, 'V₁', state.pointer.hover === 'ap0', 6.5);
+      drawHandle(P2, warn, 'V₂', state.pointer.hover === 'ap1', 6.5);
+      drawHandle(P3, warn, 'V₃', state.pointer.hover === 'ap2', 6.5);
+
+      document.getElementById('apolloniusTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Inradius r = Δ/s</span><span class="tele-v">${fmt(rIn, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Circumradius R</span><span class="tele-v">${fmt(R, 3)}</span></div>
+        <div class="tele-item full"><span class="tele-k">Exradii (rₐ, r_b, r_c)</span><span class="tele-v">${fmt(ra, 2)}, ${fmt(rb, 2)}, ${fmt(rc, 2)}</span></div>
+      `;
+      return;
+    }
+
+    if (state.drawing.animating) {
+      state.drawing.step = Math.min(100, state.drawing.step + dt * 22);
+      document.getElementById('slEdStep').value = Math.round(state.drawing.step);
+      document.getElementById('numEdStep').value = Math.round(state.drawing.step);
+      if (state.drawing.step >= 100) state.drawing.animating = false;
+    }
+    const step = state.drawing.step / 100;
+    document.getElementById('edStepTag').textContent = `${Math.round(state.drawing.step)}%`;
+
+    const method = state.drawing.method;
+    if (method === 'chordCenter') {
+      const r = m.r;
+      drawCircleW(0, 0, r, acc, 2.5);
+      const A = ptOnCircle(145, r, 0, 0), B = ptOnCircle(225, r, 0, 0), C = ptOnCircle(35, r, 0, 0);
+      if (step > 0.15) { drawLineW(A, B, warn, 1.8); drawLineW(B, C, warn, 1.8); }
+      if (step > 0.4) {
+        // Compass construction arcs around A, B, C
+        drawCircleW(A.x, A.y, r * 0.85, acc2 + '55', 1.1, true);
+        drawCircleW(B.x, B.y, r * 0.85, acc2 + '55', 1.1, true);
+        drawCircleW(C.x, C.y, r * 0.85, acc2 + '55', 1.1, true);
+      }
+      if (step > 0.7) {
+        const m1 = { x: 0.5 * (A.x + B.x), y: 0.5 * (A.y + B.y) }, m2 = { x: 0.5 * (B.x + C.x), y: 0.5 * (B.y + C.y) };
+        drawLineW(m1, { x: 0, y: 0 }, acc3, 1.8, true); drawLineW(m2, { x: 0, y: 0 }, acc3, 1.8, true);
+        drawHandle({ x: 0, y: 0 }, dang, 'Center O', false, 6);
+      }
+      document.getElementById('edNotes').textContent = 'Chord Bisector Center: Construct perpendicular bisectors of two non-parallel chords AB & BC; their intersection locates exact center O.';
+    } else if (method === 'thalesTan') {
+      const r = m.r, P = { x: r * 2.1, y: 1.5 };
+      drawCircleW(0, 0, r, acc, 2.6);
+      drawHandle({ x: 0, y: 0 }, '#94a3b8', 'O', false, 5); drawHandle(P, warn, 'P', false, 6);
+      const M = { x: 0.5 * P.x, y: 0.5 * P.y }, rTh = 0.5 * Math.hypot(P.x, P.y);
+      if (step > 0.25) { drawLineW({ x: 0, y: 0 }, P, 'rgba(148,163,184,0.5)', 1.4, true); drawHandle(M, acc2, 'M', false, 4.5); }
+      if (step > 0.55) drawCircleW(M.x, M.y, rTh, acc2 + 'aa', 1.6, true);
+      if (step > 0.8) {
+        const alpha = Math.atan2(P.y, P.x), beta = Math.acos(r / Math.hypot(P.x, P.y));
+        const T1 = { x: r * Math.cos(alpha + beta), y: r * Math.sin(alpha + beta) }, T2 = { x: r * Math.cos(alpha - beta), y: r * Math.sin(alpha - beta) };
+        drawLineW(P, T1, acc3, 2.2); drawLineW(P, T2, acc3, 2.2);
+        drawHandle(T1, acc3, 'T₁', false, 5.5); drawHandle(T2, acc3, 'T₂', false, 5.5);
+      }
+      document.getElementById('edNotes').textContent = 'External Point Tangents: Bisect OP at M, draw Thales circle of radius OM to locate tangency points T₁, T₂ (∠OT₁P = 90°).';
+    } else if (method === 'triCircles') {
+      const A = { x: -3.5, y: -1.8 }, B = { x: 3.8, y: -1.5 }, C = { x: 0.5, y: 3.4 };
+      drawLineW(A, B, acc, 2); drawLineW(B, C, acc, 2); drawLineW(C, A, acc, 2);
+      const a = Math.hypot(B.x - C.x, B.y - C.y), b = Math.hypot(C.x - A.x, C.y - A.y), c = Math.hypot(A.x - B.x, A.y - B.y);
+      const s = 0.5 * (a + b + c), area = Math.sqrt(s * (s - a) * (s - b) * (s - c));
+      const I = { x: (a * A.x + b * B.x + c * C.x) / (a + b + c), y: (a * A.y + b * B.y + c * C.y) / (a + b + c) }, rIn = area / s;
+      const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+      const O = { x: ((A.x*A.x+A.y*A.y)*(B.y-C.y) + (B.x*B.x+B.y*B.y)*(C.y-A.y) + (C.x*C.x+C.y*C.y)*(A.y-B.y)) / d, y: ((A.x*A.x+A.y*A.y)*(C.x-B.x) + (B.x*B.x+B.y*B.y)*(A.x-C.x) + (C.x*C.x+C.y*C.y)*(B.x-A.x)) / d };
+      if (step > 0.35) { drawCircleW(I.x, I.y, rIn, acc3, 2.2); drawHandle(I, acc3, 'Incenter I', false, 5); }
+      if (step > 0.7) { drawCircleW(O.x, O.y, Math.hypot(A.x - O.x, A.y - O.y), acc2, 2, true); drawHandle(O, acc2, 'Circumcenter O', false, 5); }
+      document.getElementById('edNotes').textContent = 'Triangle Incircle & Circumcircle: Angle bisectors meet at Incenter I; perpendicular side bisectors meet at Circumcenter O.';
+    } else {
+      const r1 = 3.8, r2 = 1.6, c2 = { x: 6.5, y: 0 };
+      drawCircleW(0, 0, r1, acc, 2.5); drawCircleW(c2.x, 0, r2, acc2, 2.5);
+      if (step > 0.3) drawCircleW(0, 0, r1 - r2, warn + '99', 1.6, true);
+      if (step > 0.65) {
+        const phi = Math.acos((r1 - r2) / c2.x);
+        [1, -1].forEach(sgn => { const a = sgn * phi; drawLineW({ x: r1 * Math.cos(a), y: r1 * Math.sin(a) }, { x: c2.x + r2 * Math.cos(a), y: r2 * Math.sin(a) }, acc3, 2); });
+      }
+      document.getElementById('edNotes').textContent = 'Common External Tangents: Construct tangents from C₂ to auxiliary circle of radius (r₁ − r₂) and shift parallel outward.';
+    }
+  }
+
+  /* =========================================================================
+     9. TAB 5: CIRCULAR LOOP DYNAMICS, CAUSTICS & INVOLUTE GEARS
+     ========================================================================= */
+  function fireCircleRays() {
+    const r = state.r, rays = [], N = state.physics.rayCount;
+    if (state.physics.caustType === 'cardioid') {
+      const ox = -r + 0.02, oy = 0;
+      for (let i = 1; i < N; i++) {
+        const ang = -Math.PI * 0.48 + (i / N) * Math.PI * 0.96;
+        rays.push(traceCircleRay(ox, oy, Math.cos(ang), Math.sin(ang), r, state.physics.bounces, (i * 360) / N));
+      }
+    } else {
+      for (let i = 1; i < N; i++) {
+        const y = -r * 0.96 + (i / N) * (2 * r * 0.96);
+        const x = -Math.sqrt(Math.max(0.01, r * r - y * y));
+        rays.push(traceCircleRay(x, y, 1, 0, r, state.physics.bounces, (i * 360) / N));
+      }
+    }
+    state.physics.rays = rays;
+  }
+
+  function traceCircleRay(ox, oy, dx, dy, r, bounces, hue) {
+    const pts = [{ x: ox, y: oy }]; let cx = ox, cy = oy;
+    for (let k = 0; k <= bounces; k++) {
+      const b = 2 * (cx * dx + cy * dy), c = cx * cx + cy * cy - r * r;
+      const disc = b * b - 4 * c; if (disc < 0) break;
+      let t = (-b + Math.sqrt(disc)) * 0.5; if (t < 1e-4) t = (-b - Math.sqrt(disc)) * 0.5; if (t < 1e-4) break;
+      const nx = cx + t * dx, ny = cy + t * dy; pts.push({ x: nx, y: ny });
+      const normX = -nx / r, normY = -ny / r, dot = dx * normX + dy * normY;
+      dx -= 2 * dot * normX; dy -= 2 * dot * normY; cx = nx; cy = ny;
+    }
+    return { pts, hue };
+  }
+
+  function renderPhysics(m, dt) {
+    drawGrid();
+    const acc = cssVar('--accent'), warn = cssVar('--accent-warn'), dang = cssVar('--accent-danger'), acc3 = cssVar('--accent-3'), acc2 = cssVar('--accent-2');
+    if (state.physics.sub === 'dynamics') {
+      const g = 9.81, r = m.r, v0 = state.physics.v0, mass = state.physics.mass;
+      drawCircleW(0, 0, r, acc + '99', 2.4);
+      const hCur = r * (1 + Math.sin(state.physics.angle));
+      const v2 = v0 * v0 - 2 * g * hCur;
+      const vCur = v2 > 0 ? Math.sqrt(v2) : 0;
+      if (state.playing) {
+        const omega = (vCur > 0.25 ? vCur : 1.0) / r;
+        state.physics.angle = (state.physics.angle + omega * dt) % (Math.PI * 2);
+      }
+      const th = state.physics.angle, P = { x: r * Math.cos(th), y: r * Math.sin(th) };
+      const ac = (vCur * vCur) / r;
+      const Tforce = mass * ac - mass * g * Math.sin(th);
+      const ke = 0.5 * mass * vCur * vCur;
+
+      drawLineW({ x: 0, y: 0 }, P, Tforce >= 0 ? 'rgba(148,163,184,0.65)' : dang, 2);
+      const vScale = clamp(vCur * 0.22, 0.4, 3.6);
+      drawLineW(P, { x: P.x - Math.sin(th) * vScale, y: P.y + Math.cos(th) * vScale }, acc3, 2.5);
+      drawHandle({ x: 0, y: 0 }, '#94a3b8', 'Pivot O', false, 5.5);
+      drawHandle(P, Tforce >= 0 ? warn : dang, Tforce >= 0 ? `v=${fmt(vCur,1)}` : 'Slack!', false, 7);
+
+      const vCritBot = Math.sqrt(5 * g * r);
+      document.getElementById('dynTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Speed v / Centripetal a_c</span><span class="tele-v">${fmt(vCur, 1)} / ${fmt(ac, 1)}</span></div>
+        <div class="tele-item"><span class="tele-k">Crit. Loop v₀ = √(5gr)</span><span class="tele-v">${fmt(vCritBot, 2)} m/s</span></div>
+      `;
+      document.getElementById('acVal').textContent = `${fmt(Tforce, 1)} N`;
+      document.getElementById('rkeVal').textContent = `${fmt(ke, 1)} J`;
+      document.getElementById('acBar').style.width = `${clamp((Math.max(0, Tforce) / (6 * mass * g)) * 100, 4, 100)}%`;
+      document.getElementById('rkeBar').style.width = `${clamp((ke / (0.5 * mass * 22 * 22)) * 100, 4, 100)}%`;
+    } else if (state.physics.sub === 'caustics') {
+      drawCircleW(0, 0, m.r, acc, 3);
+      state.physics.rays.forEach(ray => {
+        ctx.save(); ctx.strokeStyle = `hsla(${ray.hue}, 90%, 62%, 0.48)`; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ray.pts.forEach((pt, i) => { const s = worldToScreen(pt.x, pt.y); i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y); });
+        ctx.stroke(); ctx.restore();
+      });
+    } else {
+      const Z = state.physics.gearZ, phi = state.physics.gearPhi * DEG;
+      const rPitch = m.r, rBase = rPitch * Math.cos(phi), mod = (2 * rPitch) / Z;
+      const rAdd = rPitch + mod, rDed = Math.max(0.4, rPitch - 1.25 * mod);
+      if (state.playing) state.physics.gearRot += dt * 0.5;
+
+      const c1 = { x: -rPitch, y: 0 }, c2 = { x: rPitch, y: 0 };
+      drawCircleW(c1.x, 0, rPitch, acc, 1.5, true); drawCircleW(c2.x, 0, rPitch, acc2, 1.5, true);
+      drawCircleW(c1.x, 0, rBase, warn + '99', 1.3, true); drawCircleW(c2.x, 0, rBase, warn + '99', 1.3, true);
+
+      const loaL = rPitch * 0.9;
+      drawLineW({ x: -loaL * Math.sin(phi), y: loaL * Math.cos(phi) }, { x: loaL * Math.sin(phi), y: -loaL * Math.cos(phi) }, dang, 2);
+
+      const drawGear = (cx, dir, rot) => {
+        ctx.save(); ctx.strokeStyle = dir > 0 ? acc : acc2; ctx.lineWidth = 1.8; ctx.beginPath();
+        const stepA = (Math.PI * 2) / Z;
+        for (let k = 0; k < Z; k++) {
+          const baseA = rot + k * stepA;
+          const pRoot = { x: cx + rDed * Math.cos(baseA - stepA * 0.22), y: rDed * Math.sin(baseA - stepA * 0.22) };
+          const pTip1 = { x: cx + rAdd * Math.cos(baseA - stepA * 0.09), y: rAdd * Math.sin(baseA - stepA * 0.09) };
+          const pTip2 = { x: cx + rAdd * Math.cos(baseA + stepA * 0.09), y: rAdd * Math.sin(baseA + stepA * 0.09) };
+          const pRoot2 = { x: cx + rDed * Math.cos(baseA + stepA * 0.22), y: rDed * Math.sin(baseA + stepA * 0.22) };
+          [pRoot, pTip1, pTip2, pRoot2].forEach((pt, idx) => { const s = worldToScreen(pt.x, pt.y); k === 0 && idx === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y); });
+        }
+        ctx.closePath(); ctx.stroke(); ctx.restore();
+      };
+      drawGear(c1.x, 1, state.physics.gearRot);
+      drawGear(c2.x, -1, -state.physics.gearRot + Math.PI / Z);
+      drawHandle({ x: 0, y: 0 }, acc3, 'Pitch Point P', false, 5.5);
+
+      document.getElementById('gearTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Base Radius r_b = r cos φ</span><span class="tele-v">${fmt(rBase, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Addendum / Dedendum</span><span class="tele-v">${fmt(rAdd, 2)} / ${fmt(rDed, 2)}</span></div>
+      `;
+    }
+  }
+
+  /* =========================================================================
+     10. TAB 6: 3D SPHERE SLICER & STEREOGRAPHIC PROJECTION
+     ========================================================================= */
+  function proj3D(x, y, z) {
+    const cy = Math.cos(state.sphere3d.yaw), sy = Math.sin(state.sphere3d.yaw), cp = Math.cos(state.sphere3d.pitch), sp = Math.sin(state.sphere3d.pitch);
+    const x1 = x * cy - y * sy, y1 = x * sy + y * cy, y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
+    const persp = 9.5 / (13.5 + y2), unit = Math.min(viewW, viewH) * 0.16;
+    return { x: viewW * 0.5 + x1 * unit * persp, y: viewH * 0.5 - z2 * unit * persp };
+  }
+
+  function renderSphere3D() {
+    const R = state.sphere3d.R, z0 = state.sphere3d.z0;
+    const acc = cssVar('--accent'), warn = cssVar('--accent-warn'), acc2 = cssVar('--accent-2'), acc3 = cssVar('--accent-3');
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
+    for (let lat = -75; lat <= 75; lat += 15) {
+      const rL = R * Math.cos(lat * DEG), zL = R * Math.sin(lat * DEG);
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) { const th = (i / 72) * Math.PI * 2, p = proj3D(rL * Math.cos(th), rL * Math.sin(th), zL); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+      ctx.stroke();
+    }
+    for (let lon = 0; lon < 180; lon += 30) {
+      const lR = lon * DEG;
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) { const th = (i / 72) * Math.PI * 2, p = proj3D(R * Math.cos(th) * Math.cos(lR), R * Math.cos(th) * Math.sin(lR), R * Math.sin(th)); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+      ctx.stroke();
+    }
+    if (state.sphere3d.sub === 'slice') {
+      const ps = R * 1.25, pc = [proj3D(-ps, -ps, z0), proj3D(ps, -ps, z0), proj3D(ps, ps, z0), proj3D(-ps, ps, z0)];
+      ctx.save(); ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.strokeStyle = acc + '88'; ctx.beginPath();
+      pc.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      const rSlice = Math.abs(z0) <= R ? Math.sqrt(Math.max(0, R * R - z0 * z0)) : 0;
+      state.sphere3d.isGreatCircle = Math.abs(z0) < 0.08;
+      if (rSlice > 0) {
+        ctx.save(); ctx.strokeStyle = warn; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 90; i++) { const th = (i / 90) * Math.PI * 2, p = proj3D(rSlice * Math.cos(th), rSlice * Math.sin(th), z0); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+        ctx.closePath(); ctx.stroke(); ctx.restore();
+      }
+      const capArea = Math.abs(z0) <= R ? 2 * Math.PI * R * (R - Math.abs(z0)) : 0;
+      document.getElementById('sphereTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Slice Radius √(R²−z₀²)</span><span class="tele-v">${fmt(rSlice, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Cap Area 2πRh</span><span class="tele-v">${fmt(capArea, 3)}</span></div>
+      `;
+    } else {
+      const N = proj3D(0, 0, R), lat = state.sphere3d.stereoLat * DEG, rSph = R * Math.cos(lat), zSph = R * Math.sin(lat);
+      const rProj = (R * rSph) / Math.max(0.05, R - zSph);
+      ctx.save(); ctx.strokeStyle = acc3; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let i = 0; i <= 72; i++) { const th = (i / 72) * Math.PI * 2, p = proj3D(rSph * Math.cos(th), rSph * Math.sin(th), zSph); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+      ctx.stroke(); ctx.strokeStyle = warn; ctx.beginPath();
+      for (let i = 0; i <= 72; i++) { const th = (i / 72) * Math.PI * 2, p = proj3D(rProj * Math.cos(th), rProj * Math.sin(th), 0); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+      ctx.stroke(); ctx.restore();
+      const pRayEnd = proj3D(rProj, 0, 0);
+      ctx.save(); ctx.strokeStyle = acc2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(N.x, N.y); ctx.lineTo(pRayEnd.x, pRayEnd.y); ctx.stroke(); ctx.restore();
+      document.getElementById('sphereTele').innerHTML = `
+        <div class="tele-item"><span class="tele-k">Sphere Circle Radius</span><span class="tele-v">${fmt(rSph, 3)}</span></div>
+        <div class="tele-item"><span class="tele-k">Projected Plane Radius</span><span class="tele-v">${fmt(rProj, 3)}</span></div>
+      `;
+    }
+  }
+
+  /* =========================================================================
+     11. DYNAMIC RANDOMIZED 15-QUESTION EXAM QUIZ GENERATOR
+     ========================================================================= */
+  const randInt = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1)) + lo;
+  function shuffleOpts(correctStr, distractors) {
+    const arr = [{ txt: correctStr, ok: true }, ...distractors.map(d => ({ txt: d, ok: false }))];
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return { opts: arr.map(a => a.txt), ans: arr.findIndex(a => a.ok) };
+  }
+
+  function buildDynamicQuiz() {
+    const r1 = randInt(3, 9), g1 = randInt(2, 6), f1 = randInt(2, 6), rad1 = randInt(3, 7), c1 = g1 * g1 + f1 * f1 - rad1 * rad1;
+    const m2 = randInt(1, 4), r2 = randInt(2, 6);
+    const z3 = randInt(12, 24), r3 = randInt(4, 10);
+    const r4 = randInt(2, 8);
+    const r5 = randInt(2, 7);
+
+    const raw = [
+      { cat: 'Director Circle', q: `1. Find the radius of the Director Circle (locus of perpendicular tangents) of x² + y² = ${r1 * r1}.`, ...shuffleOpts(`${r1}√2`, [`${r1}`, `${2 * r1}`, `${r1}/√2`]), exp: `Two perpendicular tangents intersect at distance √(r² + r²) = r√2 = ${r1}√2.` },
+      { cat: 'General Form', q: `2. Find the center and radius of x² + y² − ${2 * g1}x + ${2 * f1}y + (${c1}) = 0.`, ...shuffleOpts(`(${g1}, −${f1}), r = ${rad1}`, [`(−${g1}, ${f1}), r = ${rad1}`, `(${g1}, −${f1}), r = ${rad1 * rad1}`, `(${2 * g1}, −${2 * f1}), r = ${rad1}`]), exp: `Center is (−g, −f) = (${g1}, −${f1}), and r = √(${g1}² + (−${f1})² − (${c1})) = √${rad1 * rad1} = ${rad1}.` },
+      { cat: 'Line Tangency', q: `3. For what positive value of c is the line y = ${m2}x + c tangent to x² + y² = ${r2 * r2}?`, ...shuffleOpts(`${r2}√${1 + m2 * m2}`, [`${r2 * m2}`, `${r2}(1 + ${m2})`, `${r2 * r2}√${1 + m2}`]), exp: `Tangency requires |c|/√(1 + m²) = r ⟹ c = ${r2}√(1 + ${m2}²) = ${r2}√${1 + m2 * m2}.` },
+      { cat: 'Orthogonality', q: `4. Two circles x²+y²+2g₁x+2f₁y+c₁=0 and x²+y²+2g₂x+2f₂y+c₂=0 cut orthogonally iff:`, ...shuffleOpts('2g₁g₂ + 2f₁f₂ = c₁ + c₂', ['g₁g₂ + f₁f₂ = c₁ + c₂', 'g₁f₂ = g₂f₁', 'c₁ − c₂ = g₁ + g₂']), exp: `By Pythagoras d² = r₁² + r₂² ⟹ (g₁−g₂)² + (f₁−f₂)² = r₁² + r₂² ⟹ 2g₁g₂ + 2f₁f₂ = c₁ + c₂.` },
+      { cat: 'Radical Axis', q: `5. The equation of the Radical Axis of two non-concentric circles S₁ = 0 and S₂ = 0 is:`, ...shuffleOpts('S₁ − S₂ = 0', ['S₁ + S₂ = 0', 'S₁ · S₂ = 0', '2S₁ − S₂ = 0']), exp: `Subtracting S₁ − S₂ = 0 cancels x² and y², leaving the linear locus of equal tangent lengths.` },
+      { cat: 'Cycloids', q: `6. What is the total arc length of one complete arch of a cycloid of rolling radius r = ${r4}?`, ...shuffleOpts(`${8 * r4}`, [`${2 * r4}π`, `${4 * r4}π`, `${3 * r4}π`]), exp: `One complete arch of a cycloid has exact arc length 8r = 8(${r4}) = ${8 * r4}.` },
+      { cat: 'Cycloids', q: `7. What is the area enclosed under one complete arch of a cycloid of rolling radius r = ${r5}?`, ...shuffleOpts(`${3 * r5 * r5}π`, [`${r5 * r5}π`, `${2 * r5 * r5}π`, `${4 * r5 * r5}π`]), exp: `One arch of a cycloid encloses an area equal to 3πr² = 3π(${r5}²) = ${3 * r5 * r5}π.` },
+      { cat: 'Involute Gears', q: `8. An involute gear with Z = ${z3} teeth has pitch radius r_p = ${r3} and pressure angle φ = 20°. Its base radius r_b is:`, ...shuffleOpts(`${r3} cos 20°`, [`${r3} sin 20°`, `${r3} tan 20°`, `${r3} / cos 20°`]), exp: `The line of action is tangent to the base circle at pressure angle φ, so r_b = r_p cos φ = ${r3} cos 20°.` },
+      { cat: 'Circular Dynamics', q: `9. Minimum speed at the bottom of a vertical loop of radius r to complete the loop without string slack is:`, ...shuffleOpts('√(5gr)', ['√(gr)', '√(2gr)', '√(4gr)']), exp: `At top v_top ≥ √(gr); by conservation of energy ½mv₀² = ½m(gr) + mg(2r) ⟹ v₀ = √(5gr).` },
+      { cat: 'Pedal Curves', q: `10. The Pedal Curve of a circle with respect to a pole O lying ON its circumference is a:`, ...shuffleOpts('Cardioid', ['Parabola', 'Hyperbola', 'Astroid']), exp: `When the pedal pole lies on the circle itself, the pedal Limaçon degenerates into a cusped Cardioid.` },
+      { cat: 'Mechanisms', q: `11. A hypocycloid with rolling radius b = a/2 inside a fixed circle of radius a (Tusi Couple) traces:`, ...shuffleOpts('A straight line diameter', ['A square', 'A circle of radius a/2', 'A cardioid']), exp: `The Tusi couple (a = 2b) converts rotary motion into exact straight-line harmonic motion along a diameter.` },
+      { cat: 'Cyclic Geometry', q: `12. By Ptolemy’s Theorem, for any cyclic quadrilateral ABCD with diagonals AC and BD:`, ...shuffleOpts('AC · BD = AB · CD + BC · DA', ['AC + BD = AB + CD', 'AC² + BD² = AB² + CD²', 'AC / BD = AB / CD']), exp: `In any cyclic quadrilateral, the product of diagonals equals the sum of products of opposite sides.` },
+      { cat: 'Triangle Geometry', q: `13. The radius of the Nine-Point Circle of a triangle with circumradius R = ${2 * r1} is:`, ...shuffleOpts(`${r1}`, [`${2 * r1}`, `${4 * r1}`, `${r1}/2`]), exp: `The Nine-Point Circle has radius R/2 = ${2 * r1}/2 = ${r1}.` },
+      { cat: 'Conformal Maps', q: `14. Under Circle Inversion in a circle of radius r centered at O, a point Z maps to Z′ such that:`, ...shuffleOpts('OZ · OZ′ = r²', ['OZ + OZ′ = 2r', 'OZ / OZ′ = r', 'OZ² + OZ′² = r²']), exp: `Circle inversion is conformal and satisfies OZ · OZ′ = r² along the same radial ray.` },
+      { cat: 'Optics', q: `15. Parallel collimated rays reflecting inside a circular mirror envelope a caustic shaped like a:`, ...shuffleOpts('Nephroid', ['Cardioid', 'Cycloid', 'Parabola']), exp: `Parallel rays reflecting off a circular mirror form a two-cusped epicycloid caustic called a Nephroid.` }
+    ];
+    state.quizQuestions = raw;
+    state.quizAnswers = new Array(raw.length).fill(null);
+  }
+
+  function renderQuiz() {
+    const box = document.getElementById('quizContainer'); box.innerHTML = '';
+    state.quizQuestions.forEach((item, idx) => {
+      const chosen = state.quizAnswers[idx];
+      const div = document.createElement('div'); div.className = 'quiz-card';
+      div.innerHTML = `<div class="quiz-cat">${item.cat}</div><div class="quiz-q">${item.q}</div><div class="quiz-opts">${
+        item.opts.map((opt, oIdx) => {
+          let cls = 'quiz-opt';
+          if (chosen !== null) {
+            if (oIdx === item.ans) cls += ' correct';
+            else if (oIdx === chosen) cls += ' wrong';
+          }
+          return `<button class="${cls}" data-q="${idx}" data-o="${oIdx}" ${chosen !== null ? 'disabled' : ''}>${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+        }).join('')
+      }</div>${chosen !== null ? `<div class="quiz-exp">${item.exp}</div>` : ''}`;
+      box.appendChild(div);
+    });
+    box.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', () => {
+      const q = parseInt(btn.dataset.q, 10), o = parseInt(btn.dataset.o, 10);
+      state.quizAnswers[q] = o;
+      SoundEngine.tone(o === state.quizQuestions[q].ans ? 784 : 260, 0.12);
+      renderQuiz();
+    }));
+    const answered = state.quizAnswers.filter(a => a !== null).length;
+    const score = state.quizAnswers.filter((a, i) => a === state.quizQuestions[i].ans).length;
+    const accPct = answered > 0 ? Math.round((score / answered) * 100) : 0;
+    document.getElementById('quizStats').innerHTML = `
+      <div class="tele-item"><span class="tele-k">Score</span><span class="tele-v">${score} / 15</span></div>
+      <div class="tele-item"><span class="tele-k">Accuracy</span><span class="tele-v">${accPct}% (${answered} answered)</span></div>
+    `;
+  }
+  document.getElementById('btnNewQuiz').addEventListener('click', () => { buildDynamicQuiz(); renderQuiz(); showToast('Generated New Randomized 15-Q Exam Set'); });
+
+  /* =========================================================================
+     12. STATE-AWARE 12 AUTO-GRADED MISSIONS & FORMULA VAULT
+     ========================================================================= */
+  const MISSIONS = [
+    { id: 0, title: '1. Circle of Area 25π', desc: 'Set core radius r = 5.00 so Area = πr² = 25π (±0.5).', status: m => `Current r = ${fmt(m.r, 2)} (Target: 5.00)`, hint: 'Slide Radius r to 5.0 in Core Circle Parameters.', check: m => Math.abs(m.r - 5.0) <= 0.05 },
+    { id: 1, title: '2. Thales Semicircle Angle (90°)', desc: 'Move chord endpoints A & B into a diameter (Δθ = 180° ±3°) so ∠APB = 90°.', status: m => `Current Δθ = ${fmt(m.dTheta, 1)}°, ∠APB = ${fmt(m.inscribedDeg, 1)}°`, hint: 'Drag A and B to opposite ends of the circle (Δθ = 180°).', check: m => Math.abs(m.dTheta - 180) <= 3 },
+    { id: 2, title: '3. Exact Line Tangency (d = r)', desc: 'In Tab 2 (Line & Pole/Polar), make the line an exact tangent.', status: () => `Current mode: ${state.mode} | Tangency: ${state.tangency.isTangent ? 'YES' : 'No'}`, hint: 'Go to Tab 2 → Line & Pole/Polar and click "Snap Line Tangent".', check: () => state.mode === 'tangency' && state.tangency.sub === 'linePole' && state.tangency.isTangent },
+    { id: 3, title: '4. Director Circle (90° Tangents)', desc: 'In Tab 2 (Line & Pole/Polar), place Pole P on the Director Circle r√2.', status: () => `OP = ${fmt(Math.hypot(state.tangency.px1, state.tangency.py1), 2)} | Target r√2 = ${fmt(state.r * Math.SQRT2, 2)}`, hint: 'Go to Tab 2 → click "Snap Pole r√2 (90°)".', check: () => state.mode === 'tangency' && state.tangency.sub === 'linePole' && state.tangency.onDirCircle },
+    { id: 4, title: '5. Orthogonal Circles (90°)', desc: 'In Tab 2 (Two Circles), make C1 and C2 intersect orthogonally.', status: () => `Orthogonal: ${state.tangency.isOrthogonal ? 'YES (90°)' : 'No'}`, hint: 'Go to Tab 2 → Two Circles and click "Make C1 ⊥ C2 (90°)".', check: () => state.mode === 'tangency' && state.tangency.sub === 'twoCircles' && state.tangency.isOrthogonal },
+    { id: 5, title: '6. Coaxial System S₁ + λS₂ = 0', desc: 'In Tab 2 (Coaxial & 3-Rad.), activate Coaxial System S₁ + λS₂ = 0.', status: () => `Current sub-mode: ${state.tangency.famType}`, hint: 'Go to Tab 2 → Coaxial & 3-Rad. and click "S₁ + λS₂ = 0".', check: () => state.mode === 'tangency' && state.tangency.sub === 'coaxial' && state.tangency.famType === 'SS' },
+    { id: 6, title: '7. Point Circle (r = 0)', desc: 'In Tab 3 (General Equation), configure coefficients so g² + f² − c = 0.', status: () => `Current computed radius r = ${fmt(state.general.computedR, 2)}`, hint: 'Go to Tab 3 → General Equation and click "Point Circle (r=0)".', check: () => state.mode === 'general' && state.general.sub === 'general' && state.general.computedR === 0 && Math.abs(state.general.g2) > 0 },
+    { id: 7, title: '8. Tusi Couple (a = 2b)', desc: 'In Tab 3 (Cycloids), activate the Tusi Couple (a = 2b) linear mechanism.', status: () => `Ratio a/b = ${fmt(state.r / state.general.cycR, 2)} (Target: 2.00)`, hint: 'Go to Tab 3 → Cycloids and click "Tusi Couple (a = 2b)".', check: () => state.mode === 'general' && state.general.sub === 'cycloid' && state.general.cycType === 'tusi' },
+    { id: 8, title: '9. Apollonius Triangle Solver', desc: 'Open Tab 4 → Apollonius Triangle Solver to solve Incircle & 3 Excircles.', status: () => `Current Tab: ${state.mode} (${state.drawing.sub})`, hint: 'Go to Tab 4 and click "Apollonius Triangle Solver".', check: () => state.mode === 'drawing' && state.drawing.sub === 'apollonius' },
+    { id: 9, title: '10. Nephroid Parallel-Ray Caustic', desc: 'In Tab 5 (Caustics), generate a Nephroid caustic from parallel rays.', status: () => `Caustic type: ${state.physics.caustType}`, hint: 'Go to Tab 5 → Caustics and click "Nephroid Caustic".', check: () => state.mode === 'physics' && state.physics.sub === 'caustics' && state.physics.caustType === 'nephroid' },
+    { id: 10, title: '11. Pedal Cardioid / Limaçon', desc: 'Enable the Pedal Limaçon / Cardioid overlay in Tab 1 (Euclidean & Loci).', status: () => `Pedal overlay: ${state.overlays.pedal ? 'Active' : 'Off'}`, hint: 'In Tab 1, click the "Pedal Limaçon / Cardioid" overlay chip.', check: () => state.overlays.pedal },
+    { id: 11, title: '12. 3D Great Circle Slice', desc: 'In Tab 6 (3D Sphere), slice through the equator (z₀ = 0) to get a Great Circle.', status: () => `Current z₀ = ${fmt(state.sphere3d.z0, 2)} (Target: 0.00)`, hint: 'Go to Tab 6 → 3D Sphere and set Plane z₀ = 0.00.', check: () => state.mode === 'mastery' && state.mastery.sub === 'sphere' && state.sphere3d.sub === 'slice' && state.sphere3d.isGreatCircle }
+  ];
+
+  function renderMissionsUI() {
+    const list = document.getElementById('missionsList'); list.innerHTML = '';
+    const m = computeMetrics();
+    MISSIONS.forEach(ms => {
+      const done = state.missionsDone[ms.id];
+      const div = document.createElement('div'); div.className = 'mission-card' + (done ? ' done' : '');
+      div.innerHTML = `<div class="mission-head"><div class="mission-title">${done ? '&#10004;' : '&#9711;'} ${ms.title}</div><button class="icon-btn" style="padding:2px 6px;font-size:9.5px;" data-hint="${ms.id}">Hint</button></div><div class="mission-desc">${ms.desc}</div><div class="mission-status">${ms.status(m)}</div><div class="mission-hint" id="mhint-${ms.id}">${ms.hint}</div>`;
+      list.appendChild(div);
+    });
+    list.querySelectorAll('[data-hint]').forEach(b => b.addEventListener('click', () => document.getElementById('mhint-' + b.dataset.hint).classList.toggle('show')));
+    const cnt = state.missionsDone.filter(Boolean).length;
+    document.getElementById('missionPill').textContent = `${cnt}/12`;
+    document.getElementById('masteryBadge').textContent = `${cnt}/12 Missions`;
+    document.getElementById('missionBar').style.width = `${(cnt / 12) * 100}%`;
+  }
+
+  function updateFormulaVault(m) {
+    const v = [
+      ['Standard & Parametric Forms', [
+        ['Standard Equation', `(x − ${fmt(state.h,1)})² + (y − ${fmt(state.k,1)})² = ${fmt(m.r*m.r, 2)}`],
+        ['Parametric Form', `x = ${fmt(state.h,1)} + ${fmt(m.r,1)}cosθ, y = ${fmt(state.k,1)} + ${fmt(m.r,1)}sinθ`],
+        ['Constant Curvature κ = 1/r', fmt(m.kappa, 4)]
+      ]],
+      ['Arc, Sector, Cyclic Quad & Ptolemy', [
+        ['Central Angle Δθ (AB)', `${fmt(m.dTheta, 1)}° (${fmt(m.dRad, 3)} rad)`],
+        ['Inscribed Angle ∠APB', `${fmt(m.inscribedDeg, 1)}°`],
+        ['Arc Length s = rΔθ', fmt(m.arcLen, 3)],
+        ['Sector / Segment Area', `${fmt(m.sectorArea, 2)} / ${fmt(m.segmentArea, 2)}`],
+        ['Ptolemy AC·BD = AB·CD+BC·DA', `${fmt(m.ptolemyLHS, 2)} = ${fmt(m.ptolemyRHS, 2)}`]
+      ]],
+      ['Tangents, Director & Circle Systems', [
+        ['Line Tangency Condition', `c = ±r√(1 + m²)`],
+        ['Director Circle Radius r√2', fmt(m.r * Math.SQRT2, 3)],
+        ['Orthogonality Condition', `2g₁g₂ + 2f₁f₂ = c₁ + c₂`],
+        ['Coaxial Circle Pencil', `S₁ + λS₂ = 0 (Radical Axis S₁−S₂=0)`]
+      ]]
+    ];
+    document.getElementById('formulaVaultList').innerHTML = v.map(([cat, rows]) =>
+      `<div class="vault-cat">${cat}</div>` + rows.map(([s, n]) => `<div class="vault-row"><span class="vault-sym">${s}</span><span class="vault-num">${n}</span></div>`).join('')
+    ).join('');
+  }
+
+  /* =========================================================================
+     13. HARMONIC WAVE MINI-PLOT, TELEMETRY & HUD
+     ========================================================================= */
+  function renderWavePlot() {
+    const w = waveCanvas.width / dpr, h = waveCanvas.height / dpr; if (w < 10) return;
+    waveCtx.clearRect(0, 0, w, h);
+    const mid = h * 0.5, amp = h * 0.38;
+    waveCtx.strokeStyle = 'rgba(148,163,184,0.25)'; waveCtx.lineWidth = 1;
+    waveCtx.beginPath(); waveCtx.moveTo(0, mid); waveCtx.lineTo(w, mid); waveCtx.stroke();
+    waveCtx.strokeStyle = cssVar('--accent-danger'); waveCtx.lineWidth = 1.6; waveCtx.beginPath();
+    for (let i = 0; i <= 120; i++) { const ang = (i / 120) * Math.PI * 2, x = (i / 120) * (w - 14) + 7, y = mid - Math.sin(ang) * amp; i === 0 ? waveCtx.moveTo(x, y) : waveCtx.lineTo(x, y); }
+    waveCtx.stroke();
+    waveCtx.strokeStyle = cssVar('--accent-3'); waveCtx.lineWidth = 1.6; waveCtx.beginPath();
+    for (let i = 0; i <= 120; i++) { const ang = (i / 120) * Math.PI * 2, x = (i / 120) * (w - 14) + 7, y = mid - Math.cos(ang) * amp; i === 0 ? waveCtx.moveTo(x, y) : waveCtx.lineTo(x, y); }
+    waveCtx.stroke();
+    const normDeg = ((state.thetaDeg % 360) + 360) % 360, mx = (normDeg / 360) * (w - 14) + 7, th = normDeg * DEG;
+    waveCtx.fillStyle = cssVar('--accent-warn');
+    waveCtx.beginPath(); waveCtx.arc(mx, mid - Math.sin(th) * amp, 3.8, 0, Math.PI * 2); waveCtx.fill();
+    waveCtx.beginPath(); waveCtx.arc(mx, mid - Math.cos(th) * amp, 3.8, 0, Math.PI * 2); waveCtx.fill();
+    document.getElementById('waveReadout').textContent = `sin=${fmt(Math.sin(th), 2)} | cos=${fmt(Math.cos(th), 2)}`;
+  }
+
+  function updateReadouts(m) {
+    document.getElementById('orientTag').textContent = `Radius r = ${fmt(m.r, 1)}`;
+    document.getElementById('telemetryGrid').innerHTML = [
+      ['Radius r / Diam 2r', `${fmt(m.r, 2)} / ${fmt(m.d, 2)}`],
+      ['Curvature κ = 1/r', fmt(m.kappa, 4)],
+      ['Circumference 2πr', fmt(m.circ, 3)],
+      ['Area πr²', fmt(m.area, 3)],
+      ['Arc Length s (AB)', fmt(m.arcLen, 3)],
+      ['Ptolemy AC·BD', fmt(m.ptolemyLHS, 2)]
+    ].map(([k, v]) => `<div class="tele-item"><span class="tele-k">${k}</span><span class="tele-v">${v}</span></div>`).join('');
+
+    const hud = document.getElementById('hudPrimary');
+    if (state.mode === 'explorer') {
+      const thales = Math.abs(m.inscribedDeg - 90) < 2.0 ? ' (Thales 90°!)' : '';
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag">Central ∠AOB=${fmt(m.dTheta, 1)}°</span><span class="badge-tag warn">Inscribed ∠APB=${fmt(m.inscribedDeg, 1)}°${thales}</span><span class="badge-tag green">Ptolemy=${fmt(m.ptolemyLHS, 1)}</span></div>`;
+    } else if (state.mode === 'tangency') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag">Tab 2: Tangency, Two-Circle Systems &amp; Coaxial Families</span></div>`;
+    } else if (state.mode === 'general') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag">Tab 3: General Equation, Polar &amp; Cycloids</span></div>`;
+    } else if (state.mode === 'drawing') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag green">Tab 4: ${state.drawing.sub === 'compass' ? 'Compass Constructions' : 'Apollonius Incircle & 3 Excircles'}</span></div>`;
+    } else if (state.mode === 'physics') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag warn">Tab 5: Vertical Loop, Cardioid/Nephroid Caustics &amp; Involute Gears</span></div>`;
+    } else if (state.mode === 'mastery') {
+      hud.innerHTML = `<div class="hud-badge-row"><span class="badge-tag purple">Tab 6: 3D Sphere Slicer, Formula Vault, 12 Missions &amp; Exam Quiz</span></div>`;
+    }
+    renderWavePlot();
+    if (state.mode === 'mastery' && state.mastery.sub === 'vault') updateFormulaVault(m);
+  }
+
+  /* =========================================================================
+     14. INPUT BINDINGS, EVENTS & SHORTCUTS
+     ========================================================================= */
+  const corePairs = [['slR','numR','r'], ['slH','numH','h'], ['slK','numK','k'], ['slTheta','numTheta','thetaDeg'], ['slTheta2','numTheta2','theta2Deg']];
+  function syncUI() {
+    corePairs.forEach(([s, n, k]) => { document.getElementById(s).value = state[k]; document.getElementById(n).value = Number(state[k]).toFixed(k.includes('Deg') ? 0 : 1); });
+  }
+  corePairs.forEach(([sId, nId, key]) => {
+    const s = document.getElementById(sId), n = document.getElementById(nId);
+    const fn = val => { const v = parseFloat(val); if (Number.isNaN(v)) return; state[key] = key === 'r' ? clamp(v, 0.5, 20) : v; s.value = state[key]; n.value = state[key]; if (state.mode === 'physics' && state.physics.sub === 'caustics') fireCircleRays(); };
+    s.addEventListener('input', e => fn(e.target.value)); n.addEventListener('input', e => fn(e.target.value));
+  });
+  function bind(sId, nId, cb) {
+    const s = document.getElementById(sId), n = document.getElementById(nId);
+    const fn = v => { const x = parseFloat(v); if (Number.isNaN(x)) return; s.value = x; n.value = x; cb(x); };
+    s.addEventListener('input', e => fn(e.target.value)); n.addEventListener('input', e => fn(e.target.value));
+  }
+
+  bind('slLineM','numLineM', v => state.tangency.m = v);
+  bind('slLineC','numLineC', v => state.tangency.c = v);
+  bind('slPx1','numPx1', v => state.tangency.px1 = v);
+  bind('slPy1','numPy1', v => state.tangency.py1 = v);
+  bind('slTwoH2','numTwoH2', v => state.tangency.h2 = v);
+  bind('slTwoK2','numTwoK2', v => state.tangency.k2 = v);
+  bind('slTwoR2','numTwoR2', v => state.tangency.r2 = v);
+  bind('slLambda','numLambda', v => state.tangency.lambda = v);
+  bind('slK3','numK3', v => state.tangency.k3 = v);
+
+  bind('slGA','numGA', v => state.general.A = v);
+  bind('slG2g','numG2g', v => state.general.g2 = v);
+  bind('slG2f','numG2f', v => state.general.f2 = v);
+  bind('slGc','numGc', v => state.general.c = v);
+  bind('slPolAlpha','numPolAlpha', v => state.general.polAlpha = v);
+  bind('slPolTheta','numPolTheta', v => state.general.polTheta = v);
+  bind('slCycR','numCycR', v => state.general.cycR = v);
+  bind('slCycAng','numCycAng', v => state.general.cycAng = v);
+
+  bind('slEdStep','numEdStep', v => state.drawing.step = v);
+  bind('slV0','numV0', v => state.physics.v0 = v);
+  bind('slMass','numMass', v => state.physics.mass = v);
+  bind('slRayCount','numRayCount', v => { state.physics.rayCount = Math.round(v); fireCircleRays(); });
+  bind('slRayBounces','numRayBounces', v => { state.physics.bounces = Math.round(v); fireCircleRays(); });
+  bind('slGearZ','numGearZ', v => state.physics.gearZ = Math.round(v));
+  bind('slGearPhi','numGearPhi', v => state.physics.gearPhi = v);
+
+  bind('slSphR','numSphR', v => state.sphere3d.R = v);
+  bind('slSphZ0','numSphZ0', v => state.sphere3d.z0 = v);
+  bind('slStereoLat','numStereoLat', v => state.sphere3d.stereoLat = v);
+
+  const MODES = ['explorer', 'tangency', 'general', 'drawing', 'physics', 'mastery'];
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    ['panelTangency','panelGeneral','panelDrawing','panelPhysics','panelMastery'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    if (mode === 'tangency') document.getElementById('panelTangency').classList.remove('hidden');
+    if (mode === 'general') document.getElementById('panelGeneral').classList.remove('hidden');
+    if (mode === 'drawing') document.getElementById('panelDrawing').classList.remove('hidden');
+    if (mode === 'physics') { document.getElementById('panelPhysics').classList.remove('hidden'); if (state.physics.sub === 'caustics') fireCircleRays(); else { state.playing = true; updatePlayBtn(); } }
+    if (mode === 'mastery') { document.getElementById('panelMastery').classList.remove('hidden'); if (state.mastery.sub === 'missions') renderMissionsUI(); }
+    document.getElementById('panelOverlays').classList.toggle('hidden', mode !== 'explorer');
+    SoundEngine.tone(560, 0.045);
+  }
+  document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // Sub-tabs & buttons
+  document.querySelectorAll('[data-tansub]').forEach(b => b.addEventListener('click', () => {
+    state.tangency.sub = b.dataset.tansub;
+    document.querySelectorAll('[data-tansub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxTanLinePole').classList.toggle('hidden', state.tangency.sub !== 'linePole');
+    document.getElementById('boxTanTwoCircles').classList.toggle('hidden', state.tangency.sub !== 'twoCircles');
+    document.getElementById('boxTanCoaxial').classList.toggle('hidden', state.tangency.sub !== 'coaxial');
+  }));
+  document.getElementById('btnSnapTangent').addEventListener('click', () => {
+    const cExact = state.r * Math.hypot(1, state.tangency.m) * (state.tangency.c >= 0 ? 1 : -1);
+    state.tangency.c = cExact; document.getElementById('slLineC').value = cExact; document.getElementById('numLineC').value = cExact.toFixed(2);
+    SoundEngine.tone(740, 0.08);
+  });
+  document.getElementById('btnSnapDirCircle').addEventListener('click', () => {
+    const dirR = state.r * Math.SQRT2, ang = Math.atan2(state.tangency.py1, state.tangency.px1);
+    state.tangency.px1 = dirR * Math.cos(ang); state.tangency.py1 = dirR * Math.sin(ang);
+    document.getElementById('slPx1').value = state.tangency.px1; document.getElementById('numPx1').value = state.tangency.px1.toFixed(2);
+    document.getElementById('slPy1').value = state.tangency.py1; document.getElementById('numPy1').value = state.tangency.py1.toFixed(2);
+    SoundEngine.tone(740, 0.08);
+  });
+  document.getElementById('btnSnapOrthogonal').addEventListener('click', () => {
+    const dOrth = Math.hypot(state.r, state.tangency.r2);
+    state.tangency.h2 = dOrth; state.tangency.k2 = 0;
+    document.getElementById('slTwoH2').value = dOrth; document.getElementById('numTwoH2').value = dOrth.toFixed(2);
+    document.getElementById('slTwoK2').value = 0; document.getElementById('numTwoK2').value = '0.0';
+    SoundEngine.tone(780, 0.08);
+  });
+  document.getElementById('btnSnapExtTan').addEventListener('click', () => {
+    const dExt = state.r + state.tangency.r2;
+    state.tangency.h2 = dExt; state.tangency.k2 = 0;
+    document.getElementById('slTwoH2').value = dExt; document.getElementById('numTwoH2').value = dExt.toFixed(2);
+    document.getElementById('slTwoK2').value = 0; document.getElementById('numTwoK2').value = '0.0';
+    SoundEngine.tone(780, 0.08);
+  });
+  document.querySelectorAll('[data-famtype]').forEach(b => b.addEventListener('click', () => state.tangency.famType = b.dataset.famtype));
+
+  document.querySelectorAll('[data-gensub]').forEach(b => b.addEventListener('click', () => {
+    state.general.sub = b.dataset.gensub;
+    document.querySelectorAll('[data-gensub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxGenQuad').classList.toggle('hidden', state.general.sub !== 'general');
+    document.getElementById('boxGenPolar').classList.toggle('hidden', state.general.sub !== 'polar');
+    document.getElementById('boxGenCycloid').classList.toggle('hidden', state.general.sub !== 'cycloid');
+  }));
+  const GPRESETS = { real: [1, -6, 4, -3], point: [1, -4, -6, 13], imag: [1, -2, 2, 11], scaled: [2, -8, -12, -6] };
+  document.querySelectorAll('[data-gpreset]').forEach(b => b.addEventListener('click', () => {
+    const [A, g2, f2, c] = GPRESETS[b.dataset.gpreset];
+    Object.assign(state.general, { A, g2, f2, c });
+    [['slGA','numGA',A],['slG2g','numG2g',g2],['slG2f','numG2f',f2],['slGc','numGc',c]].forEach(([s,n,v]) => { document.getElementById(s).value = v; document.getElementById(n).value = v; });
+  }));
+  document.querySelectorAll('[data-cypreset]').forEach(b => b.addEventListener('click', () => {
+    state.general.cycType = b.dataset.cypreset;
+    if (b.dataset.cypreset === 'epicycloid') { state.general.cycR = state.r; document.getElementById('slCycR').value = state.r; document.getElementById('numCycR').value = state.r; }
+    if (b.dataset.cypreset === 'hypocycloid' || b.dataset.cypreset === 'tusi') { state.general.cycR = state.r * 0.5; document.getElementById('slCycR').value = state.r * 0.5; document.getElementById('numCycR').value = (state.r * 0.5).toFixed(2); }
+  }));
+
+  document.querySelectorAll('[data-cadsub]').forEach(b => b.addEventListener('click', () => {
+    state.drawing.sub = b.dataset.cadsub;
+    document.querySelectorAll('[data-cadsub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxCadCompass').classList.toggle('hidden', state.drawing.sub !== 'compass');
+    document.getElementById('boxCadApollonius').classList.toggle('hidden', state.drawing.sub !== 'apollonius');
+  }));
+  document.querySelectorAll('[data-ed]').forEach(b => b.addEventListener('click', () => { state.drawing.method = b.dataset.ed; state.drawing.step = 100; document.getElementById('slEdStep').value = 100; document.getElementById('numEdStep').value = 100; }));
+  document.getElementById('btnEdPlay').addEventListener('click', () => { if (state.drawing.step >= 100) state.drawing.step = 0; state.drawing.animating = !state.drawing.animating; });
+  document.getElementById('btnEdReset').addEventListener('click', () => { state.drawing.step = 0; state.drawing.animating = true; });
+
+  document.querySelectorAll('[data-physsub]').forEach(b => b.addEventListener('click', () => {
+    state.physics.sub = b.dataset.physsub;
+    document.querySelectorAll('[data-physsub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxPhysDynamics').classList.toggle('hidden', state.physics.sub !== 'dynamics');
+    document.getElementById('boxPhysOptics').classList.toggle('hidden', state.physics.sub !== 'caustics');
+    document.getElementById('boxPhysGears').classList.toggle('hidden', state.physics.sub !== 'gears');
+    document.getElementById('physBadge').textContent = state.physics.sub === 'dynamics' ? 'Vertical Loop' : state.physics.sub === 'caustics' ? 'Mirror Caustics' : 'Involute Gears';
+    if (state.physics.sub === 'caustics') fireCircleRays();
+  }));
+  document.getElementById('btnCritLoop').addEventListener('click', () => {
+    const vc = Math.sqrt(5 * 9.81 * state.r);
+    state.physics.v0 = vc; document.getElementById('slV0').value = vc; document.getElementById('numV0').value = vc.toFixed(2);
+    SoundEngine.tone(740, 0.08);
+  });
+  document.querySelectorAll('[data-caust]').forEach(b => b.addEventListener('click', () => { state.physics.caustType = b.dataset.caust; fireCircleRays(); }));
+  document.querySelectorAll('[data-gphi]').forEach(b => b.addEventListener('click', () => {
+    const v = parseFloat(b.dataset.gphi); state.physics.gearPhi = v;
+    document.getElementById('slGearPhi').value = v; document.getElementById('numGearPhi').value = v;
+  }));
+
+  document.querySelectorAll('[data-msub]').forEach(b => b.addEventListener('click', () => {
+    state.mastery.sub = b.dataset.msub;
+    document.querySelectorAll('[data-msub]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('boxMasSphere').classList.toggle('hidden', state.mastery.sub !== 'sphere');
+    document.getElementById('boxMasVault').classList.toggle('hidden', state.mastery.sub !== 'vault');
+    document.getElementById('boxMasMissions').classList.toggle('hidden', state.mastery.sub !== 'missions');
+    document.getElementById('boxMasQuiz').classList.toggle('hidden', state.mastery.sub !== 'quiz');
+    if (state.mastery.sub === 'missions') renderMissionsUI();
+  }));
+  document.querySelectorAll('[data-s3sub]').forEach(b => b.addEventListener('click', () => {
+    state.sphere3d.sub = b.dataset.s3sub;
+    document.querySelectorAll('[data-s3sub]').forEach(x => x.classList.toggle('active', x === b));
+  }));
+
+  document.querySelectorAll('[data-overlay]').forEach(ch => ch.addEventListener('click', () => { const k = ch.dataset.overlay; state.overlays[k] = !state.overlays[k]; ch.classList.toggle('active', state.overlays[k]); }));
+
+  function resetView() { state.camX = 0; state.camY = 0; state.scale = 45; state.sphere3d.yaw = 0.65; state.sphere3d.pitch = 0.34; }
+  function updatePlayBtn() { const b = document.getElementById('btnPlayPause'); b.classList.toggle('active', state.playing); b.innerHTML = state.playing ? '&#9646;&#9646; Pause' : '&#9654; Play'; }
+  document.getElementById('btnResetTop').addEventListener('click', resetView);
+  document.getElementById('btnZoomIn').addEventListener('click', () => state.scale = Math.min(220, state.scale * 1.2));
+  document.getElementById('btnZoomOut').addEventListener('click', () => state.scale = Math.max(10, state.scale * 0.83));
+  document.getElementById('btnGrid').addEventListener('click', e => { state.showGrid = !state.showGrid; e.target.classList.toggle('active', state.showGrid); });
+  document.getElementById('btnSnap').addEventListener('click', e => { state.snapStep = state.snapStep ? 0 : 0.5; e.target.textContent = state.snapStep ? 'Snap: 0.5' : 'Snap: Off'; e.target.classList.toggle('active', state.snapStep > 0); });
+  document.getElementById('btnPlayPause').addEventListener('click', () => { state.playing = !state.playing; updatePlayBtn(); });
+  document.getElementById('btnAudio').addEventListener('click', e => { SoundEngine.enabled = !SoundEngine.enabled; e.target.classList.toggle('active', SoundEngine.enabled); });
+  document.getElementById('btnTheme').addEventListener('click', e => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', state.theme); e.target.textContent = state.theme === 'dark' ? 'Dark' : 'Light'; });
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  document.getElementById('btnPrintVault').addEventListener('click', () => window.print());
+  document.getElementById('btnExportPng').addEventListener('click', () => { const a = document.createElement('a'); a.download = `circlelab_ultimate_${state.mode}.png`; a.href = canvas.toDataURL('image/png'); a.click(); showToast('Saved PNG Snapshot'); });
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const m = computeMetrics(), lines = [`# CircleLab Ultimate Export r=${m.r} h=${state.h} k=${state.k} C=${m.circ.toFixed(6)} A=${m.area.toFixed(6)}`, 'theta_deg,x,y,sin,cos,kappa'];
+    for (let i = 0; i < 120; i++) {
+      const deg = i * 3, ph = deg * DEG, x = state.h + m.r * Math.cos(ph), y = state.k + m.r * Math.sin(ph);
+      lines.push(`${deg},${x.toFixed(5)},${y.toFixed(5)},${Math.sin(ph).toFixed(5)},${Math.cos(ph).toFixed(5)},${m.kappa.toFixed(6)}`);
+    }
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'circlelab_ultimate_120pts.csv'; a.click(); URL.revokeObjectURL(url); showToast('Exported 120-pt CSV');
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); state.playing = !state.playing; updatePlayBtn(); }
+    else if (e.key === 'r' || e.key === 'R') resetView();
+    else if (e.key === 'g' || e.key === 'G') { state.showGrid = !state.showGrid; document.getElementById('btnGrid').classList.toggle('active', state.showGrid); }
+    else if (e.key >= '1' && e.key <= '6') setMode(MODES[parseInt(e.key, 10) - 1]);
+  });
+
+  /* =========================================================================
+     15. POINTER EVENTS
+     ========================================================================= */
+  function hitTest(sx, sy, m) {
+    const R = 16;
+    if (state.mode === 'tangency') {
+      if (state.tangency.sub === 'linePole') { const s = worldToScreen(state.tangency.px1, state.tangency.py1); if (Math.hypot(sx - s.x, sy - s.y) <= R) return 'tanP'; }
+      if (state.tangency.sub === 'twoCircles') { const s = worldToScreen(state.tangency.h2, state.tangency.k2); if (Math.hypot(sx - s.x, sy - s.y) <= R) return 'c2'; }
+      if (state.tangency.sub === 'coaxial' && state.tangency.famType === 'RAD3') { const s = worldToScreen(state.tangency.h3, state.tangency.k3); if (Math.hypot(sx - s.x, sy - s.y) <= R) return 'c3'; }
+      return null;
+    }
+    if (state.mode === 'drawing' && state.drawing.sub === 'apollonius') {
+      for (let i = 0; i < 3; i++) { const s = worldToScreen(state.drawing.apPts[i].x, state.drawing.apPts[i].y); if (Math.hypot(sx - s.x, sy - s.y) <= R) return 'ap' + i; }
+      return null;
+    }
+    if (state.mode !== 'explorer') return null;
+    const H = getExplorerHandles(m);
+    if (state.overlays.pedal) { const sP = worldToScreen(H.pole.x, H.pole.y); if (Math.hypot(sx - sP.x, sy - sP.y) <= R) return 'pole'; }
+    for (const k of ['p', 'q', 'a', 'b', 'radHandle', 'center']) {
+      const s = worldToScreen(H[k].x, H[k].y); if (Math.hypot(sx - s.x, sy - s.y) <= R) return k;
+    }
+    return null;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    SoundEngine.unlock();
+    const rect = canvas.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    state.pointer.down = true; state.pointer.lastX = sx; state.pointer.lastY = sy; canvas.setPointerCapture(e.pointerId);
+    if (state.mode === 'mastery' && state.mastery.sub === 'sphere') { state.pointer.dragging = 'orbit3d'; return; }
+    state.pointer.dragging = hitTest(sx, sy, computeMetrics()) || 'pan';
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const rect = canvas.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top, w = screenToWorld(sx, sy);
+    document.getElementById('hudCoords').textContent = `x: ${fmt(w.x, 2)}, y: ${fmt(w.y, 2)} | Keys: 1-6, Space, R, G`;
+    const dx = sx - state.pointer.lastX, dy = sy - state.pointer.lastY; state.pointer.lastX = sx; state.pointer.lastY = sy;
+    if (!state.pointer.down) { state.pointer.hover = hitTest(sx, sy, computeMetrics()); canvas.style.cursor = state.pointer.hover ? 'pointer' : 'grab'; return; }
+    const d = state.pointer.dragging;
+    if (d === 'orbit3d') { state.sphere3d.yaw += dx * 0.008; state.sphere3d.pitch = clamp(state.sphere3d.pitch + dy * 0.008, -1.25, 1.25); return; }
+    if (d === 'pan') { state.camX -= dx / state.scale; state.camY += dy / state.scale; return; }
+    if (d === 'center') { state.h = snapVal(w.x); state.k = snapVal(w.y); }
+    else if (d === 'radHandle') state.r = clamp(snapVal(Math.hypot(w.x - state.h, w.y - state.k)), 0.5, 20);
+    else if (d === 'pole') { state.pedalPole = { x: snapVal(w.x), y: snapVal(w.y) }; }
+    else if (d === 'p' || d === 'q' || d === 'a' || d === 'b') {
+      let ang = Math.atan2(w.y - state.k, w.x - state.h) * RAD; if (ang < 0) ang += 360;
+      if (d === 'p') state.thetaDeg = ang; else if (d === 'q') state.theta2Deg = ang; else if (d === 'a') state.angA = ang; else state.angB = ang;
+    } else if (d === 'tanP') {
+      state.tangency.px1 = snapVal(w.x); state.tangency.py1 = snapVal(w.y);
+      document.getElementById('slPx1').value = state.tangency.px1; document.getElementById('numPx1').value = fmt(state.tangency.px1, 1);
+      document.getElementById('slPy1').value = state.tangency.py1; document.getElementById('numPy1').value = fmt(state.tangency.py1, 1);
+    } else if (d === 'c2') {
+      state.tangency.h2 = snapVal(w.x); state.tangency.k2 = snapVal(w.y);
+      document.getElementById('slTwoH2').value = state.tangency.h2; document.getElementById('numTwoH2').value = fmt(state.tangency.h2, 1);
+      document.getElementById('slTwoK2').value = state.tangency.k2; document.getElementById('numTwoK2').value = fmt(state.tangency.k2, 1);
+    } else if (d === 'c3') {
+      state.tangency.h3 = snapVal(w.x); state.tangency.k3 = snapVal(w.y);
+      document.getElementById('slK3').value = state.tangency.k3; document.getElementById('numK3').value = fmt(state.tangency.k3, 1);
+    } else if (d && d.startsWith('ap')) {
+      const idx = parseInt(d.slice(2), 10); state.drawing.apPts[idx] = { x: snapVal(w.x), y: snapVal(w.y) };
+    }
+    syncUI();
+  });
+
+  const endPtr = e => { state.pointer.down = false; state.pointer.dragging = null; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} };
+  canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+  canvas.addEventListener('wheel', e => { if (state.mode === 'mastery' && state.mastery.sub === 'sphere') return; e.preventDefault(); state.scale = clamp(state.scale * (e.deltaY < 0 ? 1.12 : 0.89), 10, 220); }, { passive: false });
+
+  let toastT = null;
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+  /* =========================================================================
+     16. MAIN ANIMATION LOOP
+     ========================================================================= */
+  let lastT = performance.now();
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state.playing && state.mode === 'explorer') {
+      state.thetaDeg = (state.thetaDeg + dt * 42) % 360;
+      document.getElementById('slTheta').value = state.thetaDeg; document.getElementById('numTheta').value = Math.round(state.thetaDeg);
+    }
+    const m = computeMetrics();
+    placedLabels = [];
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    if (state.mode === 'explorer') renderExplorer(m);
+    else if (state.mode === 'tangency') renderTangency(m);
+    else if (state.mode === 'general') renderGeneral();
+    else if (state.mode === 'drawing') renderDrawing(m, dt);
+    else if (state.mode === 'physics') renderPhysics(m, dt);
+    else if (state.mode === 'mastery') {
+      if (state.mastery.sub === 'sphere') renderSphere3D();
+      else renderExplorer(m);
+    }
+
+    updateReadouts(m);
+    let mChanged = false;
+    MISSIONS.forEach(ms => { if (!state.missionsDone[ms.id] && ms.check(m)) { state.missionsDone[ms.id] = true; mChanged = true; showToast(`Mission Complete: ${ms.title}`); SoundEngine.chord(); } });
+    if (mChanged || (state.mode === 'mastery' && state.mastery.sub === 'missions')) renderMissionsUI();
+    requestAnimationFrame(animate);
+  }
+
+  window.onload = function () { syncUI(); buildDynamicQuiz(); renderQuiz(); renderMissionsUI(); requestAnimationFrame(animate); };
+})();
+</script>
+</body>
+</html>

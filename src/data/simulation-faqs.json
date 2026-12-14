@@ -39,7 +39,10 @@
     {
       "question": "What is the difference between positive and negative zero error?",
       "answer": "When the jaws are closed, if the Vernier zero lies to the right of the main scale zero, the error is positive (over-reading) and must be subtracted. If it lies to the left, the error is negative (under-reading) and subtracting a negative adds it back.",
-      "link": { "href": "/simulations/precision-micrometer/", "label": "Compare with Precision Micrometer" }
+      "link": {
+        "href": "/simulations/precision-micrometer/",
+        "label": "Compare with Precision Micrometer"
+      }
     }
   ],
   "precision-micrometer": [
@@ -68,7 +71,10 @@
     {
       "question": "What is the Null Point indicator in this simulation?",
       "answer": "A null point is a location where the vector sum of electric fields from all charges equals zero (E_net = 0), so a test probe q₀ placed there experiences no net electrostatic force.",
-      "link": { "href": "/simulations/electrolab-electric-potential/", "label": "Explore Electric Potential in ElectroLab" }
+      "link": {
+        "href": "/simulations/electrolab-electric-potential/",
+        "label": "Explore Electric Potential in ElectroLab"
+      }
     }
   ],
   "electrolab-electric-potential": [
@@ -97,7 +103,10 @@
     {
       "question": "Why does the galvanometer include 0.01×, 0.1×, and 1× shunt settings?",
       "answer": "Shunt protection diverts most current around the coil when the bridge is far from balance. You start on 0.01× Coarse and switch to 1× Fine as I_g approaches zero.",
-      "link": { "href": "/simulations/meter-bridge/", "label": "Open Dedicated Meter Bridge Lab" }
+      "link": {
+        "href": "/simulations/meter-bridge/",
+        "label": "Open Dedicated Meter Bridge Lab"
+      }
     }
   ],
   "meter-bridge": [
@@ -160,7 +169,10 @@
     {
       "question": "What do the Open-Circuit and Short-Circuit transformer tests measure?",
       "answer": "The Open-Circuit (no-load) test measures core/iron losses and magnetizing branch parameters, while the Short-Circuit test measures winding copper losses and equivalent series impedance.",
-      "link": { "href": "/simulations/electric-motor-lab/", "label": "Explore Electric Motor Lab" }
+      "link": {
+        "href": "/simulations/electric-motor-lab/",
+        "label": "Explore Electric Motor Lab"
+      }
     },
     {
       "question": "When does a power transformer reach maximum efficiency?",
@@ -253,7 +265,10 @@
     {
       "question": "When should I use Bellman-Ford instead of Dijkstra's algorithm?",
       "answer": "Use Bellman-Ford when a graph contains negative edge weights or when you need to detect negative cycles. For non-negative weights, Dijkstra is faster at O((V + E) log V).",
-      "link": { "href": "/simulations/dijkstra-algorithm/", "label": "Compare with Dijkstra's Algorithm" }
+      "link": {
+        "href": "/simulations/dijkstra-algorithm/",
+        "label": "Compare with Dijkstra's Algorithm"
+      }
     }
   ],
   "bfs-studio-ultra": [
@@ -282,7 +297,10 @@
     {
       "question": "What is the difference between BFS and DFS?",
       "answer": "DFS explores as deep as possible along each branch using a LIFO stack/recursion, whereas BFS explores level by level using a FIFO queue.",
-      "link": { "href": "/simulations/bfs-studio-ultra/", "label": "Compare with BFS Studio Ultra" }
+      "link": {
+        "href": "/simulations/bfs-studio-ultra/",
+        "label": "Compare with BFS Studio Ultra"
+      }
     }
   ],
   "dijkstra-algorithm": [
@@ -353,7 +371,10 @@
     {
       "question": "How does CardioSim complement CardioLab Ultra?",
       "answer": "CardioSim models full-body dual-loop circulation and tissue gas exchange, whereas CardioLab Ultra focuses closely on 4-chamber heart valves, ECG, and ICU PV loops.",
-      "link": { "href": "/simulations/cardiolab-ultra-heart/", "label": "Open CardioLab Ultra" }
+      "link": {
+        "href": "/simulations/cardiolab-ultra-heart/",
+        "label": "Open CardioLab Ultra"
+      }
     }
   ],
   "respisim-pulmonary-lab": [
@@ -438,7 +459,10 @@
     {
       "question": "How does DC Circuit Lab differ from Wheatstone Bridge Lab?",
       "answer": "DC Circuit Lab lets you analyze general series, parallel, and multi-loop DC networks, whereas the Wheatstone Bridge lab focuses on null-balance resistance measurement with a galvanometer.",
-      "link": { "href": "/simulations/wheatstone-meter-bridge/", "label": "Open Wheatstone Bridge Lab" }
+      "link": {
+        "href": "/simulations/wheatstone-meter-bridge/",
+        "label": "Open Wheatstone Bridge Lab"
+      }
     }
   ],
   "dequelab-ultimate": [
@@ -469,6 +493,186 @@
     {
       "question": "Why are binary heaps usually stored in arrays instead of pointer nodes?",
       "answer": "A complete binary tree maps cleanly to contiguous indices (left = 2i + 1, right = 2i + 2, parent = ⌊(i − 1)/2⌋), giving better cache locality and zero pointer overhead."
+    }
+  ],
+  "circlelab-ultimate": [
+    {
+      "question": "What is the difference between the standard and general equations of a circle?",
+      "answer": "The standard form (x − h)² + (y − k)² = r² directly shows center (h, k) and radius r, while the general form x² + y² + 2gx + 2fy + c = 0 expands this with center (−g, −f) and r = √(g² + f² − c)."
+    },
+    {
+      "question": "What is a radical axis of two circles?",
+      "answer": "It is the straight line of points from which tangents drawn to both circles have equal lengths. When the circles intersect, the radical axis passes through their two intersection points."
+    }
+  ],
+  "parabolalab-ultimate": [
+    {
+      "question": "Why does a parabola have eccentricity e = 1?",
+      "answer": "By definition, every point P on a parabola is at equal distance from the focus F and the directrix line, so the ratio PF / PM is always 1."
+    },
+    {
+      "question": "How do parabolic reflectors work in antennas and headlights?",
+      "answer": "Rays parallel to the parabola axis reflect through the focus (for receivers/telescopes), and rays emitted from the focus reflect out as a parallel beam (for headlights)."
+    }
+  ],
+  "hyperbolalab-master": [
+    {
+      "question": "What do the asymptotes of a hyperbola represent?",
+      "answer": "The asymptotes y = ±(b/a)x are tangent lines at infinity that the two hyperbolic branches approach arbitrarily closely as |x| increases."
+    },
+    {
+      "question": "Why are spacecraft gravity-assist flybys hyperbolic?",
+      "answer": "An unbound spacecraft approaching a planet with excess velocity v∞ > 0 follows a hyperbolic trajectory (e > 1) around the planet’s center of mass."
+    }
+  ],
+  "universal-gate-master-lab": [
+    {
+      "question": "Why are NAND and NOR called universal gates?",
+      "answer": "Any Boolean function—including NOT, AND, OR, XOR, and XNOR—can be constructed using only NAND gates or only NOR gates."
+    },
+    {
+      "question": "How does CMOS logic avoid static power consumption?",
+      "answer": "In steady state, either the PMOS pull-up network or the NMOS pull-down network is off, so there is no continuous DC path from VDD to GND."
+    }
+  ],
+  "adder-master-lab": [
+    {
+      "question": "Why is a Carry-Lookahead Adder (CLA) faster than a Ripple-Carry Adder?",
+      "answer": "A Ripple-Carry Adder waits for each carry bit to propagate sequentially (O(n) delay), whereas a CLA computes carries in parallel from Generate (G) and Propagate (P) signals."
+    },
+    {
+      "question": "How is signed overflow detected in a 2’s complement adder?",
+      "answer": "Signed overflow occurs when the carry into the sign bit differs from the carry out of the sign bit (V = Cn ⊕ Cn−1)."
+    }
+  ],
+  "encoder-decoder-lab": [
+    {
+      "question": "What problem does a Priority Encoder solve?",
+      "answer": "If multiple input lines are active simultaneously, a standard encoder produces an invalid code, whereas a priority encoder resolves the ambiguity by encoding only the highest-priority active input."
+    },
+    {
+      "question": "How can a decoder implement any Boolean function?",
+      "answer": "An n-to-2ⁿ decoder generates all 2ⁿ minterms; connecting the desired minterm outputs to an OR gate realizes any Boolean sum-of-minterms expression."
+    }
+  ],
+  "mux-demux-lab": [
+    {
+      "question": "How can a 4:1 MUX implement a 3-variable Boolean function?",
+      "answer": "Two variables connect to the select lines S₁ and S₀, while each of the four data inputs is tied to 0, 1, the third variable C, or its complement C̄."
+    },
+    {
+      "question": "What is the difference between a MUX and a DEMUX?",
+      "answer": "A multiplexer selects one of 2ⁿ inputs onto 1 output line (many-to-one), while a demultiplexer routes 1 input onto one of 2ⁿ output lines (one-to-many)."
+    }
+  ],
+  "flip-flop-sequential-lab": [
+    {
+      "question": "What is the difference between a latch and a flip-flop?",
+      "answer": "A latch is level-sensitive (transparent whenever the enable/clock is active), whereas a flip-flop is edge-triggered and samples inputs only on a rising or falling clock edge."
+    },
+    {
+      "question": "What happens if setup or hold time is violated?",
+      "answer": "Violating setup or hold windows can push the flip-flop into metastability, causing an unpredictable or delayed output transition."
+    }
+  ],
+  "liquid-propellant-rocket-engine": [
+    {
+      "question": "Why does a rocket nozzle converge and then diverge?",
+      "answer": "Subsonic combustion gas accelerates to Mach 1 at the converging throat; once choked at Mach 1, a diverging bell is required to accelerate the flow supersonically."
+    },
+    {
+      "question": "What is Specific Impulse (Isp)?",
+      "answer": "Specific impulse (measured in seconds) is thrust per unit weight flow rate of propellant, measuring how efficiently a rocket converts propellant mass into impulse."
+    }
+  ],
+  "aerojet-turbojet-simulator": [
+    {
+      "question": "Why does an afterburner increase thrust but worsen TSFC?",
+      "answer": "Injecting fuel downstream of the turbine raises exhaust velocity significantly, but combustion occurs at lower pressure than the main combustor, reducing thermodynamic efficiency."
+    },
+    {
+      "question": "What limits maximum turbine inlet temperature (TIT)?",
+      "answer": "High-pressure turbine blades face extreme centrifugal stress and hot gas corrosion, limiting TIT to single-crystal superalloy and film-cooling capabilities."
+    }
+  ],
+  "turboprop-engine-simulator": [
+    {
+      "question": "What is the difference between Alpha and Beta propeller modes?",
+      "answer": "In Alpha mode, a constant-speed governor adjusts blade pitch to maintain RPM across flight power settings; in Beta mode, the pilot directly controls blade pitch for ground taxi and reverse thrust."
+    },
+    {
+      "question": "Why are turboprops more efficient than turbojets at lower airspeeds?",
+      "answer": "Accelerating a large mass of air by a small velocity increment yields much higher propulsive efficiency than a small, high-velocity jet exhaust."
+    }
+  ],
+  "four-stroke-diesel-engine": [
+    {
+      "question": "Why does a Diesel engine not need spark plugs?",
+      "answer": "High compression ratios (15:1–22:1) heat compressed air above the auto-ignition temperature of diesel fuel, which ignites spontaneously upon direct injection."
+    },
+    {
+      "question": "What is the Wiebe Rate-of-Heat-Release (ROHR) model?",
+      "answer": "It is an empirical S-curve equation that models the fraction of fuel burned versus crank angle from ignition start through combustion completion."
+    }
+  ],
+  "3d-four-stroke-petrol-engine": [
+    {
+      "question": "Why do intake and exhaust valves have overlap near TDC?",
+      "answer": "Opening the intake valve slightly before TDC while the exhaust valve is closing uses exhaust gas inertia to help scavenge residuals and improve high-RPM volumetric efficiency."
+    },
+    {
+      "question": "How does air-fuel ratio (AFR) affect CO, HC, and NOx emissions?",
+      "answer": "Rich mixtures increase CO and unburned HC, while slightly lean mixtures maximize combustion temperature and peak NOx formation."
+    }
+  ],
+  "four-stroke-si-otto-cycle-lab": [
+    {
+      "question": "Why is spark ignition triggered before Top Dead Center (BTDC)?",
+      "answer": "Flame propagation takes finite crank-angle degrees, so igniting slightly before TDC ensures peak cylinder pressure occurs just after TDC for maximum torque."
+    },
+    {
+      "question": "What causes pumping loss in a petrol engine?",
+      "answer": "At part throttle, the piston must pull air past a partially closed throttle plate during the intake stroke, creating a negative-work pumping loop on the P-V diagram."
+    }
+  ],
+  "two-stroke-petrol-engine": [
+    {
+      "question": "How does a two-stroke engine lubricate its crankshaft without an oil sump?",
+      "answer": "Because the crankcase serves as a fresh-charge pre-compression pump, two-stroke engines mix oil directly with fuel (pre-mix) or inject oil into the intake."
+    },
+    {
+      "question": "What is short-circuiting in a two-stroke engine?",
+      "answer": "During scavenging when both transfer and exhaust ports are open, some fresh air-fuel mixture can escape directly out the exhaust port without burning."
+    }
+  ],
+  "wankel-rotary-engine-lab": [
+    {
+      "question": "How fast does the Wankel rotor spin compared to the output shaft?",
+      "answer": "The eccentric output shaft rotates three times for every single rotation of the triangular rotor (3:1 ratio), delivering one power pulse per shaft revolution."
+    },
+    {
+      "question": "Why does a Wankel engine have lower thermal efficiency than a piston engine?",
+      "answer": "Its elongated moving combustion chamber has a higher surface-to-volume ratio, increasing heat loss to the housing walls."
+    }
+  ],
+  "stirling-engine-lab": [
+    {
+      "question": "What role does the regenerator play in a Stirling engine?",
+      "answer": "The regenerator is a porous thermal matrix that absorbs heat from gas moving from the hot space to the cold space and returns it on the reverse stroke, boosting efficiency."
+    },
+    {
+      "question": "Why are Helium and Hydrogen preferred in high-power Stirling engines?",
+      "answer": "Their low molecular weight, low viscosity, and high thermal conductivity reduce pumping losses and improve heat transfer at high RPM."
+    }
+  ],
+  "reciprocating-steam-engine": [
+    {
+      "question": "Why is steam cut off before the end of the piston stroke?",
+      "answer": "Cutting off boiler admission early allows the trapped steam to expand and do work adiabatically, saving steam and raising cycle thermal efficiency."
+    },
+    {
+      "question": "What does a double-acting steam cylinder do?",
+      "answer": "A slide valve admits steam alternately to both sides of the piston, producing two power strokes per crankshaft revolution."
     }
   ]
 }

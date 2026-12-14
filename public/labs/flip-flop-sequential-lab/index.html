@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flip-Flop & Sequential Logic Master Workbench</title>
+<style>
+  :root {
+    --bg-base: #070b14;
+    --bg-panel: #0f172a;
+    --bg-elevated: #1e293b;
+    --bg-hover: #293548;
+    --bg-canvas: #050811;
+    --border: #334155;
+    --border-light: #475569;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --indigo: #818cf8;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  [data-theme="light"] {
+    --bg-base: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-elevated: #e2e8f0;
+    --bg-hover: #cbd5e1;
+    --bg-canvas: #f8fafc;
+    --border: #cbd5e1;
+    --border-light: #94a3b8;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --cyan: #0284c7;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #e11d48;
+    --indigo: #4f46e5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-base); color: var(--text-main);
+    font-family: var(--font-sans); line-height: 1.48; min-height: 100vh; overflow-x: hidden;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* Header & Navigation */
+  .topbar {
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    padding: 0.55rem 1rem; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 0.6rem; position: sticky; top: 0; z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-weight: 900; font-size: 0.85rem; color: #fff;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+  }
+  .brand-title h1 { font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; }
+  .brand-title span { font-size: 0.68rem; color: var(--cyan); display: block; font-family: var(--font-mono); }
+
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 0.24rem;
+    background: var(--bg-base); padding: 0.22rem; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .nav-tab {
+    background: transparent; color: var(--text-muted); border: none;
+    padding: 0.38rem 0.62rem; border-radius: 6px; font-size: 0.74rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 0.3rem;
+  }
+  .nav-tab:hover { color: var(--text-main); background: var(--bg-elevated); }
+  .nav-tab.active { background: var(--bg-panel); color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan); }
+
+  .badge-count {
+    background: var(--emerald); color: #fff; font-size: 0.64rem; font-weight: 800;
+    padding: 0.05rem 0.35rem; border-radius: 999px; font-family: var(--font-mono);
+  }
+
+  .shortcut-bar {
+    background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+    padding: 0.25rem 1rem; font-size: 0.7rem; color: var(--text-muted);
+    display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; font-family: var(--font-mono);
+  }
+  .kbd {
+    background: var(--bg-panel); border: 1px solid var(--border-light);
+    padding: 0.05rem 0.32rem; border-radius: 4px; color: var(--text-main); font-weight: 700;
+  }
+
+  /* Buttons & Form Controls */
+  .btn {
+    background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border);
+    padding: 0.38rem 0.68rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600;
+    cursor: pointer; transition: all 0.14s; display: inline-flex; align-items: center;
+    justify-content: center; gap: 0.3rem; user-select: none;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-light); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: rgba(34, 211, 238, 0.14); border-color: var(--cyan); color: var(--cyan); }
+  .btn-clk { background: rgba(245, 158, 11, 0.14); border-color: var(--amber); color: var(--amber); }
+  .btn-clk.active-pulse { background: var(--amber); color: #070b14; }
+  .btn-high { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: var(--emerald); }
+  .btn-danger { background: rgba(244, 63, 94, 0.16); border-color: var(--rose); color: var(--rose); }
+  .btn-danger.active { background: var(--rose); color: #fff; }
+
+  .select-input, .text-input {
+    background: var(--bg-base); color: var(--text-main); border: 1px solid var(--border);
+    padding: 0.32rem 0.52rem; border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 600; outline: none;
+  }
+  input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+
+  /* Layout */
+  .main-container { max-width: 1640px; margin: 0 auto; padding: 0.85rem 1rem 2.2rem; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  .panel {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .panel-header {
+    background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+    padding: 0.55rem 0.85rem; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 0.45rem;
+  }
+  .panel-title {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .panel-body { padding: 0.85rem; flex: 1; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 0.9rem; margin-bottom: 0.9rem; }
+  .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 0.9rem; }
+  @media (max-width: 1080px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+
+  .pill-bar {
+    display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.8rem;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 0.48rem 0.7rem; align-items: center;
+  }
+  .pill {
+    background: var(--bg-base); color: var(--text-muted); border: 1px solid var(--border);
+    padding: 0.34rem 0.65rem; border-radius: 6px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border-color: var(--cyan); }
+
+  .sub-tabs { display: flex; gap: 0.2rem; background: var(--bg-base); padding: 0.18rem; border-radius: 6px; border: 1px solid var(--border); }
+  .sub-tab { background: transparent; border: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 700; padding: 0.28rem 0.5rem; border-radius: 4px; cursor: pointer; }
+  .sub-tab.active { background: var(--bg-panel); color: var(--cyan); box-shadow: inset 0 0 0 1px var(--border); }
+
+  /* Schematics & Canvases */
+  .schematic-wrap {
+    position: relative; background: var(--bg-canvas); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); min-height: 280px; display: flex; align-items: center;
+    justify-content: center; overflow: hidden;
+  }
+  .schematic-wrap svg { width: 100%; height: 315px; display: block; user-select: none; }
+  .canvas-box { width: 100%; height: 220px; background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; position: relative; }
+  .canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  .status-banner { position: absolute; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 0.35rem; z-index: 5; pointer-events: none; }
+  .chip {
+    font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800;
+    padding: 0.18rem 0.48rem; border-radius: 4px; background: var(--bg-panel);
+    border: 1px solid var(--border-light); color: var(--text-main);
+  }
+  .chip.ok { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: var(--emerald); }
+  .chip.warn { background: rgba(244, 63, 94, 0.2); border-color: var(--rose); color: var(--rose); animation: pulseErr 0.8s infinite alternate; }
+  .chip.amber { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: var(--amber); }
+  @keyframes pulseErr { from { opacity: 0.75; } to { opacity: 1; } }
+
+  .control-deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.65rem; margin-top: 0.75rem; }
+  .ctrl-group { background: var(--bg-base); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.55rem 0.68rem; }
+  .ctrl-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 800; margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center; }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+
+  /* Tables & K-Map */
+  .logic-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.75rem; }
+  .logic-table th, .logic-table td { border: 1px solid var(--border); padding: 0.35rem 0.42rem; text-align: center; }
+  .logic-table th { background: var(--bg-elevated); color: var(--text-muted); font-weight: 700; font-size: 0.7rem; }
+  .logic-table tr.active-row { background: rgba(34, 211, 238, 0.16); font-weight: 800; }
+  .logic-table tr.invalid-row { background: rgba(244, 63, 94, 0.18); color: var(--rose); }
+  .val-1 { color: var(--emerald); font-weight: 800; }
+  .val-0 { color: var(--text-muted); }
+  .val-x { color: var(--amber); font-weight: 800; }
+  .val-err { color: var(--rose); font-weight: 800; }
+
+  .eq-box { background: var(--bg-base); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; font-family: var(--font-mono); margin-bottom: 0.65rem; }
+  .eq-formula { font-size: 0.88rem; color: var(--cyan); font-weight: 800; }
+
+  .kmap-grid { display: inline-grid; gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; font-family: var(--font-mono); font-size: 0.76rem; }
+  .kmap-cell { background: var(--bg-panel); width: 44px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .kmap-header { background: var(--bg-elevated); color: var(--text-muted); font-weight: 700; font-size: 0.68rem; cursor: default; }
+  .kmap-cell.active-cell { background: rgba(34, 211, 238, 0.25); box-shadow: inset 0 0 0 2px var(--cyan); font-weight: 800; }
+
+  /* Sandbox */
+  .sandbox-palette { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.65rem; }
+  .sandbox-wrap { width: 100%; height: 470px; background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-sm); position: relative; overflow: hidden; cursor: crosshair; }
+  .sandbox-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  /* Code, LEDs, Sliders, Quiz */
+  pre.code-block { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 6px; padding: 0.65rem 0.8rem; font-family: var(--font-mono); font-size: 0.74rem; overflow-x: auto; line-height: 1.48; }
+  .kw { color: var(--indigo); font-weight: 700; } .cm { color: var(--text-dim); font-style: italic; }
+  .bad { color: var(--rose); font-weight: 800; } .good { color: var(--emerald); font-weight: 800; }
+
+  .led-row { display: flex; gap: 0.5rem; align-items: center; justify-content: center; flex-wrap: wrap; margin: 0.55rem 0; }
+  .led-box { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; background: var(--bg-base); border: 1px solid var(--border); padding: 0.42rem 0.62rem; border-radius: 8px; min-width: 50px; }
+  .led-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--bg-elevated); border: 2px solid var(--border-light); transition: all 0.14s; }
+  .led-dot.on { background: var(--emerald); border-color: #a7f3d0; box-shadow: 0 0 12px var(--emerald); }
+  .led-dot.warn { background: var(--rose); border-color: #fecdd3; box-shadow: 0 0 12px var(--rose); }
+  .seven-seg { font-family: var(--font-mono); font-size: 1.85rem; font-weight: 800; color: var(--cyan); background: var(--bg-canvas); border: 1px solid var(--border); padding: 0.18rem 0.8rem; border-radius: 8px; }
+
+  .slider-row { display: grid; grid-template-columns: 148px 1fr 62px; gap: 0.45rem; align-items: center; margin-bottom: 0.4rem; font-size: 0.75rem; }
+  .mission-card { background: var(--bg-base); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+  .mission-card.completed { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+
+  .quiz-option { width: 100%; text-align: left; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-main); padding: 0.55rem 0.75rem; border-radius: 6px; margin-bottom: 0.4rem; cursor: pointer; font-size: 0.8rem; transition: all 0.14s; }
+  .quiz-option:hover:not(:disabled) { background: var(--bg-elevated); border-color: var(--cyan); }
+  .quiz-option.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: var(--emerald); font-weight: 700; }
+  .quiz-option.wrong { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: var(--rose); }
+  .quiz-explain { background: var(--bg-elevated); border-left: 3px solid var(--cyan); padding: 0.55rem 0.75rem; border-radius: 4px; font-size: 0.78rem; margin-top: 0.5rem; }
+  .progress-bar { width: 100%; height: 6px; background: var(--bg-base); border-radius: 99px; overflow: hidden; margin-bottom: 0.65rem; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.25s; }
+
+  .svg-pin { cursor: pointer; }
+  .svg-pin:hover rect { filter: brightness(1.22); }
+  .wire-pulse { animation: wireErrPulse 0.42s infinite alternate; }
+  @keyframes wireErrPulse { from { stroke: #f43f5e; stroke-width: 3; } to { stroke: #fda4af; stroke-width: 4.6; } }
+  .signal-flow { stroke-dasharray: 7 5; animation: dashFlow 0.7s linear infinite; }
+  @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: var(--bg-elevated);
+    border: 1px solid var(--emerald); color: var(--text-main); padding: 0.6rem 0.95rem;
+    border-radius: 8px; font-size: 0.8rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 999; transform: translateY(100px); opacity: 0; transition: all 0.25s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .muted { font-size: 0.74rem; color: var(--text-muted); }
+  .mono { font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">FF★</div>
+    <div class="brand-title">
+      <h1>Flip-Flop &amp; Sequential Logic Master Workbench</h1>
+      <span>University • GATE / ESE • VLSI &amp; RTL Interview Suite</span>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" id="mainNav">
+    <button class="nav-tab active" data-tab="lab">1. Core Lab</button>
+    <button class="nav-tab" data-tab="sandbox">2. Circuit Sandbox</button>
+    <button class="nav-tab" data-tab="conversion">3. Conversion</button>
+    <button class="nav-tab" data-tab="sta">4. STA &amp; CDC</button>
+    <button class="nav-tab" data-tab="apps">5. Counters &amp; Regs</button>
+    <button class="nav-tab" data-tab="fsm">6. FSM &amp; VLSI</button>
+    <button class="nav-tab" data-tab="arena">7. Exam Arena <span class="badge-count" id="missionBadge">0/10</span></button>
+  </nav>
+
+  <div style="display:flex; gap:0.35rem;">
+    <button class="btn" id="themeToggleBtn">Theme: Dark</button>
+    <button class="btn" id="audioToggleBtn">Sound: ON</button>
+  </div>
+</header>
+
+<div class="shortcut-bar">
+  <span><span class="kbd">Space</span> Clock Pulse</span>
+  <span><span class="kbd">A</span> Auto-Clock</span>
+  <span><span class="kbd">R</span> Reset</span>
+  <span><span class="kbd">S</span> Slow-Mo</span>
+  <span><span class="kbd">M</span> Mute</span>
+  <span><span class="kbd">1–7</span> Switch Tabs</span>
+</div>
+
+<main class="main-container">
+
+  <!-- ==================== TAB 1: CORE FLIP-FLOP DEEP-DIVE LAB ==================== -->
+  <section id="tab-lab" class="tab-view active">
+    <div class="pill-bar" id="deviceBar">
+      <span class="muted" style="font-weight:800; margin-right:0.2rem;">DEVICE:</span>
+      <button class="pill active" data-dev="sr_nor">SR Latch (NOR)</button>
+      <button class="pill" data-dev="sr_nand">SR Latch (NAND)</button>
+      <button class="pill" data-dev="sr_gated">Gated SR Latch</button>
+      <button class="pill" data-dev="d_latch">Gated D Latch</button>
+      <button class="pill" data-dev="d_ff">Edge D-FF</button>
+      <button class="pill" data-dev="jk_ff">Edge JK-FF</button>
+      <button class="pill" data-dev="t_ff">Edge T-FF</button>
+      <button class="pill" data-dev="jk_ms">Master-Slave JK</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="schematicTitle">SR Latch (NOR-Based)</div>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="viewModeBtn">View: Gate-Level</button>
+            <button class="btn" id="slowMoBtn">Slow-Mo: OFF</button>
+            <button class="btn" id="raceModeBtn" style="display:none;">Mode: Master-Slave</button>
+            <select id="faultSelect" class="select-input" title="Inject Hardware Fault">
+              <option value="none">Fault: None</option>
+              <option value="sa0_q">Fault: Q Stuck-at-0</option>
+              <option value="sa1_r">Fault: R/K Stuck-at-1</option>
+              <option value="broken_fb">Fault: Broken Feedback</option>
+            </select>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="schematic-wrap">
+            <div class="status-banner" id="statusBanner"></div>
+            <svg id="schematicSvg" viewBox="0 0 680 315"></svg>
+          </div>
+
+          <div class="control-deck">
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Inputs (Click SVG/Btn)</span><span class="mono" id="stateReadout" style="color:var(--cyan);">Q=0 Q̄=1</span></div>
+              <div class="ctrl-row" id="inputButtonsRow"></div>
+            </div>
+
+            <div class="ctrl-group" id="clockCtrlGroup">
+              <div class="ctrl-label">
+                <span>Clock &amp; Trigger</span>
+                <select id="triggerSelect" class="select-input" style="padding:0.1rem 0.3rem; font-size:0.68rem;">
+                  <option value="pos">Rising (↑)</option>
+                  <option value="neg">Falling (↓)</option>
+                  <option value="level">Level (HIGH)</option>
+                </select>
+              </div>
+              <div class="ctrl-row" style="margin-bottom:0.35rem;">
+                <button class="btn btn-clk" id="holdClkBtn">Hold CLK</button>
+                <button class="btn btn-clk" id="stepEdgeBtn">Pulse</button>
+                <button class="btn" id="autoClkBtn">Auto: OFF</button>
+              </div>
+              <div class="ctrl-row muted" style="font-size:0.68rem;">
+                <span>Freq: <strong id="freqVal" class="mono">1.0 Hz</strong></span>
+                <input type="range" id="freqSlider" min="0.25" max="3" step="0.25" value="1" style="flex:1;">
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Async Overrides</span><span class="mono">PRĒ / CLR̄</span></div>
+              <div class="ctrl-row" style="margin-bottom:0.35rem;">
+                <button class="btn" id="preBtn">PRĒ = 1</button>
+                <button class="btn" id="clrBtn">CLR̄ = 1</button>
+              </div>
+              <div class="muted" style="font-size:0.66rem;">Active-Low. Overrides CLK immediately.</div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Race-Around (JK)</span><span class="mono" id="raceIneqBadge" style="color:var(--emerald);">tpw ≤ tpd</span></div>
+              <div class="ctrl-row muted" style="font-size:0.68rem; margin-bottom:0.2rem;">
+                <span>t<sub>pw</sub>: <strong id="tpwVal" class="mono">20ns</strong></span>
+                <input type="range" id="tpwSlider" min="5" max="50" step="5" value="20" style="flex:1;">
+              </div>
+              <div class="ctrl-row muted" style="font-size:0.68rem;">
+                <span>t<sub>pd</sub>: <strong id="tpdVal" class="mono">25ns</strong></span>
+                <input type="range" id="tpdSlider" min="5" max="50" step="5" value="25" style="flex:1;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Theory Inspector</div>
+          <div class="sub-tabs" id="theoryTabs">
+            <button class="sub-tab active" data-sub="truth">Truth</button>
+            <button class="sub-tab" data-sub="kmap">Eq/K-Map</button>
+            <button class="sub-tab" data-sub="excitation">Excitation</button>
+            <button class="sub-tab" data-sub="fsm">FSM</button>
+            <button class="sub-tab" data-sub="gates">Gates</button>
+          </div>
+        </div>
+        <div class="panel-body" id="theoryBody" style="overflow-y:auto; max-height:510px;"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Pro Logic Analyzer (Drag Cursor A / B to measure Δt)</div>
+        <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+          <span class="chip amber" id="cursorDeltaReadout">Δt = 120 ms</span>
+          <button class="btn" id="wavePauseBtn">Pause</button>
+          <button class="btn" id="waveClearBtn">Clear</button>
+          <select id="waveZoomSelect" class="select-input" style="padding:0.2rem 0.4rem; font-size:0.72rem;">
+            <option value="0.6">0.6x</option><option value="1" selected>1.0x</option><option value="1.8">1.8x</option>
+          </select>
+          <button class="btn btn-primary" id="waveExportBtn">Export PNG</button>
+        </div>
+      </div>
+      <div class="panel-body" style="padding:0.55rem;">
+        <div class="canvas-box"><canvas id="timingCanvas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: FREEFORM CIRCUIT SANDBOX ==================== -->
+  <section id="tab-sandbox" class="tab-view">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Freeform Sequential Circuit Sandbox (Drag Nodes • Drag Out-Pin → In-Pin to Wire • Right-Click to Delete)</div>
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+          <select id="sbPresetSel" class="select-input">
+            <option value="">Load Preset Circuit...</option>
+            <option value="div2">Divide-by-2 (T from D-FF)</option>
+            <option value="ripple2">2-Bit Ripple Counter</option>
+            <option value="sync2">2-Bit Sync Counter</option>
+            <option value="lfsr3">3-Bit LFSR (PRNG)</option>
+            <option value="jk_from_d">JK from D-FF Conversion</option>
+            <option value="clear">Clear Canvas</option>
+          </select>
+          <button class="btn btn-clk" id="sbStepBtn">Clock Pulse (↑)</button>
+          <button class="btn" id="sbAutoBtn">Auto: OFF</button>
+          <input type="range" id="sbHzSlider" min="0.5" max="4" step="0.5" value="1.5" style="width:70px;" title="Auto-Clock Hz">
+          <button class="btn" id="sbResetBtn">Reset FFs</button>
+          <button class="btn btn-danger" id="sbDelModeBtn">Delete Mode: OFF</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="sandbox-palette" id="sbPalette">
+          <span class="muted" style="font-weight:800; align-self:center; margin-right:0.2rem;">ADD:</span>
+          <button class="btn btn-primary" data-add="DFF">+ D-FF</button>
+          <button class="btn btn-primary" data-add="JKFF">+ JK-FF</button>
+          <button class="btn btn-primary" data-add="TFF">+ T-FF</button>
+          <button class="btn btn-primary" data-add="SR">+ SR-Latch</button>
+          <button class="btn" data-add="AND">+ AND</button>
+          <button class="btn" data-add="OR">+ OR</button>
+          <button class="btn" data-add="NOT">+ NOT</button>
+          <button class="btn" data-add="NAND">+ NAND</button>
+          <button class="btn" data-add="XOR">+ XOR</button>
+          <button class="btn btn-high" data-add="SW">+ Switch</button>
+          <button class="btn btn-clk" data-add="CLK">+ Clock</button>
+          <button class="btn" data-add="LED">+ LED</button>
+          <button class="btn" data-add="HEX4">+ 4-Bit Hex</button>
+        </div>
+        <div class="sandbox-wrap"><canvas id="sandboxCanvas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: CONVERSION & SYNTHESIS WORKBENCH ==================== -->
+  <section id="tab-conversion" class="tab-view">
+    <div class="pill-bar" id="convSelectorBar">
+      <span class="muted" style="font-weight:800; margin-right:0.2rem;">CONVERSION:</span>
+      <button class="pill active" data-conv="sr_to_jk">SR → JK</button>
+      <button class="pill" data-conv="sr_to_d">SR → D</button>
+      <button class="pill" data-conv="sr_to_t">SR → T</button>
+      <button class="pill" data-conv="jk_to_d">JK → D</button>
+      <button class="pill" data-conv="jk_to_t">JK → T</button>
+      <button class="pill" data-conv="d_to_jk">D → JK</button>
+      <button class="pill" data-conv="d_to_t">D → T</button>
+      <button class="pill" data-conv="t_to_d">T → D</button>
+      <button class="btn btn-primary" id="diyToggleBtn" style="margin-left:auto;">DIY Challenge: OFF</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="convTitle">SR → JK Flip-Flop</div>
+          <div style="display:flex; gap:0.35rem;">
+            <button class="btn btn-clk" id="convClockBtn">Clock Edge (↑)</button>
+            <button class="btn" id="convResetBtn">Reset Q=0</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="schematic-wrap" style="min-height:255px;"><svg id="convSvg" viewBox="0 0 640 265"></svg></div>
+          <div class="control-deck">
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Desired Inputs</span><span class="mono" id="convQReadout" style="color:var(--cyan);">Q=0 Q̄=1</span></div>
+              <div class="ctrl-row" id="convInputBtns"></div>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Derived Base FF Excitation</span></div>
+              <div class="mono" id="convInternalReadout" style="font-size:0.84rem; color:var(--amber);">S=0, R=0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title" id="convRightTitle">Boolean Derivation, Interactive K-Map &amp; Table</div></div>
+        <div class="panel-body" id="convTheoryBody" style="overflow-y:auto; max-height:510px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: TIMING, STA, METASTABILITY & CDC ==================== -->
+  <section id="tab-sta" class="tab-view">
+    <div class="grid-equal">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Draggable Setup/Hold &amp; Metastability Lab (Drag Blue Data Edge!)</div>
+          <span class="chip ok" id="metaStatusBadge">VALID CAPTURE</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-box" style="height:245px; margin-bottom:0.7rem; cursor:ew-resize;">
+            <canvas id="metaCanvas"></canvas>
+          </div>
+
+          <div class="ctrl-group" style="margin-bottom:0.65rem;">
+            <div class="slider-row"><span>Data Edge (vs CLK):</span><input type="range" id="metaDataPos" min="-60" max="60" step="1" value="-30"><span class="mono" id="metaDataVal">-30 ns</span></div>
+            <div class="slider-row"><span>Setup Time (t<sub>su</sub>):</span><input type="range" id="metaTsu" min="5" max="35" step="1" value="15"><span class="mono" id="metaTsuVal">15 ns</span></div>
+            <div class="slider-row"><span>Hold Time (t<sub>h</sub>):</span><input type="range" id="metaTh" min="5" max="30" step="1" value="10"><span class="mono" id="metaThVal">10 ns</span></div>
+            <div class="slider-row" style="margin-bottom:0;"><span>Clock-to-Q (t<sub>cq</sub>):</span><input type="range" id="metaTcq" min="5" max="30" step="1" value="12"><span class="mono" id="metaTcqVal">12 ns</span></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.6rem;">
+            <select id="cdcStageSel" class="select-input">
+              <option value="1">CDC Synchronizer: 1-FF (Unprotected)</option>
+              <option value="2">CDC Synchronizer: 2-FF (Standard)</option>
+              <option value="3">CDC Synchronizer: 3-FF (High-Rel)</option>
+            </select>
+            <span class="mono chip amber" id="mtbfReadout">MTBF: > 10⁹ yrs</span>
+          </div>
+
+          <div class="eq-box" style="margin-bottom:0;">
+            <div class="eq-formula" style="font-size:0.8rem;">MTBF = e^(t<sub>res</sub> / τ) / (T<sub>0</sub> · f<sub>clk</sub> · f<sub>data</sub>)</div>
+            <div class="muted" style="margin-top:0.2rem;">Grab the cyan DATA transition edge on the waveform and drag it into the yellow (t<sub>su</sub>) or red (t<sub>h</sub>) forbidden window!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Static Timing Analysis (STA) Path Solver</div>
+          <div style="display:flex; gap:0.35rem; align-items:center;">
+            <button class="btn btn-primary" id="staBufBtn">+ Insert Delay Buffer (0)</button>
+            <span class="chip ok" id="staHoldBadge">HOLD: PASS</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="schematic-wrap" style="min-height:145px; margin-bottom:0.7rem;">
+            <svg id="staSvg" viewBox="0 0 600 145" style="height:145px;"></svg>
+          </div>
+
+          <div class="ctrl-group" style="margin-bottom:0.7rem;">
+            <div class="slider-row"><span>t<sub>cq,max</sub> (Launch):</span><input type="range" id="staTcqMax" min="1" max="15" step="0.5" value="4"><span class="mono" id="vTcqMax">4.0 ns</span></div>
+            <div class="slider-row"><span>t<sub>cq,min</sub> (Contam.):</span><input type="range" id="staTcqMin" min="0.5" max="10" step="0.5" value="2"><span class="mono" id="vTcqMin">2.0 ns</span></div>
+            <div class="slider-row"><span>t<sub>comb,max</sub> (Crit.):</span><input type="range" id="staTcombMax" min="1" max="30" step="0.5" value="10"><span class="mono" id="vTcombMax">10.0 ns</span></div>
+            <div class="slider-row"><span>t<sub>comb,min</sub> (Short):</span><input type="range" id="staTcombMin" min="0" max="15" step="0.5" value="2"><span class="mono" id="vTcombMin">2.0 ns</span></div>
+            <div class="slider-row"><span>Setup t<sub>su</sub> (FF2):</span><input type="range" id="staTsu" min="0.5" max="10" step="0.5" value="2"><span class="mono" id="vTsu">2.0 ns</span></div>
+            <div class="slider-row"><span>Hold t<sub>h</sub> (FF2):</span><input type="range" id="staTh" min="0.5" max="10" step="0.5" value="3.5"><span class="mono" id="vTh">3.5 ns</span></div>
+            <div class="slider-row" style="margin-bottom:0;"><span>Clock Skew t<sub>skew</sub>:</span><input type="range" id="staSkew" min="-6" max="8" step="0.5" value="1.5"><span class="mono" id="vSkew">+1.5 ns</span></div>
+          </div>
+
+          <div class="eq-box" id="staResultsBox" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: COUNTERS, SHIFT REGISTERS & APPS ==================== -->
+  <section id="tab-apps" class="tab-view">
+    <div class="pill-bar" id="appSubBar">
+      <button class="pill active" data-app="counter">A. Ripple vs Sync &amp; MOD-N</button>
+      <button class="pill" data-app="ring">B. Ring, Johnson &amp; LFSR</button>
+      <button class="pill" data-app="shift">C. Universal Shift Register</button>
+      <button class="pill" data-app="debounce">D. SR Switch Debouncer</button>
+    </div>
+
+    <div id="app-counter" class="app-pane">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">4-Bit Ripple vs. Synchronous &amp; MOD-N Truncated Counter</div>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              <select id="cntArchSel" class="select-input">
+                <option value="ripple">Async Ripple (N·tpd)</option>
+                <option value="sync">Synchronous (1·tpd)</option>
+              </select>
+              <select id="cntModSel" class="select-input">
+                <option value="3">MOD-3</option><option value="5">MOD-5</option><option value="6">MOD-6</option>
+                <option value="10" selected>MOD-10 (BCD)</option><option value="12">MOD-12</option><option value="16">MOD-16</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.65rem;">
+              <div class="led-row" id="counterLeds" style="margin:0;"></div>
+              <div style="display:flex; align-items:center; gap:0.65rem;">
+                <div class="seven-seg" id="counterDec">00</div>
+                <div class="mono muted" id="cntFreqInfo">f<sub>out</sub> = f<sub>in</sub> / 10</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center; margin-bottom:0.65rem;">
+              <button class="btn btn-clk" id="cntStepBtn">Pulse CLK</button>
+              <button class="btn" id="cntAutoBtn">Auto: OFF</button>
+              <button class="btn" id="cntResetBtn">Reset</button>
+              <button class="btn btn-danger" id="cntUnusedBtn">Inject Unused State (Lock-Out)</button>
+              <span class="muted" style="margin-left:auto;">Ripple t<sub>pd</sub>: <strong id="cntTpdVal" class="mono">15ns</strong></span>
+              <input type="range" id="cntTpdSlider" min="5" max="40" step="5" value="15" style="width:75px;">
+            </div>
+            <div class="canvas-box" style="height:175px;"><canvas id="counterCanvas"></canvas></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Glitch, Delay &amp; Lock-Out Analysis</div></div>
+          <div class="panel-body" id="cntAnalysisBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-ring" class="app-pane" style="display:none;">
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Ring, Johnson &amp; LFSR Counter Lab</div>
+            <div style="display:flex; gap:0.35rem;">
+              <select id="ringModeSel" class="select-input">
+                <option value="ring">Ring (N states)</option>
+                <option value="johnson">Johnson (2N states)</option>
+                <option value="lfsr">Max-Length LFSR (2^N - 1)</option>
+              </select>
+              <select id="ringBitsSel" class="select-input">
+                <option value="3">3-Bit</option><option value="4" selected>4-Bit</option><option value="5">5-Bit</option><option value="6">6-Bit</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="schematic-wrap" style="min-height:225px; margin-bottom:0.65rem;">
+              <svg id="ringSvg" viewBox="0 0 380 225" style="height:225px;"></svg>
+            </div>
+            <div style="display:flex; gap:0.4rem; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-clk" id="ringStepBtn">Clock Pulse (↑)</button>
+              <button class="btn btn-primary" id="ringSeedBtn">Preset Valid Seed</button>
+              <button class="btn btn-danger" id="ringUnusedBtn">Inject Unused / Lock-Out</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">State Formulas &amp; Sequence Telemetry</div></div>
+          <div class="panel-body" id="ringTheoryBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-shift" class="app-pane" style="display:none;">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Universal Shift Register (SISO / SIPO / PISO / PIPO / Bi-Dir)</div>
+            <div style="display:flex; gap:0.35rem;">
+              <select id="shiftModeSel" class="select-input">
+                <option value="SISO">SISO</option><option value="SIPO" selected>SIPO</option>
+                <option value="PISO">PISO</option><option value="PIPO">PIPO</option>
+              </select>
+              <select id="shiftDirSel" class="select-input">
+                <option value="R">Shift Right (→)</option><option value="L">Shift Left (←)</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="led-row" id="shiftLeds" style="margin:1rem 0;"></div>
+            <div class="control-deck">
+              <div class="ctrl-group">
+                <div class="ctrl-label"><span>Serial Control</span><span class="mono" id="shiftCycleBadge" style="color:var(--amber);">Clocks: 0</span></div>
+                <div class="ctrl-row">
+                  <button class="btn" id="shiftDataBtn">Serial In = 0</button>
+                  <button class="btn btn-clk" id="shiftClkBtn">Clock (↑)</button>
+                  <button class="btn" id="shiftClearBtn">Clear</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-label"><span>Parallel Load (P3..P0)</span></div>
+                <div class="ctrl-row" id="parallelBtns"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">GATE / ESE Clock-Cycle Formulas</div></div>
+          <div class="panel-body" id="shiftFormulaBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-debounce" class="app-pane" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">SR Latch Mechanical Switch Debouncer</div>
+          <span class="mono" id="debounceReadout" style="color:var(--emerald);">Clean Output Q = 0</span>
+        </div>
+        <div class="panel-body">
+          <p class="muted" style="margin-bottom:0.65rem;">Click the mechanical SPDT switch to inject realistic contact bounce chatter and observe the cross-coupled S̄R̄ latch lock cleanly on the first edge.</p>
+          <button class="btn btn-primary" id="bounceSwitchBtn" style="margin-bottom:0.7rem;">Toggle Noisy SPDT Switch (Current: LOW)</button>
+          <div class="canvas-box" style="height:200px;"><canvas id="debounceCanvas"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: FSM DESIGNER, CMOS VLSI & VERILOG ==================== -->
+  <section id="tab-fsm" class="tab-view">
+    <div class="pill-bar" id="fsmMainBar">
+      <button class="pill active" data-fsub="detector">A. Moore vs. Mealy Sequence Detector</button>
+      <button class="pill" data-fsub="verilog">B. Live Verilog RTL &amp; Event Queue</button>
+      <button class="pill" data-fsub="cmos">C. CMOS TG D-FF &amp; 74xx IC Pinouts</button>
+    </div>
+
+    <div id="fsub-detector" class="fsub-pane">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Interactive Sequence Detector</div>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              <select id="fsmTypeSel" class="select-input"><option value="mealy">Mealy</option><option value="moore">Moore</option></select>
+              <select id="fsmPatSel" class="select-input"><option value="101">101</option><option value="110">110</option><option value="1011">1011</option></select>
+              <select id="fsmOverlapSel" class="select-input"><option value="overlap">Overlapping</option><option value="nonoverlap">Non-Overlapping</option></select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="schematic-wrap" style="min-height:215px; margin-bottom:0.65rem;">
+              <div class="status-banner" id="fsmBanner"></div>
+              <svg id="fsmSvg" viewBox="0 0 600 215" style="height:215px;"></svg>
+            </div>
+            <div style="display:flex; gap:0.38rem; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-primary" id="fsmBit0">Feed 0</button>
+              <button class="btn btn-high" id="fsmBit1">Feed 1</button>
+              <button class="btn" id="fsmResetBtn">Reset</button>
+              <input type="text" id="fsmStreamIn" class="text-input mono" value="10101101" style="width:115px;">
+              <button class="btn btn-clk" id="fsmRunStream">Run Stream</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Mealy vs. Moore Timing &amp; Trace</div></div>
+          <div class="panel-body">
+            <div class="canvas-box" style="height:145px; margin-bottom:0.65rem;"><canvas id="fsmWaveCanvas"></canvas></div>
+            <div style="max-height:165px; overflow-y:auto;">
+              <table class="logic-table">
+                <thead><tr><th>Clk</th><th>X</th><th>Present</th><th>Next</th><th>Z</th></tr></thead>
+                <tbody id="fsmTraceBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fsub-verilog" class="fsub-pane" style="display:none;">
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Live Blocking (=) vs. Non-Blocking (&lt;=) 3-Stage Pipeline</div>
+            <div style="display:flex; gap:0.35rem;">
+              <button class="btn btn-high" id="vDIn">Input D = 1</button>
+              <button class="btn btn-clk" id="vClk">@(posedge clk)</button>
+              <button class="btn" id="vRst">Reset</button>
+            </div>
+          </div>
+          <div class="panel-body" id="verilogSimBody"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Reset Templates &amp; Unintended Latch Pitfall</div></div>
+          <div class="panel-body">
+            <div class="muted" style="font-weight:700; margin-bottom:0.25rem;">Async Active-Low vs. Sync Reset</div>
+            <pre class="code-block" style="margin-bottom:0.6rem;"><span class="cm">// Async Reset (in sensitivity list)</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n)
+  <span class="kw">if</span> (!rst_n) q <span class="good">&lt;=</span> 1'b0; <span class="kw">else</span> q <span class="good">&lt;=</span> d;
+
+<span class="cm">// Sync Reset (only posedge clk)</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk)
+  <span class="kw">if</span> (rst) q <span class="good">&lt;=</span> 1'b0; <span class="kw">else</span> q <span class="good">&lt;=</span> d;</pre>
+            <div class="muted" style="color:var(--rose); font-weight:700; margin-bottom:0.25rem;">⚠️ Unintended Latch Inference (Missing else)</div>
+            <pre class="code-block"><span class="kw">always</span> @(*) <span class="kw">begin</span>
+  <span class="kw">if</span> (en) y = a; <span class="cm">// Infers LATCH! Fix: add else y = 0;</span>
+<span class="kw">end</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fsub-cmos" class="fsub-pane" style="display:none;">
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Interactive CMOS Transmission-Gate Master-Slave D-FF</div>
+            <div style="display:flex; gap:0.35rem;">
+              <button class="btn btn-high" id="cmosDBtn">D = 1</button>
+              <button class="btn btn-clk" id="cmosClkBtn">CLK = 0</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="schematic-wrap" style="min-height:220px;"><svg id="cmosSvg" viewBox="0 0 560 220" style="height:220px;"></svg></div>
+            <div class="muted" id="cmosStatusText" style="margin-top:0.55rem;"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">74xx DIP IC Pinout Viewer (Click any Pin)</div>
+            <select id="icSel" class="select-input"><option value="7474">74LS74 (Dual D-FF)</option><option value="7476">74LS76 (Dual JK-FF)</option></select>
+          </div>
+          <div class="panel-body">
+            <div class="schematic-wrap" style="min-height:220px;"><svg id="icSvg" viewBox="0 0 420 220" style="height:220px;"></svg></div>
+            <div class="eq-box" id="icPinInfo" style="margin-top:0.55rem; margin-bottom:0;">Click any pin on the DIP package to inspect its function.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 7: EXAM MASTERY ARENA ==================== -->
+  <section id="tab-arena" class="tab-view">
+    <div class="pill-bar" id="arenaSubBar">
+      <button class="pill active" data-asub="missions">A. 10 Auto-Graded Missions</button>
+      <button class="pill" data-asub="bugs">B. Hardware Bug Hunter (5 Cases)</button>
+      <button class="pill" data-asub="quiz">C. 25-Question GATE / VLSI Exam</button>
+    </div>
+
+    <div id="asub-missions" class="asub-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">10 Real-Time Auto-Graded Hardware Missions</div>
+          <span class="mono" id="missionProgressText" style="color:var(--emerald); font-weight:800;">0 / 10 Completed</span>
+        </div>
+        <div class="panel-body" id="missionsList"></div>
+      </div>
+    </div>
+
+    <div id="asub-bugs" class="asub-pane" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Hardware Bug Hunter — VLSI &amp; GATE Debugging Scenarios</div>
+          <span class="mono" id="bugScoreText" style="color:var(--cyan);">Solved: 0 / 5</span>
+        </div>
+        <div class="panel-body" id="bugHunterBody"></div>
+      </div>
+    </div>
+
+    <div id="asub-quiz" class="asub-pane" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">25-Question Competitive Exam &amp; Interview Quiz</div>
+          <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+            <select id="quizCatSel" class="select-input">
+              <option value="all">Category: All (25)</option>
+              <option value="fund">Fundamentals</option>
+              <option value="sta">Timing / STA</option>
+              <option value="cnt">Counters / Shift Regs</option>
+              <option value="fsm">FSM / Verilog</option>
+            </select>
+            <span class="mono" id="quizScoreText" style="color:var(--cyan);">Score: 0 / 0</span>
+            <button class="btn" id="quizResetBtn">Restart</button>
+          </div>
+        </div>
+        <div class="panel-body" id="quizBody"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== AUDIO, THEME & TOAST ==================== */
+  const AudioFX = {
+    ctx: null, enabled: true,
+    beep(f = 540, d = 0.03, t = 'sine', v = 0.05) {
+      if (!this.enabled) return;
+      try {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = t; o.frequency.setValueAtTime(f, this.ctx.currentTime);
+        g.gain.setValueAtTime(v, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + d);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(); o.stop(this.ctx.currentTime + d);
+      } catch (e) {}
+    },
+    click() { this.beep(640, 0.024, 'triangle', 0.04); },
+    clock() { this.beep(880, 0.032, 'sine', 0.05); },
+    err() { this.beep(190, 0.09, 'sawtooth', 0.045); },
+    ok() { this.beep(587, 0.06, 'sine', 0.055); setTimeout(() => this.beep(880, 0.1, 'sine', 0.055), 75); }
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('#mainNav .nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === `tab-${tabId}`));
+    if (tabId === 'lab') Timing.resize();
+    if (tabId === 'sandbox') Sandbox.resize();
+    if (tabId === 'sta') MetaLab.draw();
+    if (tabId === 'apps') { CounterApp.render(); DebounceApp.draw(); }
+    if (tabId === 'fsm') FSMLab.drawWave();
+  }
+
+  /* ==================== MISSIONS TRACKER ==================== */
+  const MissionState = { m1:false, m2:false, m3:false, m4:false, m5:false, m6:false, m7:false, m8:false, m9:false, m10:false, staViol:false };
+  function completeMission(id, title) {
+    if (!MissionState[id]) {
+      MissionState[id] = true; AudioFX.ok();
+      showToast(`Mission Complete: ${title}`); renderMissions();
+    }
+  }
+
+  /* ==================== TAB 1: CORE FLIP-FLOP LAB ==================== */
+  const DEVICES = {
+    sr_nor:   { name:'SR Latch (NOR, Active-High)', short:'SR NOR', inputs:['S','R'], hasClock:false, defTrig:'level', eq:'Q(t+1) = S + R\'·Q', gates:'2 NOR',
+      evalEq:(i,q)=>(i.S&&i.R)?'INVALID':(i.S||(!i.R&&q)?1:0),
+      truth:[{S:0,R:0,qn:'Q',op:'Hold'},{S:0,R:1,qn:'0',op:'Reset'},{S:1,R:0,qn:'1',op:'Set'},{S:1,R:1,qn:'Invalid',op:'Forbidden',inv:true}],
+      exc:[{q:0,qn:0,v:{S:'0',R:'X'}},{q:0,qn:1,v:{S:'1',R:'0'}},{q:1,qn:0,v:{S:'0',R:'1'}},{q:1,qn:1,v:{S:'X',R:'0'}}],
+      kmap:{rv:'Q',cv:'SR',cols:['00','01','11','10'],rows:['0','1'],cells:[['0','0','X','1'],['1','0','X','1']]} },
+    sr_nand:  { name:'SR Latch (NAND, Active-Low S̄R̄)', short:'SR NAND', inputs:['S̄','R̄'], hasClock:false, defTrig:'level', eq:'Q(t+1) = S̄\' + R̄·Q', gates:'2 NAND',
+      evalEq:(i,q)=>(!i['S̄']&&!i['R̄'])?'INVALID':((!i['S̄'])||(i['R̄']&&q)?1:0),
+      truth:[{'S̄':0,'R̄':0,qn:'Invalid',op:'Forbidden',inv:true},{'S̄':0,'R̄':1,qn:'1',op:'Set'},{'S̄':1,'R̄':0,qn:'0',op:'Reset'},{'S̄':1,'R̄':1,qn:'Q',op:'Hold'}],
+      exc:[{q:0,qn:0,v:{'S̄':'1','R̄':'X'}},{q:0,qn:1,v:{'S̄':'0','R̄':'1'}},{q:1,qn:0,v:{'S̄':'1','R̄':'0'}},{q:1,qn:1,v:{'S̄':'X','R̄':'1'}}],
+      kmap:{rv:'Q',cv:'S̄R̄',cols:['00','01','11','10'],rows:['0','1'],cells:[['X','1','0','0'],['X','1','1','0']]} },
+    sr_gated: { name:'Gated SR Latch (Level-Sensitive)', short:'Gated SR', inputs:['S','R'], hasClock:true, defTrig:'level', eq:'Q(t+1) = S + R\'·Q (CLK=1)', gates:'4 NAND',
+      evalEq:(i,q)=>(i.S&&i.R)?'INVALID':(i.S||(!i.R&&q)?1:0),
+      truth:[{S:0,R:0,qn:'Q',op:'Hold'},{S:0,R:1,qn:'0',op:'Reset'},{S:1,R:0,qn:'1',op:'Set'},{S:1,R:1,qn:'Invalid',op:'Forbidden',inv:true}],
+      exc:[{q:0,qn:0,v:{S:'0',R:'X'}},{q:0,qn:1,v:{S:'1',R:'0'}},{q:1,qn:0,v:{S:'0',R:'1'}},{q:1,qn:1,v:{S:'X',R:'0'}}],
+      kmap:{rv:'Q',cv:'SR',cols:['00','01','11','10'],rows:['0','1'],cells:[['0','0','X','1'],['1','0','X','1']]} },
+    d_latch:  { name:'Gated D Latch (Transparent when CLK=1)', short:'D Latch', inputs:['D'], hasClock:true, defTrig:'level', eq:'Q(t+1) = D (when EN/CLK=1)', gates:'4 NAND + 1 NOT',
+      evalEq:(i)=>i.D, truth:[{D:0,qn:'0',op:'Reset'},{D:1,qn:'1',op:'Set'}],
+      exc:[{q:0,qn:0,v:{D:'0'}},{q:0,qn:1,v:{D:'1'}},{q:1,qn:0,v:{D:'0'}},{q:1,qn:1,v:{D:'1'}}],
+      kmap:{rv:'Q',cv:'D',cols:['0','1'],rows:['0','1'],cells:[['0','1'],['0','1']]} },
+    d_ff:     { name:'Edge-Triggered D Flip-Flop', short:'D-FF', inputs:['D'], hasClock:true, defTrig:'pos', eq:'Q(t+1) = D (on active edge)', gates:'6 NAND',
+      evalEq:(i)=>i.D, truth:[{D:0,qn:'0',op:'Reset'},{D:1,qn:'1',op:'Set'}],
+      exc:[{q:0,qn:0,v:{D:'0'}},{q:0,qn:1,v:{D:'1'}},{q:1,qn:0,v:{D:'0'}},{q:1,qn:1,v:{D:'1'}}],
+      kmap:{rv:'Q',cv:'D',cols:['0','1'],rows:['0','1'],cells:[['0','1'],['0','1']]} },
+    jk_ff:    { name:'Edge-Triggered JK Flip-Flop', short:'JK-FF', inputs:['J','K'], hasClock:true, defTrig:'pos', eq:'Q(t+1) = J·Q\' + K\'·Q', gates:'8 NAND',
+      evalEq:(i,q)=>(i.J&&!q)||(!i.K&&q)?1:0,
+      truth:[{J:0,K:0,qn:'Q',op:'Hold'},{J:0,K:1,qn:'0',op:'Reset'},{J:1,K:0,qn:'1',op:'Set'},{J:1,K:1,qn:'Q\'',op:'Toggle'}],
+      exc:[{q:0,qn:0,v:{J:'0',K:'X'}},{q:0,qn:1,v:{J:'1',K:'X'}},{q:1,qn:0,v:{J:'X',K:'1'}},{q:1,qn:1,v:{J:'X',K:'0'}}],
+      kmap:{rv:'Q',cv:'JK',cols:['00','01','11','10'],rows:['0','1'],cells:[['0','0','1','1'],['1','0','0','1']]} },
+    t_ff:     { name:'Edge-Triggered T Flip-Flop', short:'T-FF', inputs:['T'], hasClock:true, defTrig:'pos', eq:'Q(t+1) = T ⊕ Q', gates:'8 NAND (JK tied)',
+      evalEq:(i,q)=>i.T^q, truth:[{T:0,qn:'Q',op:'Hold'},{T:1,qn:'Q\'',op:'Toggle'}],
+      exc:[{q:0,qn:0,v:{T:'0'}},{q:0,qn:1,v:{T:'1'}},{q:1,qn:0,v:{T:'1'}},{q:1,qn:1,v:{T:'0'}}],
+      kmap:{rv:'Q',cv:'T',cols:['0','1'],rows:['0','1'],cells:[['0','1'],['1','0']]} },
+    jk_ms:    { name:'Master-Slave JK Flip-Flop', short:'MS JK-FF', inputs:['J','K'], hasClock:true, defTrig:'neg', eq:'Q(t+1) = J·Q\' + K\'·Q (No Race)', gates:'9 NAND',
+      evalEq:(i,q)=>(i.J&&!q)||(!i.K&&q)?1:0,
+      truth:[{J:0,K:0,qn:'Q',op:'Hold'},{J:0,K:1,qn:'0',op:'Reset'},{J:1,K:0,qn:'1',op:'Set'},{J:1,K:1,qn:'Q\'',op:'Toggle (Safe)'}],
+      exc:[{q:0,qn:0,v:{J:'0',K:'X'}},{q:0,qn:1,v:{J:'1',K:'X'}},{q:1,qn:0,v:{J:'X',K:'1'}},{q:1,qn:1,v:{J:'X',K:'0'}}],
+      kmap:{rv:'Q',cv:'JK',cols:['00','01','11','10'],rows:['0','1'],cells:[['0','0','1','1'],['1','0','0','1']]} }
+  };
+
+  const Lab = {
+    dev:'sr_nor', viewMode:'gate', slowMo:false, raceMode:false, fault:'none', trigger:'level',
+    inputs:{S:0,R:0,'S̄':1,'R̄':1,D:0,J:0,K:0,T:0}, clk:0, pre:1, clr:1, q:0, qBar:1, masterQ:0,
+    invalid:false, racing:false, tpw:20, tpd:25, autoClk:false, freq:1, autoTimer:null, raceTimer:null, theorySub:'truth'
+  };
+
+  function stopRace() { if (Lab.raceTimer) { clearInterval(Lab.raceTimer); Lab.raceTimer = null; } Lab.racing = false; }
+
+  function evaluateLab(edge = null) {
+    if (Lab.fault === 'sa0_q') { stopRace(); Lab.q = 0; Lab.qBar = 1; Lab.invalid = false; renderLab(); return; }
+    if (Lab.pre === 0 && Lab.clr === 0) { stopRace(); Lab.invalid = true; Lab.q = 1; Lab.qBar = 1; AudioFX.err(); renderLab(); return; }
+    if (Lab.pre === 0) { stopRace(); Lab.invalid = false; Lab.q = 1; Lab.qBar = 0; Lab.masterQ = 1; renderLab(); return; }
+    if (Lab.clr === 0) { if (Lab.q === 1) completeMission('m3', 'Test Async CLR̄ Override'); stopRace(); Lab.invalid = false; Lab.q = 0; Lab.qBar = 1; Lab.masterQ = 0; renderLab(); return; }
+
+    const d = Lab.dev, effR = Lab.fault === 'sa1_r' ? 1 : Lab.inputs.R, effK = Lab.fault === 'sa1_r' ? 1 : Lab.inputs.K;
+    const setQ = (nq, nqb, inv = false) => { Lab.q = nq; Lab.qBar = nqb; Lab.invalid = inv; renderLab(); };
+
+    if (d === 'sr_nor') {
+      const S = Lab.inputs.S, R = effR;
+      if (S && R) { completeMission('m1', 'Verify SR Invalid State'); AudioFX.err(); setQ(0, 0, true); }
+      else if (S) setQ(1, 0); else if (R) setQ(0, 1); else setQ(Lab.q, Lab.q ? 0 : 1);
+      return;
+    }
+    if (d === 'sr_nand') {
+      const S = Lab.inputs['S̄'], R = Lab.inputs['R̄'];
+      if (!S && !R) { AudioFX.err(); setQ(1, 1, true); }
+      else if (!S) setQ(1, 0); else if (!R) setQ(0, 1); else setQ(Lab.q, Lab.q ? 0 : 1);
+      return;
+    }
+
+    const isLevelJK = (d === 'jk_ff' && Lab.trigger === 'level') || (d === 'jk_ms' && Lab.raceMode);
+    if (isLevelJK) {
+      const J = Lab.inputs.J, K = effK;
+      if (Lab.clk === 1) {
+        if (J && K && Lab.tpw > Lab.tpd && Lab.fault !== 'broken_fb') {
+          completeMission('m2', 'Trigger JK Race-Around');
+          if (!Lab.raceTimer) {
+            Lab.racing = true;
+            Lab.raceTimer = setInterval(() => { Lab.q = Lab.q ? 0 : 1; Lab.qBar = Lab.q ? 0 : 1; renderLab(); }, Lab.slowMo ? 260 : 95);
+          }
+          renderLab(); return;
+        } else { stopRace(); const nq = (J && !Lab.q) || (!K && Lab.q) ? 1 : 0; setQ(nq, nq ? 0 : 1); return; }
+      } else { stopRace(); renderLab(); return; }
+    }
+
+    if (d === 'jk_ms') {
+      stopRace(); const J = Lab.inputs.J, K = effK;
+      if (Lab.clk === 1) { Lab.masterQ = (J && !Lab.q) || (!K && Lab.q) ? 1 : 0; renderLab(); }
+      else if (edge === 'neg') { if (J && K) completeMission('m4', 'Cure Race-Around with Master-Slave'); setQ(Lab.masterQ, Lab.masterQ ? 0 : 1); }
+      return;
+    }
+
+    const trig = (Lab.trigger === 'level' && Lab.clk === 1) || (Lab.trigger === 'pos' && edge === 'pos') || (Lab.trigger === 'neg' && edge === 'neg');
+    if (!trig) { renderLab(); return; }
+    if (d === 'sr_gated') { const S = Lab.inputs.S, R = effR; if (S && R) { AudioFX.err(); setQ(0, 0, true); } else if (S) setQ(1, 0); else if (R) setQ(0, 1); else setQ(Lab.q, Lab.q ? 0 : 1); }
+    else if (d === 'd_latch' || d === 'd_ff') setQ(Lab.inputs.D, Lab.inputs.D ? 0 : 1);
+    else if (d === 'jk_ff') { const nq = (Lab.inputs.J && !Lab.q) || (!effK && Lab.q) ? 1 : 0; setQ(nq, nq ? 0 : 1); }
+    else if (d === 't_ff') { const nq = Lab.inputs.T ^ Lab.q; setQ(nq, nq ? 0 : 1); }
+  }
+
+  function setClk(val) {
+    const prev = Lab.clk; Lab.clk = val ? 1 : 0;
+    const edge = (prev === 0 && Lab.clk === 1) ? 'pos' : (prev === 1 && Lab.clk === 0 ? 'neg' : null);
+    if (edge && ((Lab.dev === 'jk_ms' && !Lab.raceMode && edge === 'neg') || Lab.trigger === edge)) { AudioFX.clock(); Timing.markEdge(edge); }
+    evaluateLab(edge);
+  }
+
+  function toggleLabPin(pin) {
+    if (pin === 'CLK') { setClk(Lab.clk ? 0 : 1); return; }
+    if (pin === 'PRE') { Lab.pre = Lab.pre ? 0 : 1; AudioFX.click(); evaluateLab(); return; }
+    if (pin === 'CLR') { Lab.clr = Lab.clr ? 0 : 1; AudioFX.click(); evaluateLab(); return; }
+    Lab.inputs[pin] = Lab.inputs[pin] ? 0 : 1; AudioFX.click(); evaluateLab();
+  }
+
+  function wCol(v, err = false) { return err ? '#f43f5e' : (v ? '#10b981' : '#64748b'); }
+  function svgPin(x, y, lbl, v, id, isClk = false) {
+    const f = isClk ? (v ? '#f59e0b' : '#1e293b') : (v ? '#10b981' : '#1e293b');
+    const tc = v ? '#070b14' : '#cbd5e1';
+    return `<g class="svg-pin" data-pin="${id}" transform="translate(${x},${y})"><rect x="-24" y="-12" width="48" height="24" rx="5" fill="${f}" stroke="${isClk ? '#f59e0b' : (v ? '#34d399' : '#64748b')}" stroke-width="1.6"/><text x="0" y="4" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="${tc}">${lbl}=${v}</text></g>`;
+  }
+  function svgOut(x, y, lbl, v, err = false) {
+    const f = err ? '#f43f5e' : (v ? '#22d3ee' : '#1e293b');
+    return `<g transform="translate(${x},${y})"><rect x="-24" y="-12" width="48" height="24" rx="5" fill="${f}" stroke="${err ? '#fda4af' : (v ? '#67e8f9' : '#64748b')}" stroke-width="1.8"/><text x="0" y="4" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="${(v || err) ? '#070b14' : '#94a3b8'}">${lbl}=${v}</text></g>`;
+  }
+  function svgNand(x, y) { return `<g transform="translate(${x},${y})"><path d="M0,-18 L22,-18 A18,18 0 0,1 22,18 L0,18 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/><circle cx="45" cy="0" r="4" fill="#070b14" stroke="#94a3b8" stroke-width="1.8"/><text x="15" y="3" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="#cbd5e1">NAND</text></g>`; }
+  function svgNor(x, y) { return `<g transform="translate(${x},${y})"><path d="M0,-18 Q9,0 0,18 L18,18 Q36,18 43,0 Q36,-18 18,-18 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/><circle cx="48" cy="0" r="4" fill="#070b14" stroke="#94a3b8" stroke-width="1.8"/><text x="19" y="3" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="#cbd5e1">NOR</text></g>`; }
+
+  function renderSchematic() {
+    const svg = document.getElementById('schematicSvg'), dev = DEVICES[Lab.dev], err = Lab.invalid || Lab.racing;
+    const qC = wCol(Lab.q, err), qbC = wCol(Lab.qBar, err), clkC = Lab.clk ? '#f59e0b' : '#64748b';
+    const flowCls = Lab.slowMo ? 'signal-flow' : '';
+    let h = '';
+
+    if (Lab.viewMode === 'block') {
+      h += `<rect x="235" y="55" width="210" height="200" rx="9" fill="#0f172a" stroke="${err ? '#f43f5e' : '#22d3ee'}" stroke-width="2.2"/>
+            <text x="340" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="14" font-weight="800" fill="#f1f5f9">${dev.short}</text>
+            <line x1="340" y1="22" x2="340" y2="50" stroke="${Lab.pre === 0 ? '#f59e0b' : '#64748b'}" stroke-width="2.2"/>
+            <circle cx="340" cy="51" r="4" fill="#070b14" stroke="#94a3b8" stroke-width="1.6"/>${svgPin(340, 16, 'PRĒ', Lab.pre, 'PRE')}
+            <line x1="340" y1="260" x2="340" y2="290" stroke="${Lab.clr === 0 ? '#f59e0b' : '#64748b'}" stroke-width="2.2"/>
+            <circle cx="340" cy="259" r="4" fill="#070b14" stroke="#94a3b8" stroke-width="1.6"/>${svgPin(340, 297, 'CLR̄', Lab.clr, 'CLR')}`;
+      const ys = dev.inputs.length === 1 ? [130] : [105, 205];
+      dev.inputs.forEach((n, i) => {
+        const y = ys[i], v = Lab.inputs[n];
+        h += `<line x1="96" y1="${y}" x2="235" y2="${y}" stroke="${wCol(v)}" stroke-width="2.5" class="${v ? flowCls : ''}"/><text x="250" y="${y+4}" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="#f1f5f9">${n}</text>${svgPin(70, y, n, v, n)}`;
+      });
+      if (dev.hasClock) {
+        h += `<line x1="96" y1="155" x2="235" y2="155" stroke="${clkC}" stroke-width="2.5"/><polygon points="235,147 247,155 235,163" fill="none" stroke="${clkC}" stroke-width="1.8"/><text x="254" y="159" font-family="var(--font-mono)" font-size="11" fill="#f59e0b">CLK</text>${svgPin(70, 155, 'CLK', Lab.clk, 'CLK', true)}`;
+      }
+      h += `<line x1="445" y1="110" x2="572" y2="110" stroke="${qC}" stroke-width="2.8" class="${err ? 'wire-pulse' : (Lab.q ? flowCls : '')}"/>${svgOut(600, 110, 'Q', Lab.q, err)}
+            <line x1="445" y1="200" x2="572" y2="200" stroke="${qbC}" stroke-width="2.8" class="${err ? 'wire-pulse' : ''}"/>${svgOut(600, 200, 'Q̄', Lab.qBar, err)}`;
+    } else if (Lab.dev === 'sr_nor' || Lab.dev === 'sr_nand') {
+      const nor = Lab.dev === 'sr_nor', tN = nor ? 'R' : 'S̄', bN = nor ? 'S' : 'R̄';
+      h += `<line x1="104" y1="90" x2="290" y2="90" stroke="${wCol(Lab.inputs[tN])}" stroke-width="2.5" class="${Lab.inputs[tN] ? flowCls : ''}"/>
+            <line x1="104" y1="224" x2="290" y2="224" stroke="${wCol(Lab.inputs[bN])}" stroke-width="2.5" class="${Lab.inputs[bN] ? flowCls : ''}"/>
+            ${svgPin(76, 90, tN, Lab.inputs[tN], tN)}${svgPin(76, 224, bN, Lab.inputs[bN], bN)}`;
+      if (Lab.fault !== 'broken_fb') {
+        h += `<path d="M460,102 L460,145 L250,175 L250,206 L290,206" fill="none" stroke="${qC}" stroke-width="2.3" class="${err ? 'wire-pulse' : flowCls}"/>
+              <path d="M460,212 L460,175 L250,145 L250,110 L290,110" fill="none" stroke="${qbC}" stroke-width="2.3" class="${err ? 'wire-pulse' : flowCls}"/>`;
+      } else {
+        h += `<text x="355" y="160" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="#f43f5e">✕ BROKEN FEEDBACK PATH ✕</text>`;
+      }
+      h += `${nor ? svgNor(290, 102) : svgNand(290, 102)}${nor ? svgNor(290, 212) : svgNand(290, 212)}
+            <line x1="342" y1="102" x2="568" y2="102" stroke="${qC}" stroke-width="2.8" class="${err ? 'wire-pulse' : ''}"/>
+            <line x1="342" y1="212" x2="568" y2="212" stroke="${qbC}" stroke-width="2.8" class="${err ? 'wire-pulse' : ''}"/>
+            ${svgOut(598, 102, 'Q', Lab.q, err)}${svgOut(598, 212, 'Q̄', Lab.qBar, err)}`;
+    } else if (Lab.dev === 'jk_ms') {
+      const mQ = Lab.masterQ;
+      h += `<rect x="175" y="65" width="145" height="160" rx="8" fill="#0f172a" stroke="${Lab.clk ? '#f59e0b' : '#334155'}" stroke-width="2"/>
+            <text x="247" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="800" fill="#f1f5f9">MASTER</text>
+            <text x="247" y="152" text-anchor="middle" font-family="var(--font-mono)" font-size="13" font-weight="800" fill="${mQ ? '#10b981' : '#64748b'}">Qm = ${mQ}</text>
+            <rect x="400" y="65" width="145" height="160" rx="8" fill="#0f172a" stroke="${(!Lab.clk && !Lab.raceMode) ? '#22d3ee' : (err ? '#f43f5e' : '#334155')}" stroke-width="2"/>
+            <text x="472" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="800" fill="#f1f5f9">SLAVE</text>
+            <line x1="90" y1="98" x2="175" y2="98" stroke="${wCol(Lab.inputs.J)}" stroke-width="2.4"/>
+            <line x1="90" y1="198" x2="175" y2="198" stroke="${wCol(Lab.inputs.K)}" stroke-width="2.4"/>
+            <line x1="90" y1="148" x2="175" y2="148" stroke="${clkC}" stroke-width="2.4"/>
+            ${svgPin(64, 98, 'J', Lab.inputs.J, 'J')}${svgPin(64, 148, 'CLK', Lab.clk, 'CLK', true)}${svgPin(64, 198, 'K', Lab.inputs.K, 'K')}
+            <line x1="320" y1="108" x2="400" y2="108" stroke="${wCol(mQ)}" stroke-width="2.4" class="${flowCls}"/>
+            <line x1="320" y1="188" x2="400" y2="188" stroke="${wCol(mQ ? 0 : 1)}" stroke-width="2.4"/>
+            <line x1="545" y1="108" x2="594" y2="108" stroke="${qC}" stroke-width="2.8" class="${err ? 'wire-pulse' : ''}"/>
+            <line x1="545" y1="188" x2="594" y2="188" stroke="${qbC}" stroke-width="2.8" class="${err ? 'wire-pulse' : ''}"/>
+            ${svgOut(622, 108, 'Q', Lab.q, err)}${svgOut(622, 188, 'Q̄', Lab.qBar, err)}`;
+    } else {
+      const d = Lab.dev, tL = d === 'sr_gated' ? 'S' : (d === 'jk_ff' ? 'J' : (d === 'd_ff' || d === 'd_latch' ? 'D' : 'T'));
+      const bL = d === 'sr_gated' ? 'R' : (d === 'jk_ff' ? 'K' : null);
+      const tV = Lab.inputs[tL], bV = bL ? Lab.inputs[bL] : ((d === 'd_ff' || d === 'd_latch') ? (tV ? 0 : 1) : tV);
+      h += `<line x1="90" y1="88" x2="210" y2="88" stroke="${wCol(tV)}" stroke-width="2.4" class="${tV ? flowCls : ''}"/>${svgPin(64, 88, tL, tV, tL)}`;
+      if (bL) h += `<line x1="90" y1="226" x2="210" y2="226" stroke="${wCol(bV)}" stroke-width="2.4"/>${svgPin(64, 226, bL, bV, bL)}`;
+      else h += `<path d="M132,88 L132,226 L210,226" fill="none" stroke="${wCol(bV)}" stroke-width="2.2"/>`;
+      h += `<line x1="90" y1="158" x2="174" y2="158" stroke="${clkC}" stroke-width="2.4"/><path d="M174,108 L174,208 M174,108 L210,108 M174,208 L210,208" fill="none" stroke="${clkC}" stroke-width="2.2"/>
+            ${svgPin(64, 158, 'CLK', Lab.clk, 'CLK', true)}${svgNand(210, 98)}${svgNand(210, 218)}
+            <line x1="259" y1="98" x2="365" y2="98" stroke="${wCol(!(tV && Lab.clk))}" stroke-width="2.4"/>
+            <line x1="259" y1="218" x2="365" y2="218" stroke="${wCol(!(bV && Lab.clk))}" stroke-width="2.4"/>
+            <path d="M510,108 L510,148 L330,170 L330,206 L365,206" fill="none" stroke="${qC}" stroke-width="2.2" class="${flowCls}"/>
+            <path d="M510,208 L510,170 L330,148 L330,110 L365,110" fill="none" stroke="${qbC}" stroke-width="2.2" class="${flowCls}"/>
+            ${svgNand(365, 108)}${svgNand(365, 208)}
+            <line x1="414" y1="108" x2="572" y2="108" stroke="${qC}" stroke-width="2.8" class="${err ? 'wire-pulse' : ''}"/>
+            <line x1="414" y1="208" x2="572" y2="208" stroke="${qbC}" stroke-width="2.8" class="${err ? 'wire-pulse' : ''}"/>
+            ${svgOut(602, 108, 'Q', Lab.q, err)}${svgOut(602, 208, 'Q̄', Lab.qBar, err)}`;
+    }
+    svg.innerHTML = h;
+    svg.querySelectorAll('.svg-pin').forEach(el => el.onclick = () => toggleLabPin(el.dataset.pin));
+
+    const b = document.getElementById('statusBanner');
+    let ch = '';
+    if (Lab.fault !== 'none') ch += `<span class="chip warn">FAULT ACTIVE: ${Lab.fault.toUpperCase()}</span>`;
+    if (Lab.racing) ch += `<span class="chip warn">RACE-AROUND OSCILLATING!</span>`;
+    else if (Lab.invalid) ch += `<span class="chip warn">FORBIDDEN STATE</span>`;
+    else ch += `<span class="chip ok">STABLE: Q=${Lab.q}</span>`;
+    b.innerHTML = ch;
+  }
+
+  function renderTheory() {
+    const body = document.getElementById('theoryBody'), dev = DEVICES[Lab.dev], sub = Lab.theorySub;
+    if (sub === 'truth') {
+      let h = `<table class="logic-table"><thead><tr>${dev.inputs.map(c=>`<th>${c}</th>`).join('')}<th>Q(t+1)</th><th>Operation</th></tr></thead><tbody>`;
+      dev.truth.forEach(r => {
+        const m = dev.inputs.every(c => r[c] === Lab.inputs[c]);
+        h += `<tr class="${r.inv ? (m ? 'active-row invalid-row' : 'invalid-row') : (m ? 'active-row' : '')}">${dev.inputs.map(c=>`<td class="${r[c]?'val-1':'val-0'}">${r[c]}</td>`).join('')}<td class="${r.inv?'val-err':'val-1'}">${r.qn}</td><td>${r.op}</td></tr>`;
+      });
+      body.innerHTML = h + `</tbody></table>`;
+    } else if (sub === 'kmap') {
+      const res = dev.evalEq(Lab.inputs, Lab.q), km = dev.kmap, cStr = dev.inputs.map(k=>Lab.inputs[k]).join(''), aCol = km.cols.indexOf(cStr);
+      let h = `<div class="eq-box"><div class="eq-formula">${dev.eq}</div><div class="muted">Live: Q(t+1) = <strong>${res}</strong></div></div>
+        <div class="kmap-grid" style="grid-template-columns:repeat(${km.cols.length+1},44px);"><div class="kmap-cell kmap-header">${km.rv}\\${km.cv}</div>${km.cols.map(c=>`<div class="kmap-cell kmap-header">${c}</div>`).join('')}`;
+      km.rows.forEach((rl, ri) => {
+        h += `<div class="kmap-cell kmap-header">${rl}</div>`;
+        km.cells[ri].forEach((v, ci) => h += `<div class="kmap-cell ${ri===Lab.q&&ci===aCol?'active-cell':''} ${v==='1'?'val-1':(v==='X'?'val-x':'val-0')}">${v}</div>`);
+      });
+      body.innerHTML = h + `</div>`;
+    } else if (sub === 'excitation') {
+      let h = `<table class="logic-table"><thead><tr><th>Q(t)</th><th>Q(t+1)</th>${dev.inputs.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+      dev.exc.forEach(r => h += `<tr><td>${r.q}</td><td>${r.qn}</td>${dev.inputs.map(c=>`<td class="${r.v[c]==='1'?'val-1':(r.v[c]==='X'?'val-x':'val-0')}">${r.v[c]}</td>`).join('')}</tr>`);
+      body.innerHTML = h + `</tbody></table>`;
+    } else if (sub === 'fsm') {
+      const q0 = Lab.q === 0 && !Lab.invalid, q1 = Lab.q === 1 && !Lab.invalid;
+      body.innerHTML = `<svg viewBox="0 0 340 165" style="width:100%;height:165px;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border);">
+        <path d="M115,65 Q170,25 225,65" fill="none" stroke="#64748b" stroke-width="2"/><path d="M225,100 Q170,140 115,100" fill="none" stroke="#64748b" stroke-width="2"/>
+        <circle cx="95" cy="82" r="24" fill="${q0?'rgba(34,211,238,0.22)':'#0f172a'}" stroke="${q0?'#22d3ee':'#64748b'}" stroke-width="2.5"/><text x="95" y="88" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="${q0?'#22d3ee':'#94a3b8'}">0</text>
+        <circle cx="245" cy="82" r="24" fill="${q1?'rgba(16,185,129,0.22)':'#0f172a'}" stroke="${q1?'#10b981':'#64748b'}" stroke-width="2.5"/><text x="245" y="88" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="${q1?'#10b981':'#94a3b8'}">1</text>
+      </svg>`;
+    } else {
+      body.innerHTML = `<div class="eq-box"><div class="muted">Minimum 2-Input Gate Count for ${dev.short}:</div><div class="eq-formula">${dev.gates}</div></div>
+        <table class="logic-table"><thead><tr><th>Device</th><th>Min NANDs</th></tr></thead><tbody>
+        <tr><td>SR Latch</td><td class="val-1">2</td></tr><tr><td>Gated SR / D Latch</td><td class="val-1">4 (+1 NOT)</td></tr>
+        <tr><td>Edge D-FF</td><td class="val-1">6</td></tr><tr><td>Master-Slave JK</td><td class="val-1">9</td></tr></tbody></table>`;
+    }
+  }
+
+  function renderLab() {
+    const dev = DEVICES[Lab.dev];
+    document.getElementById('schematicTitle').textContent = dev.name;
+    document.getElementById('stateReadout').textContent = `Q=${Lab.q} Q̄=${Lab.qBar}`;
+    const row = document.getElementById('inputButtonsRow'); row.innerHTML = '';
+    dev.inputs.forEach(p => {
+      const b = document.createElement('button');
+      b.className = `btn ${Lab.inputs[p] ? 'btn-high' : ''}`; b.textContent = `${p}=${Lab.inputs[p]}`;
+      b.onclick = () => toggleLabPin(p); row.appendChild(b);
+    });
+    const cg = document.getElementById('clockCtrlGroup');
+    cg.style.opacity = dev.hasClock ? '1' : '0.4'; cg.style.pointerEvents = dev.hasClock ? 'auto' : 'none';
+    document.getElementById('triggerSelect').value = Lab.trigger;
+    document.getElementById('triggerSelect').disabled = (Lab.dev === 'jk_ms');
+    const rb = document.getElementById('raceModeBtn');
+    if (Lab.dev === 'jk_ms') { rb.style.display = 'inline-flex'; rb.className = `btn ${Lab.raceMode ? 'btn-danger active' : 'btn-primary'}`; rb.textContent = Lab.raceMode ? 'Mode: Level-JK (Race!)' : 'Mode: Master-Slave'; }
+    else rb.style.display = 'none';
+    document.getElementById('preBtn').textContent = `PRĒ=${Lab.pre}`; document.getElementById('clrBtn').textContent = `CLR̄=${Lab.clr}`;
+    document.getElementById('preBtn').className = `btn ${Lab.pre === 0 ? 'btn-danger active' : ''}`;
+    document.getElementById('clrBtn').className = `btn ${Lab.clr === 0 ? 'btn-danger active' : ''}`;
+    const ib = document.getElementById('raceIneqBadge');
+    ib.textContent = Lab.tpw > Lab.tpd ? 'tpw > tpd (RACE)' : 'tpw ≤ tpd (SAFE)';
+    ib.style.color = Lab.tpw > Lab.tpd ? 'var(--rose)' : 'var(--emerald)';
+    renderSchematic(); renderTheory();
+  }
+
+  /* Pro Logic Analyzer with Draggable Cursors A & B + Export PNG */
+  const Timing = {
+    canvas:null, ctx:null, paused:false, zoom:1, samples:[], pendingEdge:null,
+    curA:0.35, curB:0.65, dragCur:null,
+    init() {
+      this.canvas = document.getElementById('timingCanvas'); this.ctx = this.canvas.getContext('2d');
+      this.resize(); window.addEventListener('resize', () => this.resize());
+      this.canvas.addEventListener('mousedown', e => {
+        const r = this.canvas.getBoundingClientRect(), rx = (e.clientX - r.left) / r.width;
+        if (Math.abs(rx - this.curA) < 0.03) this.dragCur = 'A';
+        else if (Math.abs(rx - this.curB) < 0.03) this.dragCur = 'B';
+      });
+      window.addEventListener('mousemove', e => {
+        if (!this.dragCur) return;
+        const r = this.canvas.getBoundingClientRect(), rx = Math.max(0.08, Math.min(0.98, (e.clientX - r.left) / r.width));
+        if (this.dragCur === 'A') this.curA = rx; else this.curB = rx;
+      });
+      window.addEventListener('mouseup', () => this.dragCur = null);
+      setInterval(() => {
+        if (this.paused) return;
+        const dev = DEVICES[Lab.dev];
+        this.samples.push({ clk:Lab.clk, inps:dev.inputs.map(k=>Lab.inputs[k]), q:Lab.q, qb:Lab.qBar, err:Lab.invalid||Lab.racing, edge:this.pendingEdge });
+        this.pendingEdge = null; if (this.samples.length > 420) this.samples.shift();
+      }, 45);
+      requestAnimationFrame(() => this.draw());
+    },
+    resize() {
+      const r = this.canvas.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      this.canvas.width = Math.max(300, r.width * dpr); this.canvas.height = Math.max(180, r.height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    },
+    markEdge(e) { this.pendingEdge = e; }, clear() { this.samples = []; },
+    exportPNG() { const a = document.createElement('a'); a.download = `flipflop_waveform_${Lab.dev}.png`; a.href = this.canvas.toDataURL('image/png'); a.click(); showToast('Waveform exported as PNG!'); },
+    draw() {
+      const ctx = this.ctx, dpr = window.devicePixelRatio || 1, w = this.canvas.width / dpr, h = this.canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+      const dev = DEVICES[Lab.dev], chs = [];
+      if (dev.hasClock) chs.push({ l:'CLK', c:'#f59e0b', g:s=>s.clk });
+      dev.inputs.forEach((n, i) => chs.push({ l:n, c:'#22d3ee', g:s=>s.inps[i] }));
+      chs.push({ l:'Q', c:'#10b981', g:s=>s.q }, { l:'Q̄', c:'#94a3b8', g:s=>s.qb });
+      const rH = h / chs.length, sx = 2.6 * this.zoom, n = this.samples.length;
+      chs.forEach((ch, i) => {
+        ctx.strokeStyle = 'rgba(100,116,139,0.28)'; ctx.beginPath(); ctx.moveTo(0, i*rH); ctx.lineTo(w, i*rH); ctx.stroke();
+        ctx.fillStyle = ch.c; ctx.font = 'bold 11px monospace'; ctx.fillText(ch.l, 8, i*rH + rH*0.62);
+      });
+      if (n > 1) {
+        for (let i = 0; i < n; i++) {
+          const x = w - (n - 1 - i) * sx; if (x < 48) continue;
+          const s = this.samples[i];
+          if (s.err) { ctx.fillStyle = 'rgba(244,63,94,0.16)'; ctx.fillRect(x-sx, 0, sx+1, h); }
+          if (s.edge) { ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); ctx.setLineDash([]); }
+        }
+        chs.forEach((ch, ci) => {
+          const y0 = ci*rH + rH*0.78, y1 = ci*rH + rH*0.22;
+          ctx.strokeStyle = ch.c; ctx.lineWidth = 2; ctx.beginPath();
+          let st = false, py = null;
+          for (let i = 0; i < n; i++) {
+            const x = w - (n - 1 - i) * sx; if (x < 48) continue;
+            const y = ch.g(this.samples[i]) ? y1 : y0;
+            if (!st) { ctx.moveTo(x, y); st = true; } else { if (py !== y) ctx.lineTo(x, py); ctx.lineTo(x, y); }
+            py = y;
+          }
+          ctx.stroke();
+        });
+      }
+      // Cursors A & B
+      const ax = this.curA * w, bx = this.curB * w;
+      const dtMs = Math.round(Math.abs(bx - ax) / sx * 45);
+      document.getElementById('cursorDeltaReadout').textContent = `Δt = ${dtMs} ms`;
+      [[ax, '#22d3ee', 'A'], [bx, '#f59e0b', 'B']].forEach(([x, col, lbl]) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash([4,2]);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = col; ctx.fillRect(x - 7, 2, 14, 14);
+        ctx.fillStyle = '#070b14'; ctx.font = 'bold 10px monospace'; ctx.fillText(lbl, x - 3, 12);
+      });
+      requestAnimationFrame(() => this.draw());
+    }
+  };
+
+  /* ==================== TAB 2: FREEFORM CIRCUIT SANDBOX ==================== */
+  const Sandbox = {
+    canvas:null, ctx:null, nodes:[], wires:[], nextId:1,
+    dragNode:null, dragOff:{x:0,y:0}, wiringFrom:null, mouse:{x:0,y:0},
+    delMode:false, autoTimer:null,
+    TYPES: {
+      DFF:  { w:74, h:54, ins:['D','C'], outs:['Q','Q̄'], seq:true },
+      JKFF: { w:74, h:60, ins:['J','C','K'], outs:['Q','Q̄'], seq:true },
+      TFF:  { w:74, h:54, ins:['T','C'], outs:['Q','Q̄'], seq:true },
+      SR:   { w:74, h:54, ins:['S','R'], outs:['Q','Q̄'], seq:false },
+      AND:  { w:62, h:42, ins:['A','B'], outs:['Y'] },
+      OR:   { w:62, h:42, ins:['A','B'], outs:['Y'] },
+      NAND: { w:64, h:42, ins:['A','B'], outs:['Y'] },
+      XOR:  { w:62, h:42, ins:['A','B'], outs:['Y'] },
+      NOT:  { w:54, h:34, ins:['A'], outs:['Y'] },
+      SW:   { w:58, h:34, ins:[], outs:['OUT'] },
+      CLK:  { w:62, h:34, ins:[], outs:['CLK'] },
+      LED:  { w:54, h:34, ins:['IN'], outs:[] },
+      HEX4: { w:68, h:72, ins:['B3','B2','B1','B0'], outs:[] }
+    },
+    init() {
+      this.canvas = document.getElementById('sandboxCanvas'); this.ctx = this.canvas.getContext('2d');
+      this.resize(); window.addEventListener('resize', () => this.resize());
+      this.canvas.addEventListener('mousedown', e => this.onDown(e));
+      this.canvas.addEventListener('mousemove', e => this.onMove(e));
+      this.canvas.addEventListener('mouseup', e => this.onUp(e));
+      this.canvas.addEventListener('contextmenu', e => { e.preventDefault(); this.onRightClick(e); });
+      this.loadPreset('div2');
+      requestAnimationFrame(() => this.draw());
+    },
+    resize() {
+      const r = this.canvas.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      this.canvas.width = Math.max(400, r.width * dpr); this.canvas.height = Math.max(380, r.height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    },
+    addNode(type, x = 140 + Math.random()*180, y = 100 + Math.random()*180) {
+      const t = this.TYPES[type];
+      const n = { id:this.nextId++, type, x, y, w:t.w, h:t.h, q:0, val:0, prevClk:0, outs:t.outs.map((_,i)=>i===1?1:0), ins:t.ins.map(()=>0) };
+      this.nodes.push(n); this.evalComb(); return n;
+    },
+    pinPos(n, isOut, idx) {
+      const cnt = isOut ? this.TYPES[n.type].outs.length : this.TYPES[n.type].ins.length;
+      const py = n.y + (n.h / (cnt + 1)) * (idx + 1);
+      return { x: isOut ? n.x + n.w : n.x, y: py };
+    },
+    getMouse(e) { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; },
+    onDown(e) {
+      const m = this.getMouse(e); this.mouse = m;
+      // Check output pins first for wiring
+      for (const n of this.nodes) {
+        for (let i = 0; i < this.TYPES[n.type].outs.length; i++) {
+          const p = this.pinPos(n, true, i);
+          if (Math.hypot(m.x - p.x, m.y - p.y) < 10) { this.wiringFrom = { nodeId:n.id, pinIdx:i }; return; }
+        }
+      }
+      // Check node bodies
+      for (let i = this.nodes.length - 1; i >= 0; i--) {
+        const n = this.nodes[i];
+        if (m.x >= n.x && m.x <= n.x + n.w && m.y >= n.y && m.y <= n.y + n.h) {
+          if (this.delMode) { this.deleteNode(n.id); return; }
+          if (n.type === 'SW') { n.val = n.val ? 0 : 1; AudioFX.click(); this.evalComb(); }
+          this.dragNode = n; this.dragOff = { x: m.x - n.x, y: m.y - n.y }; return;
+        }
+      }
+    },
+    onMove(e) {
+      this.mouse = this.getMouse(e);
+      if (this.dragNode) { this.dragNode.x = Math.max(10, this.mouse.x - this.dragOff.x); this.dragNode.y = Math.max(10, this.mouse.y - this.dragOff.y); }
+    },
+    onUp(e) {
+      const m = this.getMouse(e);
+      if (this.wiringFrom) {
+        for (const n of this.nodes) {
+          for (let i = 0; i < this.TYPES[n.type].ins.length; i++) {
+            const p = this.pinPos(n, false, i);
+            if (Math.hypot(m.x - p.x, m.y - p.y) < 12) {
+              this.wires = this.wires.filter(w => !(w.toId === n.id && w.toPin === i));
+              this.wires.push({ fromId:this.wiringFrom.nodeId, fromPin:this.wiringFrom.pinIdx, toId:n.id, toPin:i });
+              AudioFX.click(); this.evalComb(); break;
+            }
+          }
+        }
+        this.wiringFrom = null;
+      }
+      this.dragNode = null;
+    },
+    onRightClick(e) {
+      const m = this.getMouse(e);
+      for (let i = this.nodes.length - 1; i >= 0; i--) {
+        const n = this.nodes[i];
+        if (m.x >= n.x && m.x <= n.x + n.w && m.y >= n.y && m.y <= n.y + n.h) { this.deleteNode(n.id); return; }
+      }
+    },
+    deleteNode(id) {
+      this.nodes = this.nodes.filter(n => n.id !== id);
+      this.wires = this.wires.filter(w => w.fromId !== id && w.toId !== id);
+      AudioFX.click(); this.evalComb();
+    },
+    evalComb() {
+      for (let pass = 0; pass < 4; pass++) {
+        this.nodes.forEach(n => {
+          n.ins = n.ins.map(() => 0);
+          if (n.type === 'SW') n.outs[0] = n.val;
+          if (n.type === 'CLK') n.outs[0] = n.val;
+        });
+        this.wires.forEach(w => {
+          const fn = this.nodes.find(x => x.id === w.fromId), tn = this.nodes.find(x => x.id === w.toId);
+          if (fn && tn) tn.ins[w.toPin] = fn.outs[w.fromPin] || 0;
+        });
+        this.nodes.forEach(n => {
+          if (n.type === 'AND') n.outs[0] = (n.ins[0] & n.ins[1]);
+          else if (n.type === 'OR') n.outs[0] = (n.ins[0] | n.ins[1]);
+          else if (n.type === 'NAND') n.outs[0] = (n.ins[0] & n.ins[1]) ? 0 : 1;
+          else if (n.type === 'XOR') n.outs[0] = (n.ins[0] ^ n.ins[1]);
+          else if (n.type === 'NOT') n.outs[0] = n.ins[0] ? 0 : 1;
+          else if (n.type === 'SR') { if (n.ins[0] && !n.ins[1]) n.q = 1; else if (!n.ins[0] && n.ins[1]) n.q = 0; n.outs = [n.q, n.q ? 0 : 1]; }
+          else if (this.TYPES[n.type].seq) {
+            const clkIdx = n.type === 'JKFF' ? 1 : 1;
+            const clk = n.ins[clkIdx];
+            if (n.prevClk === 0 && clk === 1) {
+              if (n.type === 'DFF') n.q = n.ins[0];
+              else if (n.type === 'TFF') n.q = n.ins[0] ? (n.q ? 0 : 1) : n.q;
+              else if (n.type === 'JKFF') n.q = (n.ins[0] && !n.q) || (!n.ins[2] && n.q) ? 1 : 0;
+            }
+            n.prevClk = clk;
+            n.outs = [n.q, n.q ? 0 : 1];
+          }
+        });
+      }
+    },
+    clockPulse() {
+      this.nodes.filter(n => n.type === 'CLK').forEach(n => n.val = 1);
+      this.evalComb();
+      if (this.nodes.some(n => this.TYPES[n.type].seq && n.q === 1)) completeMission('m10', 'Build & Clock a Circuit in Sandbox');
+      AudioFX.clock();
+      setTimeout(() => { this.nodes.filter(n => n.type === 'CLK').forEach(n => n.val = 0); this.evalComb(); }, 100);
+    },
+    resetFFs() { this.nodes.forEach(n => { n.q = 0; n.prevClk = 0; if (this.TYPES[n.type].seq) n.outs = [0, 1]; }); this.evalComb(); },
+    loadPreset(name) {
+      this.nodes = []; this.wires = []; this.nextId = 1;
+      if (name === 'clear') return;
+      const w = (a, ap, b, bp) => this.wires.push({ fromId:a.id, fromPin:ap, toId:b.id, toPin:bp });
+      if (name === 'div2') {
+        const clk = this.addNode('CLK', 60, 180), ff = this.addNode('DFF', 240, 150), led = this.addNode('LED', 430, 150);
+        w(clk, 0, ff, 1); w(ff, 1, ff, 0); w(ff, 0, led, 0);
+      } else if (name === 'ripple2') {
+        const clk = this.addNode('CLK', 40, 180), f0 = this.addNode('DFF', 180, 140), f1 = this.addNode('DFF', 360, 140), hex = this.addNode('HEX4', 530, 130);
+        w(clk, 0, f0, 1); w(f0, 1, f0, 0); w(f0, 1, f1, 1); w(f1, 1, f1, 0); w(f0, 0, hex, 3); w(f1, 0, hex, 2);
+      } else if (name === 'sync2') {
+        const clk = this.addNode('CLK', 40, 220), sw = this.addNode('SW', 40, 110), t0 = this.addNode('TFF', 190, 130), t1 = this.addNode('TFF', 370, 130), hex = this.addNode('HEX4', 540, 130);
+        sw.val = 1; w(sw, 0, t0, 0); w(clk, 0, t0, 1); w(clk, 0, t1, 1); w(t0, 0, t1, 0); w(t0, 0, hex, 3); w(t1, 0, hex, 2);
+      } else if (name === 'lfsr3') {
+        const clk = this.addNode('CLK', 40, 250), f0 = this.addNode('DFF', 150, 120), f1 = this.addNode('DFF', 280, 120), f2 = this.addNode('DFF', 410, 120), xr = this.addNode('XOR', 270, 240), hex = this.addNode('HEX4', 550, 120);
+        f0.q = 1; f0.outs = [1,0];
+        w(clk,0,f0,1); w(clk,0,f1,1); w(clk,0,f2,1); w(f0,0,f1,0); w(f1,0,f2,0); w(f1,0,xr,0); w(f2,0,xr,1); w(xr,0,f0,0);
+        w(f0,0,hex,1); w(f1,0,hex,2); w(f2,0,hex,3);
+      } else if (name === 'jk_from_d') {
+        const j = this.addNode('SW', 40, 80), k = this.addNode('SW', 40, 180), clk = this.addNode('CLK', 40, 260);
+        const nk = this.addNode('NOT', 140, 180), a1 = this.addNode('AND', 230, 80), a2 = this.addNode('AND', 230, 180), or = this.addNode('OR', 340, 130), ff = this.addNode('DFF', 450, 130), led = this.addNode('LED', 580, 130);
+        w(j,0,a1,0); w(ff,1,a1,1); w(k,0,nk,0); w(nk,0,a2,0); w(ff,0,a2,1); w(a1,0,or,0); w(a2,0,or,1); w(or,0,ff,0); w(clk,0,ff,1); w(ff,0,led,0);
+      }
+      this.evalComb();
+    },
+    draw() {
+      const ctx = this.ctx, dpr = window.devicePixelRatio || 1, w = this.canvas.width / dpr, h = this.canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+      // Grid dots
+      ctx.fillStyle = 'rgba(100,116,139,0.22)';
+      for (let x = 20; x < w; x += 24) for (let y = 20; y < h; y += 24) ctx.fillRect(x, y, 1.5, 1.5);
+
+      // Wires
+      this.wires.forEach(wr => {
+        const fn = this.nodes.find(x => x.id === wr.fromId), tn = this.nodes.find(x => x.id === wr.toId);
+        if (!fn || !tn) return;
+        const p1 = this.pinPos(fn, true, wr.fromPin), p2 = this.pinPos(tn, false, wr.toPin);
+        const hi = fn.outs[wr.fromPin];
+        ctx.strokeStyle = hi ? '#10b981' : '#64748b'; ctx.lineWidth = hi ? 2.8 : 2;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y);
+        const cx = (p1.x + p2.x) / 2;
+        ctx.bezierCurveTo(cx, p1.y, cx, p2.y, p2.x, p2.y); ctx.stroke();
+      });
+
+      if (this.wiringFrom) {
+        const fn = this.nodes.find(x => x.id === this.wiringFrom.nodeId);
+        if (fn) {
+          const p1 = this.pinPos(fn, true, this.wiringFrom.pinIdx);
+          ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.setLineDash([5,3]);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(this.mouse.x, this.mouse.y); ctx.stroke(); ctx.setLineDash([]);
+        }
+      }
+
+      // Nodes
+      this.nodes.forEach(n => {
+        const t = this.TYPES[n.type];
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = (n.type === 'LED' && n.ins[0]) || (n.type === 'SW' && n.val) ? '#10b981' : '#22d3ee';
+        ctx.lineWidth = 1.8; ctx.beginPath(); ctx.roundRect(n.x, n.y, n.w, n.h, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        if (n.type === 'HEX4') {
+          const val = (n.ins[0]<<3)|(n.ins[1]<<2)|(n.ins[2]<<1)|n.ins[3];
+          ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 22px monospace'; ctx.fillText(val.toString(16).toUpperCase(), n.x + n.w/2 + 4, n.y + n.h/2 + 8);
+        } else if (n.type === 'LED') {
+          ctx.beginPath(); ctx.arc(n.x + n.w/2 + 4, n.y + n.h/2, 9, 0, Math.PI*2);
+          ctx.fillStyle = n.ins[0] ? '#10b981' : '#334155'; ctx.fill();
+        } else {
+          ctx.fillText(n.type === 'SW' ? `SW=${n.val}` : n.type, n.x + n.w/2, n.y + n.h/2 + 4);
+        }
+        // Pins
+        t.ins.forEach((lbl, i) => {
+          const p = this.pinPos(n, false, i);
+          ctx.fillStyle = n.ins[i] ? '#10b981' : '#94a3b8'; ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI*2); ctx.fill();
+        });
+        t.outs.forEach((lbl, i) => {
+          const p = this.pinPos(n, true, i);
+          ctx.fillStyle = n.outs[i] ? '#22d3ee' : '#f59e0b'; ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI*2); ctx.fill();
+        });
+      });
+      requestAnimationFrame(() => this.draw());
+    }
+  };
+
+  /* ==================== TAB 3: CONVERSION WORKBENCH ==================== */
+  const CONVERSIONS = {
+    sr_to_jk: { title:'SR → JK', base:'SR', inputs:['J','K'], eqs:['S = J·Q\'', 'R = K·Q'], opts:['S = J·Q\', R = K·Q', 'S = J·Q, R = K·Q\'', 'S = J⊕Q, R = K⊕Q', 'S = J, R = K'], ans:0, comp:(i,q)=>({S:i.J&(!q?1:0),R:i.K&q}), nq:(i,q)=>(i.J&&!q)||(!i.K&&q)?1:0 },
+    sr_to_d:  { title:'SR → D',  base:'SR', inputs:['D'],     eqs:['S = D', 'R = D\''],       opts:['S = D, R = D\'', 'S = D\', R = D', 'S = D, R = D', 'S = D⊕Q, R = Q'], ans:0, comp:(i)=>({S:i.D,R:i.D?0:1}), nq:(i)=>i.D },
+    sr_to_t:  { title:'SR → T',  base:'SR', inputs:['T'],     eqs:['S = T·Q\'', 'R = T·Q'],   opts:['S = T, R = T\'', 'S = T·Q\', R = T·Q', 'S = T·Q, R = T·Q\'', 'S = T⊕Q, R = 0'], ans:1, comp:(i,q)=>({S:i.T&(!q?1:0),R:i.T&q}), nq:(i,q)=>i.T^q },
+    jk_to_d:  { title:'JK → D',  base:'JK', inputs:['D'],     eqs:['J = D', 'K = D\''],       opts:['J = D, K = D', 'J = D\', K = D', 'J = D, K = D\'', 'J = D⊕Q, K = 1'], ans:2, comp:(i)=>({J:i.D,K:i.D?0:1}), nq:(i)=>i.D },
+    jk_to_t:  { title:'JK → T',  base:'JK', inputs:['T'],     eqs:['J = T', 'K = T'],         opts:['J = T, K = T', 'J = T, K = T\'', 'J = 1, K = T', 'J = T⊕Q, K = T'], ans:0, comp:(i)=>({J:i.T,K:i.T}), nq:(i,q)=>i.T^q },
+    d_to_jk:  { title:'D → JK',  base:'D',  inputs:['J','K'], eqs:['D = J·Q\' + K\'·Q'],      opts:['D = J·Q + K\'·Q\'', 'D = J·Q\' + K\'·Q', 'D = J⊕K', 'D = J + K·Q'], ans:1, comp:(i,q)=>({D:(i.J&&!q)||(!i.K&&q)?1:0}), nq:(i,q)=>(i.J&&!q)||(!i.K&&q)?1:0 },
+    d_to_t:   { title:'D → T',   base:'D',  inputs:['T'],     eqs:['D = T ⊕ Q'],              opts:['D = T·Q', 'D = T + Q', 'D = T ⊕ Q', 'D = T\''], ans:2, comp:(i,q)=>({D:i.T^q}), nq:(i,q)=>i.T^q },
+    t_to_d:   { title:'T → D',   base:'T',  inputs:['D'],     eqs:['T = D ⊕ Q'],              opts:['T = D ⊕ Q', 'T = D·Q\'', 'T = D\'', 'T = D'], ans:0, comp:(i,q)=>({T:i.D^q}), nq:(i)=>i.D }
+  };
+
+  const ConvLab = {
+    key:'sr_to_jk', inputs:{J:0,K:0,D:0,T:0}, q:0, diy:false,
+    render() {
+      const c = CONVERSIONS[this.key], ext = c.comp(this.inputs, this.q);
+      document.getElementById('convTitle').textContent = `${c.title} Flip-Flop`;
+      document.getElementById('convQReadout').textContent = `Q=${this.q} Q̄=${this.q?0:1}`;
+      document.getElementById('convInternalReadout').textContent = Object.entries(ext).map(([k,v])=>`${k}=${v}`).join(', ');
+      const row = document.getElementById('convInputBtns'); row.innerHTML = '';
+      c.inputs.forEach(p => {
+        const b = document.createElement('button');
+        b.className = `btn ${this.inputs[p]?'btn-high':''}`; b.textContent = `${p}=${this.inputs[p]}`;
+        b.onclick = () => { this.inputs[p] = this.inputs[p]?0:1; AudioFX.click(); this.render(); }; row.appendChild(b);
+      });
+      const svg = document.getElementById('convSvg'), qC = wCol(this.q), qbC = wCol(this.q?0:1);
+      let h = `<rect x="145" y="50" width="180" height="145" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/>
+               <text x="235" y="82" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#22d3ee">COMBINATIONAL LOGIC</text>
+               ${this.diy ? `<text x="235" y="128" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#f59e0b">? DIY MODE ?</text>` : c.eqs.map((e,i)=>`<text x="235" y="${115+i*24}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#f1f5f9">${e}</text>`).join('')}
+               <rect x="395" y="50" width="130" height="145" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+               <text x="460" y="86" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#f1f5f9">${c.base} FF</text>`;
+      c.inputs.forEach((p, i) => { const y = c.inputs.length===1?122:88+i*66, v = this.inputs[p]; h += `<line x1="82" y1="${y}" x2="145" y2="${y}" stroke="${wCol(v)}" stroke-width="2.4"/>${svgPin(55,y,p,v,p)}`; });
+      Object.entries(ext).forEach(([k,v], i, a) => { const y = a.length===1?108:88+i*54; h += `<line x1="325" y1="${y}" x2="395" y2="${y}" stroke="${wCol(v)}" stroke-width="2.4"/><text x="360" y="${y-6}" text-anchor="middle" font-family="monospace" font-size="11" fill="${wCol(v)}">${k}=${v}</text>`; });
+      h += `<line x1="525" y1="90" x2="572" y2="90" stroke="${qC}" stroke-width="2.6"/><line x1="525" y1="155" x2="572" y2="155" stroke="${qbC}" stroke-width="2.6"/>${svgOut(600,90,'Q',this.q)}${svgOut(600,155,'Q̄',this.q?0:1)}`;
+      svg.innerHTML = h;
+
+      const tb = document.getElementById('convTheoryBody');
+      if (this.diy) {
+        tb.innerHTML = `<div class="eq-box"><div class="eq-formula">DIY Challenge: Select the correct logic for ${c.title}</div></div>
+          ${c.opts.map((o, i) => `<button class="quiz-option mono" data-diy="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}<div id="diyFb"></div>`;
+        tb.querySelectorAll('[data-diy]').forEach(b => b.onclick = () => {
+          const ok = parseInt(b.dataset.diy, 10) === c.ans;
+          b.classList.add(ok ? 'correct' : 'wrong');
+          if (ok) { AudioFX.ok(); completeMission('m5', 'Pass DIY Conversion Challenge'); document.getElementById('diyFb').innerHTML = `<div class="quiz-explain"><strong>Verified!</strong> 4-step truth table check passed.</div>`; }
+          else { AudioFX.err(); document.getElementById('diyFb').innerHTML = `<div class="quiz-explain" style="border-color:var(--rose);">Incorrect. Try again!</div>`; }
+        });
+      } else {
+        const combos = c.inputs.length===1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]], ik = Object.keys(ext);
+        let rows = '';
+        [0,1].forEach(qv => combos.forEach(arr => {
+          const io = {}; c.inputs.forEach((k,i)=>io[k]=arr[i]);
+          const nq = c.nq(io, qv), ex = c.comp(io, qv), act = (qv===this.q) && c.inputs.every(k=>io[k]===this.inputs[k]);
+          rows += `<tr class="${act?'active-row':''}">${c.inputs.map(k=>`<td>${io[k]}</td>`).join('')}<td>${qv}</td><td class="val-1">${nq}</td>${ik.map(k=>`<td class="${ex[k]?'val-1':'val-0'}">${ex[k]}</td>`).join('')}</tr>`;
+        }));
+        tb.innerHTML = `<div class="eq-box"><div class="eq-formula">${c.eqs.join('  |  ')}</div></div>
+          <table class="logic-table"><thead><tr>${c.inputs.map(k=>`<th>${k}</th>`).join('')}<th>Q</th><th>Q+</th>${ik.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+      }
+    },
+    clock() { this.q = CONVERSIONS[this.key].nq(this.inputs, this.q); AudioFX.clock(); this.render(); }
+  };
+
+  /* ==================== TAB 4: DRAGGABLE METASTABILITY & STA ==================== */
+  const MetaLab = {
+    dataPos:-30, tsu:15, th:10, tcq:12, cdcStages:1, phase:0, dragging:false,
+    init() {
+      const c = document.getElementById('metaCanvas');
+      const updateFromMouse = e => {
+        const r = c.getBoundingClientRect(), clkX = r.width * 0.38, scale = r.width / 170;
+        this.dataPos = Math.max(-60, Math.min(60, Math.round(((e.clientX - r.left) - clkX) / scale)));
+        document.getElementById('metaDataPos').value = this.dataPos;
+        document.getElementById('metaDataVal').textContent = `${this.dataPos} ns`;
+        this.draw();
+      };
+      c.addEventListener('mousedown', e => { this.dragging = true; updateFromMouse(e); });
+      window.addEventListener('mousemove', e => { if (this.dragging) updateFromMouse(e); });
+      window.addEventListener('mouseup', () => this.dragging = false);
+      [['metaDataPos','dataPos','metaDataVal'],['metaTsu','tsu','metaTsuVal'],['metaTh','th','metaThVal'],['metaTcq','tcq','metaTcqVal']].forEach(([id,p,l]) => {
+        document.getElementById(id).oninput = e => { this[p] = parseInt(e.target.value,10); document.getElementById(l).textContent = `${this[p]} ns`; this.draw(); };
+      });
+      document.getElementById('cdcStageSel').onchange = e => { this.cdcStages = parseInt(e.target.value, 10); this.draw(); };
+      setInterval(() => { if (document.getElementById('tab-sta').classList.contains('active')) { this.phase += 0.35; this.draw(); } }, 60);
+    },
+    draw() {
+      const c = document.getElementById('metaCanvas'), ctx = c.getContext('2d');
+      const r = c.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, r.width), h = Math.max(210, r.height);
+      c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+
+      const clkX = w * 0.38, scale = w / 170, suX = clkX - this.tsu * scale, hX = clkX + this.th * scale;
+      const dataX = clkX + this.dataPos * scale, cqX = clkX + this.tcq * scale;
+      const isSU = this.dataPos > -this.tsu && this.dataPos <= 0, isH = this.dataPos > 0 && this.dataPos < this.th, isViol = isSU || isH;
+
+      const b = document.getElementById('metaStatusBadge');
+      if (isSU) { b.textContent = 'SETUP VIOLATION (METASTABLE!)'; b.className = 'chip warn'; completeMission('m6', 'Induce Metastability'); }
+      else if (isH) { b.textContent = 'HOLD VIOLATION (METASTABLE!)'; b.className = 'chip warn'; }
+      else { b.textContent = 'VALID CAPTURE'; b.className = 'chip ok'; }
+
+      const mtbfTxt = !isViol ? 'MTBF: > 10¹² yrs' : (this.cdcStages === 1 ? 'MTBF: ~0.04 sec (FAIL)' : (this.cdcStages === 2 ? 'MTBF: ~140 yrs (OK)' : 'MTBF: > 10⁹ yrs (HIGH-REL)'));
+      document.getElementById('mtbfReadout').textContent = mtbfTxt;
+
+      ctx.fillStyle = 'rgba(245,158,11,0.16)'; ctx.fillRect(suX, 0, clkX - suX, h);
+      ctx.fillStyle = 'rgba(244,63,94,0.16)'; ctx.fillRect(clkX, 0, hX - clkX, h);
+      ctx.strokeStyle = 'rgba(245,158,11,0.7)'; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(clkX,0); ctx.lineTo(clkX,h); ctx.stroke(); ctx.setLineDash([]);
+
+      const rows = 2 + this.cdcStages, rH = (h - 18) / rows;
+      // CLK
+      const clk2X = clkX + 55 * scale, clk3X = clkX + 110 * scale;
+      ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 10px monospace'; ctx.fillText('CLK', 8, 18 + rH*0.55);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.beginPath();
+      const yC0 = 18 + rH*0.8, yC1 = 18 + rH*0.22;
+      ctx.moveTo(42,yC0); ctx.lineTo(clkX,yC0); ctx.lineTo(clkX,yC1); ctx.lineTo(clkX+27*scale,yC1); ctx.lineTo(clkX+27*scale,yC0);
+      ctx.lineTo(clk2X,yC0); ctx.lineTo(clk2X,yC1); ctx.lineTo(clk2X+27*scale,yC1); ctx.lineTo(clk2X+27*scale,yC0);
+      ctx.lineTo(clk3X,yC0); ctx.lineTo(clk3X,yC1); ctx.lineTo(w-8,yC1); ctx.stroke();
+
+      // DATA (Draggable)
+      const yD0 = 18 + rH*1.8, yD1 = 18 + rH*1.22;
+      ctx.fillStyle = '#22d3ee'; ctx.fillText('DATA', 8, 18 + rH*1.55);
+      ctx.strokeStyle = '#22d3ee'; ctx.beginPath(); ctx.moveTo(42,yD0); ctx.lineTo(dataX,yD0); ctx.lineTo(dataX,yD1); ctx.lineTo(w-8,yD1); ctx.stroke();
+      ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(dataX, (yD0+yD1)/2, 5, 0, Math.PI*2); ctx.fill();
+
+      // Q1
+      const yQ0 = 18 + rH*2.8, yQ1 = 18 + rH*2.22, yMid = (yQ0+yQ1)/2;
+      ctx.fillStyle = isViol ? '#f43f5e' : '#10b981'; ctx.fillText('Q1', 8, 18 + rH*2.55);
+      ctx.strokeStyle = isViol ? '#f43f5e' : '#10b981'; ctx.beginPath(); ctx.moveTo(42, yQ0); ctx.lineTo(cqX, yQ0);
+      if (isViol) {
+        const setX = Math.min(w-12, cqX + 34*scale);
+        for (let x = cqX; x <= setX; x += 2) ctx.lineTo(x, yMid + Math.sin((x-cqX)*0.45 + this.phase)*(rH*0.24)*(1-(x-cqX)/(setX-cqX)));
+        ctx.lineTo(setX, yQ1); ctx.lineTo(w-8, yQ1);
+      } else { const cap = this.dataPos <= -this.tsu ? 1 : 0; ctx.lineTo(cqX, cap?yQ1:yQ0); ctx.lineTo(w-8, cap?yQ1:yQ0); }
+      ctx.stroke();
+
+      if (this.cdcStages >= 2) {
+        const y20 = 18 + rH*3.8, y21 = 18 + rH*3.22, e2 = clk2X + this.tcq*scale;
+        ctx.fillStyle = '#818cf8'; ctx.fillText('Q2', 8, 18 + rH*3.55);
+        ctx.strokeStyle = '#818cf8'; ctx.beginPath(); ctx.moveTo(42,y20); ctx.lineTo(e2,y20); ctx.lineTo(e2,y21); ctx.lineTo(w-8,y21); ctx.stroke();
+      }
+      if (this.cdcStages >= 3) {
+        const y30 = 18 + rH*4.8, y31 = 18 + rH*4.22, e3 = clk3X + this.tcq*scale;
+        ctx.fillStyle = '#10b981'; ctx.fillText('Q3', 8, 18 + rH*4.55);
+        ctx.strokeStyle = '#10b981'; ctx.beginPath(); ctx.moveTo(42,y30); ctx.lineTo(e3,y30); ctx.lineTo(e3,y31); ctx.lineTo(w-8,y31); ctx.stroke();
+      }
+    }
+  };
+
+  const STASolver = {
+    buffers: 0,
+    update() {
+      const g = id => parseFloat(document.getElementById(id).value);
+      const tcqMax = g('staTcqMax'), tcqMin = g('staTcqMin'), tcombMax = g('staTcombMax') + this.buffers*2.5, tcombMin = g('staTcombMin') + this.buffers*2.5;
+      const tsu = g('staTsu'), th = g('staTh'), skew = g('staSkew');
+      document.getElementById('vTcqMax').textContent = `${tcqMax.toFixed(1)} ns`; document.getElementById('vTcqMin').textContent = `${tcqMin.toFixed(1)} ns`;
+      document.getElementById('vTcombMax').textContent = `${tcombMax.toFixed(1)} ns`; document.getElementById('vTcombMin').textContent = `${tcombMin.toFixed(1)} ns`;
+      document.getElementById('vTsu').textContent = `${tsu.toFixed(1)} ns`; document.getElementById('vTh').textContent = `${th.toFixed(1)} ns`;
+      document.getElementById('vSkew').textContent = `${skew>=0?'+':''}${skew.toFixed(1)} ns`;
+      document.getElementById('staBufBtn').textContent = `+ Insert Delay Buffer (${this.buffers})`;
+
+      const Tmin = Math.max(0.5, tcqMax + tcombMax + tsu - skew), fmax = 1000 / Tmin;
+      const holdSlack = (tcqMin + tcombMin) - (th + skew), holdPass = holdSlack >= 0;
+      if (!holdPass) MissionState.staViol = true;
+      else if (MissionState.staViol && this.buffers > 0) completeMission('m7', 'Fix Hold Violation with Delay Buffer');
+
+      const hb = document.getElementById('staHoldBadge');
+      hb.textContent = holdPass ? `HOLD: PASS (+${holdSlack.toFixed(1)}ns)` : `HOLD VIOL (${holdSlack.toFixed(1)}ns)`;
+      hb.className = `chip ${holdPass ? 'ok' : 'warn'}`;
+
+      document.getElementById('staSvg').innerHTML = `
+        <rect x="20" y="25" width="88" height="68" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/><text x="64" y="62" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#f1f5f9">FF1</text>
+        <line x1="108" y1="58" x2="185" y2="58" stroke="#10b981" stroke-width="2.4"/>
+        <rect x="185" y="30" width="150" height="56" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="2"/><text x="260" y="62" text-anchor="middle" font-family="monospace" font-size="11" fill="#c7d2fe">Comb (${tcombMin.toFixed(1)}..${tcombMax.toFixed(1)}ns)</text>
+        <line x1="335" y1="58" x2="480" y2="58" stroke="${holdPass?'#10b981':'#f43f5e'}" stroke-width="2.4"/>
+        ${this.buffers > 0 ? `<polygon points="395,44 425,58 395,72" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/><text x="410" y="88" text-anchor="middle" font-family="monospace" font-size="9" fill="#22d3ee">+${(this.buffers*2.5).toFixed(1)}ns BUF</text>` : ''}
+        <rect x="480" y="25" width="90" height="68" rx="6" fill="#0f172a" stroke="${holdPass?'#22d3ee':'#f43f5e'}" stroke-width="2"/><text x="525" y="62" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#f1f5f9">FF2</text>
+        <path d="M64,122 L64,93 M64,122 L525,122 L525,93" fill="none" stroke="#f59e0b" stroke-width="2"/><text x="295" y="116" text-anchor="middle" font-family="monospace" font-size="10" fill="#f59e0b">Skew = ${skew>=0?'+':''}${skew}ns</text>`;
+      document.getElementById('staResultsBox').innerHTML = `
+        <div><span class="muted">T<sub>min</sub>:</span> <strong class="val-1">${Tmin.toFixed(1)} ns</strong> &nbsp;|&nbsp; <span class="muted">f<sub>max</sub>:</span> <strong style="color:var(--cyan);">${fmax.toFixed(1)} MHz</strong></div>
+        <div style="margin-top:0.35rem;"><span class="muted">Hold Check:</span> <strong class="${holdPass?'val-1':'val-err'}">${(tcqMin+tcombMin).toFixed(1)} ${holdPass?'≥':'<'} ${(th+skew).toFixed(1)} ns (Slack: ${holdSlack.toFixed(1)} ns)</strong></div>`;
+    }
+  };
+
+  /* ==================== TAB 5: COUNTERS, SHIFT REGS & DEBOUNCER ==================== */
+  const CounterApp = {
+    val:0, mod:10, arch:'ripple', tpd:15, hist:[0], auto:null,
+    step() {
+      const wasU = this.val >= this.mod;
+      this.val = (this.val + 1) & 0xF;
+      if (this.val === this.mod) this.val = 0;
+      if (wasU && this.val < this.mod) completeMission('m8', 'Recover MOD-10 Lock-Out State');
+      this.hist.push(this.val); if (this.hist.length > 26) this.hist.shift();
+      AudioFX.clock(); this.render();
+    },
+    injectUnused() { this.val = this.mod < 16 ? Math.min(15, this.mod + 1) : 15; this.hist.push(this.val); AudioFX.err(); this.render(); },
+    render() {
+      const leds = document.getElementById('counterLeds'); leds.innerHTML = '';
+      const unused = this.val >= this.mod;
+      for (let b = 3; b >= 0; b--) leds.innerHTML += `<div class="led-box"><div class="led-dot ${(this.val>>b)&1?(unused?'warn':'on'):''}"></div><span class="mono muted">Q${b}</span></div>`;
+      document.getElementById('counterDec').textContent = String(this.val).padStart(2, '0');
+      document.getElementById('cntFreqInfo').innerHTML = `f<sub>out</sub> = f<sub>in</sub> / ${this.mod} ${unused ? '<span style="color:var(--rose);">(UNUSED!)</span>' : ''}`;
+      const totD = this.arch === 'ripple' ? 4 * this.tpd : this.tpd;
+      document.getElementById('cntAnalysisBox').innerHTML = `
+        <div class="eq-box"><div class="eq-formula">${this.arch==='ripple' ? `Ripple Delay = 4×${this.tpd} = ${totD} ns` : `Sync Delay = 1×${this.tpd} = ${totD} ns`} → f<sub>max</sub> = ${(1000/totD).toFixed(1)} MHz</div>
+        <div class="muted" style="margin-top:0.3rem;">${this.arch==='ripple' ? '⚠️ Ripple carries cumulative skew between Q0..Q3, causing transient decoding glitches!' : '✅ All flip-flops share a common clock — zero ripple glitch.'}</div></div>
+        <div class="eq-box" style="margin-bottom:0;"><div class="muted">MOD-${this.mod} Async Reset: NAND decodes <strong>${this.mod.toString(2).padStart(4,'0')}<sub>2</sub></strong> → drives CLR̄=0. Unused states: <strong>${16-this.mod}</strong>.</div></div>`;
+      const c = document.getElementById('counterCanvas'), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+      const w = c.clientWidth || 340, h = c.clientHeight || 175;
+      c.width = w*dpr; c.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+      const cols = ['#22d3ee','#10b981','#f59e0b','#818cf8'], rH = h/4, sx = (w-46)/Math.max(14,this.hist.length);
+      for (let b = 0; b < 4; b++) {
+        const y0 = b*rH+rH*0.78, y1 = b*rH+rH*0.22, skewOff = this.arch==='ripple' ? b * (this.tpd/12) : 0;
+        ctx.fillStyle = cols[b]; ctx.font = 'bold 10px monospace'; ctx.fillText(`Q${b}`, 8, b*rH+rH*0.6);
+        ctx.strokeStyle = cols[b]; ctx.lineWidth = 1.8; ctx.beginPath();
+        this.hist.forEach((v, i) => {
+          const x = 38 + i*sx + skewOff, y = ((v>>b)&1)?y1:y0;
+          if (i===0) ctx.moveTo(x,y); else { const py = ((this.hist[i-1]>>b)&1)?y1:y0; if (py!==y) ctx.lineTo(x,py); ctx.lineTo(x,y); }
+          ctx.lineTo(x+sx, y);
+        });
+        ctx.stroke();
+      }
+    }
+  };
+
+  const RingApp = {
+    mode:'ring', nBits:4, bits:[1,0,0,0],
+    step() {
+      const last = this.bits[this.nBits - 1];
+      let fb = last;
+      if (this.mode === 'johnson') fb = last ? 0 : 1;
+      else if (this.mode === 'lfsr') fb = this.bits[this.nBits - 1] ^ this.bits[this.nBits - 2];
+      this.bits = [fb, ...this.bits.slice(0, this.nBits - 1)];
+      AudioFX.clock(); this.render();
+    },
+    seed() { this.bits = Array(this.nBits).fill(0); if (this.mode !== 'johnson') this.bits[0] = 1; this.render(); },
+    unused() { this.bits = Array(this.nBits).fill(0).map((_,i)=>i%2); if (this.mode === 'lfsr') this.bits = Array(this.nBits).fill(0); AudioFX.err(); this.render(); },
+    render() {
+      const svg = document.getElementById('ringSvg'), cx = 190, cy = 112, rad = 76;
+      let h = `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5,4"/>
+               <text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#22d3ee">${this.mode.toUpperCase()} (${this.nBits}-bit)</text>
+               <text x="${cx}" y="${cy+14}" text-anchor="middle" font-family="monospace" font-size="12" fill="#94a3b8">${this.bits.join('')}</text>`;
+      for (let i = 0; i < this.nBits; i++) {
+        const ang = -Math.PI/2 + (i * 2 * Math.PI / this.nBits), x = cx + rad*Math.cos(ang), y = cy + rad*Math.sin(ang), on = this.bits[i];
+        h += `<circle cx="${x}" cy="${y}" r="20" fill="${on?'rgba(16,185,129,0.22)':'#0f172a'}" stroke="${on?'#10b981':'#475569'}" stroke-width="2.2"/>
+              <text x="${x}" y="${y+4}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${on?'#10b981':'#94a3b8'}">Q${i}=${on}</text>`;
+      }
+      svg.innerHTML = h;
+      const tot = Math.pow(2, this.nBits), used = this.mode==='ring' ? this.nBits : (this.mode==='johnson' ? 2*this.nBits : tot-1);
+      document.getElementById('ringTheoryBox').innerHTML = `
+        <div class="eq-box"><div class="eq-formula">Used States: ${used} / ${tot} &nbsp;|&nbsp; Unused: ${tot - used}</div>
+        <div class="muted" style="margin-top:0.3rem;">Frequency Division: f<sub>out</sub> = f<sub>in</sub> / ${used}. ${this.mode==='lfsr' ? 'All-zeros (00..0) is the Lock-Out state for XOR LFSR!' : ''}</div></div>`;
+    }
+  };
+
+  const ShiftApp = {
+    mode:'SIPO', dir:'R', dataIn:0, bits:[0,0,0,0], par:[1,0,1,0], clocks:0,
+    clock() {
+      this.clocks++;
+      if (this.mode === 'PIPO') this.bits = [...this.par];
+      else if (this.dir === 'R') { this.bits.pop(); this.bits.unshift(this.dataIn); }
+      else { this.bits.shift(); this.bits.push(this.dataIn); }
+      AudioFX.clock(); this.render();
+    },
+    render() {
+      document.getElementById('shiftCycleBadge').textContent = `Clocks: ${this.clocks}`;
+      const db = document.getElementById('shiftDataBtn'); db.textContent = `Serial In = ${this.dataIn}`; db.className = `btn ${this.dataIn?'btn-high':''}`;
+      document.getElementById('shiftLeds').innerHTML = this.bits.map((b, i) => `<div class="led-box"><div class="led-dot ${b?'on':''}"></div><span class="mono muted">Q${i}</span></div>${i<3?`<span class="mono" style="color:var(--cyan);">${this.dir==='R'?'→':'←'}</span>`:''}`).join('');
+      const pb = document.getElementById('parallelBtns'); pb.innerHTML = '';
+      this.par.forEach((v, i) => { const b = document.createElement('button'); b.className = `btn ${v?'btn-high':''}`; b.textContent = `P${i}=${v}`; b.onclick = () => { this.par[i] = this.par[i]?0:1; AudioFX.click(); this.render(); }; pb.appendChild(b); });
+      const lb = document.createElement('button'); lb.className = 'btn btn-primary'; lb.textContent = 'Load'; lb.onclick = () => { this.bits = [...this.par]; AudioFX.clock(); this.render(); }; pb.appendChild(lb);
+      const fm = { SISO:'Load: N (4) | Read: N-1 (3) | Total: 2N-1 (7)', SIPO:'Load: N (4) | Read: 0 | Total: N (4)', PISO:'Load: 1 | Read: N-1 (3) | Total: N (4)', PIPO:'Load: 1 | Read: 0 | Total: 1' }[this.mode];
+      document.getElementById('shiftFormulaBox').innerHTML = `<div class="eq-box"><div class="eq-formula">${this.mode} (${this.dir==='R'?'Right':'Left'})</div><div class="muted" style="margin-top:0.35rem;">${fm}</div></div>`;
+    }
+  };
+
+  const DebounceApp = {
+    state:0, raw:Array(110).fill(0), clean:Array(110).fill(0),
+    toggle() {
+      const t = this.state?0:1; this.state = t; AudioFX.click();
+      for (let i = 0; i < 16; i++) { this.raw.push((i<9&&i%2===1)?(t?0:1):t); this.clean.push(t); this.raw.shift(); this.clean.shift(); }
+      document.getElementById('bounceSwitchBtn').textContent = `Toggle Noisy SPDT Switch (Current: ${t?'HIGH':'LOW'})`;
+      document.getElementById('debounceReadout').textContent = `Clean Output Q = ${t}`;
+      this.draw();
+    },
+    draw() {
+      const c = document.getElementById('debounceCanvas'), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+      const w = c.clientWidth || 340, h = c.clientHeight || 200;
+      c.width = w*dpr; c.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+      const plot = (arr, y0, y1, col, lbl) => {
+        ctx.fillStyle = col; ctx.font = 'bold 11px monospace'; ctx.fillText(lbl, 8, y1+4);
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+        const sx = (w-80)/arr.length;
+        arr.forEach((v,i) => { const x = 72+i*sx, y = v?y1:y0; if(i===0) ctx.moveTo(x,y); else { const py = arr[i-1]?y1:y0; if(py!==y) ctx.lineTo(x,py); ctx.lineTo(x,y); } });
+        ctx.stroke();
+      };
+      plot(this.raw, h*0.42, h*0.14, '#f43f5e', 'Noisy SW'); plot(this.clean, h*0.86, h*0.58, '#10b981', 'SR Clean');
+    }
+  };
+
+  /* ==================== TAB 6: FSM, VERILOG & CMOS ==================== */
+  const FSMLab = {
+    type:'mealy', pat:'101', overlap:true, state:0, clk:0, trace:[], lastZ:0,
+    reset() { this.state = 0; this.clk = 0; this.trace = []; this.lastZ = 0; this.render(); },
+    step(bit) {
+      const s = this.state, pat = this.pat, ov = this.overlap, isM = this.type === 'mealy';
+      let ns = 0, z = 0;
+      if (pat === '101') {
+        if (isM) { if (s===0) ns=bit?1:0; else if (s===1) ns=bit?1:2; else { if (bit) { z=1; ns=ov?1:0; } else ns=0; } }
+        else { if (s===0) ns=bit?1:0; else if (s===1) ns=bit?1:2; else if (s===2) ns=bit?3:0; else ns=ov?(bit?1:2):(bit?1:0); z = ns===3?1:0; }
+      } else if (pat === '110') {
+        if (isM) { if (s===0) ns=bit?1:0; else if (s===1) ns=bit?2:0; else { if (!bit) { z=1; ns=0; } else ns=2; } }
+        else { if (s===0) ns=bit?1:0; else if (s===1) ns=bit?2:0; else if (s===2) ns=bit?2:3; else ns=bit?1:0; z = ns===3?1:0; }
+      } else { // 1011
+        if (isM) { if (s===0) ns=bit?1:0; else if (s===1) ns=bit?1:2; else if (s===2) ns=bit?3:0; else { if (bit) { z=1; ns=ov?1:0; } else ns=2; } }
+        else { if (s===0) ns=bit?1:0; else if (s===1) ns=bit?1:2; else if (s===2) ns=bit?3:0; else if (s===3) ns=bit?4:2; else ns=ov?(bit?1:2):(bit?1:0); z = ns===4?1:0; }
+      }
+      this.clk++; this.trace.unshift({ c:this.clk, x:bit, ps:`S${s}`, ns:`S${ns}`, z });
+      if (this.trace.length > 16) this.trace.pop();
+      this.state = ns; this.lastZ = z;
+      if (z === 1 && isM && pat === '101' && ov) completeMission('m9', 'Detect Overlapping 101 in Mealy FSM');
+      if (z) AudioFX.ok(); else AudioFX.click();
+      this.render();
+    },
+    render() {
+      const nS = (this.pat==='1011'?4:3) + (this.type==='moore'?1:0), sp = 510/nS;
+      let h = '';
+      for (let i = 0; i < nS; i++) {
+        const cx = 75 + i*sp, cy = 110, act = this.state === i;
+        if (i < nS - 1) h += `<line x1="${cx+24}" y1="${cy}" x2="${cx+sp-24}" y2="${cy}" stroke="#475569" stroke-width="2"/>`;
+        h += `<circle cx="${cx}" cy="${cy}" r="24" fill="${act?'rgba(34,211,238,0.22)':'#0f172a'}" stroke="${act?'#22d3ee':'#475569'}" stroke-width="${act?3:2}"/>
+              <text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="${act?'#22d3ee':'#94a3b8'}">S${i}</text>`;
+      }
+      document.getElementById('fsmSvg').innerHTML = h;
+      document.getElementById('fsmBanner').innerHTML = `<span class="chip ${this.lastZ?'ok':''}">Z = ${this.lastZ}</span><span class="chip amber">${this.type.toUpperCase()} (${nS} States)</span>`;
+      document.getElementById('fsmTraceBody').innerHTML = this.trace.map(r => `<tr class="${r.z?'active-row':''}"><td>${r.c}</td><td>${r.x}</td><td>${r.ps}</td><td>${r.ns}</td><td class="${r.z?'val-1':'val-0'}">${r.z}</td></tr>`).join('');
+      this.drawWave();
+    },
+    drawWave() {
+      const c = document.getElementById('fsmWaveCanvas'), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+      const w = c.clientWidth || 320, h = c.clientHeight || 145;
+      c.width = w*dpr; c.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+      const rev = [...this.trace].reverse(), sx = (w - 50) / Math.max(8, rev.length);
+      const plot = (getV, y0, y1, col, lbl) => {
+        ctx.fillStyle = col; ctx.font = 'bold 10px monospace'; ctx.fillText(lbl, 8, (y0+y1)/2+4);
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+        rev.forEach((r, i) => { const x = 42 + i*sx, y = getV(r)?y1:y0; if(i===0) ctx.moveTo(x,y); else { const py = getV(rev[i-1])?y1:y0; if(py!==y) ctx.lineTo(x,py); ctx.lineTo(x,y); } ctx.lineTo(x+sx,y); });
+        ctx.stroke();
+      };
+      plot(r=>r.x, h*0.42, h*0.14, '#22d3ee', 'In X'); plot(r=>r.z, h*0.86, h*0.58, '#10b981', 'Out Z');
+    }
+  };
+
+  const VerilogLab = {
+    d:1, b:[0,0,0], nb:[0,0,0],
+    render() {
+      document.getElementById('vDIn').textContent = `Input D = ${this.d}`;
+      document.getElementById('verilogSimBody').innerHTML = `
+        <div class="grid-equal" style="margin-bottom:0.65rem;">
+          <div>
+            <div class="muted" style="color:var(--rose);font-weight:700;">❌ Blocking (=) — Active Region Only</div>
+            <pre class="code-block">q1 <span class="bad">=</span> d; q2 <span class="bad">=</span> q1; q3 <span class="bad">=</span> q2;</pre>
+            <div class="mono" style="margin-top:0.35rem;">[q1,q2,q3] = <strong style="color:var(--rose);">[${this.b.join(', ')}]</strong> (1 FF!)</div>
+          </div>
+          <div>
+            <div class="muted" style="color:var(--emerald);font-weight:700;">✅ Non-Blocking (&lt;=) — Active + NBA</div>
+            <pre class="code-block">q1 <span class="good">&lt;=</span> d; q2 <span class="good">&lt;=</span> q1; q3 <span class="good">&lt;=</span> q2;</pre>
+            <div class="mono" style="margin-top:0.35rem;">[q1,q2,q3] = <strong style="color:var(--cyan);">[${this.nb.join(', ')}]</strong> (3-FF Shift)</div>
+          </div>
+        </div>
+        <div class="eq-box" style="margin-bottom:0;"><div class="muted">Verilog Event Queue: Non-blocking evaluates RHS in <strong>Active Region</strong> and updates LHS simultaneously in <strong>NBA Region</strong>.</div></div>`;
+    },
+    clock() {
+      this.b = [this.d, this.d, this.d];
+      this.nb = [this.d, this.nb[0], this.nb[1]];
+      AudioFX.clock(); this.render();
+    }
+  };
+
+  const CMOSLab = {
+    d:1, clk:0, mVal:0, q:0, ic:'7474',
+    render() {
+      if (this.clk === 0) this.mVal = this.d; else this.q = this.mVal;
+      document.getElementById('cmosDBtn').textContent = `D = ${this.d}`;
+      document.getElementById('cmosClkBtn').textContent = `CLK = ${this.clk}`;
+      const mOn = this.clk === 0, sOn = this.clk === 1;
+      document.getElementById('cmosSvg').innerHTML = `
+        <line x1="25" y1="110" x2="75" y2="110" stroke="${wCol(this.d)}" stroke-width="3"/><text x="15" y="114" font-family="monospace" font-size="12" fill="#22d3ee">D</text>
+        <rect x="75" y="88" width="68" height="44" rx="5" fill="${mOn?'rgba(16,185,129,0.2)':'#1e293b'}" stroke="${mOn?'#10b981':'#64748b'}" stroke-width="2"/>
+        <text x="109" y="108" text-anchor="middle" font-family="monospace" font-size="10" fill="#f1f5f9">TG1 (C̄)</text>
+        <text x="109" y="124" text-anchor="middle" font-family="monospace" font-size="9" fill="${mOn?'#10b981':'#f43f5e'}">${mOn?'ON':'Hi-Z'}</text>
+        <line x1="143" y1="110" x2="185" y2="110" stroke="${wCol(this.mVal)}" stroke-width="3"/>
+        <rect x="185" y="82" width="84" height="56" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+        <text x="227" y="106" text-anchor="middle" font-family="monospace" font-size="10" fill="#f1f5f9">MASTER</text>
+        <text x="227" y="124" text-anchor="middle" font-family="monospace" font-size="11" fill="#10b981">Qm=${this.mVal}</text>
+        <line x1="269" y1="110" x2="310" y2="110" stroke="${wCol(this.mVal)}" stroke-width="3"/>
+        <rect x="310" y="88" width="68" height="44" rx="5" fill="${sOn?'rgba(16,185,129,0.2)':'#1e293b'}" stroke="${sOn?'#10b981':'#64748b'}" stroke-width="2"/>
+        <text x="344" y="108" text-anchor="middle" font-family="monospace" font-size="10" fill="#f1f5f9">TG2 (C)</text>
+        <text x="344" y="124" text-anchor="middle" font-family="monospace" font-size="9" fill="${sOn?'#10b981':'#f43f5e'}">${sOn?'ON':'Hi-Z'}</text>
+        <line x1="378" y1="110" x2="420" y2="110" stroke="${wCol(this.q)}" stroke-width="3"/>
+        <rect x="420" y="82" width="84" height="56" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+        <text x="462" y="106" text-anchor="middle" font-family="monospace" font-size="10" fill="#f1f5f9">SLAVE</text>
+        <text x="462" y="124" text-anchor="middle" font-family="monospace" font-size="11" fill="#22d3ee">Q=${this.q}</text>`;
+      document.getElementById('cmosStatusText').textContent = mOn ? 'CLK=0: Master TG1 is ON (sampling D), Slave TG2 is Hi-Z (holding Q).' : 'CLK=1: Master TG1 is Hi-Z (latched), Slave TG2 is ON (passing Qm → Q).';
+    },
+    renderIC() {
+      const pins74 = ['1CLR̄','1D','1CLK','1PRĒ','1Q','1Q̄','GND','2Q̄','2Q','2PRĒ','2CLK','2D','2CLR̄','VCC'];
+      const pins76 = ['1CLK','1PRĒ','1CLR̄','1J','VCC','2CLK','2PRĒ','2CLR̄','2J','2Q̄','2Q','2K','GND','1Q̄','1Q','1K'];
+      const pins = this.ic === '7474' ? pins74 : pins76, half = pins.length / 2;
+      let h = `<rect x="65" y="55" width="290" height="110" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+               <text x="210" y="115" text-anchor="middle" font-family="monospace" font-size="16" font-weight="800" fill="#f1f5f9">${this.ic==='7474'?'74LS74':'74LS76'}</text>`;
+      for (let i = 0; i < half; i++) {
+        const x = 85 + i * (250 / (half - 1));
+        const pBot = pins[i], pTop = pins[pins.length - 1 - i];
+        h += `<g class="svg-pin" data-icpin="Pin ${i+1}: ${pBot}"><rect x="${x-14}" y="165" width="28" height="22" rx="3" fill="#0f172a" stroke="#22d3ee"/><text x="${x}" y="180" text-anchor="middle" font-family="monospace" font-size="9" fill="#22d3ee">${i+1}</text></g>`;
+        h += `<g class="svg-pin" data-icpin="Pin ${pins.length-i}: ${pTop}"><rect x="${x-14}" y="33" width="28" height="22" rx="3" fill="#0f172a" stroke="#f59e0b"/><text x="${x}" y="48" text-anchor="middle" font-family="monospace" font-size="9" fill="#f59e0b">${pins.length-i}</text></g>`;
+      }
+      const svg = document.getElementById('icSvg'); svg.innerHTML = h;
+      svg.querySelectorAll('[data-icpin]').forEach(el => el.onclick = () => { AudioFX.click(); document.getElementById('icPinInfo').innerHTML = `<strong style="color:var(--cyan);">${el.dataset.icpin}</strong> — Standard TTL ${this.ic==='7474'?'Dual Positive-Edge D-FF':'Dual Negative-Edge JK-FF'} pin.`; });
+    }
+  };
+
+  /* ==================== TAB 7: EXAM MASTERY ARENA ==================== */
+  const MISSIONS = [
+    { id:'m1', tab:'lab', title:'1. Verify SR Invalid State', desc:'Set S=1 & R=1 on SR Latch (NOR).' },
+    { id:'m2', tab:'lab', title:'2. Trigger JK Race-Around', desc:'In Core Lab, set JK-FF (Level) or MS-JK (Race), J=K=1, tpw > tpd, hold CLK=1.' },
+    { id:'m3', tab:'lab', title:'3. Test Async CLR̄ Override', desc:'Store Q=1 on any flip-flop, then assert CLR̄=0.' },
+    { id:'m4', tab:'lab', title:'4. Cure Race with Master-Slave', desc:'Toggle Q safely with J=K=1 on Master-Slave JK (Safe mode).' },
+    { id:'m5', tab:'conversion', title:'5. Pass DIY Conversion Challenge', desc:'Enable DIY Challenge in Tab 3 and verify an equation.' },
+    { id:'m6', tab:'sta', title:'6. Induce Metastability', desc:'Drag the cyan DATA edge into the yellow Setup window in Tab 4.' },
+    { id:'m7', tab:'sta', title:'7. Fix Hold Violation with Buffer', desc:'In STA Solver (Tab 4), use Insert Delay Buffer to fix a Hold Violation.' },
+    { id:'m8', tab:'apps', title:'8. Recover MOD-10 Lock-Out', desc:'In Tab 5, inject an unused state in MOD-10 and pulse CLK to recover.' },
+    { id:'m9', tab:'fsm', title:'9. Detect Overlapping 101 (Mealy)', desc:'In Tab 6, detect pattern 101 in Mealy Overlapping mode.' },
+    { id:'m10', tab:'sandbox', title:'10. Clock a Circuit in Sandbox', desc:'In Tab 2, load or wire a sequential circuit and pulse CLK.' }
+  ];
+
+  function renderMissions() {
+    const cnt = MISSIONS.filter(m => MissionState[m.id]).length;
+    document.getElementById('missionBadge').textContent = `${cnt}/10`;
+    document.getElementById('missionProgressText').textContent = `${cnt} / 10 Completed`;
+    document.getElementById('missionsList').innerHTML = MISSIONS.map(m => {
+      const d = MissionState[m.id];
+      return `<div class="mission-card ${d?'completed':''}"><div><div style="font-weight:700;font-size:0.82rem;">${m.title}</div><div class="muted">${m.desc}</div></div>
+        <div style="display:flex;gap:0.35rem;align-items:center;">${!d?`<button class="btn btn-primary" style="padding:0.22rem 0.48rem;font-size:0.68rem;" data-goto="${m.tab}">Go</button>`:''}<span class="chip ${d?'ok':''}">${d?'DONE':'TODO'}</span></div></div>`;
+    }).join('');
+    document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => switchTab(b.dataset.goto));
+  }
+
+  const BUGS = [
+    { t:'Case 1: Hold Violation at 10 MHz', d:'A chip fails functional tests at 100 MHz. The engineer slows the clock down to 10 MHz, yet it STILL fails!', o:['Setup time violation','Hold time violation (independent of clock period)','Insufficient power','Wrong reset polarity'], a:1, e:'Hold check (tcq,min + tcomb,min ≥ th + tskew) does not depend on clock period T. Lowering frequency never fixes a hold violation!' },
+    { t:'Case 2: Collapsed Shift Register in Verilog', d:'always @(posedge clk) begin q1 = d; q2 = q1; end — Synthesis produces only 1 Flip-Flop instead of 2.', o:['Missing reset','Blocking (=) used in sequential block','Missing else branch','Clock skew'], a:1, e:'Blocking (=) updates q1 immediately before q2 reads it, collapsing the 2-stage pipeline into 1 FF. Use non-blocking (<=).' },
+    { t:'Case 3: Unintended Latch in Combinational Block', d:'always @(*) if (sel) out = a; — Synthesis warns of an inferred latch.', o:['Incomplete if-else branch','Blocking assignment used','Too many inputs','Metastability'], a:0, e:'Without an else branch, out must retain its old value when sel=0, forcing synthesis to infer a level-sensitive latch.' },
+    { t:'Case 4: Ripple Counter Decoding Glitch', d:'A 4-bit asynchronous ripple counter drives a combinational decoder for state 4 (0100), which falsely spikes during 0011 → 0100.', o:['Setup violation','Cumulative ripple propagation delay creates transient states','Race-around','Lock-out'], a:1, e:'In a ripple counter, Q0, Q1, Q2 change sequentially, briefly passing through intermediate states that cause decoder glitches.' },
+    { t:'Case 5: CDC Single-FF Failure', d:'An asynchronous push-button feeds directly into a 200 MHz FPGA FSM and occasionally corrupts the state machine.', o:['Need a 2-FF CDC synchronizer','Need a faster clock','Use blocking assignment','Add a NOT gate'], a:0, e:'Asynchronous inputs violate setup/hold, causing metastability. A 2-FF synchronizer gives Q1 a full clock cycle to settle.' }
+  ];
+  const BugHunter = {
+    solved: new Set(),
+    render() {
+      document.getElementById('bugScoreText').textContent = `Solved: ${this.solved.size} / ${BUGS.length}`;
+      document.getElementById('bugHunterBody').innerHTML = BUGS.map((b, bi) => `
+        <div class="eq-box"><div style="font-weight:800;color:var(--cyan);margin-bottom:0.25rem;">${b.t}</div><div class="muted" style="margin-bottom:0.5rem;">${b.d}</div>
+        ${b.o.map((opt, oi) => `<button class="quiz-option" data-bug="${bi}" data-opt="${oi}">${String.fromCharCode(65+oi)}. ${opt}</button>`).join('')}
+        <div id="bugFb${bi}"></div></div>`).join('');
+      document.querySelectorAll('[data-bug]').forEach(btn => btn.onclick = () => {
+        const bi = parseInt(btn.dataset.bug,10), oi = parseInt(btn.dataset.opt,10), ok = oi === BUGS[bi].a;
+        btn.classList.add(ok ? 'correct' : 'wrong');
+        if (ok) { this.solved.add(bi); AudioFX.ok(); document.getElementById('bugScoreText').textContent = `Solved: ${this.solved.size} / ${BUGS.length}`; } else AudioFX.err();
+        document.getElementById(`bugFb${bi}`).innerHTML = `<div class="quiz-explain"><strong>${ok?'Solved!':'Try again.'}</strong> ${BUGS[bi].e}</div>`;
+      });
+    }
+  };
+
+  const QUIZ = [
+    { c:'fund', q:'Characteristic equation of a JK Flip-Flop?', o:['J·Q + K\'·Q\'','J·Q\' + K\'·Q','J + K\'·Q','J ⊕ K'], a:1, e:'Q(t+1) = J·Q\' + K\'·Q.' },
+    { c:'fund', q:'Minimum 2-input NAND gates for an Edge-Triggered D-FF?', o:['2','4','6','9'], a:2, e:'Standard edge-triggered D-FF uses 6 NAND gates (3 cross-coupled latches).' },
+    { c:'fund', q:'To convert a D Flip-Flop into a T Flip-Flop, connect:', o:['D = T\'','D = T·Q','D = T ⊕ Q','D = T + Q'], a:2, e:'T-FF has Q(t+1) = T ⊕ Q, so D = T ⊕ Q.' },
+    { c:'fund', q:'From JK Excitation Table, what (J,K) transitions Q=1 → Q+=0?', o:['0, X','1, X','X, 1','X, 0'], a:2, e:'Reset (0,1) or Toggle (1,1) → J=X, K=1.' },
+    { c:'fund', q:'Race-around in level-triggered JK occurs when J=K=1 and:', o:['tpw < tpd','tpw > tpd','CLK=0','PRĒ=0'], a:1, e:'When clock pulse width tpw > gate delay tpd, Q toggles multiple times.' },
+    { c:'fund', q:'In an active-low S̄R̄ NAND latch, which input is forbidden?', o:['S̄=1, R̄=1','S̄=0, R̄=0','S̄=1, R̄=0','S̄=0, R̄=1'], a:1, e:'S̄=R̄=0 forces both Q and Q̄ to 1.' },
+    { c:'sta',  q:'Setup time (tsu) is the minimum time data must be stable:', o:['After clock edge','Before active clock edge','During reset','Between clocks'], a:1, e:'Data must be stable at least tsu BEFORE the active clock edge.' },
+    { c:'sta',  q:'Given tcq=3ns, tcomb=10ns, tsu=2ns, tskew=+1ns. What is Tmin?', o:['16 ns','15 ns','14 ns','12 ns'], a:2, e:'Tmin = 3 + 10 + 2 - 1 = 14 ns.' },
+    { c:'sta',  q:'What fixes a Hold Time violation?', o:['Lower clock frequency','Add delay buffers to data path','Increase setup time','Faster clock'], a:1, e:'Hold check is independent of frequency; adding delay buffers increases tcomb,min.' },
+    { c:'sta',  q:'Positive clock skew (capture clock arrives LATER than launch):', o:['Helps setup, hurts hold','Hurts setup, helps hold','Helps both','Hurts both'], a:0, e:'Tmin decreases by tskew (helps setup), while hold requirement increases by tskew (hurts hold).' },
+    { c:'sta',  q:'Why is a 2-FF synchronizer used in CDC?', o:['Double frequency','Give metastable Q1 one full clock cycle to settle before Q2 samples','Eliminate setup time','Save power'], a:1, e:'Exponentially increases MTBF by providing resolution time tres.' },
+    { c:'sta',  q:'In MTBF = e^(tres/τ) / (T0·fclk·fdata), increasing fclk:', o:['Increases MTBF','Decreases MTBF','No effect','Eliminates metastability'], a:1, e:'Higher clock frequency increases sampling rate and reduces tres, lowering MTBF.' },
+    { c:'cnt',  q:'How many states does a 4-bit Johnson counter have?', o:['4','8','16','12'], a:1, e:'An N-bit Johnson counter has 2N = 8 states.' },
+    { c:'cnt',  q:'How many unused states are in a 5-bit Ring counter?', o:['5','10','27','22'], a:2, e:'Unused states = 2^N - N = 32 - 5 = 27.' },
+    { c:'cnt',  q:'Output frequency of a MOD-10 counter with 100 kHz input?', o:['50 kHz','20 kHz','10 kHz','1 kHz'], a:2, e:'fout = fin / N = 100 kHz / 10 = 10 kHz.' },
+    { c:'cnt',  q:'Total clock pulses to load AND read 8 bits in SISO shift register?', o:['8','15','16','7'], a:1, e:'SISO requires N + (N-1) = 2N - 1 = 15 clocks.' },
+    { c:'cnt',  q:'Clock pulses to load 8 bits into a SIPO shift register?', o:['1','7','8','15'], a:2, e:'SIPO loads serially in N = 8 clocks and reads in parallel.' },
+    { c:'cnt',  q:'4-bit Async Ripple counter with tpd=15ns per FF has fmax =', o:['66.7 MHz','16.67 MHz','33.3 MHz','100 MHz'], a:1, e:'Total delay = 4 × 15ns = 60ns → fmax = 16.67 MHz.' },
+    { c:'cnt',  q:'Max-length 4-bit XOR LFSR produces how many states?', o:['4','8','15','16'], a:2, e:'2^N - 1 = 15 states (0000 is lock-out).' },
+    { c:'cnt',  q:'What is the Lock-Out condition in a MOD-N counter?', o:['Clock stops','Counter enters unused state and never returns to valid sequence','PRĒ=CLR̄=1','Output=0'], a:1, e:'Unused states looping among themselves without returning to valid states.' },
+    { c:'fsm',  q:'Which FSM typically requires fewer states for the same sequence?', o:['Moore','Mealy','Always equal','Neither'], a:1, e:'Mealy outputs depend on state + input, saving at least 1 state.' },
+    { c:'fsm',  q:'Mealy machine output reacts to input changes:', o:['1 clock cycle later','Immediately (combinational path)','Only on reset','Never'], a:1, e:'Mealy output is a function of present state and current input.' },
+    { c:'fsm',  q:'In Verilog, blocking (=) in always @(posedge clk) q1=d; q2=q1; infers:', o:['2-FF shift register','1 FF','A latch','Syntax error'], a:1, e:'Blocking executes sequentially, collapsing into 1 FF.' },
+    { c:'fsm',  q:'Omitting "else" in combinational always @(*) infers:', o:['D-FF','Unintended Latch','0','Tri-state'], a:1, e:'Incomplete branch forces synthesis to retain previous value (latch).' },
+    { c:'fsm',  q:'How many states for a Moore overlapping "101" detector?', o:['3','4','5','2'], a:1, e:'S0(idle), S1(1), S2(10), S3(101, Z=1) = 4 states.' }
+  ];
+
+  const QuizApp = {
+    cat:'all', idx:0, score:0, ans:0, locked:false,
+    list() { return this.cat === 'all' ? QUIZ : QUIZ.filter(x => x.c === this.cat); },
+    render() {
+      const items = this.list(), el = document.getElementById('quizBody');
+      document.getElementById('quizScoreText').textContent = `Score: ${this.score} / ${this.ans}`;
+      if (this.idx >= items.length) {
+        el.innerHTML = `<div style="text-align:center;padding:1.5rem 0;"><div class="mono" style="font-size:2.2rem;font-weight:800;color:var(--cyan);">${Math.round(this.score/items.length*100)}%</div><p style="margin:0.5rem 0 1rem;">Score: <strong>${this.score} / ${items.length}</strong></p><button class="btn btn-primary" id="qR2">Restart</button></div>`;
+        document.getElementById('qR2').onclick = () => this.reset(); return;
+      }
+      const item = items[this.idx];
+      el.innerHTML = `<div class="progress-bar"><div class="progress-fill" style="width:${(this.idx/items.length)*100}%"></div></div>
+        <div class="muted mono" style="margin-bottom:0.3rem;">Question ${this.idx+1} of ${items.length} [${item.c.toUpperCase()}]</div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.65rem;">${item.q}</div><div id="qOpts"></div><div id="qFb"></div>`;
+      const od = document.getElementById('qOpts');
+      item.o.forEach((opt, i) => {
+        const b = document.createElement('button'); b.className = 'quiz-option'; b.textContent = `${String.fromCharCode(65+i)}. ${opt}`;
+        b.onclick = () => {
+          if (this.locked) return; this.locked = true; this.ans++;
+          od.querySelectorAll('button').forEach((x, xi) => { x.disabled = true; if (xi === item.a) x.classList.add('correct'); });
+          if (i === item.a) { this.score++; AudioFX.ok(); } else { b.classList.add('wrong'); AudioFX.err(); }
+          document.getElementById('quizScoreText').textContent = `Score: ${this.score} / ${this.ans}`;
+          document.getElementById('qFb').innerHTML = `<div class="quiz-explain"><strong>${i===item.a?'Correct!':'Incorrect.'}</strong> ${item.e}</div><button class="btn btn-primary" id="qN" style="margin-top:0.6rem;">Next →</button>`;
+          document.getElementById('qN').onclick = () => { this.idx++; this.locked = false; this.render(); };
+        };
+        od.appendChild(b);
+      });
+    },
+    reset() { this.idx = this.score = this.ans = 0; this.locked = false; this.render(); }
+  };
+
+  /* ==================== EVENT BINDINGS & KEYBOARD SHORTCUTS ==================== */
+  window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('#mainNav .nav-tab').forEach(t => t.onclick = () => { AudioFX.click(); switchTab(t.dataset.tab); });
+    document.getElementById('themeToggleBtn').onclick = e => {
+      const h = document.documentElement, isL = h.getAttribute('data-theme') === 'light';
+      h.setAttribute('data-theme', isL ? 'dark' : 'light'); e.target.textContent = `Theme: ${isL ? 'Dark' : 'Light'}`;
+    };
+    document.getElementById('audioToggleBtn').onclick = e => { AudioFX.enabled = !AudioFX.enabled; e.target.textContent = `Sound: ${AudioFX.enabled?'ON':'OFF'}`; };
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('stepEdgeBtn').click(); }
+      else if (e.key === 'a' || e.key === 'A') document.getElementById('autoClkBtn').click();
+      else if (e.key === 's' || e.key === 'S') document.getElementById('slowMoBtn').click();
+      else if (e.key === 'm' || e.key === 'M') document.getElementById('audioToggleBtn').click();
+      else if (e.key === 'r' || e.key === 'R') { Lab.q = 0; Lab.qBar = 1; Lab.invalid = false; stopRace(); renderLab(); }
+      else if (e.key >= '1' && e.key <= '7') { const tabs = ['lab','sandbox','conversion','sta','apps','fsm','arena']; switchTab(tabs[parseInt(e.key,10)-1]); }
+    });
+
+    // Tab 1
+    document.querySelectorAll('#deviceBar .pill').forEach(p => p.onclick = () => {
+      stopRace(); Lab.dev = p.dataset.dev; Lab.raceMode = false; Lab.invalid = false; Lab.trigger = DEVICES[Lab.dev].defTrig; Lab.pre = Lab.clr = 1; Lab.clk = 0;
+      document.querySelectorAll('#deviceBar .pill').forEach(x => x.classList.toggle('active', x === p)); Timing.clear(); AudioFX.click(); renderLab();
+    });
+    document.getElementById('viewModeBtn').onclick = e => { Lab.viewMode = Lab.viewMode==='gate'?'block':'gate'; e.target.textContent = Lab.viewMode==='gate'?'View: Gate-Level':'View: IEEE Block'; renderSchematic(); };
+    document.getElementById('slowMoBtn').onclick = e => { Lab.slowMo = !Lab.slowMo; e.target.textContent = `Slow-Mo: ${Lab.slowMo?'ON':'OFF'}`; e.target.className = `btn ${Lab.slowMo?'btn-high':''}`; renderSchematic(); };
+    document.getElementById('raceModeBtn').onclick = () => { Lab.raceMode = !Lab.raceMode; stopRace(); evaluateLab(); };
+    document.getElementById('faultSelect').onchange = e => { Lab.fault = e.target.value; evaluateLab(); };
+    document.getElementById('triggerSelect').onchange = e => { Lab.trigger = e.target.value; renderLab(); };
+    const hb = document.getElementById('holdClkBtn');
+    hb.onmousedown = () => { hb.classList.add('active-pulse'); setClk(1); };
+    window.addEventListener('mouseup', () => { if (hb.classList.contains('active-pulse')) { hb.classList.remove('active-pulse'); setClk(0); } });
+    document.getElementById('stepEdgeBtn').onclick = () => { const neg = (Lab.dev==='jk_ms'&&!Lab.raceMode)||Lab.trigger==='neg'; if(neg){setClk(1);setTimeout(()=>setClk(0),110);}else{setClk(0);setTimeout(()=>setClk(1),45);setTimeout(()=>setClk(0),155);} };
+    document.getElementById('autoClkBtn').onclick = e => {
+      Lab.autoClk = !Lab.autoClk; e.target.textContent = `Auto: ${Lab.autoClk?'ON':'OFF'}`; e.target.className = `btn ${Lab.autoClk?'btn-high':''}`;
+      clearInterval(Lab.autoTimer); if (Lab.autoClk) Lab.autoTimer = setInterval(() => { if (DEVICES[Lab.dev].hasClock) setClk(Lab.clk?0:1); }, Math.round(500/Lab.freq));
+    };
+    document.getElementById('freqSlider').oninput = e => { Lab.freq = parseFloat(e.target.value); document.getElementById('freqVal').textContent = `${Lab.freq.toFixed(2)} Hz`; };
+    document.getElementById('preBtn').onclick = () => toggleLabPin('PRE');
+    document.getElementById('clrBtn').onclick = () => toggleLabPin('CLR');
+    document.getElementById('tpwSlider').oninput = e => { Lab.tpw = parseInt(e.target.value,10); document.getElementById('tpwVal').textContent = `${Lab.tpw}ns`; evaluateLab(); };
+    document.getElementById('tpdSlider').oninput = e => { Lab.tpd = parseInt(e.target.value,10); document.getElementById('tpdVal').textContent = `${Lab.tpd}ns`; evaluateLab(); };
+    document.querySelectorAll('#theoryTabs .sub-tab').forEach(b => b.onclick = () => { document.querySelectorAll('#theoryTabs .sub-tab').forEach(x=>x.classList.toggle('active',x===b)); Lab.theorySub = b.dataset.sub; renderTheory(); });
+    document.getElementById('wavePauseBtn').onclick = e => { Timing.paused = !Timing.paused; e.target.textContent = Timing.paused?'Resume':'Pause'; };
+    document.getElementById('waveClearBtn').onclick = () => Timing.clear();
+    document.getElementById('waveZoomSelect').onchange = e => Timing.zoom = parseFloat(e.target.value);
+    document.getElementById('waveExportBtn').onclick = () => Timing.exportPNG();
+
+    // Tab 2: Sandbox
+    document.querySelectorAll('#sbPalette [data-add]').forEach(b => b.onclick = () => { Sandbox.addNode(b.dataset.add); AudioFX.click(); });
+    document.getElementById('sbPresetSel').onchange = e => { if (e.target.value) { Sandbox.loadPreset(e.target.value); e.target.value = ''; AudioFX.click(); } };
+    document.getElementById('sbStepBtn').onclick = () => Sandbox.clockPulse();
+    document.getElementById('sbResetBtn').onclick = () => Sandbox.resetFFs();
+    document.getElementById('sbDelModeBtn').onclick = e => { Sandbox.delMode = !Sandbox.delMode; e.target.textContent = `Delete Mode: ${Sandbox.delMode?'ON':'OFF'}`; e.target.classList.toggle('active', Sandbox.delMode); };
+    document.getElementById('sbAutoBtn').onclick = e => {
+      if (Sandbox.autoTimer) { clearInterval(Sandbox.autoTimer); Sandbox.autoTimer = null; e.target.textContent = 'Auto: OFF'; e.target.className = 'btn'; }
+      else { const hz = parseFloat(document.getElementById('sbHzSlider').value); Sandbox.autoTimer = setInterval(() => Sandbox.clockPulse(), Math.round(1000/hz)); e.target.textContent = 'Auto: ON'; e.target.className = 'btn btn-high'; }
+    };
+
+    // Tab 3: Conversion
+    document.querySelectorAll('#convSelectorBar .pill').forEach(p => p.onclick = () => { document.querySelectorAll('#convSelectorBar .pill').forEach(x=>x.classList.toggle('active',x===p)); ConvLab.key = p.dataset.conv; ConvLab.q = 0; AudioFX.click(); ConvLab.render(); });
+    document.getElementById('diyToggleBtn').onclick = e => { ConvLab.diy = !ConvLab.diy; e.target.textContent = `DIY Challenge: ${ConvLab.diy?'ON':'OFF'}`; e.target.className = `btn ${ConvLab.diy?'btn-high':'btn-primary'}`; ConvLab.render(); };
+    document.getElementById('convClockBtn').onclick = () => ConvLab.clock();
+    document.getElementById('convResetBtn').onclick = () => { ConvLab.q = 0; ConvLab.render(); };
+
+    // Tab 4: STA
+    MetaLab.init();
+    ['staTcqMax','staTcqMin','staTcombMax','staTcombMin','staTsu','staTh','staSkew'].forEach(id => document.getElementById(id).oninput = () => STASolver.update());
+    document.getElementById('staBufBtn').onclick = () => { STASolver.buffers = (STASolver.buffers + 1) % 4; AudioFX.click(); STASolver.update(); };
+
+    // Tab 5: Apps
+    document.querySelectorAll('#appSubBar .pill').forEach(p => p.onclick = () => {
+      document.querySelectorAll('#appSubBar .pill').forEach(x=>x.classList.toggle('active',x===p));
+      document.querySelectorAll('.app-pane').forEach(pn => pn.style.display = pn.id===`app-${p.dataset.app}`?'block':'none');
+      if (p.dataset.app==='counter') CounterApp.render(); if (p.dataset.app==='debounce') DebounceApp.draw();
+    });
+    document.getElementById('cntArchSel').onchange = e => { CounterApp.arch = e.target.value; CounterApp.render(); };
+    document.getElementById('cntModSel').onchange = e => { CounterApp.mod = parseInt(e.target.value,10); CounterApp.val = 0; CounterApp.render(); };
+    document.getElementById('cntTpdSlider').oninput = e => { CounterApp.tpd = parseInt(e.target.value,10); document.getElementById('cntTpdVal').textContent = `${CounterApp.tpd}ns`; CounterApp.render(); };
+    document.getElementById('cntStepBtn').onclick = () => CounterApp.step();
+    document.getElementById('cntResetBtn').onclick = () => { CounterApp.val = 0; CounterApp.hist = [0]; CounterApp.render(); };
+    document.getElementById('cntUnusedBtn').onclick = () => CounterApp.injectUnused();
+    document.getElementById('cntAutoBtn').onclick = e => {
+      if (CounterApp.auto) { clearInterval(CounterApp.auto); CounterApp.auto = null; e.target.textContent = 'Auto: OFF'; e.target.className = 'btn'; }
+      else { CounterApp.auto = setInterval(() => CounterApp.step(), 420); e.target.textContent = 'Auto: ON'; e.target.className = 'btn btn-high'; }
+    };
+    document.getElementById('ringModeSel').onchange = e => { RingApp.mode = e.target.value; RingApp.seed(); };
+    document.getElementById('ringBitsSel').onchange = e => { RingApp.nBits = parseInt(e.target.value,10); RingApp.seed(); };
+    document.getElementById('ringStepBtn').onclick = () => RingApp.step();
+    document.getElementById('ringSeedBtn').onclick = () => RingApp.seed();
+    document.getElementById('ringUnusedBtn').onclick = () => RingApp.unused();
+    document.getElementById('shiftModeSel').onchange = e => { ShiftApp.mode = e.target.value; ShiftApp.render(); };
+    document.getElementById('shiftDirSel').onchange = e => { ShiftApp.dir = e.target.value; ShiftApp.render(); };
+    document.getElementById('shiftDataBtn').onclick = () => { ShiftApp.dataIn = ShiftApp.dataIn?0:1; AudioFX.click(); ShiftApp.render(); };
+    document.getElementById('shiftClkBtn').onclick = () => ShiftApp.clock();
+    document.getElementById('shiftClearBtn').onclick = () => { ShiftApp.bits = [0,0,0,0]; ShiftApp.clocks = 0; ShiftApp.render(); };
+    document.getElementById('bounceSwitchBtn').onclick = () => DebounceApp.toggle();
+
+    // Tab 6: FSM & VLSI
+    document.querySelectorAll('#fsmMainBar .pill').forEach(p => p.onclick = () => {
+      document.querySelectorAll('#fsmMainBar .pill').forEach(x=>x.classList.toggle('active',x===p));
+      document.querySelectorAll('.fsub-pane').forEach(pn => pn.style.display = pn.id===`fsub-${p.dataset.fsub}`?'block':'none');
+      if (p.dataset.fsub==='detector') FSMLab.drawWave();
+    });
+    document.getElementById('fsmTypeSel').onchange = e => { FSMLab.type = e.target.value; FSMLab.reset(); };
+    document.getElementById('fsmPatSel').onchange = e => { FSMLab.pat = e.target.value; FSMLab.reset(); };
+    document.getElementById('fsmOverlapSel').onchange = e => { FSMLab.overlap = e.target.value==='overlap'; FSMLab.reset(); };
+    document.getElementById('fsmBit0').onclick = () => FSMLab.step(0);
+    document.getElementById('fsmBit1').onclick = () => FSMLab.step(1);
+    document.getElementById('fsmResetBtn').onclick = () => FSMLab.reset();
+    document.getElementById('fsmRunStream').onclick = () => { const s = document.getElementById('fsmStreamIn').value.replace(/[^01]/g,''); FSMLab.reset(); [...s].forEach((ch,i)=>setTimeout(()=>FSMLab.step(parseInt(ch,10)), i*220)); };
+    document.getElementById('vDIn').onclick = () => { VerilogLab.d = VerilogLab.d?0:1; AudioFX.click(); VerilogLab.render(); };
+    document.getElementById('vClk').onclick = () => VerilogLab.clock();
+    document.getElementById('vRst').onclick = () => { VerilogLab.b=[0,0,0]; VerilogLab.nb=[0,0,0]; VerilogLab.render(); };
+    document.getElementById('cmosDBtn').onclick = () => { CMOSLab.d = CMOSLab.d?0:1; AudioFX.click(); CMOSLab.render(); };
+    document.getElementById('cmosClkBtn').onclick = () => { CMOSLab.clk = CMOSLab.clk?0:1; AudioFX.clock(); CMOSLab.render(); };
+    document.getElementById('icSel').onchange = e => { CMOSLab.ic = e.target.value; CMOSLab.renderIC(); };
+
+    // Tab 7: Arena
+    document.querySelectorAll('#arenaSubBar .pill').forEach(p => p.onclick = () => {
+      document.querySelectorAll('#arenaSubBar .pill').forEach(x=>x.classList.toggle('active',x===p));
+      document.querySelectorAll('.asub-pane').forEach(pn => pn.style.display = pn.id===`asub-${p.dataset.asub}`?'block':'none');
+    });
+    document.getElementById('quizCatSel').onchange = e => { QuizApp.cat = e.target.value; QuizApp.reset(); };
+    document.getElementById('quizResetBtn').onclick = () => QuizApp.reset();
+
+    // Boot
+    Timing.init(); Sandbox.init(); renderLab(); ConvLab.render(); STASolver.update();
+    CounterApp.render(); RingApp.render(); ShiftApp.render(); DebounceApp.draw();
+    FSMLab.render(); VerilogLab.render(); CMOSLab.render(); CMOSLab.renderIC();
+    renderMissions(); BugHunter.render(); QuizApp.render();
+  });
+})();
+</script>
+</body>
+</html>
