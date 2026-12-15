@@ -11,6 +11,7 @@ import { localizePath, type LangCode } from '../i18n/languages';
 import { getUi } from '../i18n/ui';
 import { getLocalizedSubject } from '../i18n/subjects';
 import { getLocalizedSubcategory } from '../i18n/subcategories';
+import { getLocalizedCategoryCopy } from '../i18n/catalog-i18n';
 
 interface Props {
   category: CategoryEntry & { count: number; subcategoriesActive: string[] };
@@ -21,6 +22,13 @@ const { category, lang = 'en' } = Astro.props;
 const ui = getUi(lang);
 const localCat = getLocalizedSubject(category.subject, lang);
 const sims = getSimulationsBySubject(category.subject);
+const localCopy = getLocalizedCategoryCopy(
+  category.subject,
+  sims.length,
+  category.subcategoriesActive,
+  lang,
+  category,
+);
 const relatedCats = category.relatedSubjects
   .map((slug) => getCategoryBySlug(slug))
   .filter((c): c is NonNullable<typeof c> => Boolean(c));
@@ -33,7 +41,7 @@ const collectionSchema = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   name: lang === 'en' ? category.seoTitle : `${localCat.name} ${ui.simulationsSuffix} | Let Us Simulation`,
-  description: category.metaDescription,
+  description: localCopy.metaDescription,
   inLanguage: lang,
   url: `${siteUrl}${canonicalPath}`,
   numberOfItems: sims.length,
@@ -72,7 +80,7 @@ const pageH1 = lang === 'en' ? category.h1 : `${localCat.name} ${ui.simulationsS
 
 <BaseLayout
   title={pageTitle}
-  description={category.metaDescription}
+  description={localCopy.metaDescription}
   canonicalPath={canonicalPath}
   basePath={baseCanonicalPath}
   lang={lang}
@@ -93,7 +101,7 @@ const pageH1 = lang === 'en' ? category.h1 : `${localCat.name} ${ui.simulationsS
         <div>
           <span class="eyebrow">{localCat.creativeName} · {sims.length} {sims.length === 1 ? ui.labSingular : ui.labPlural}</span>
           <h1 class="cat-title">{pageH1}</h1>
-          <p class="cat-intro">{category.intro}</p>
+          <p class="cat-intro">{localCopy.intro}</p>
         </div>
 
         <aside class="card cat-sub-box">
@@ -133,12 +141,12 @@ const pageH1 = lang === 'en' ? category.h1 : `${localCat.name} ${ui.simulationsS
     <div class="container-wide edu-grid">
       <div class="card edu-card">
         <h2>{ui.howBuildsIntuition} {localCat.name}</h2>
-        <p>{category.howItHelps}</p>
+        <p>{localCopy.howItHelps}</p>
 
         <h3>{ui.topicsCovered}</h3>
         <div class="sub-tags">
           {category.subcategories.map((topic) => (
-            <span class="badge badge-neutral">{topic}</span>
+            <span class="badge badge-neutral">{getLocalizedSubcategory(topic, lang)}</span>
           ))}
         </div>
       </div>
@@ -163,7 +171,7 @@ const pageH1 = lang === 'en' ? category.h1 : `${localCat.name} ${ui.simulationsS
               <a href={localizePath(`/simulations/${rel.slug}/`, lang)} class="card rel-cat-card">
                 <span class="eyebrow">{relLocal.creativeName}</span>
                 <h3>{relLocal.name} {ui.simulationsSuffix} ({rel.count})</h3>
-                <p>{rel.subcategoriesActive.join(' · ')}</p>
+                <p>{rel.subcategoriesActive.map((s) => getLocalizedSubcategory(s, lang)).join(' · ')}</p>
               </a>
             );
           })}

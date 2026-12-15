@@ -21,6 +21,7 @@ const {
 
 const ui = getUi(lang);
 const pc = getPageContent(lang);
+const iframeSrc = lang === 'en' ? src : `${src}?lang=${lang}`;
 ---
 
 <section
@@ -46,7 +47,7 @@ const pc = getPageContent(lang);
         <span>{ui.reload}</span>
       </button>
 
-      <a href={src} target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title={ui.standalone}>
+      <a href={iframeSrc} target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title={ui.standalone}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
           <polyline points="15 3 21 3 21 9" />
@@ -115,7 +116,7 @@ const pc = getPageContent(lang);
     <iframe
       id="sim-iframe"
       title={`${title} — Interactive Simulation`}
-      src={src}
+      src={iframeSrc}
       sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-modals"
       allow="fullscreen"
       loading="eager"
@@ -292,7 +293,7 @@ const pc = getPageContent(lang);
   }
 </style>
 
-<script define:vars={{ src }}>
+<script define:vars={{ src, iframeSrc }}>
   const shell = document.getElementById('simulation-workspace');
   const iframe = document.getElementById('sim-iframe');
   const loadingEl = document.getElementById('ws-loading');
@@ -406,7 +407,7 @@ const pc = getPageContent(lang);
     if (errorEl) errorEl.hidden = true;
     statusDot?.classList.remove('ready', 'error');
     if (statusText) statusText.textContent = shell?.dataset.wsReloading || 'Reloading simulation...';
-    iframe.src = src;
+    iframe.src = iframeSrc;
   }
 
   reloadBtn?.addEventListener('click', reloadSimulation);

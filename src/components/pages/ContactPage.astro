@@ -71,16 +71,13 @@ const pc = getPageContent(lang);
         <h2>{pc.contactCommonTitle}</h2>
         <ul class="inquiry-list">
           <li>
-            <strong>Simulation Requests:</strong> Suggest new physics, mathematics, biology, computer science, or engineering laboratories.
+            <strong>{ui.simulations}:</strong> {ui.subjects} — {ui.simulationLibrary}
           </li>
           <li>
-            <strong>Educator &amp; Classroom Feedback:</strong> Share how you use Let Us Simulation in lectures, assignments, or virtual labs.
+            <strong>{ui.faq}:</strong> <a href={localizePath('/faq/', lang)} class="inline-link">{ui.faqPageH1}</a>
           </li>
           <li>
-            <strong>Bug &amp; Accuracy Reports:</strong> Let us know if you spot a layout issue or calculation edge case—please include the simulation URL and browser name.
-          </li>
-          <li>
-            <strong>{ui.privacyPolicy} &amp; {ui.termsConditions}:</strong> <a href={localizePath('/privacy-policy/', lang)} class="inline-link">{ui.privacyPolicy}</a> · <a href={localizePath('/terms-and-conditions/', lang)} class="inline-link">{ui.termsConditions}</a>.
+            <strong>{ui.privacyPolicy} &amp; {ui.termsConditions}:</strong> <a href={localizePath('/privacy-policy/', lang)} class="inline-link">{ui.privacyPolicy}</a> · <a href={localizePath('/terms-and-conditions/', lang)} class="inline-link">{ui.termsConditions}</a>
           </li>
         </ul>
 

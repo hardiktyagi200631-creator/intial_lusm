@@ -52,7 +52,7 @@ const categories = getActiveCategories();
         <div class="card about-block">
           <h3>{pc.aboutLabsTitle} ({totalLabs})</h3>
           <p>
-            Our library currently spans {categories.length} academic disciplines: {categories.map((c) => getLocalizedSubject(c.subject, lang).name).join(', ')}. Every lab is paired with clear learning objectives, formulas, operating procedures, and conceptual FAQs.
+            {categories.map((c) => getLocalizedSubject(c.subject, lang).name).join(' · ')}
           </p>
         </div>
 
@@ -73,10 +73,10 @@ const categories = getActiveCategories();
         <div class="card about-block">
           <h3>{pc.aboutGovTitle}</h3>
           <p>
-            Let Us Simulation is maintained as an open-access educational resource. Review our <a href={localizePath('/privacy-policy/', lang)} class="inline-link">{ui.privacyPolicy}</a>, <a href={localizePath('/terms-and-conditions/', lang)} class="inline-link">{ui.termsConditions}</a>, and <a href={localizePath('/faq/', lang)} class="inline-link">{ui.faq}</a>, or reach out via our <a href={localizePath('/contact/', lang)} class="inline-link">{ui.contact}</a>.
+            <a href={localizePath('/privacy-policy/', lang)} class="inline-link">{ui.privacyPolicy}</a> · <a href={localizePath('/terms-and-conditions/', lang)} class="inline-link">{ui.termsConditions}</a> · <a href={localizePath('/faq/', lang)} class="inline-link">{ui.faq}</a> · <a href={localizePath('/contact/', lang)} class="inline-link">{ui.contact}</a>
           </p>
           <p>
-            <a href="https://onlinesurfacearea.com" target="_blank" rel="noopener" class="inline-link">Online Surface Area</a> — 3D geometry &amp; surface area calculators.
+            <a href="https://onlinesurfacearea.com" target="_blank" rel="noopener" class="inline-link">Online Surface Area</a>
           </p>
         </div>
       </div>

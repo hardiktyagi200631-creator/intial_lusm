@@ -1,5 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_CONTENT } from '../i18n/pages-content';
+import { UI_TRANSLATIONS } from '../i18n/ui';
+import { LANGUAGES } from '../i18n/languages';
+
+const errorI18n = Object.fromEntries(
+  LANGUAGES.map((l) => [
+    l.code,
+    {
+      dir: l.dir,
+      htmlLang: l.htmlLang,
+      prefix: l.prefix,
+      h1: PAGE_CONTENT[l.code].err404H1,
+      body: PAGE_CONTENT[l.code].err404Body,
+      explore: UI_TRANSLATIONS[l.code].simulations,
+      home: PAGE_CONTENT[l.code].err404BackHome,
+      report: PAGE_CONTENT[l.code].err404Report,
+    },
+  ]),
+);
 ---
 
 <BaseLayout
@@ -10,15 +29,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 >
   <section class="section">
     <div class="container error-box">
-      <span class="eyebrow">Error 404</span>
-      <h1>Page not found</h1>
-      <p>
+      <span class="eyebrow">404</span>
+      <h1 id="err404-h1">Page not found</h1>
+      <p id="err404-body">
         The page or simulation URL you requested does not exist or may have moved. You can search all virtual labs or jump straight to a discipline below.
       </p>
       <div class="error-actions">
-        <a href="/simulations/" class="btn btn-primary">Explore Simulations</a>
-        <a href="/" class="btn btn-secondary">Back to Home</a>
-        <a href="/contact/" class="btn btn-ghost">Report Broken Link</a>
+        <a id="err404-sims" href="/simulations/" class="btn btn-primary">Explore Simulations</a>
+        <a id="err404-home" href="/" class="btn btn-secondary">Back to Home</a>
+        <a id="err404-contact" href="/contact/" class="btn btn-ghost">Report Broken Link</a>
       </div>
       <div class="error-links">
         <a href="/simulations/physics/">Physics</a>
@@ -32,6 +51,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline define:vars={{ errorI18n }}>
+  (function () {
+    try {
+      var lang = localStorage.getItem('lus-lang');
+      var cfg = lang && errorI18n[lang];
+      if (!cfg || lang === 'en') return;
+      document.documentElement.lang = cfg.htmlLang;
+      document.documentElement.dir = cfg.dir;
+      var h1 = document.getElementById('err404-h1');
+      var body = document.getElementById('err404-body');
+      var sims = document.getElementById('err404-sims');
+      var home = document.getElementById('err404-home');
+      var contact = document.getElementById('err404-contact');
+      if (h1) h1.textContent = cfg.h1;
+      if (body) body.textContent = cfg.body;
+      if (sims) { sims.textContent = cfg.explore; sims.setAttribute('href', cfg.prefix + '/simulations/'); }
+      if (home) { home.textContent = cfg.home; home.setAttribute('href', cfg.prefix + '/'); }
+      if (contact) { contact.textContent = cfg.report; contact.setAttribute('href', cfg.prefix + '/contact/'); }
+    } catch (e) {}
+  })();
+</script>
 
 <style>
   .error-box {

@@ -12,6 +12,7 @@ import { localizePath, type LangCode } from '../i18n/languages';
 import { getUi } from '../i18n/ui';
 import { getLocalizedSubject } from '../i18n/subjects';
 import { getLocalizedSubcategory } from '../i18n/subcategories';
+import { getLocalizedSimMetaDescription } from '../i18n/catalog-i18n';
 
 interface Props {
   simulation: SimulationEntry;
@@ -78,7 +79,15 @@ const pageTitle =
   (simulation.name.length > 52
     ? simulation.name
     : `${simulation.name} – ${localSubject}`);
-const pageDescription = simulation.metaDescription ?? simulation.shortDescription;
+const pageDescription =
+  simulation.metaDescription ??
+  getLocalizedSimMetaDescription(
+    simulation.subject,
+    simulation.category,
+    difficultyLabel,
+    simulation.shortDescription,
+    lang,
+  );
 ---
 
 <BaseLayout
