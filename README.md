@@ -6,7 +6,7 @@ An interactive STEM virtual laboratory built with **Astro.js**, **HTML5**, **CSS
 
 ```text
 letussimulation/
-├── astro.config.mjs          # Astro config (static output + @astrojs/sitemap)
+├── astro.config.mjs          # Astro config (static output, trailingSlash: always)
 ├── public/
 │   ├── favicon.svg
 │   ├── robots.txt
@@ -86,17 +86,18 @@ Let Us Simulation is completely data-driven via `src/data/simulations.json`. You
 }
 ```
 
-4. **Rebuild**: Run `npm run build`. Astro will automatically generate `/simulations/my-new-sim/`, update the Simulation Library, update subject filters, and include the new URL in `sitemap-index.xml`.
+4. **Rebuild & Audit**: Run `npm run build && npm run audit:seo`. Astro will automatically generate `/simulations/my-new-sim/`, update the Simulation Library, update subject filters, and include the new URL in `sitemap.xml` (unless `"indexable": false` is set).
 
-> Note: Only entries with `"status": "available"` are published in the library and sitemap.
+> Note: Only entries with `"status": "available"` (and `"indexable": true`, the default) are published in `sitemap.xml`.
 
-## Building for Production
+## Building & Auditing for Production
 
 ```bash
 npm run build
+npm run audit:seo
 ```
 
-This generates the static site in `dist/`, including `sitemap-index.xml` and `sitemap-0.xml`.
+This generates the static site in `dist/`, including `sitemap.xml`, and runs the automated technical SEO audit (`scripts/audit-seo.mjs`).
 
 You can preview the production build locally with:
 
