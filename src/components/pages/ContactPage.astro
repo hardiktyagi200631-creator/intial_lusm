@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { localizePath, type LangCode } from '../../i18n/languages';
 import { getUi } from '../../i18n/ui';
+import { getPageContent } from '../../i18n/pages-content';
 
 interface Props {
   lang?: LangCode;
@@ -9,6 +10,7 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const ui = getUi(lang);
+const pc = getPageContent(lang);
 ---
 
 <BaseLayout
@@ -35,27 +37,27 @@ const ui = getUi(lang);
   <section class="section">
     <div class="container contact-grid">
       <div class="card contact-card">
-        <span class="eyebrow">Direct Communication</span>
-        <h2>Email the Platform Team</h2>
+        <span class="eyebrow">{pc.contactDirectEyebrow}</span>
+        <h2>{pc.contactEmailTitle}</h2>
         <p>
-          To protect your privacy, Let Us Simulation does not store form submissions in a third-party database. You can reach us directly at our official address below, and we aim to respond within 2–3 business days.
+          {pc.contactEmailBody}
         </p>
 
         <div class="email-box">
           <code id="contact-email">contact@letussimulation.com</code>
           <div class="email-actions">
             <a href="mailto:contact@letussimulation.com" class="btn btn-primary btn-sm">
-              Open Email Client
+              {pc.contactOpenEmail}
             </a>
-            <button type="button" id="copy-email-btn" class="btn btn-secondary btn-sm">
-              Copy Address
+            <button type="button" id="copy-email-btn" class="btn btn-secondary btn-sm" data-copied={pc.contactCopiedAddr}>
+              {pc.contactCopyAddr}
             </button>
           </div>
         </div>
         <p id="copy-feedback" class="copy-feedback" aria-live="polite"></p>
 
         <div class="quick-links-row">
-          <span>Helpful resources:</span>
+          <span>{pc.contactHelpful}</span>
           <a href={localizePath('/faq/', lang)}>{ui.faq}</a>
           <span>·</span>
           <a href={localizePath('/privacy-policy/', lang)}>{ui.privacyPolicy}</a>
@@ -65,8 +67,8 @@ const ui = getUi(lang);
       </div>
 
       <div class="card contact-card">
-        <span class="eyebrow">How We Can Help</span>
-        <h2>Common Inquiries</h2>
+        <span class="eyebrow">{pc.contactHelpEyebrow}</span>
+        <h2>{pc.contactCommonTitle}</h2>
         <ul class="inquiry-list">
           <li>
             <strong>Simulation Requests:</strong> Suggest new physics, mathematics, biology, computer science, or engineering laboratories.
@@ -78,13 +80,13 @@ const ui = getUi(lang);
             <strong>Bug &amp; Accuracy Reports:</strong> Let us know if you spot a layout issue or calculation edge case—please include the simulation URL and browser name.
           </li>
           <li>
-            <strong>Privacy, Legal &amp; Advertising:</strong> Questions regarding our <a href="/privacy-policy/" class="inline-link">Privacy Policy</a> or <a href="/terms-and-conditions/" class="inline-link">Terms and Conditions</a>.
+            <strong>{ui.privacyPolicy} &amp; {ui.termsConditions}:</strong> <a href={localizePath('/privacy-policy/', lang)} class="inline-link">{ui.privacyPolicy}</a> · <a href={localizePath('/terms-and-conditions/', lang)} class="inline-link">{ui.termsConditions}</a>.
           </li>
         </ul>
 
-        <h3>What to Include in Bug or Simulation Requests</h3>
+        <h3>{pc.contactGuidanceTitle}</h3>
         <p class="contact-guidance">
-          When reporting a physics, math, or circuit edge case, please include the simulation URL, the parameter values you tested, and your browser or device type. For new laboratory requests, let us know the target curriculum level (high school, undergraduate, or engineering) and key concepts you want visualized.
+          {pc.contactGuidanceBody}
         </p>
       </div>
     </div>

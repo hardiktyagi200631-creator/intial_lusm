@@ -10,6 +10,7 @@ import {
 import { localizePath, type LangCode } from '../../i18n/languages';
 import { getUi } from '../../i18n/ui';
 import { getLocalizedSubject } from '../../i18n/subjects';
+import { getPageContent } from '../../i18n/pages-content';
 
 interface Props {
   lang?: LangCode;
@@ -17,6 +18,7 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const ui = getUi(lang);
+const pc = getPageContent(lang);
 
 const featuredSimulations = getFeaturedSimulations().slice(0, 6);
 const recentSimulations = getRecentlyAddedSimulations(3);
@@ -48,23 +50,7 @@ const websiteSchema = {
   },
 };
 
-const homeFaqs = [
-  {
-    question: 'What is Let Us Simulation?',
-    answer:
-      'Let Us Simulation is a multidisciplinary educational platform offering interactive virtual laboratories across physics, computer science, electrical and electronics engineering, mechanical metrology, biology, mathematics, and earth science.',
-  },
-  {
-    question: 'Are the simulations free to use in classrooms and self-study?',
-    answer:
-      'Yes. All simulations run directly in your browser without accounts, downloads, or plugins.',
-  },
-  {
-    question: 'How do I find a specific simulation or topic?',
-    answer:
-      'You can browse by academic discipline or use the Simulation Library search bar (press / anywhere on the site) to filter by keyword, subcategory, or difficulty level.',
-  },
-];
+const homeFaqs = pc.homeFaqs;
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -109,26 +95,26 @@ const faqSchema = {
 
         <dl class="hero-stats">
           <div class="stat-item">
-            <dt>Active Laboratories</dt>
-            <dd>{totalSimulations} Modules</dd>
+            <dt>{pc.statLabsLabel}</dt>
+            <dd>{totalSimulations} {pc.statModules}</dd>
           </div>
           <div class="stat-item">
-            <dt>Disciplines</dt>
-            <dd>{subjectSummaries.length} STEM Fields</dd>
+            <dt>{pc.statDisciplinesLabel}</dt>
+            <dd>{subjectSummaries.length} {pc.statFields}</dd>
           </div>
           <div class="stat-item">
-            <dt>Runtime</dt>
-            <dd>Client-Side HTML5</dd>
+            <dt>{pc.statRuntimeLabel}</dt>
+            <dd>{pc.statRuntimeVal}</dd>
           </div>
         </dl>
       </div>
 
       <div class="hero-visual card">
         <div class="visual-header">
-          <span class="visual-caption">INSTRUMENT BENCH · LIVE PREVIEW</span>
+          <span class="visual-caption">{pc.benchCaption}</span>
           <span class="visual-status">
             <span class="live-dot" aria-hidden="true"></span>
-            Interactive
+            {pc.benchInteractive}
           </span>
         </div>
         <svg viewBox="0 0 520 330" fill="none" class="hero-svg" aria-hidden="true">
@@ -168,14 +154,14 @@ const faqSchema = {
 
         <div class="visual-controls" aria-label="Interactive bench preview controls">
           <label class="vc-field">
-            <span>Angle θ: <strong id="hero-angle-ctrl-val">55.0°</strong></span>
+            <span>{pc.benchAngle} <strong id="hero-angle-ctrl-val">55.0°</strong></span>
             <input type="range" id="hero-angle-slider" min="15" max="165" step="0.5" value="55" />
           </label>
           <label class="vc-field">
-            <span>Freq f: <strong id="hero-freq-ctrl-val">2.2 Hz</strong></span>
+            <span>{pc.benchFreq} <strong id="hero-freq-ctrl-val">2.2 Hz</strong></span>
             <input type="range" id="hero-freq-slider" min="0.8" max="4.5" step="0.1" value="2.2" />
           </label>
-          <button type="button" id="hero-play-btn" class="btn btn-secondary btn-sm">Pause</button>
+          <button type="button" id="hero-play-btn" class="btn btn-secondary btn-sm" data-pause={pc.benchPause} data-resume={pc.benchResume}>{pc.benchPause}</button>
         </div>
 
         <div class="visual-footer">
@@ -273,10 +259,10 @@ const faqSchema = {
     <div class="container-wide">
       <div class="spec-grid">
         <div class="spec-intro">
-          <span class="eyebrow">Engineering Standards</span>
-          <h2 class="section-title">Built for accuracy, speed, and zero setup</h2>
+          <span class="eyebrow">{pc.engEyebrow}</span>
+          <h2 class="section-title">{pc.engTitle}</h2>
           <p class="section-subtitle">
-            Designed as a serious virtual instrument platform rather than a collection of static diagrams.
+            {pc.engSubtitle}
           </p>
         </div>
 
@@ -284,29 +270,29 @@ const faqSchema = {
           <div class="spec-row">
             <span class="spec-num">01</span>
             <div>
-              <h3>Isolated Execution Sandboxes</h3>
-              <p>Every simulation runs in its own sandboxed iframe container, preserving original precision calculations, canvas rendering, and internal state without style collisions.</p>
+              <h3>{pc.eng1Title}</h3>
+              <p>{pc.eng1Desc}</p>
             </div>
           </div>
           <div class="spec-row">
             <span class="spec-num">02</span>
             <div>
-              <h3>Quantitative Lab Instrumentation</h3>
-              <p>Work with realistic Vernier scales, 4× magnifying loupes, analog galvanometers, digital multimeters, stopwatches, and CSV telemetry exports.</p>
+              <h3>{pc.eng2Title}</h3>
+              <p>{pc.eng2Desc}</p>
             </div>
           </div>
           <div class="spec-row">
             <span class="spec-num">03</span>
             <div>
-              <h3>Data-Driven Registry</h3>
-              <p>All {totalSimulations} laboratories, categories, formulas, and learning objectives are generated from a single centralized registry for clean expansion.</p>
+              <h3>{pc.eng3Title}</h3>
+              <p>{pc.eng3Desc}</p>
             </div>
           </div>
         </div>
       </div>
 
       <div class="home-faq">
-        <h2>Frequently Asked Questions</h2>
+        <h2>{pc.homeFaqHeading}</h2>
         <div class="faq-grid">
           {homeFaqs.map((faq) => (
             <div class="card faq-card">
@@ -758,7 +744,9 @@ const faqSchema = {
 
     playBtn?.addEventListener('click', () => {
       playing = !playing;
-      playBtn.textContent = playing ? 'Pause' : 'Play';
+      playBtn.textContent = playing
+        ? (playBtn.dataset.pause || 'Pause')
+        : (playBtn.dataset.resume || 'Play');
       if (playing) {
         manualAngle = false;
         lastTs = 0;

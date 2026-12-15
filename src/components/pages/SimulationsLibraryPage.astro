@@ -10,6 +10,7 @@ import {
 import { localizePath, type LangCode } from '../../i18n/languages';
 import { getUi } from '../../i18n/ui';
 import { getLocalizedSubject } from '../../i18n/subjects';
+import { getLocalizedSubcategory } from '../../i18n/subcategories';
 
 interface Props {
   lang?: LangCode;
@@ -92,7 +93,7 @@ const canonicalPath = localizePath('/simulations/', lang);
             <select id="filter-category">
               <option value="all">{ui.allCategories}</option>
               {categories.map((cat) => (
-                <option value={cat}>{cat}</option>
+                <option value={cat}>{getLocalizedSubcategory(cat, lang)}</option>
               ))}
             </select>
           </div>

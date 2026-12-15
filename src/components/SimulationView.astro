@@ -11,6 +11,7 @@ import {
 import { localizePath, type LangCode } from '../i18n/languages';
 import { getUi } from '../i18n/ui';
 import { getLocalizedSubject } from '../i18n/subjects';
+import { getLocalizedSubcategory } from '../i18n/subcategories';
 
 interface Props {
   simulation: SimulationEntry;
@@ -20,6 +21,7 @@ interface Props {
 const { simulation, lang = 'en' } = Astro.props;
 const ui = getUi(lang);
 const localSubject = getLocalizedSubject(simulation.subject, lang).name;
+const localCategory = getLocalizedSubcategory(simulation.category, lang);
 const related = getRelatedSimulations(simulation.slug, 3);
 const categoryEntry = getCategoryBySubject(simulation.subject);
 const categoryHref = categoryEntry
@@ -106,7 +108,7 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
           <div>
             <div class="sim-badges">
               <a href={categoryHref} class="badge badge-accent">{localSubject}</a>
-              <span class="badge badge-neutral">{simulation.category}</span>
+              <span class="badge badge-neutral">{localCategory}</span>
               <span class={`badge ${difficultyClass}`}>{difficultyLabel}</span>
             </div>
             <h1 class="sim-title">{simulation.name}</h1>
@@ -207,7 +209,7 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
             </div>
             <div>
               <dt>{ui.subcategory}</dt>
-              <dd>{simulation.category}</dd>
+              <dd>{localCategory}</dd>
             </div>
             <div>
               <dt>{ui.level}</dt>

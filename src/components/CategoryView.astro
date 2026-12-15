@@ -10,6 +10,7 @@ import {
 import { localizePath, type LangCode } from '../i18n/languages';
 import { getUi } from '../i18n/ui';
 import { getLocalizedSubject } from '../i18n/subjects';
+import { getLocalizedSubcategory } from '../i18n/subcategories';
 
 interface Props {
   category: CategoryEntry & { count: number; subcategoriesActive: string[] };
@@ -104,7 +105,7 @@ const pageH1 = lang === 'en' ? category.h1 : `${localCat.name} ${ui.simulationsS
                 data-filter-url={`${localizePath('/simulations/', lang)}?subject=${encodeURIComponent(category.subject)}&category=${encodeURIComponent(sub)}`}
                 class="badge badge-neutral sub-link"
               >
-                {sub}
+                {getLocalizedSubcategory(sub, lang)}
               </button>
             ))}
           </div>

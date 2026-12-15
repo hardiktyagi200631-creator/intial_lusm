@@ -1,5 +1,6 @@
 ---
 import { getUi } from '../i18n/ui';
+import { getPageContent } from '../i18n/pages-content';
 import type { LangCode } from '../i18n/languages';
 
 interface Props {
@@ -19,9 +20,17 @@ const {
 } = Astro.props;
 
 const ui = getUi(lang);
+const pc = getPageContent(lang);
 ---
 
-<section class="workspace-shell" id="simulation-workspace" aria-label={`${title} interactive workspace`}>
+<section
+  class="workspace-shell"
+  id="simulation-workspace"
+  aria-label={`${title} interactive workspace`}
+  data-ws-ready={pc.wsReady}
+  data-ws-unavailable={pc.wsUnavailable}
+  data-ws-reloading={pc.wsReloading}
+>
   <div class="workspace-bar">
     <div class="workspace-status">
       <span class="status-dot" id="ws-status-dot" aria-hidden="true"></span>
@@ -304,7 +313,7 @@ const ui = getUi(lang);
     if (errorEl) errorEl.hidden = true;
     statusDot?.classList.remove('error');
     statusDot?.classList.add('ready');
-    if (statusText) statusText.textContent = 'Interactive simulation ready';
+    if (statusText) statusText.textContent = shell?.dataset.wsReady || 'Interactive simulation ready';
   }
 
   function setError() {
@@ -312,7 +321,7 @@ const ui = getUi(lang);
     if (errorEl) errorEl.hidden = false;
     statusDot?.classList.remove('ready');
     statusDot?.classList.add('error');
-    if (statusText) statusText.textContent = 'Simulation unavailable';
+    if (statusText) statusText.textContent = shell?.dataset.wsUnavailable || 'Simulation unavailable';
   }
 
   async function verifySource() {
@@ -351,7 +360,11 @@ const ui = getUi(lang);
     shell.classList.toggle('theater', active);
     document.body.style.overflow = active ? 'hidden' : '';
     theaterBtn?.setAttribute('aria-pressed', active ? 'true' : 'false');
-    if (theaterLabel) theaterLabel.textContent = active ? 'Collapse' : 'Expand';
+    if (theaterLabel) {
+      theaterLabel.textContent = active
+        ? (theaterBtn?.dataset.collapse || 'Collapse')
+        : (theaterBtn?.dataset.expand || 'Expand');
+    }
   }
 
   theaterBtn?.addEventListener('click', () => {
@@ -377,9 +390,9 @@ const ui = getUi(lang);
     try {
       await navigator.clipboard.writeText(shareUrl);
       if (shareLabel) {
-        shareLabel.textContent = 'Copied!';
+        shareLabel.textContent = shareBtn?.dataset.copied || 'Copied!';
         setTimeout(() => {
-          shareLabel.textContent = 'Share';
+          shareLabel.textContent = shareBtn?.dataset.share || 'Share';
         }, 1800);
       }
     } catch {
@@ -392,7 +405,7 @@ const ui = getUi(lang);
     if (loadingEl) loadingEl.hidden = false;
     if (errorEl) errorEl.hidden = true;
     statusDot?.classList.remove('ready', 'error');
-    if (statusText) statusText.textContent = 'Reloading simulation...';
+    if (statusText) statusText.textContent = shell?.dataset.wsReloading || 'Reloading simulation...';
     iframe.src = src;
   }
 

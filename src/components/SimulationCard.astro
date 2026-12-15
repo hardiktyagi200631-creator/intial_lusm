@@ -3,6 +3,7 @@ import type { SimulationEntry } from '../lib/simulations';
 import { localizePath, type LangCode } from '../i18n/languages';
 import { getUi } from '../i18n/ui';
 import { getLocalizedSubject } from '../i18n/subjects';
+import { getLocalizedSubcategory } from '../i18n/subcategories';
 
 interface Props {
   simulation: SimulationEntry;
@@ -12,6 +13,7 @@ interface Props {
 const { simulation, lang = 'en' } = Astro.props;
 const ui = getUi(lang);
 const localSubject = getLocalizedSubject(simulation.subject, lang).name;
+const localCategory = getLocalizedSubcategory(simulation.category, lang);
 const simHref = localizePath(`/simulations/${simulation.slug}/`, lang);
 const difficultyLabel =
   simulation.difficulty === 'Beginner'
@@ -58,7 +60,7 @@ const difficultyClass =
     <div class="sim-meta-row">
       <span class="sim-subject">{localSubject}</span>
       <span class="sim-dot" aria-hidden="true">·</span>
-      <span class="sim-category">{simulation.category}</span>
+      <span class="sim-category">{localCategory}</span>
     </div>
 
     <h3 class="sim-card-title">

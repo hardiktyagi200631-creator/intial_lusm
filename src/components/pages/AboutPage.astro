@@ -4,6 +4,7 @@ import { getAvailableSimulations, getActiveCategories } from '../../lib/simulati
 import { localizePath, type LangCode } from '../../i18n/languages';
 import { getUi } from '../../i18n/ui';
 import { getLocalizedSubject } from '../../i18n/subjects';
+import { getPageContent } from '../../i18n/pages-content';
 
 interface Props {
   lang?: LangCode;
@@ -11,6 +12,7 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const ui = getUi(lang);
+const pc = getPageContent(lang);
 
 const totalLabs = getAvailableSimulations().length;
 const categories = getActiveCategories();
@@ -40,49 +42,49 @@ const categories = getActiveCategories();
   <section class="section">
     <div class="container about-stack">
       <div class="card about-block">
-        <h2>Our Educational Mission</h2>
+        <h2>{pc.aboutMissionTitle}</h2>
         <p>
-          Students, teachers, and engineering learners often encounter complex concepts only as static textbook diagrams or formulas. Let Us Simulation bridges the gap between theory and intuition by turning those concepts into interactive browser-based instruments—allowing anyone to vary parameters, observe live responses, take measurements, and test hypotheses directly.
+          {pc.aboutMissionBody}
         </p>
       </div>
 
       <div class="about-grid">
         <div class="card about-block">
-          <h3>Multidisciplinary Virtual Labs ({totalLabs} Active)</h3>
+          <h3>{pc.aboutLabsTitle} ({totalLabs})</h3>
           <p>
             Our library currently spans {categories.length} academic disciplines: {categories.map((c) => getLocalizedSubject(c.subject, lang).name).join(', ')}. Every lab is paired with clear learning objectives, formulas, operating procedures, and conceptual FAQs.
           </p>
         </div>
 
         <div class="card about-block">
-          <h3>Scientific Accuracy &amp; Transparency</h3>
+          <h3>{pc.aboutAccuracyTitle}</h3>
           <p>
-            Simulations are built around established physical laws, numerical solvers, and algorithmic rules. Where models simplify real-world hardware or physiology, we clearly document those assumptions and limitations.
+            {pc.aboutAccuracyBody}
           </p>
         </div>
 
         <div class="card about-block">
-          <h3>Zero-Install Client-Side Access</h3>
+          <h3>{pc.aboutClientTitle}</h3>
           <p>
-            All laboratories run directly in modern desktop, tablet, and mobile browsers using HTML5 Canvas and JavaScript—no accounts, plugins, or downloads required.
+            {pc.aboutClientBody}
           </p>
         </div>
 
         <div class="card about-block">
-          <h3>Editorial &amp; Platform Governance</h3>
+          <h3>{pc.aboutGovTitle}</h3>
           <p>
             Let Us Simulation is maintained as an open-access educational resource. Review our <a href={localizePath('/privacy-policy/', lang)} class="inline-link">{ui.privacyPolicy}</a>, <a href={localizePath('/terms-and-conditions/', lang)} class="inline-link">{ui.termsConditions}</a>, and <a href={localizePath('/faq/', lang)} class="inline-link">{ui.faq}</a>, or reach out via our <a href={localizePath('/contact/', lang)} class="inline-link">{ui.contact}</a>.
           </p>
           <p>
-            Sister tool: <a href="https://onlinesurfacearea.com" target="_blank" rel="noopener" class="inline-link">Online Surface Area</a> — interactive 3D geometry and surface area calculators.
+            <a href="https://onlinesurfacearea.com" target="_blank" rel="noopener" class="inline-link">Online Surface Area</a> — 3D geometry &amp; surface area calculators.
           </p>
         </div>
       </div>
 
       <div class="about-cta card">
         <div>
-          <h3>Ready to start experimenting?</h3>
-          <p>Explore all {totalLabs} interactive simulations across {categories.length} STEM disciplines.</p>
+          <h3>{pc.aboutCtaTitle}</h3>
+          <p>{pc.aboutCtaSub}</p>
         </div>
         <div class="cta-actions">
           <a href={localizePath('/simulations/', lang)} class="btn btn-primary">{ui.simulations}</a>
