@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
-import { getActiveCategories, getAvailableSimulations } from '../lib/simulations';
+import { getActiveCategories, getIndexableSimulations } from '../lib/simulations';
 
 export const GET: APIRoute = ({ site }) => {
   const baseUrl = (site?.toString() ?? 'https://letussimulation.com').replace(/\/$/, '');
+  const buildDate = new Date().toISOString().split('T')[0];
 
   const staticPaths = [
     '/',
@@ -14,11 +15,30 @@ export const GET: APIRoute = ({ site }) => {
     '/simulations/',
   ];
 
-  const categoryPaths = getActiveCategories().map((cat) => `/simulations/${cat.slug}/`);
-  const simPaths = getAvailableSimulations().map((sim) => `/simulations/${sim.slug}/`);
+  const categoryEntries = getActiveCategories().map((cat) => ({
+    path: `/simulations/${cat.slug}/`,
+    lastmod: buildDate,
+  }));
 
-  const allUrls = [...staticPaths, ...categoryPaths, ...simPaths].map(
-    (path) => `  <url>\n    <loc>${baseUrl}${path}</loc>\n  </url>`,
+  const simEntries = getIndexableSimulations().map((sim) => ({
+    path: `/simulations/${sim.slug}/`,
+    lastmod: sim.lastModified ?? buildDate,
+  }));
+
+  const seen = new Set<string>();
+  const allEntries = [
+    ...staticPaths.map((path) => ({ path, lastmod: buildDate })),
+    ...categoryEntries,
+    ...simEntries,
+  ].filter((entry) => {
+    if (seen.has(entry.path)) return false;
+    seen.add(entry.path);
+    return true;
+  });
+
+  const allUrls = allEntries.map(
+    (entry) =>
+      `  <url>\n    <loc>${baseUrl}${entry.path}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n  </url>`,
   );
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

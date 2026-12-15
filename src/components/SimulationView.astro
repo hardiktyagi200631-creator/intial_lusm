@@ -56,13 +56,20 @@ const breadcrumbSchema = {
 };
 
 const isBiologyMedical = simulation.subject === 'Biology';
+const pageTitle =
+  simulation.seoTitle ??
+  (simulation.name.length > 52
+    ? simulation.name
+    : `${simulation.name} – ${simulation.subject} Lab`);
+const pageDescription = simulation.metaDescription ?? simulation.shortDescription;
 ---
 
 <BaseLayout
-  title={`${simulation.name} – Interactive ${simulation.subject} Simulation`}
-  description={simulation.shortDescription}
+  title={pageTitle}
+  description={pageDescription}
   canonicalPath={canonicalPath}
   ogImage={simulation.thumbnail}
+  noindex={simulation.indexable === false}
   structuredData={[learningSchema, breadcrumbSchema]}
 >
   <article class="sim-page">
@@ -142,6 +149,28 @@ const isBiologyMedical = simulation.subject === 'Biology';
           </section>
         )}
 
+        {simulation.observations && simulation.observations.length > 0 && (
+          <section class="manual-section">
+            <h2>What to Observe</h2>
+            <ul class="detail-list">
+              {simulation.observations.map((obs) => (
+                <li>{obs}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {simulation.applications && simulation.applications.length > 0 && (
+          <section class="manual-section">
+            <h2>Real-World Applications</h2>
+            <ul class="detail-list">
+              {simulation.applications.map((app) => (
+                <li>{app}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {simulation.faqs && simulation.faqs.length > 0 && (
           <section class="manual-section">
             <h2>Frequently Asked Questions</h2>
@@ -185,12 +214,13 @@ const isBiologyMedical = simulation.subject === 'Biology';
             <h3>Topics</h3>
             <div class="tag-list" aria-label="Topics">
               {simulation.tags.map((tag) => (
-                <a
-                  href={`/simulations/?q=${encodeURIComponent(tag)}`}
+                <button
+                  type="button"
+                  data-search-tag={tag}
                   class="badge badge-neutral tag-link"
                 >
                   {tag}
-                </a>
+                </button>
               ))}
             </div>
           </div>
@@ -444,4 +474,20 @@ const isBiologyMedical = simulation.subject === 'Biology';
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+
+  button.tag-link {
+    cursor: pointer;
+    font: inherit;
+  }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-search-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.searchTag;
+      if (tag) {
+        window.location.href = `/simulations/?q=${encodeURIComponent(tag)}`;
+      }
+    });
+  });
+</script>

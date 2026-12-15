@@ -25,10 +25,14 @@ export interface SimulationEntry {
   category: string;
   shortDescription: string;
   detailedDescription: string;
+  seoTitle?: string;
+  metaDescription?: string;
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   thumbnail?: string;
   simulationPath: string;
   status: 'available' | 'coming-soon' | 'maintenance';
+  indexable?: boolean;
+  lastModified?: string;
   featured?: boolean;
   recommendedLandscape?: boolean;
   workspaceHeight?: string;
@@ -67,13 +71,34 @@ export interface CategoryEntry {
 const simulationFaqs = rawSimulationFaqs as Record<string, SimulationFAQ[]>;
 const simulations = (rawSimulations as SimulationEntry[]).map((sim) => ({
   ...sim,
+  indexable: sim.indexable ?? true,
   faqs: sim.faqs ?? simulationFaqs[sim.slug] ?? [],
 }));
 const categories = rawCategories as CategoryEntry[];
 
+// Build-time registry validation to catch duplicate slugs or broken metadata early
+const seenSlugs = new Set<string>();
+for (const sim of simulations) {
+  if (!sim.slug || !/^[a-z0-9-]+$/.test(sim.slug)) {
+    throw new Error(`Invalid simulation slug "${sim.slug}" in simulations.json`);
+  }
+  if (seenSlugs.has(sim.slug)) {
+    throw new Error(`Duplicate simulation slug "${sim.slug}" in simulations.json`);
+  }
+  seenSlugs.add(sim.slug);
+  if (sim.status === 'available' && (!sim.name || !sim.shortDescription || !sim.simulationPath)) {
+    throw new Error(`Simulation "${sim.slug}" is missing required metadata.`);
+  }
+}
+
 /** Returns all simulations marked as available in the central registry. */
 export function getAvailableSimulations(): SimulationEntry[] {
   return simulations.filter((sim) => sim.status === 'available');
+}
+
+/** Returns available simulations eligible for search engine indexing and sitemap inclusion. */
+export function getIndexableSimulations(): SimulationEntry[] {
+  return getAvailableSimulations().filter((sim) => sim.indexable !== false);
 }
 
 /** Returns featured available simulations for the homepage. */

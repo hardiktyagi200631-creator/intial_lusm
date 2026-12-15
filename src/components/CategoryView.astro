@@ -86,12 +86,13 @@ const structuredData = faqSchema
           <h2>Active Subcategories</h2>
           <div class="sub-tags">
             {category.subcategoriesActive.map((sub) => (
-              <a
-                href={`/simulations/?subject=${encodeURIComponent(category.subject)}&category=${encodeURIComponent(sub)}`}
+              <button
+                type="button"
+                data-filter-url={`/simulations/?subject=${encodeURIComponent(category.subject)}&category=${encodeURIComponent(sub)}`}
                 class="badge badge-neutral sub-link"
               >
                 {sub}
-              </a>
+              </button>
             ))}
           </div>
         </aside>
@@ -327,4 +328,20 @@ const structuredData = faqSchema
     font-size: 0.84rem;
     color: var(--text-muted);
   }
+
+  button.sub-link {
+    cursor: pointer;
+    font: inherit;
+  }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-filter-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const url = btn.dataset.filterUrl;
+      if (url) {
+        window.location.href = url;
+      }
+    });
+  });
+</script>
