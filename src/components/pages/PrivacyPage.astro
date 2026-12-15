@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { localizePath, type LangCode } from '../../i18n/languages';
 import { getUi } from '../../i18n/ui';
+import { getLegalNotice } from '../../i18n/legal-i18n';
 
 interface Props {
   lang?: LangCode;
@@ -9,6 +10,7 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const ui = getUi(lang);
+const legal = getLegalNotice(lang);
 
 const lastUpdated = 'December 10, 2026';
 ---
@@ -28,12 +30,17 @@ const lastUpdated = 'December 10, 2026';
         <span aria-current="page">{ui.privacyPolicy}</span>
       </nav>
       <h1 class="page-title">{ui.privacyH1}</h1>
-      <p class="page-meta">Last updated: {lastUpdated} · Domain: https://letussimulation.com</p>
+      <p class="page-meta">{legal.lastUpdatedLabel} {lastUpdated} · https://letussimulation.com</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container legal-prose">
+      {lang !== 'en' && (
+        <div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.5rem; border-inline-start: 3px solid var(--accent);">
+          <strong>{legal.noticeTitle}:</strong> {legal.noticeBody}
+        </div>
+      )}
       <section class="legal-block">
         <h2>1. Overview</h2>
         <p>

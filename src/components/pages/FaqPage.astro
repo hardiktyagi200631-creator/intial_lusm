@@ -4,6 +4,7 @@ import FaqAccordion, { type FaqItem } from '../FaqAccordion.astro';
 import rawSiteFaqs from '../../data/site-faqs.json';
 import { localizePath, type LangCode } from '../../i18n/languages';
 import { getUi } from '../../i18n/ui';
+import { getLocalizedFaqSectionTitle } from '../../i18n/site-faqs-i18n';
 
 interface Props {
   lang?: LangCode;
@@ -18,7 +19,14 @@ interface FaqSection {
 const { lang = 'en' } = Astro.props;
 const ui = getUi(lang);
 
-const sections = rawSiteFaqs as FaqSection[];
+const sections = (rawSiteFaqs as FaqSection[]).map((sec) => ({
+  ...sec,
+  title: getLocalizedFaqSectionTitle(sec.id, sec.title, lang),
+  items: sec.items.map((item) => ({
+    ...item,
+    link: item.link ? { ...item.link, href: localizePath(item.link.href, lang) } : undefined,
+  })),
+}));
 const siteUrl = 'https://letussimulation.com';
 const canonicalPath = localizePath('/faq/', lang);
 
