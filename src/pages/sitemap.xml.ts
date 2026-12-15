@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getActiveCategories, getIndexableSimulations } from '../lib/simulations';
+import { LANGUAGES, localizePath } from '../i18n/languages';
 
 export const GET: APIRoute = ({ site }) => {
   const baseUrl = (site?.toString() ?? 'https://letussimulation.com').replace(/\/$/, '');
@@ -26,7 +27,7 @@ export const GET: APIRoute = ({ site }) => {
   }));
 
   const seen = new Set<string>();
-  const allEntries = [
+  const baseEntries = [
     ...staticPaths.map((path) => ({ path, lastmod: buildDate })),
     ...categoryEntries,
     ...simEntries,
@@ -36,14 +37,28 @@ export const GET: APIRoute = ({ site }) => {
     return true;
   });
 
-  const allUrls = allEntries.map(
-    (entry) =>
-      `  <url>\n    <loc>${baseUrl}${entry.path}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n  </url>`,
-  );
+  const urlBlocks: string[] = [];
+  for (const entry of baseEntries) {
+    const alternates = LANGUAGES.map(
+      (l) =>
+        `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${baseUrl}${localizePath(entry.path, l.code)}" />`,
+    );
+    alternates.push(
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}${localizePath(entry.path, 'en')}" />`,
+    );
+    const altXml = alternates.join('\n');
+
+    for (const l of LANGUAGES) {
+      const loc = `${baseUrl}${localizePath(entry.path, l.code)}`;
+      urlBlocks.push(
+        `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n${altXml}\n  </url>`,
+      );
+    }
+  }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allUrls.join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urlBlocks.join('\n')}
 </urlset>
 `;
 

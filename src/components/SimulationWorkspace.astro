@@ -1,9 +1,13 @@
 ---
+import { getUi } from '../i18n/ui';
+import type { LangCode } from '../i18n/languages';
+
 interface Props {
   title: string;
   src: string;
   height?: string;
   recommendedLandscape?: boolean;
+  lang?: LangCode;
 }
 
 const {
@@ -11,35 +15,38 @@ const {
   src,
   height = '780px',
   recommendedLandscape = true,
+  lang = 'en',
 } = Astro.props;
+
+const ui = getUi(lang);
 ---
 
 <section class="workspace-shell" id="simulation-workspace" aria-label={`${title} interactive workspace`}>
   <div class="workspace-bar">
     <div class="workspace-status">
       <span class="status-dot" id="ws-status-dot" aria-hidden="true"></span>
-      <span id="ws-status-text">Loading simulation...</span>
+      <span id="ws-status-text">{ui.loadingSim}</span>
     </div>
 
     <div class="workspace-controls">
-      <button type="button" class="btn btn-ghost btn-sm" id="ws-reload-btn" title="Reload simulation">
+      <button type="button" class="btn btn-ghost btn-sm" id="ws-reload-btn" title={ui.reload}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
           <path d="M3 3v5h5" />
         </svg>
-        <span>Reload</span>
+        <span>{ui.reload}</span>
       </button>
 
-      <a href={src} target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title="Open standalone simulation in new tab">
+      <a href={src} target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title={ui.standalone}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
           <polyline points="15 3 21 3 21 9" />
           <line x1="10" y1="14" x2="21" y2="3" />
         </svg>
-        <span class="hide-xs">Standalone</span>
+        <span class="hide-xs">{ui.standalone}</span>
       </a>
 
-      <button type="button" class="btn btn-ghost btn-sm" id="ws-share-btn" title="Copy shareable simulation link">
+      <button type="button" class="btn btn-ghost btn-sm" id="ws-share-btn" title={ui.share} data-share={ui.share} data-copied={ui.copied}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="18" cy="5" r="3" />
           <circle cx="6" cy="12" r="3" />
@@ -47,24 +54,24 @@ const {
           <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
           <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
         </svg>
-        <span class="hide-xs" id="ws-share-label">Share</span>
+        <span class="hide-xs" id="ws-share-label">{ui.share}</span>
       </button>
 
-      <button type="button" class="btn btn-ghost btn-sm" id="ws-theater-btn" title="Expand workspace width and height" aria-pressed="false">
+      <button type="button" class="btn btn-ghost btn-sm" id="ws-theater-btn" title={ui.expand} aria-pressed="false" data-expand={ui.expand} data-collapse={ui.collapse}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="5" width="18" height="14" rx="2" />
         </svg>
-        <span class="hide-xs" id="ws-theater-label">Expand</span>
+        <span class="hide-xs" id="ws-theater-label">{ui.expand}</span>
       </button>
 
-      <button type="button" class="btn btn-primary btn-sm" id="ws-fullscreen-btn" title="Toggle fullscreen workspace">
+      <button type="button" class="btn btn-primary btn-sm" id="ws-fullscreen-btn" title={ui.fullscreen} data-fs={ui.fullscreen} data-exit={ui.exitFullscreen}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 3 21 3 21 9" />
           <polyline points="9 21 3 21 3 15" />
           <line x1="21" y1="3" x2="14" y2="10" />
           <line x1="3" y1="21" x2="10" y2="14" />
         </svg>
-        <span id="ws-fullscreen-label">Fullscreen</span>
+        <span id="ws-fullscreen-label">{ui.fullscreen}</span>
       </button>
     </div>
   </div>
@@ -75,14 +82,14 @@ const {
         <rect x="2" y="6" width="20" height="12" rx="2" />
         <path d="M12 12h.01" />
       </svg>
-      <span>Tip: Rotate your device to landscape or use Fullscreen for a wider lab workspace.</span>
+      <span>{ui.landscapeTip}</span>
     </div>
   )}
 
   <div class="iframe-stage" style={`--ws-height: ${height};`}>
     <div class="ws-overlay" id="ws-loading">
       <div class="spinner" aria-hidden="true"></div>
-      <p>Initializing interactive laboratory...</p>
+      <p>{ui.initializingLab}</p>
     </div>
 
     <div class="ws-overlay ws-error" id="ws-error" hidden>
@@ -91,9 +98,9 @@ const {
         <line x1="12" y1="8" x2="12" y2="12" />
         <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
-      <h3>Simulation could not be loaded</h3>
-      <p id="ws-error-detail">The simulation file at <code>{src}</code> appears to be missing or unreachable.</p>
-      <button type="button" class="btn btn-secondary btn-sm" id="ws-retry-btn">Try Again</button>
+      <h3>{ui.simErrorTitle}</h3>
+      <p id="ws-error-detail"><code>{src}</code></p>
+      <button type="button" class="btn btn-secondary btn-sm" id="ws-retry-btn">{ui.tryAgain}</button>
     </div>
 
     <iframe

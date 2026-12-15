@@ -1,27 +1,48 @@
 ---
+import {
+  LANGUAGES,
+  localizePath,
+  stripLocalePrefix,
+  type LangCode,
+} from '../i18n/languages';
+import { getUi } from '../i18n/ui';
+
 interface Props {
   currentPath?: string;
+  lang?: LangCode;
+  basePath?: string;
 }
 
-const { currentPath = Astro.url.pathname } = Astro.props;
+const {
+  currentPath = Astro.url.pathname,
+  lang = 'en',
+  basePath,
+} = Astro.props;
+
+const ui = getUi(lang);
+const cleanCurrent = stripLocalePrefix(currentPath);
+const targetBasePath = basePath ?? cleanCurrent;
 
 const navLinks = [
-  { href: '/', label: 'Overview' },
-  { href: '/simulations/', label: 'Simulations' },
-  { href: '/faq/', label: 'FAQ' },
-  { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
+  { base: '/', href: localizePath('/', lang), label: ui.overview },
+  { base: '/simulations/', href: localizePath('/simulations/', lang), label: ui.simulations },
+  { base: '/faq/', href: localizePath('/faq/', lang), label: ui.faq },
+  { base: '/about/', href: localizePath('/about/', lang), label: ui.about },
+  { base: '/contact/', href: localizePath('/contact/', lang), label: ui.contact },
 ];
 
-function isActive(href: string, path: string): boolean {
-  if (href === '/') return path === '/';
-  return path.startsWith(href);
+function isActive(base: string): boolean {
+  if (base === '/') return cleanCurrent === '/';
+  return cleanCurrent.startsWith(base);
 }
+
+const homeHref = localizePath('/', lang);
+const simsHref = localizePath('/simulations/', lang);
 ---
 
 <header class="site-header">
   <div class="container-wide header-inner">
-    <a href="/" class="brand-link" aria-label="Let Us Simulation Home">
+    <a href={homeHref} class="brand-link" aria-label="Let Us Simulation Home">
       <svg class="brand-mark" width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <rect width="64" height="64" rx="14" fill="#09090B" />
         <path d="M14 44C14 34.0589 22.0589 26 32 26C41.9411 26 50 34.0589 50 44" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" />
@@ -37,8 +58,8 @@ function isActive(href: string, path: string): boolean {
       {navLinks.map((link) => (
         <a
           href={link.href}
-          class:list={['nav-link', { active: isActive(link.href, currentPath) }]}
-          aria-current={isActive(link.href, currentPath) ? 'page' : undefined}
+          class:list={['nav-link', { active: isActive(link.base) }]}
+          aria-current={isActive(link.base) ? 'page' : undefined}
         >
           {link.label}
         </a>
@@ -46,21 +67,46 @@ function isActive(href: string, path: string): boolean {
     </nav>
 
     <div class="header-actions">
-      <a href="/simulations/" class="search-shortcut" title="Search simulations">
+      <a href={simsHref} class="search-shortcut" title={ui.searchLabs} data-sims-href={simsHref}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
-        <span>Search labs</span>
+        <span>{ui.searchLabs}</span>
         <kbd>/</kbd>
       </a>
+
+      <div class="lang-select-wrap">
+        <label for="lang-selector" class="sr-only">{ui.languageLabel}</label>
+        <svg class="lang-globe" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M2 12h20" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+        <select
+          id="lang-selector"
+          class="lang-select"
+          aria-label={ui.languageLabel}
+          data-current-lang={lang}
+        >
+          {LANGUAGES.map((l) => (
+            <option
+              value={l.code}
+              data-href={localizePath(targetBasePath, l.code)}
+              selected={l.code === lang}
+            >
+              {l.nativeName}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <button
         type="button"
         id="theme-toggle"
         class="icon-btn"
-        aria-label="Toggle color theme"
-        title="Switch light or dark theme"
+        aria-label={ui.toggleTheme}
+        title={ui.toggleTheme}
       >
         <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
@@ -75,7 +121,7 @@ function isActive(href: string, path: string): boolean {
         type="button"
         id="mobile-menu-toggle"
         class="icon-btn mobile-only"
-        aria-label="Open navigation menu"
+        aria-label={ui.openMenu}
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
       >
@@ -91,12 +137,30 @@ function isActive(href: string, path: string): boolean {
       {navLinks.map((link) => (
         <a
           href={link.href}
-          class:list={['mobile-nav-link', { active: isActive(link.href, currentPath) }]}
-          aria-current={isActive(link.href, currentPath) ? 'page' : undefined}
+          class:list={['mobile-nav-link', { active: isActive(link.base) }]}
+          aria-current={isActive(link.base) ? 'page' : undefined}
         >
           {link.label}
         </a>
       ))}
+      <div class="mobile-lang-row">
+        <label for="mobile-lang-selector">{ui.languageLabel}</label>
+        <select
+          id="mobile-lang-selector"
+          class="lang-select mobile-lang-select"
+          aria-label={ui.languageLabel}
+        >
+          {LANGUAGES.map((l) => (
+            <option
+              value={l.code}
+              data-href={localizePath(targetBasePath, l.code)}
+              selected={l.code === lang}
+            >
+              {l.nativeName}
+            </option>
+          ))}
+        </select>
+      </div>
     </nav>
   </div>
 </header>
@@ -117,7 +181,7 @@ function isActive(href: string, path: string): boolean {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .brand-link {
@@ -142,16 +206,17 @@ function isActive(href: string, path: string): boolean {
   .desktop-nav {
     display: none;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.2rem;
   }
 
   .nav-link {
-    padding: 0.4rem 0.78rem;
+    padding: 0.4rem 0.72rem;
     border-radius: var(--radius-sm);
     font-size: 0.87rem;
     font-weight: 500;
     color: var(--text-muted);
     transition: color 0.14s ease, background-color 0.14s ease;
+    white-space: nowrap;
   }
 
   .nav-link:hover {
@@ -167,7 +232,7 @@ function isActive(href: string, path: string): boolean {
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
   .search-shortcut {
@@ -198,6 +263,41 @@ function isActive(href: string, path: string): boolean {
     color: var(--text-muted);
   }
 
+  .lang-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .lang-globe {
+    position: absolute;
+    inset-inline-start: 0.55rem;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .lang-select {
+    height: 34px;
+    padding-inline: 1.75rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    max-width: 132px;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .lang-select:hover,
+  .lang-select:focus-visible {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background-color: var(--bg-subtle);
+  }
+
   .icon-btn {
     width: 34px;
     height: 34px;
@@ -209,6 +309,7 @@ function isActive(href: string, path: string): boolean {
     background-color: var(--bg-surface);
     color: var(--text-secondary);
     cursor: pointer;
+    flex-shrink: 0;
     transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   }
 
@@ -251,7 +352,24 @@ function isActive(href: string, path: string): boolean {
     font-weight: 600;
   }
 
-  @media (min-width: 768px) {
+  .mobile-lang-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.8rem 0.2rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .mobile-lang-select {
+    padding-inline: 0.65rem;
+    max-width: 170px;
+  }
+
+  @media (min-width: 900px) {
     .desktop-nav {
       display: flex;
     }
@@ -279,6 +397,29 @@ function isActive(href: string, path: string): boolean {
     }
   });
 
+  function handleLanguageChange(selectEl: HTMLSelectElement) {
+    const selectedOption = selectEl.options[selectEl.selectedIndex];
+    const targetHref = selectedOption?.dataset.href;
+    const code = selectEl.value;
+    try {
+      localStorage.setItem('lus-lang', code);
+      sessionStorage.setItem('lus-lang-manual', '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+    if (targetHref) {
+      const qs = window.location.search || '';
+      window.location.href = targetHref + qs;
+    }
+  }
+
+  document.getElementById('lang-selector')?.addEventListener('change', (e) => {
+    handleLanguageChange(e.currentTarget as HTMLSelectElement);
+  });
+  document.getElementById('mobile-lang-selector')?.addEventListener('change', (e) => {
+    handleLanguageChange(e.currentTarget as HTMLSelectElement);
+  });
+
   const menuBtn = document.getElementById('mobile-menu-toggle');
   const drawer = document.getElementById('mobile-nav-drawer');
   menuBtn?.addEventListener('click', () => {
@@ -293,11 +434,13 @@ function isActive(href: string, path: string): boolean {
     }
   });
 
+  const searchShortcut = document.querySelector<HTMLAnchorElement>('.search-shortcut');
   document.addEventListener('keydown', (e) => {
     if (
       e.key === '/' &&
       document.activeElement?.tagName !== 'INPUT' &&
-      document.activeElement?.tagName !== 'TEXTAREA'
+      document.activeElement?.tagName !== 'TEXTAREA' &&
+      document.activeElement?.tagName !== 'SELECT'
     ) {
       const searchEl = document.getElementById('sim-search');
       if (searchEl) {
@@ -305,7 +448,7 @@ function isActive(href: string, path: string): boolean {
         searchEl.focus();
       } else {
         e.preventDefault();
-        window.location.href = '/simulations/';
+        window.location.href = searchShortcut?.dataset.simsHref || '/simulations/';
       }
     }
   });

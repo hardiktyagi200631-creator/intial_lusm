@@ -1,0 +1,46 @@
+---
+import CategoryView from '../../../components/CategoryView.astro';
+import SimulationView from '../../../components/SimulationView.astro';
+import { NON_DEFAULT_LANGUAGES, type LangCode } from '../../../i18n/languages';
+import {
+  getActiveCategories,
+  getAvailableSimulations,
+  type CategoryEntry,
+  type SimulationEntry,
+} from '../../../lib/simulations';
+
+export function getStaticPaths() {
+  const categories = getActiveCategories();
+  const sims = getAvailableSimulations();
+  const paths = [];
+
+  for (const l of NON_DEFAULT_LANGUAGES) {
+    for (const cat of categories) {
+      paths.push({
+        params: { lang: l.code, slug: cat.slug },
+        props: { kind: 'category' as const, category: cat, lang: l.code },
+      });
+    }
+    for (const sim of sims) {
+      paths.push({
+        params: { lang: l.code, slug: sim.slug },
+        props: { kind: 'simulation' as const, simulation: sim, lang: l.code },
+      });
+    }
+  }
+
+  return paths;
+}
+
+type Props =
+  | { kind: 'category'; category: CategoryEntry & { count: number; subcategoriesActive: string[] }; lang: LangCode }
+  | { kind: 'simulation'; simulation: SimulationEntry; lang: LangCode };
+
+const props = Astro.props;
+---
+
+{props.kind === 'category' ? (
+  <CategoryView category={props.category} lang={props.lang} />
+) : (
+  <SimulationView simulation={props.simulation} lang={props.lang} />
+)}

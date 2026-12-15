@@ -1,0 +1,14 @@
+---
+import AboutPage from '../../components/pages/AboutPage.astro';
+import { NON_DEFAULT_LANGUAGES, type LangCode } from '../../i18n/languages';
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LANGUAGES.map((l) => ({
+    params: { lang: l.code },
+    props: { lang: l.code },
+  }));
+}
+
+const { lang } = Astro.props as { lang: LangCode };
+---
+<AboutPage lang={lang} />

@@ -7,25 +7,33 @@ import {
   getCategoryBySlug,
   type CategoryEntry,
 } from '../lib/simulations';
+import { localizePath, type LangCode } from '../i18n/languages';
+import { getUi } from '../i18n/ui';
+import { getLocalizedSubject } from '../i18n/subjects';
 
 interface Props {
   category: CategoryEntry & { count: number; subcategoriesActive: string[] };
+  lang?: LangCode;
 }
 
-const { category } = Astro.props;
+const { category, lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const localCat = getLocalizedSubject(category.subject, lang);
 const sims = getSimulationsBySubject(category.subject);
 const relatedCats = category.relatedSubjects
   .map((slug) => getCategoryBySlug(slug))
   .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
-const canonicalPath = `/simulations/${category.slug}/`;
+const baseCanonicalPath = `/simulations/${category.slug}/`;
+const canonicalPath = localizePath(baseCanonicalPath, lang);
 const siteUrl = 'https://letussimulation.com';
 
 const collectionSchema = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: category.seoTitle,
+  name: lang === 'en' ? category.seoTitle : `${localCat.name} ${ui.simulationsSuffix} | Let Us Simulation`,
   description: category.metaDescription,
+  inLanguage: lang,
   url: `${siteUrl}${canonicalPath}`,
   numberOfItems: sims.length,
 };
@@ -34,9 +42,9 @@ const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
-    { '@type': 'ListItem', position: 2, name: 'Simulations', item: `${siteUrl}/simulations/` },
-    { '@type': 'ListItem', position: 3, name: category.subject, item: `${siteUrl}${canonicalPath}` },
+    { '@type': 'ListItem', position: 1, name: ui.home, item: `${siteUrl}${localizePath('/', lang)}` },
+    { '@type': 'ListItem', position: 2, name: ui.simulations, item: `${siteUrl}${localizePath('/simulations/', lang)}` },
+    { '@type': 'ListItem', position: 3, name: localCat.name, item: `${siteUrl}${canonicalPath}` },
   ],
 };
 
@@ -56,39 +64,44 @@ const faqSchema =
 const structuredData = faqSchema
   ? [collectionSchema, breadcrumbSchema, faqSchema]
   : [collectionSchema, breadcrumbSchema];
+
+const pageTitle = lang === 'en' ? category.seoTitle : `${localCat.name} ${ui.simulationsSuffix}`;
+const pageH1 = lang === 'en' ? category.h1 : `${localCat.name} ${ui.simulationsSuffix} – ${localCat.creativeName}`;
 ---
 
 <BaseLayout
-  title={category.seoTitle}
+  title={pageTitle}
   description={category.metaDescription}
   canonicalPath={canonicalPath}
+  basePath={baseCanonicalPath}
+  lang={lang}
   ogImage={sims[0]?.thumbnail}
   structuredData={structuredData}
 >
   <section class="cat-header">
     <div class="container-wide">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a>
+        <a href={localizePath('/', lang)}>{ui.home}</a>
         <span class="sep" aria-hidden="true">/</span>
-        <a href="/simulations/">Simulations</a>
+        <a href={localizePath('/simulations/', lang)}>{ui.simulations}</a>
         <span class="sep" aria-hidden="true">/</span>
-        <span aria-current="page">{category.subject}</span>
+        <span aria-current="page">{localCat.name}</span>
       </nav>
 
       <div class="cat-hero-grid">
         <div>
-          <span class="eyebrow">{category.creativeName} · {sims.length} {sims.length === 1 ? 'Lab' : 'Labs'}</span>
-          <h1 class="cat-title">{category.h1}</h1>
+          <span class="eyebrow">{localCat.creativeName} · {sims.length} {sims.length === 1 ? ui.labSingular : ui.labPlural}</span>
+          <h1 class="cat-title">{pageH1}</h1>
           <p class="cat-intro">{category.intro}</p>
         </div>
 
         <aside class="card cat-sub-box">
-          <h2>Active Subcategories</h2>
+          <h2>{ui.activeSubcategories}</h2>
           <div class="sub-tags">
             {category.subcategoriesActive.map((sub) => (
               <button
                 type="button"
-                data-filter-url={`/simulations/?subject=${encodeURIComponent(category.subject)}&category=${encodeURIComponent(sub)}`}
+                data-filter-url={`${localizePath('/simulations/', lang)}?subject=${encodeURIComponent(category.subject)}&category=${encodeURIComponent(sub)}`}
                 class="badge badge-neutral sub-link"
               >
                 {sub}
@@ -103,13 +116,13 @@ const structuredData = faqSchema
   <section class="section">
     <div class="container-wide">
       <div class="section-row">
-        <h2>Available {category.subject} Laboratories</h2>
-        <a href="/simulations/" class="btn btn-ghost btn-sm">View All Disciplines</a>
+        <h2>{ui.availablePrefix} {localCat.name} {ui.laboratoriesSuffix}</h2>
+        <a href={localizePath('/simulations/', lang)} class="btn btn-ghost btn-sm">{ui.viewAllDisciplines}</a>
       </div>
 
       <div class="sim-grid">
         {sims.map((sim) => (
-          <SimulationCard simulation={sim} />
+          <SimulationCard simulation={sim} lang={lang} />
         ))}
       </div>
     </div>
@@ -118,10 +131,10 @@ const structuredData = faqSchema
   <section class="section section-tinted">
     <div class="container-wide edu-grid">
       <div class="card edu-card">
-        <h2>How Interactive Simulations Build Intuition in {category.subject}</h2>
+        <h2>{ui.howBuildsIntuition} {localCat.name}</h2>
         <p>{category.howItHelps}</p>
 
-        <h3>Topics Covered</h3>
+        <h3>{ui.topicsCovered}</h3>
         <div class="sub-tags">
           {category.subcategories.map((topic) => (
             <span class="badge badge-neutral">{topic}</span>
@@ -131,7 +144,7 @@ const structuredData = faqSchema
 
       {category.faqs.length > 0 && (
         <div class="edu-faq-wrap">
-          <h2>Frequently Asked Questions</h2>
+          <h2>{ui.faqHeading}</h2>
           <FaqAccordion items={category.faqs} idPrefix={`cat-${category.slug}`} openFirst={true} />
         </div>
       )}
@@ -141,15 +154,18 @@ const structuredData = faqSchema
   {relatedCats.length > 0 && (
     <section class="section">
       <div class="container-wide">
-        <h2 class="related-heading">Related Disciplines</h2>
+        <h2 class="related-heading">{ui.relatedDisciplines}</h2>
         <div class="related-cats">
-          {relatedCats.map((rel) => (
-            <a href={`/simulations/${rel.slug}/`} class="card rel-cat-card">
-              <span class="eyebrow">{rel.creativeName}</span>
-              <h3>{rel.subject} Simulations ({rel.count})</h3>
-              <p>{rel.subcategoriesActive.join(' · ')}</p>
-            </a>
-          ))}
+          {relatedCats.map((rel) => {
+            const relLocal = getLocalizedSubject(rel.subject, lang);
+            return (
+              <a href={localizePath(`/simulations/${rel.slug}/`, lang)} class="card rel-cat-card">
+                <span class="eyebrow">{relLocal.creativeName}</span>
+                <h3>{relLocal.name} {ui.simulationsSuffix} ({rel.count})</h3>
+                <p>{rel.subcategoriesActive.join(' · ')}</p>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>

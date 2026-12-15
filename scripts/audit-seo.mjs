@@ -65,9 +65,11 @@ function walk(dir) {
 walk(distDir);
 
 const routeMap = new Map();
-const titleMap = new Map();
+const titleMapByLang = new Map();
 const internalLinksFound = new Set();
 const parameterizedAnchorLinks = [];
+let hreflangChecked = 0;
+let rtlChecked = 0;
 
 for (const file of htmlPages) {
   const rel = path.relative(distDir, file).replace(/\\/g, '/');
@@ -79,15 +81,37 @@ for (const file of htmlPages) {
   const html = fs.readFileSync(file, 'utf8');
   const isErrorPage = route === '/404/' || route === '/500/';
 
+  const htmlTagMatch = html.match(/<html\b([^>]*)>/i);
+  const htmlLang = htmlTagMatch ? (htmlTagMatch[1].match(/\blang="([^"]+)"/i) || [])[1] || '' : '';
+  const htmlDir = htmlTagMatch ? (htmlTagMatch[1].match(/\bdir="([^"]+)"/i) || [])[1] || '' : '';
+  if (!isErrorPage && !htmlLang) {
+    critical.push(`Missing <html lang="..."> on ${route}`);
+  }
+  if (route === '/ar/' || route.startsWith('/ar/')) {
+    rtlChecked++;
+    if (htmlDir !== 'rtl') {
+      critical.push(`Arabic route missing dir="rtl" on ${route}`);
+    }
+  }
+  if (!isErrorPage) {
+    const altMatches = [...html.matchAll(/<link\s+rel="alternate"\s+hreflang="([^"]+)"/gi)];
+    if (altMatches.length < 17) {
+      critical.push(`Expected 17 hreflang tags (16 langs + x-default) on ${route}, got ${altMatches.length}`);
+    } else {
+      hreflangChecked++;
+    }
+  }
+
   // Title
   const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
   const title = titleMatch ? titleMatch[1].trim() : '';
   if (!title) {
     critical.push(`Missing <title> on ${route}`);
   } else if (!isErrorPage) {
-    if (!titleMap.has(title)) titleMap.set(title, []);
-    titleMap.get(title).push(route);
-    if (title.length > 85) {
+    const key = `${htmlLang}::${title}`;
+    if (!titleMapByLang.has(key)) titleMapByLang.set(key, []);
+    titleMapByLang.get(key).push(route);
+    if (title.length > 95) {
       recommendations.push(`Long <title> (${title.length} chars) on ${route}`);
     }
   }
@@ -163,13 +187,20 @@ for (const file of htmlPages) {
   }
 }
 
-const dupTitles = [...titleMap.entries()].filter(([, routes]) => routes.length > 1);
+const dupTitles = [...titleMapByLang.entries()].filter(([, routes]) => routes.length > 1);
 if (dupTitles.length) {
   for (const [t, routes] of dupTitles) {
     critical.push(`Duplicate title "${t}" on: ${routes.join(', ')}`);
   }
 } else {
-  passed.push(`All ${titleMap.size} indexable pages have unique <title> tags`);
+  passed.push(`All ${titleMapByLang.size} indexable pages have unique <title> tags per language`);
+}
+
+if (hreflangChecked > 0) {
+  passed.push(`Verified 17 hreflang annotations (16 languages + x-default) on ${hreflangChecked} pages`);
+}
+if (rtlChecked > 0) {
+  passed.push(`Verified dir="rtl" on all ${rtlChecked} Arabic (/ar/) pages`);
 }
 
 if (parameterizedAnchorLinks.length) {

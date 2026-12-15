@@ -8,17 +8,30 @@ import {
   getCategoryBySubject,
   type SimulationEntry,
 } from '../lib/simulations';
+import { localizePath, type LangCode } from '../i18n/languages';
+import { getUi } from '../i18n/ui';
+import { getLocalizedSubject } from '../i18n/subjects';
 
 interface Props {
   simulation: SimulationEntry;
+  lang?: LangCode;
 }
 
-const { simulation } = Astro.props;
+const { simulation, lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const localSubject = getLocalizedSubject(simulation.subject, lang).name;
 const related = getRelatedSimulations(simulation.slug, 3);
 const categoryEntry = getCategoryBySubject(simulation.subject);
 const categoryHref = categoryEntry
-  ? `/simulations/${categoryEntry.slug}/`
-  : `/simulations/?subject=${encodeURIComponent(simulation.subject)}`;
+  ? localizePath(`/simulations/${categoryEntry.slug}/`, lang)
+  : `${localizePath('/simulations/', lang)}?subject=${encodeURIComponent(simulation.subject)}`;
+
+const difficultyLabel =
+  simulation.difficulty === 'Beginner'
+    ? ui.beginner
+    : simulation.difficulty === 'Intermediate'
+      ? ui.intermediate
+      : ui.advanced;
 
 const difficultyClass =
   simulation.difficulty === 'Beginner'
@@ -28,18 +41,20 @@ const difficultyClass =
       : 'badge-advanced';
 
 const siteUrl = 'https://letussimulation.com';
-const canonicalPath = `/simulations/${simulation.slug}/`;
+const baseCanonicalPath = `/simulations/${simulation.slug}/`;
+const canonicalPath = localizePath(baseCanonicalPath, lang);
 
 const learningSchema = {
   '@context': 'https://schema.org',
   '@type': 'LearningResource',
   name: simulation.name,
   description: simulation.detailedDescription,
+  inLanguage: lang,
   educationalUse: 'Interactive Simulation',
   learningResourceType: 'Simulation',
   about: {
     '@type': 'Thing',
-    name: `${simulation.subject} — ${simulation.category}`,
+    name: `${localSubject} — ${simulation.category}`,
   },
   url: `${siteUrl}${canonicalPath}`,
 };
@@ -48,9 +63,9 @@ const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
-    { '@type': 'ListItem', position: 2, name: 'Simulations', item: `${siteUrl}/simulations/` },
-    { '@type': 'ListItem', position: 3, name: simulation.subject, item: `${siteUrl}${categoryHref}` },
+    { '@type': 'ListItem', position: 1, name: ui.home, item: `${siteUrl}${localizePath('/', lang)}` },
+    { '@type': 'ListItem', position: 2, name: ui.simulations, item: `${siteUrl}${localizePath('/simulations/', lang)}` },
+    { '@type': 'ListItem', position: 3, name: localSubject, item: `${siteUrl}${categoryHref}` },
     { '@type': 'ListItem', position: 4, name: simulation.name, item: `${siteUrl}${canonicalPath}` },
   ],
 };
@@ -60,7 +75,7 @@ const pageTitle =
   simulation.seoTitle ??
   (simulation.name.length > 52
     ? simulation.name
-    : `${simulation.name} – ${simulation.subject} Lab`);
+    : `${simulation.name} – ${localSubject}`);
 const pageDescription = simulation.metaDescription ?? simulation.shortDescription;
 ---
 
@@ -68,6 +83,8 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
   title={pageTitle}
   description={pageDescription}
   canonicalPath={canonicalPath}
+  basePath={baseCanonicalPath}
+  lang={lang}
   ogImage={simulation.thumbnail}
   noindex={simulation.indexable === false}
   structuredData={[learningSchema, breadcrumbSchema]}
@@ -76,11 +93,11 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
     <header class="sim-header">
       <div class="container-wide">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a>
+          <a href={localizePath('/', lang)}>{ui.home}</a>
           <span class="sep" aria-hidden="true">/</span>
-          <a href="/simulations/">Simulations</a>
+          <a href={localizePath('/simulations/', lang)}>{ui.simulations}</a>
           <span class="sep" aria-hidden="true">/</span>
-          <a href={categoryHref}>{simulation.subject}</a>
+          <a href={categoryHref}>{localSubject}</a>
           <span class="sep" aria-hidden="true">/</span>
           <span aria-current="page">{simulation.name}</span>
         </nav>
@@ -88,9 +105,9 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
         <div class="sim-title-row">
           <div>
             <div class="sim-badges">
-              <a href={categoryHref} class="badge badge-accent">{simulation.subject}</a>
+              <a href={categoryHref} class="badge badge-accent">{localSubject}</a>
               <span class="badge badge-neutral">{simulation.category}</span>
-              <span class={`badge ${difficultyClass}`}>{simulation.difficulty}</span>
+              <span class={`badge ${difficultyClass}`}>{difficultyLabel}</span>
             </div>
             <h1 class="sim-title">{simulation.name}</h1>
             <p class="sim-intro">{simulation.shortDescription}</p>
@@ -105,6 +122,7 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
         src={simulation.simulationPath}
         height={simulation.workspaceHeight}
         recommendedLandscape={simulation.recommendedLandscape}
+        lang={lang}
       />
     </div>
 
@@ -112,18 +130,18 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
       <div class="manual-main">
         {isBiologyMedical && (
           <div class="edu-disclaimer" role="note">
-            <strong>Educational Notice:</strong> This physiology simulation is an interactive learning model intended for students and educators. It is not a medical device and is not a substitute for professional medical diagnosis or treatment.
+            <strong>{ui.bioDisclaimerTitle}</strong> {ui.bioDisclaimerBody}
           </div>
         )}
 
         <section class="manual-section">
-          <h2>Overview &amp; Theory</h2>
+          <h2>{ui.overviewTheory}</h2>
           <p>{simulation.detailedDescription}</p>
         </section>
 
         {simulation.concepts.length > 0 && (
           <section class="manual-section">
-            <h2>Key Concepts &amp; Formulas</h2>
+            <h2>{ui.keyConcepts}</h2>
             <div class="concepts-stack">
               {simulation.concepts.map((concept) => (
                 <div class="concept-box">
@@ -140,7 +158,7 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
 
         {simulation.instructions.length > 0 && (
           <section class="manual-section">
-            <h2>How to Use &amp; Experiment Procedure</h2>
+            <h2>{ui.howToUse}</h2>
             <ol class="detail-list">
               {simulation.instructions.map((step) => (
                 <li>{step}</li>
@@ -151,7 +169,7 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
 
         {simulation.observations && simulation.observations.length > 0 && (
           <section class="manual-section">
-            <h2>What to Observe</h2>
+            <h2>{ui.whatToObserve}</h2>
             <ul class="detail-list">
               {simulation.observations.map((obs) => (
                 <li>{obs}</li>
@@ -162,7 +180,7 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
 
         {simulation.applications && simulation.applications.length > 0 && (
           <section class="manual-section">
-            <h2>Real-World Applications</h2>
+            <h2>{ui.realWorldApps}</h2>
             <ul class="detail-list">
               {simulation.applications.map((app) => (
                 <li>{app}</li>
@@ -173,7 +191,7 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
 
         {simulation.faqs && simulation.faqs.length > 0 && (
           <section class="manual-section">
-            <h2>Frequently Asked Questions</h2>
+            <h2>{ui.faqHeading}</h2>
             <FaqAccordion items={simulation.faqs} idPrefix={`sim-${simulation.slug}`} openFirst={true} />
           </section>
         )}
@@ -181,26 +199,26 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
 
       <aside class="manual-sidebar">
         <div class="card sidebar-box">
-          <h3>Lab Specifications</h3>
+          <h3>{ui.labSpecs}</h3>
           <dl class="spec-dl">
             <div>
-              <dt>Discipline</dt>
-              <dd><a href={categoryHref} class="spec-link">{simulation.subject}</a></dd>
+              <dt>{ui.discipline}</dt>
+              <dd><a href={categoryHref} class="spec-link">{localSubject}</a></dd>
             </div>
             <div>
-              <dt>Subcategory</dt>
+              <dt>{ui.subcategory}</dt>
               <dd>{simulation.category}</dd>
             </div>
             <div>
-              <dt>Level</dt>
-              <dd>{simulation.difficulty}</dd>
+              <dt>{ui.level}</dt>
+              <dd>{difficultyLabel}</dd>
             </div>
           </dl>
         </div>
 
         {simulation.learningObjectives.length > 0 && (
           <div class="card sidebar-box">
-            <h3>Learning Objectives</h3>
+            <h3>{ui.learningObjectives}</h3>
             <ul class="detail-list">
               {simulation.learningObjectives.map((obj) => (
                 <li>{obj}</li>
@@ -211,12 +229,13 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
 
         {simulation.tags.length > 0 && (
           <div class="card sidebar-box">
-            <h3>Topics</h3>
-            <div class="tag-list" aria-label="Topics">
+            <h3>{ui.topics}</h3>
+            <div class="tag-list" aria-label={ui.topics}>
               {simulation.tags.map((tag) => (
                 <button
                   type="button"
                   data-search-tag={tag}
+                  data-sims-base={localizePath('/simulations/', lang)}
                   class="badge badge-neutral tag-link"
                 >
                   {tag}
@@ -231,12 +250,12 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
     {related.length > 0 && (
       <section class="container-wide related-section">
         <div class="related-header">
-          <h2>Related Simulations</h2>
-          <a href={categoryHref} class="btn btn-ghost btn-sm">More in {simulation.subject}</a>
+          <h2>{ui.relatedSims}</h2>
+          <a href={categoryHref} class="btn btn-ghost btn-sm">{ui.moreIn} {localSubject}</a>
         </div>
         <div class="related-grid">
           {related.map((item) => (
-            <SimulationCard simulation={item} />
+            <SimulationCard simulation={item} lang={lang} />
           ))}
         </div>
       </section>
@@ -485,8 +504,9 @@ const pageDescription = simulation.metaDescription ?? simulation.shortDescriptio
   document.querySelectorAll<HTMLButtonElement>('[data-search-tag]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tag = btn.dataset.searchTag;
+      const base = btn.dataset.simsBase || '/simulations/';
       if (tag) {
-        window.location.href = `/simulations/?q=${encodeURIComponent(tag)}`;
+        window.location.href = `${base}?q=${encodeURIComponent(tag)}`;
       }
     });
   });

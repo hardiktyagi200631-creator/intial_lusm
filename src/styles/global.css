@@ -361,3 +361,26 @@ p {
 .breadcrumbs .sep {
   opacity: 0.45;
 }
+
+/* RTL Support (Arabic) */
+[dir="rtl"] body {
+  text-align: right;
+}
+
+[dir="rtl"] .launch-link svg,
+[dir="rtl"] .btn svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .detail-list {
+  padding-left: 0;
+  padding-right: 1.25rem;
+}
+
+[dir="rtl"] .formula-block,
+[dir="rtl"] pre,
+[dir="rtl"] code {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}

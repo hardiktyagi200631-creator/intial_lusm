@@ -1,11 +1,24 @@
 ---
 import type { SimulationEntry } from '../lib/simulations';
+import { localizePath, type LangCode } from '../i18n/languages';
+import { getUi } from '../i18n/ui';
+import { getLocalizedSubject } from '../i18n/subjects';
 
 interface Props {
   simulation: SimulationEntry;
+  lang?: LangCode;
 }
 
-const { simulation } = Astro.props;
+const { simulation, lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const localSubject = getLocalizedSubject(simulation.subject, lang).name;
+const simHref = localizePath(`/simulations/${simulation.slug}/`, lang);
+const difficultyLabel =
+  simulation.difficulty === 'Beginner'
+    ? ui.beginner
+    : simulation.difficulty === 'Intermediate'
+      ? ui.intermediate
+      : ui.advanced;
 
 const difficultyClass =
   simulation.difficulty === 'Beginner'
@@ -21,10 +34,10 @@ const difficultyClass =
   data-subject={simulation.subject}
   data-category={simulation.category}
   data-difficulty={simulation.difficulty}
-  data-tags={simulation.tags.join(',').toLowerCase()}
+  data-tags={`${simulation.tags.join(',').toLowerCase()},${localSubject.toLowerCase()}`}
   data-desc={simulation.shortDescription.toLowerCase()}
 >
-  <a href={`/simulations/${simulation.slug}/`} class="sim-thumb-link">
+  <a href={simHref} class="sim-thumb-link">
     <div class="sim-thumb-wrap">
       {simulation.thumbnail ? (
         <img
@@ -43,21 +56,21 @@ const difficultyClass =
 
   <div class="sim-card-body">
     <div class="sim-meta-row">
-      <span class="sim-subject">{simulation.subject}</span>
+      <span class="sim-subject">{localSubject}</span>
       <span class="sim-dot" aria-hidden="true">·</span>
       <span class="sim-category">{simulation.category}</span>
     </div>
 
     <h3 class="sim-card-title">
-      <a href={`/simulations/${simulation.slug}/`}>{simulation.name}</a>
+      <a href={simHref}>{simulation.name}</a>
     </h3>
 
     <p class="sim-card-desc">{simulation.shortDescription}</p>
 
     <div class="sim-card-footer">
-      <span class={`badge ${difficultyClass}`}>{simulation.difficulty}</span>
-      <a href={`/simulations/${simulation.slug}/`} class="launch-link">
-        Launch lab
+      <span class={`badge ${difficultyClass}`}>{difficultyLabel}</span>
+      <a href={simHref} class="launch-link">
+        {ui.launchLab}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14M12 5l7 7-7 7" />
         </svg>

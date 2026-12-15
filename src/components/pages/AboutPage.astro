@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAvailableSimulations, getActiveCategories } from '../../lib/simulations';
+import { localizePath, type LangCode } from '../../i18n/languages';
+import { getUi } from '../../i18n/ui';
+import { getLocalizedSubject } from '../../i18n/subjects';
+
+interface Props {
+  lang?: LangCode;
+}
+
+const { lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+
+const totalLabs = getAvailableSimulations().length;
+const categories = getActiveCategories();
+---
+
+<BaseLayout
+  title={ui.aboutTitle}
+  description={ui.aboutDesc}
+  canonicalPath={localizePath('/about/', lang)}
+  basePath="/about/"
+  lang={lang}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={localizePath('/', lang)}>{ui.home}</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">{ui.about}</span>
+      </nav>
+      <h1 class="page-title">{ui.aboutH1}</h1>
+      <p class="page-lead">
+        {ui.aboutLead}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-stack">
+      <div class="card about-block">
+        <h2>Our Educational Mission</h2>
+        <p>
+          Students, teachers, and engineering learners often encounter complex concepts only as static textbook diagrams or formulas. Let Us Simulation bridges the gap between theory and intuition by turning those concepts into interactive browser-based instruments—allowing anyone to vary parameters, observe live responses, take measurements, and test hypotheses directly.
+        </p>
+      </div>
+
+      <div class="about-grid">
+        <div class="card about-block">
+          <h3>Multidisciplinary Virtual Labs ({totalLabs} Active)</h3>
+          <p>
+            Our library currently spans {categories.length} academic disciplines: {categories.map((c) => getLocalizedSubject(c.subject, lang).name).join(', ')}. Every lab is paired with clear learning objectives, formulas, operating procedures, and conceptual FAQs.
+          </p>
+        </div>
+
+        <div class="card about-block">
+          <h3>Scientific Accuracy &amp; Transparency</h3>
+          <p>
+            Simulations are built around established physical laws, numerical solvers, and algorithmic rules. Where models simplify real-world hardware or physiology, we clearly document those assumptions and limitations.
+          </p>
+        </div>
+
+        <div class="card about-block">
+          <h3>Zero-Install Client-Side Access</h3>
+          <p>
+            All laboratories run directly in modern desktop, tablet, and mobile browsers using HTML5 Canvas and JavaScript—no accounts, plugins, or downloads required.
+          </p>
+        </div>
+
+        <div class="card about-block">
+          <h3>Editorial &amp; Platform Governance</h3>
+          <p>
+            Let Us Simulation is maintained as an open-access educational resource. Review our <a href={localizePath('/privacy-policy/', lang)} class="inline-link">{ui.privacyPolicy}</a>, <a href={localizePath('/terms-and-conditions/', lang)} class="inline-link">{ui.termsConditions}</a>, and <a href={localizePath('/faq/', lang)} class="inline-link">{ui.faq}</a>, or reach out via our <a href={localizePath('/contact/', lang)} class="inline-link">{ui.contact}</a>.
+          </p>
+          <p>
+            Sister tool: <a href="https://onlinesurfacearea.com" target="_blank" rel="noopener" class="inline-link">Online Surface Area</a> — interactive 3D geometry and surface area calculators.
+          </p>
+        </div>
+      </div>
+
+      <div class="about-cta card">
+        <div>
+          <h3>Ready to start experimenting?</h3>
+          <p>Explore all {totalLabs} interactive simulations across {categories.length} STEM disciplines.</p>
+        </div>
+        <div class="cta-actions">
+          <a href={localizePath('/simulations/', lang)} class="btn btn-primary">{ui.simulations}</a>
+          <a href={localizePath('/contact/', lang)} class="btn btn-secondary">{ui.contact}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-block: 3rem 2.5rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .page-title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+  }
+
+  .page-lead {
+    margin-top: 0.65rem;
+    font-size: 1.04rem;
+    max-width: 62ch;
+  }
+
+  .about-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .about-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-block {
+    padding: 1.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .about-block h2 {
+    font-size: 1.3rem;
+  }
+
+  .about-block h3 {
+    font-size: 1.08rem;
+  }
+
+  .inline-link {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .inline-link:hover {
+    text-decoration: underline;
+  }
+
+  .about-cta {
+    padding: 1.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-color: var(--border-strong);
+  }
+
+  .about-cta h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+</style>

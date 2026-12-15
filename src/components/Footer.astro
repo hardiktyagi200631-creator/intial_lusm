@@ -1,6 +1,15 @@
 ---
 import { getActiveCategories } from '../lib/simulations';
+import { localizePath, type LangCode } from '../i18n/languages';
+import { getUi } from '../i18n/ui';
+import { getLocalizedSubject } from '../i18n/subjects';
 
+interface Props {
+  lang?: LangCode;
+}
+
+const { lang = 'en' } = Astro.props;
+const ui = getUi(lang);
 const categories = getActiveCategories();
 const year = new Date().getFullYear();
 ---
@@ -18,38 +27,40 @@ const year = new Date().getFullYear();
         <span class="footer-title">Let Us Simulation</span>
       </div>
       <p class="footer-desc">
-        An interactive virtual laboratory for science, mathematics, and engineering. Experiment directly with physical models, precision instruments, and live data.
+        {ui.footerDesc}
       </p>
     </div>
 
     <div class="footer-col">
-      <h3 class="footer-heading">Platform</h3>
+      <h3 class="footer-heading">{ui.platform}</h3>
       <ul class="footer-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/simulations/">Simulation Library</a></li>
-        <li><a href="/faq/">FAQ</a></li>
-        <li><a href="/about/">About &amp; Mission</a></li>
-        <li><a href="/contact/">Contact</a></li>
+        <li><a href={localizePath('/', lang)}>{ui.home}</a></li>
+        <li><a href={localizePath('/simulations/', lang)}>{ui.simulationLibrary}</a></li>
+        <li><a href={localizePath('/faq/', lang)}>{ui.faq}</a></li>
+        <li><a href={localizePath('/about/', lang)}>{ui.aboutMission}</a></li>
+        <li><a href={localizePath('/contact/', lang)}>{ui.contact}</a></li>
       </ul>
     </div>
 
     <div class="footer-col">
-      <h3 class="footer-heading">Subjects</h3>
+      <h3 class="footer-heading">{ui.subjects}</h3>
       <ul class="footer-links">
         {categories.map((cat) => (
           <li>
-            <a href={`/simulations/${cat.slug}/`}>{cat.subject} ({cat.count})</a>
+            <a href={localizePath(`/simulations/${cat.slug}/`, lang)}>
+              {getLocalizedSubject(cat.subject, lang).name} ({cat.count})
+            </a>
           </li>
         ))}
       </ul>
     </div>
 
     <div class="footer-col">
-      <h3 class="footer-heading">Legal &amp; Resources</h3>
+      <h3 class="footer-heading">{ui.legalResources}</h3>
       <ul class="footer-links">
-        <li><a href="/privacy-policy/">Privacy Policy</a></li>
-        <li><a href="/terms-and-conditions/">Terms &amp; Conditions</a></li>
-        <li><a href="/sitemap.xml">Sitemap</a></li>
+        <li><a href={localizePath('/privacy-policy/', lang)}>{ui.privacyPolicy}</a></li>
+        <li><a href={localizePath('/terms-and-conditions/', lang)}>{ui.termsConditions}</a></li>
+        <li><a href="/sitemap.xml">{ui.sitemap}</a></li>
         <li><a href="https://letussimulation.com">letussimulation.com</a></li>
         <li><a href="https://onlinesurfacearea.com" target="_blank" rel="noopener">Online Surface Area</a></li>
       </ul>
@@ -57,8 +68,8 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="container-wide footer-bottom">
-    <p>&copy; {year} Let Us Simulation. Built for interactive STEM exploration.</p>
-    <p class="footer-note">Client-side HTML5 &amp; Web Standards</p>
+    <p>&copy; {year} {ui.footerCopyright}</p>
+    <p class="footer-note">{ui.footerNote}</p>
   </div>
 </footer>
 

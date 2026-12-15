@@ -2,11 +2,21 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import {
+  getLanguageConfig,
+  getAlternateLinks,
+  localizePath,
+  stripLocalePrefix,
+  NON_DEFAULT_LANGUAGES,
+  type LangCode,
+} from '../i18n/languages';
 
 interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
+  basePath?: string;
+  lang?: LangCode;
   ogImage?: string;
   noindex?: boolean;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
@@ -16,10 +26,18 @@ const {
   title,
   description,
   canonicalPath = Astro.url.pathname,
+  basePath,
+  lang = 'en',
   ogImage = '/thumbnails/wavelab-shm-pro.svg',
   noindex = false,
   structuredData,
 } = Astro.props;
+
+const langCfg = getLanguageConfig(lang);
+const resolvedBasePath = basePath ?? stripLocalePrefix(canonicalPath);
+const localizedCanonicalPath = canonicalPath.startsWith(`/${lang}/`) || lang === 'en'
+  ? canonicalPath
+  : localizePath(resolvedBasePath, lang);
 
 const schemas = Array.isArray(structuredData)
   ? structuredData
@@ -28,13 +46,24 @@ const schemas = Array.isArray(structuredData)
     : [];
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://letussimulation.com';
-const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
+const canonicalUrl = new URL(localizedCanonicalPath, siteUrl).toString();
 const fullOgImage = new URL(ogImage, siteUrl).toString();
-const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let Us Simulation`;
+const fullTitle = title.includes('Let Us Simulation') || title.includes('LetUsSimulation')
+  ? title
+  : `${title} | Let Us Simulation`;
+
+const alternateLinks = noindex ? [] : getAlternateLinks(resolvedBasePath, siteUrl);
+const xDefaultUrl = new URL(localizePath(resolvedBasePath, 'en'), siteUrl).toString();
+const nonDefaultPrefixes = NON_DEFAULT_LANGUAGES.map((l) => l.code);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html
+  lang={langCfg.htmlLang}
+  dir={langCfg.dir}
+  data-theme="light"
+  style={langCfg.fontFamily ? `--font-sans: ${langCfg.fontFamily};` : undefined}
+>
   <head>
     <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-PH5PM2KT"></script>
     <script is:inline>
@@ -48,6 +77,10 @@ const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let 
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalUrl} />
+    {!noindex && <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />}
+    {alternateLinks.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,10 +88,12 @@ const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let 
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    {langCfg.fontHref && <link href={langCfg.fontHref} rel="stylesheet" />}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Let Us Simulation" />
+    <meta property="og:locale" content={langCfg.htmlLang} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -74,8 +109,8 @@ const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let 
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
 
-    <!-- Zero-flicker theme initialization -->
-    <script is:inline>
+    <!-- Zero-flicker theme initialization + saved language restore -->
+    <script is:inline define:vars={{ currentLang: lang, nonDefaultPrefixes }}>
       (function () {
         try {
           var saved = localStorage.getItem('lus-theme');
@@ -84,15 +119,27 @@ const fullTitle = title.includes('Let Us Simulation') ? title : `${title} | Let 
           } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             document.documentElement.setAttribute('data-theme', 'dark');
           }
+
+          if (currentLang === 'en' && !navigator.webdriver && window.location.pathname === '/') {
+            var savedLang = localStorage.getItem('lus-lang');
+            if (
+              savedLang &&
+              savedLang !== 'en' &&
+              nonDefaultPrefixes.indexOf(savedLang) !== -1 &&
+              sessionStorage.getItem('lus-lang-manual') !== '1'
+            ) {
+              window.location.replace('/' + savedLang + '/' + window.location.search);
+            }
+          }
         } catch (e) {}
       })();
     </script>
   </head>
   <body>
-    <Navbar currentPath={Astro.url.pathname} />
+    <Navbar currentPath={Astro.url.pathname} lang={lang} basePath={resolvedBasePath} />
     <main>
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang} />
   </body>
 </html>
