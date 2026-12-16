@@ -141,5 +141,24 @@ const nonDefaultPrefixes = NON_DEFAULT_LANGUAGES.map((l) => l.code);
       <slot />
     </main>
     <Footer lang={lang} />
+    {lang !== 'en' && (
+      <script is:inline src="/i18n/auto-translate.js"></script>
+    )}
+    {lang !== 'en' && (
+      <script is:inline define:vars={{ activeLang: lang }}>
+        (function () {
+          function start() {
+            if (window.LusAutoTranslate) {
+              window.LusAutoTranslate({ lang: activeLang, root: document.querySelector('main') || document.body });
+            }
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', start);
+          } else {
+            start();
+          }
+        })();
+      </script>
+    )}
   </body>
 </html>

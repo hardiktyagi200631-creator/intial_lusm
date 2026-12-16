@@ -422,7 +422,8 @@ const canonicalPath = localizePath('/simulations/', lang);
       const cardDifficulty = card.dataset.difficulty ?? '';
       const tags = card.dataset.tags ?? '';
       const desc = card.dataset.desc ?? '';
-      const text = `${name} ${cardSubject.toLowerCase()} ${cardCategory.toLowerCase()} ${tags} ${desc}`;
+      const visibleText = (card.textContent ?? '').toLowerCase();
+      const text = `${name} ${cardSubject.toLowerCase()} ${cardCategory.toLowerCase()} ${tags} ${desc} ${visibleText}`;
 
       const tokens = query.split(/\s+/).filter(Boolean);
       const matchesQuery = tokens.length === 0 || tokens.every((tok) => text.includes(tok));

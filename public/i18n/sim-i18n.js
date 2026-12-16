@@ -441,6 +441,22 @@
     }
   }
 
+  function loadAutoTranslate() {
+    if (window.LusAutoTranslate) {
+      window.LusAutoTranslate({ lang: lang, root: document.body });
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = '/i18n/auto-translate.js';
+    s.defer = true;
+    s.onload = function () {
+      if (window.LusAutoTranslate) {
+        window.LusAutoTranslate({ lang: lang, root: document.body });
+      }
+    };
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function init() {
     walkAndTranslate(document.body);
     var obs = new MutationObserver(function (mutations) {
@@ -454,6 +470,7 @@
       }
     });
     obs.observe(document.body, { childList: true, subtree: true });
+    loadAutoTranslate();
   }
 
   if (document.readyState === 'loading') {
