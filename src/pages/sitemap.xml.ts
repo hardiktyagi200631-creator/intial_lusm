@@ -2,18 +2,22 @@ import type { APIRoute } from 'astro';
 import { getActiveCategories, getIndexableSimulations } from '../lib/simulations';
 import { LANGUAGES, localizePath } from '../i18n/languages';
 
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export const GET: APIRoute = ({ site }) => {
   const baseUrl = (site?.toString() ?? 'https://letussimulation.com').replace(/\/$/, '');
   const buildDate = new Date().toISOString().split('T')[0];
 
-  const staticPaths = [
-    '/',
-    '/about/',
-    '/contact/',
-    '/faq/',
-    '/privacy-policy/',
-    '/terms-and-conditions/',
-    '/simulations/',
+  const coreEntries = [
+    { path: '/', lastmod: buildDate },
+    { path: '/simulations/', lastmod: buildDate },
   ];
 
   const categoryEntries = getActiveCategories().map((cat) => ({
@@ -26,13 +30,24 @@ export const GET: APIRoute = ({ site }) => {
     lastmod: sim.lastModified ?? buildDate,
   }));
 
+  const infoEntries = [
+    '/about/',
+    '/contact/',
+    '/faq/',
+    '/privacy-policy/',
+    '/terms-and-conditions/',
+  ].map((path) => ({ path, lastmod: buildDate }));
+
   const seen = new Set<string>();
   const baseEntries = [
-    ...staticPaths.map((path) => ({ path, lastmod: buildDate })),
+    ...coreEntries,
     ...categoryEntries,
     ...simEntries,
+    ...infoEntries,
   ].filter((entry) => {
-    if (seen.has(entry.path)) return false;
+    if (!entry.path.startsWith('/') || entry.path.includes('?') || seen.has(entry.path)) {
+      return false;
+    }
     seen.add(entry.path);
     return true;
   });
@@ -41,17 +56,17 @@ export const GET: APIRoute = ({ site }) => {
   for (const entry of baseEntries) {
     const alternates = LANGUAGES.map(
       (l) =>
-        `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${baseUrl}${localizePath(entry.path, l.code)}" />`,
+        `    <xhtml:link rel="alternate" hreflang="${escapeXml(l.hreflang)}" href="${escapeXml(`${baseUrl}${localizePath(entry.path, l.code)}`)}" />`,
     );
     alternates.push(
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}${localizePath(entry.path, 'en')}" />`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${baseUrl}${localizePath(entry.path, 'en')}`)}" />`,
     );
     const altXml = alternates.join('\n');
 
     for (const l of LANGUAGES) {
-      const loc = `${baseUrl}${localizePath(entry.path, l.code)}`;
+      const loc = escapeXml(`${baseUrl}${localizePath(entry.path, l.code)}`);
       urlBlocks.push(
-        `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n${altXml}\n  </url>`,
+        `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>\n${altXml}\n  </url>`,
       );
     }
   }
