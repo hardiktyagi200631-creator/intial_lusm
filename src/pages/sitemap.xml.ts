@@ -16,18 +16,20 @@ export const GET: APIRoute = ({ site }) => {
   const buildDate = new Date().toISOString().split('T')[0];
 
   const coreEntries = [
-    { path: '/', lastmod: buildDate },
-    { path: '/simulations/', lastmod: buildDate },
+    { path: '/', lastmod: buildDate, priority: '1.0' },
+    { path: '/simulations/', lastmod: buildDate, priority: '0.9' },
   ];
 
   const categoryEntries = getActiveCategories().map((cat) => ({
     path: `/simulations/${cat.slug}/`,
     lastmod: buildDate,
+    priority: '0.8',
   }));
 
   const simEntries = getIndexableSimulations().map((sim) => ({
     path: `/simulations/${sim.slug}/`,
     lastmod: sim.lastModified ?? buildDate,
+    priority: '0.8',
   }));
 
   const infoEntries = [
@@ -36,7 +38,7 @@ export const GET: APIRoute = ({ site }) => {
     '/faq/',
     '/privacy-policy/',
     '/terms-and-conditions/',
-  ].map((path) => ({ path, lastmod: buildDate }));
+  ].map((path) => ({ path, lastmod: buildDate, priority: '0.5' }));
 
   const seen = new Set<string>();
   const baseEntries = [
@@ -53,26 +55,18 @@ export const GET: APIRoute = ({ site }) => {
   });
 
   const urlBlocks: string[] = [];
-  for (const entry of baseEntries) {
-    const alternates = LANGUAGES.map(
-      (l) =>
-        `    <xhtml:link rel="alternate" hreflang="${escapeXml(l.hreflang)}" href="${escapeXml(`${baseUrl}${localizePath(entry.path, l.code)}`)}" />`,
-    );
-    alternates.push(
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${baseUrl}${localizePath(entry.path, 'en')}`)}" />`,
-    );
-    const altXml = alternates.join('\n');
-
-    for (const l of LANGUAGES) {
+  for (const l of LANGUAGES) {
+    for (const entry of baseEntries) {
       const loc = escapeXml(`${baseUrl}${localizePath(entry.path, l.code)}`);
       urlBlocks.push(
-        `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>\n${altXml}\n  </url>`,
+        `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>\n    <priority>${entry.priority}</priority>\n  </url>`,
       );
     }
   }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlBlocks.join('\n')}
 </urlset>
 `;
